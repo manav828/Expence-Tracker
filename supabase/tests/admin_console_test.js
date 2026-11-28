@@ -8,7 +8,7 @@ Deno.test(
       a = "10000000-0000-4000-8000-000000000001",
       b = "20000000-0000-4000-8000-000000000002";
     await db.exec(`create role anon; create role authenticated;create role service_role bypassrls; create schema auth;
-create table auth.users(id uuid primary key,email text,created_at timestamptz default now());
+create table auth.users(id uuid primary key,email text,created_at timestamptz default now(),is_anonymous boolean default false);
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('qa.uid',true),'')::uuid$$;
 create function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('aal',current_setting('qa.aal',true))$$;
 grant usage on schema auth to authenticated,anon;
@@ -154,6 +154,63 @@ insert into auth.users(id,email) values ('${a}','a@example.com'),('${b}','b@exam
       await db.query("select billing_gateway_config('cashfree') result")
     ).rows[0].result;
     assert.equal(old.apiSecret, "replacement-secret");
+    await db.exec("reset role");
+    await db.exec(
+      await Deno.readTextFile(
+        "supabase/migrations/20261129000000_admin_reports.sql",
+      ),
+    );
+    await db.exec(
+      `set role authenticated; set qa.uid='${b}'; set qa.aal='aal2';`,
+    );
+    await assert.rejects(
+      db.query("select console_report(current_date,current_date)"),
+      /Owner access required/,
+    );
+    await db.query("select reporting_location('IN','Gujarat',true)");
+    await db.exec("reset role");
+    const known = (
+      await db.query(
+        "insert into billing_orders(user_id,term,provider,amount_paise,gateway_order) values ($1,'yearly','razorpay',39900,'qa_geo') returning id",
+        [b],
+      )
+    ).rows[0].id;
+    await db.query("select billing_capture($1,'qa_geo',39900)", [known]);
+    const previous = (
+      await db.query(
+        "insert into billing_orders(user_id,term,provider,amount_paise,status,created_at,paid_at) values ($1,'monthly','cashfree',5900,'paid',now()-interval '3 days',now()-interval '3 days') returning id",
+        [a],
+      )
+    ).rows[0].id;
+    await db.query(
+      "update billing_orders set paid_at=now()-interval '2 days' where id=$1",
+      [previous],
+    );
+    await db.exec("set role authenticated");
+    await db.query("select reporting_location(null,null,true)");
+    await db.exec(`set qa.uid='${a}'; set qa.aal='aal1';`);
+    await assert.rejects(
+      db.query("select console_report(current_date,current_date)"),
+      /Owner access required/,
+    );
+    await db.exec("set qa.aal='aal2'");
+    const report = (
+      await db.query(`select console_report(
+        (now() at time zone 'Asia/Kolkata')::date - 1,
+        (now() at time zone 'Asia/Kolkata')::date) as result`)
+    ).rows[0].result;
+    assert.equal(report.daily.length, 2);
+    assert.equal(report.daily[0].gross, 0);
+    assert.equal(report.daily[1].gross, 45800);
+    assert.equal(report.daily[1].refunded, 5900);
+    assert.equal(report.previous.gross, 5900);
+    assert.deepEqual(report.checkout, { started: 1, converted: 1 });
+    assert.equal(
+      report.geography.find((g) => g.country === "IN").region,
+      "Gujarat",
+    );
+    assert.equal(report.geography.find((g) => g.country === "IN").gross, 39900);
+    assert.equal(report.geography.find((g) => g.country === null).gross, 5900);
     await db.close();
   },
 );

@@ -1,3 +1,4 @@
+import { renderReport, locationPreference } from "./reports.js";
 import { supabaseUrl, publicKey } from "./config.js";
 const customer =
   location.pathname.startsWith("/membership") ||
@@ -12,7 +13,6 @@ let token = "",
   section = "",
   offset = 0,
   search = "",
-  days = 30,
   revision = 0;
 const money = (p) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
@@ -223,6 +223,9 @@ async function signin() {
       }),
     );
   }
+  $("#description").textContent = customer
+    ? "Manage your ExpenCircle membership."
+    : "Sign in to manage ExpenCircle.";
   content.replaceChildren(box);
   box.onsubmit = async (e) => {
     e.preventDefault();
@@ -300,38 +303,63 @@ async function signin() {
     }
   };
 }
-const pages = customer
-  ? ["Membership", "Support"]
+const navigation = customer
+  ? [["Account", ["Membership", "Support"]]]
   : [
-      "Overview",
-      "Users",
-      "Plans & pricing",
-      "Payments",
-      "Refunds",
-      "Payment integration",
-      "Settlements",
-      "Messages",
-      "Support",
-      "Activity",
-      "Settings",
+      ["Business", ["Overview", "Sales report", "Geography"]],
+      ["Management", ["Users", "Plans & pricing", "Messages", "Support"]],
+      [
+        "Finance",
+        ["Payments", "Refunds", "Settlements", "Payment integration"],
+      ],
+      ["Workspace", ["Activity", "Settings"]],
     ];
+const pageDescriptions = {
+  Overview: "Track collections, account growth and work that needs attention.",
+  "Sales report": "Review payment performance across plans and gateways.",
+  Geography: "See where new accounts and paid orders are coming from.",
+  Users: "Find an account and manage its membership access.",
+  "Plans & pricing": "Set the Plus price for new purchases.",
+  Payments: "Review checkout orders and verify their payment status.",
+  Refunds: "Follow customer refunds from request to completion.",
+  Settlements:
+    "Record deposits and gateway fees from your settlement statements.",
+  "Payment integration":
+    "Manage gateway credentials and the provider for new payments.",
+  Messages: "Schedule and manage in-app announcements.",
+  Support: "Track issues reported by customers.",
+  Activity: "Review changes made by workspace administrators.",
+  Settings: "Manage checkout availability and Plus access rules.",
+};
+async function navigate(page) {
+  section = page;
+  offset = 0;
+  await refresh();
+}
 async function enter() {
   if (!customer && !(await rpc("console_owner")))
     throw Error("Verified owner access required.");
   $("#identity").textContent = user.email;
+  $("#avatar").textContent = user.email?.slice(0, 1).toUpperCase() || "E";
+  $("#account").hidden = false;
   $("#logout").hidden = false;
+  document.body.classList.add("workspace-open");
   $("#workspace").textContent = customer ? "ACCOUNT" : "ADMIN WORKSPACE";
   $("nav").replaceChildren(
-    ...pages.map((s) =>
-      button(s, async () => {
-        section = s;
-        offset = 0;
-        await refresh();
-      }),
-    ),
+    ...navigation.map(([title, pages]) => {
+      const group = el("div", null, "nav-group");
+      group.append(
+        el("span", title, "nav-caption"),
+        ...pages.map((page) => {
+          const link = button(page, () => navigate(page), "nav-link");
+          link.dataset.page = page;
+          return link;
+        }),
+      );
+      return group;
+    }),
   );
-  section = pages[0];
-  await refresh();
+  await navigate(navigation[0][1][0]);
 }
 $("#logout").onclick = async () => {
   try {
@@ -370,13 +398,24 @@ async function refresh() {
   $("#eyebrow").textContent = customer
     ? "EXPENCIRCLE ACCOUNT"
     : "EXPENCIRCLE ADMIN";
-  for (const b of $("nav").children)
-    b.classList.toggle("active", b.textContent === section);
-  content.textContent = "Loading…";
+  $("#description").textContent = customer
+    ? ""
+    : pageDescriptions[section] || "";
+  for (const b of $("nav").querySelectorAll("[data-page]")) {
+    b.classList.toggle("active", b.dataset.page === section);
+    if (b.dataset.page === section) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  }
+  for (const card of content.querySelectorAll(".report-panel"))
+    card.dispatchEvent(new Event("report-dispose"));
+  content.replaceChildren(el("div", "Loading…", "loading-panel"));
   const out = el("div");
   try {
     await render(out);
     if (seq === revision) content.replaceChildren(out);
+    else
+      for (const card of out.querySelectorAll(".report-panel"))
+        card.dispatchEvent(new Event("report-dispose"));
   } catch (e) {
     if (seq === revision) {
       content.replaceChildren(button("Try again", refresh));
@@ -390,83 +429,17 @@ async function render(out) {
     await renderPaymentIntegration(out);
     return;
   }
-  if (section === "Overview") {
-    const s = await rpc("console_sales", { days });
-    const bar = el("div", null, "toolbar");
-    bar.append(
-      el("h2", "Sales overview"),
-      select(["7", "30", "90"], String(days), (v) => {
-        days = Number(v);
-        refresh();
-      }),
-    );
-    bar.lastChild.setAttribute("aria-label", "Period in days");
-    out.append(bar);
-    const gross = s.daily.reduce((a, d) => a + Number(d.paise), 0),
-      grid = el("div", null, "grid");
-    grid.append(
-      metric("Gross collected · " + days + " days", money(gross)),
-      metric("Completed refunds", money(s.refunded || 0)),
-      metric("After refunds", money(gross - (s.refunded || 0))),
-      metric("Active paying users", s.paid_users),
-      metric("Recorded bank deposits", money(s.deposited || 0)),
-      metric("Recorded gateway fees", money(s.fees || 0)),
-    );
-    out.append(grid);
-    const chart = el("div", null, "card");
-    chart.append(
-      el("h2", "Daily collections · INR"),
-      el("small", "Paid orders by date · India time"),
-    );
-    const max = Math.max(1, ...s.daily.map((d) => d.paise));
-    for (const d of s.daily) {
-      const row = el("div", null, "chartrow"),
-        b = el("div", null, "bar");
-      b.style.width = (100 * d.paise) / max + "%";
-      row.append(el("span", d.day), b, el("b", money(d.paise)));
-      chart.append(row);
-    }
-    if (!s.daily.length)
-      chart.append(el("p", "No payments collected in this period."));
-    out.append(
-      chart,
-      el("h2", "Plan sales"),
-      table(
-        ["Term", "Paid orders", "Gross collected"],
-        s.terms.map((t) => [t.term, t.sales, money(t.paise)]),
-      ),
-      el("h2", "On-time prepaid renewals"),
-      table(
-        ["Terms due", "Renewed by expiry", "Renewal rate"],
-        [
-          [
-            s.due_terms,
-            s.renewed_terms,
-            s.due_terms
-              ? ((100 * s.renewed_terms) / s.due_terms).toFixed(1) + "%"
-              : "—",
-          ],
-        ],
-      ),
-      el("h2", "Checkout activity"),
-      table(
-        ["Orders started", "Those orders paid", "Conversion"],
-        [
-          [
-            s.started,
-            s.converted,
-            s.started
-              ? ((100 * s.converted) / s.started).toFixed(1) + "%"
-              : "—",
-          ],
-        ],
-      ),
-      button(s.pending_refunds + " pending refunds", () => {
-        section = "Refunds";
-        offset = 0;
-        return refresh();
-      }),
-    );
+  if (["Overview", "Sales report", "Geography"].includes(section)) {
+    await renderReport(out, section, {
+      el,
+      button,
+      money,
+      table,
+      select,
+      refresh,
+      rpc,
+      navigate,
+    });
     return;
   }
   if (section === "Settings") {
@@ -568,6 +541,8 @@ async function render(out) {
     if (customer) {
       const plan = await rpc("console_plan", { uid: user.id });
       out.append(metric("Current access", plan));
+      const location = await locationPreference({ el, rpc, notice });
+      if (location) out.append(location);
       const access = await rpc("membership_access");
       const offers = !access.enabled
         ? []

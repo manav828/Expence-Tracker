@@ -4,7 +4,7 @@ The web build contains the owner console at `/admin` and customer membership and
 
 ## Activate in a test project
 
-1. Apply the app schema (including `app_notifications`), then `supabase/migrations/20261128000200_admin_console.sql` and `supabase/migrations/20261128000300_gateway_credentials.sql`, in order. Use separate Supabase projects for sandbox and live billing.
+1. Apply the app schema (including `app_notifications`), then the admin, gateway credentials and admin reports migrations in timestamp order. Use separate Supabase projects for sandbox and live billing.
 2. Create or choose an existing password-authenticated owner account, verify its identity in Supabase Authentication, and enable TOTP in Supabase Auth. Insert that account's UUID from the trusted SQL editor:
 
    ```sql
@@ -23,8 +23,6 @@ The web build contains the owner console at `/admin` and customer membership and
    The event receiver authenticates the raw payload with the gateway signature. Register `https://<project>.supabase.co/functions/v1/console-payment-events` on the provider dashboard. Enable successful payment events and refund status events. In Razorpay configure automatic capture and the same webhook secret stored above.
 6. Open Settings in the admin and enable the web rollout **in the test project**. Verify purchase, cancellation of checkout, delayed callback, refund and a user-specific override before enabling it in production.
 
-## Billing behavior
-
 ## Admin password recovery
 
 In Supabase **Authentication → URL Configuration → Redirect URLs**, allow `https://expencircle.doneone.in/admin` (or your deployed admin URL). On the admin sign-in page enter the account email and select **Forgot password?**. The email link opens the admin password form. After saving the new password, sign in again and complete MFA.
@@ -38,3 +36,7 @@ The dashboard uses paid order amounts and completed refunds. Complimentary grant
 Pending payments can be verified against the original gateway in Payments. A refund reserves its amount before submission. After a network timeout, check its status or retry the existing reservation using its original idempotency key. If changing the active provider, keep its existing configuration and webhook connection so previous orders can still be reconciled and refunded.
 
 Rollout starts paused. The switch covers customer checkout and the web Plus limits. Existing recurring reminders remain available. Personal ledger data is outside the admin console.
+
+## Admin reports
+
+Apply `supabase/migrations/20261129000000_admin_reports.sql` for the redesigned Overview, Sales report and Geography pages. Date filters use India time. Geography uses an optional location preference in Membership. Signups use the current account preference and orders snapshot the preference at checkout. Previous orders and accounts without a saved location appear as Unknown.
