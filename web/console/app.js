@@ -53,13 +53,17 @@ async function request(path, body, method) {
   });
   const raw = await r.text();
   const result = raw ? JSON.parse(raw) : null;
-  if (!r.ok)
-    throw Error(
+  if (!r.ok) {
+    const error = Error(
       result?.message ||
+        result?.msg ||
         result?.error_description ||
         result?.error ||
-        "Request failed",
+        "Request failed (" + r.status + ")",
     );
+    error.code = result?.error_code;
+    throw error;
+  }
   return result;
 }
 const rpc = (name, args = {}) => request("/rest/v1/rpc/" + name, args);
@@ -207,9 +211,11 @@ async function signin() {
   box.onsubmit = async (e) => {
     e.preventDefault();
     submit.disabled = true;
+    notice();
+    let stage = "Sign-in";
     try {
       const s = await request("/auth/v1/token?grant_type=password", {
-        email: email.value,
+        email: email.value.trim(),
         password: pass.value,
       });
       session(s);
@@ -219,13 +225,16 @@ async function signin() {
         await enter();
         return;
       }
+      stage = "Admin access check";
+      if (!(await rpc("console_is_listed")))
+        throw Error("Add this account’s Supabase User UID to admin_owners.");
+
       const factors = user.factors || [];
       let factor = factors.find(
         (f) => f.factor_type === "totp" && f.status === "verified",
       );
       if (!factor) {
-        if (!(await rpc("console_is_listed")))
-          throw Error("This account has no admin access.");
+        stage = "Authenticator setup";
         factor = await request("/auth/v1/factors", {
           factor_type: "totp",
           friendly_name: "ExpenCircle " + Date.now(),
@@ -253,7 +262,7 @@ async function signin() {
             );
             const v = await request(
               "/auth/v1/factors/" + factor.id + "/verify",
-              { challenge_id: ch.id, code: code.value },
+              { challenge_id: ch.id, code: code.value.trim() },
             );
             session(v);
             await enter();
@@ -263,7 +272,13 @@ async function signin() {
       );
       box.onsubmit = (e) => e.preventDefault();
     } catch (err) {
-      notice(err.message);
+      if (err.code === "email_not_confirmed") {
+        notice(
+          "Sign-in: Confirm this account’s email in Supabase Authentication, then try again.",
+        );
+      } else {
+        notice(stage + ": " + err.message);
+      }
     } finally {
       submit.disabled = false;
     }
