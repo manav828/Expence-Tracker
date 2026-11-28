@@ -25,6 +25,12 @@ The web build contains the owner console at `/admin` and customer membership and
 
 ## Billing behavior
 
+## Admin password recovery
+
+In Supabase **Authentication → URL Configuration → Redirect URLs**, allow `https://expencircle.doneone.in/admin` (or your deployed admin URL). On the admin sign-in page enter the account email and select **Forgot password?**. The email link opens the admin password form. After saving the new password, sign in again and complete MFA.
+
+## Billing behavior
+
 The catalog starts with prepaid Plus at ₹59 per month and ₹399 per year. Checkout uses one-time orders. Customers renew manually. A confirmed payment extends access from the later of today and the last paid-through date. Full refunds remove the refunded order's access. Partial refunds keep the term active. A manual Free or Plus override takes precedence until its expiry or removal. Price edits apply to new orders.
 
 The dashboard uses paid order amounts and completed refunds. Complimentary grants have no order. Record individual order allocations from gateway settlement statements under Settlements to track actual deposits and fees. The date filter uses India time.

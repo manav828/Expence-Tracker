@@ -130,7 +130,8 @@ function select(values, chosen, change) {
   s.onchange = () => change(s.value);
   return s;
 }
-function form(title, fields, save, label = "Save") {
+function form(title, fields, save, label = "Save", reload = true) {
+  dialog.returnValue = "";
   dialog.querySelector("h2").textContent = title;
   $("#fields").replaceChildren();
   $("#formError").textContent = "";
@@ -160,8 +161,8 @@ function form(title, fields, save, label = "Save") {
     $("#cancel").disabled = true;
     try {
       await save(Object.fromEntries(new FormData(e.target)));
-      dialog.close();
-      await refresh();
+      if (dialog.open) dialog.close();
+      if (reload) await refresh();
     } catch (err) {
       if (dialog.open) $("#formError").textContent = err.message;
       else notice(err.message);
@@ -207,6 +208,21 @@ async function signin() {
   }
   const submit = el("button", "Sign in", "primary");
   box.append(submit);
+  if (!customer) {
+    box.append(
+      button("Forgot password?", async () => {
+        if (!email.reportValidity()) return;
+        const redirect = new URL("/admin", location.origin);
+        const query = new URLSearchParams({ redirect_to: redirect.href });
+        await request("/auth/v1/recover?" + query, {
+          email: email.value.trim(),
+        });
+        notice(
+          "If this address has an account, Supabase will send a reset link.",
+        );
+      }),
+    );
+  }
   content.replaceChildren(box);
   box.onsubmit = async (e) => {
     e.preventDefault();
@@ -1021,8 +1037,64 @@ async function checkout(term, phone) {
   }
   await billing("verify", { order: c.id });
 }
+async function resetPassword(recoveryToken) {
+  token = recoveryToken;
+  try {
+    await request("/auth/v1/user");
+  } catch {
+    token = "";
+    await signin();
+    notice("This reset link has expired. Request a new link and try again.");
+    return;
+  }
+
+  $("#title").textContent = "Set a new password";
+  form(
+    "Set a new password",
+    [
+      ["password", "New password", "password"],
+      ["confirm", "Confirm new password", "password"],
+    ],
+    async ({ password, confirm }) => {
+      if (password !== confirm) throw Error("The passwords do not match.");
+      await request("/auth/v1/user", { password }, "PUT");
+      try {
+        await request("/auth/v1/logout?scope=local", {});
+      } catch {
+        // Password update succeeded. Discard the recovery session locally.
+      }
+      dialog.close("password-updated");
+    },
+    "Update password",
+    false,
+  );
+  dialog.addEventListener(
+    "close",
+    async () => {
+      token = "";
+      $("#title").textContent = "Sign in";
+      await signin();
+      if (dialog.returnValue === "password-updated")
+        notice("Password updated. Sign in with your new password.");
+    },
+    { once: true },
+  );
+}
+
 document.title = customer ? "ExpenCircle · Membership" : "ExpenCircle · Admin";
 async function start() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (
+    !customer &&
+    (hash.get("type") === "recovery" || hash.has("error_code"))
+  ) {
+    history.replaceState(null, "", location.pathname + location.search);
+    if (hash.get("type") === "recovery" && hash.get("access_token")) {
+      await resetPassword(hash.get("access_token"));
+      return;
+    }
+    notice("This reset link is invalid or expired. Request a new link.");
+  }
   if (customer) {
     const storageKey =
       "sb-" + new URL(supabaseUrl).hostname.split(".")[0] + "-auth-token";
