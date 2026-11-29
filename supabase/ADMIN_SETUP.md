@@ -20,8 +20,8 @@ The web build contains the owner console at `/admin` and customer membership and
    supabase functions deploy console-payment-events --no-verify-jwt
    ```
 
-   The event receiver authenticates the raw payload with the gateway signature. Register `https://<project>.supabase.co/functions/v1/console-payment-events` on the provider dashboard. Enable successful payment events and refund status events. In Razorpay configure automatic capture and the same webhook secret stored above.
-6. Open Settings in the admin and enable the web rollout **in the test project**. Verify purchase, cancellation of checkout, delayed callback, refund and a user-specific override before enabling it in production.
+   The event receiver authenticates the raw payload with the gateway signature. Register `https://<project>.supabase.co/functions/v1/console-payment-events` on the provider dashboard under **both** regular Payment/Refund webhooks and **Subscription webhooks** (`SUBSCRIPTION_PAYMENT_SUCCESS`, `SUBSCRIPTION_PAYMENT_FAILED`, `SUBSCRIPTION_PAYMENT_CANCELLED`, `SUBSCRIPTION_STATUS_CHANGED`, `SUBSCRIPTION_AUTH_STATUS` on Cashfree; `subscription.authenticated`, `subscription.activated`, `subscription.charged`, `subscription.cancelled`, `subscription.halted`, `subscription.paused`, and `refund.processed` on Razorpay). In Razorpay configure automatic capture and the same webhook secret stored above.
+6. Open Settings in the admin and enable the web rollout **in the test project**. Verify subscription checkout, cancellation of checkout, delayed webhook capture, auto-renewal / cancellation, refund and a user-specific override before enabling it in production.
 
 ## Admin password recovery
 
@@ -29,13 +29,13 @@ In Supabase **Authentication → URL Configuration → Redirect URLs**, allow `h
 
 ## Billing behavior
 
-For the launch membership flow, apply `20261129000100_membership_launch.sql` and then `20261129000200_group_photo_boosts.sql` after the admin reports migration, followed by `20261129000300_first_month_offer.sql`. The boost migration expects the existing Split and Trip Photo Vault tables. Deploy the updated `console-billing` function before publishing the new membership page. Start in a separate sandbox project and leave checkout paused until configuration is verified.
+For the launch membership flow and recurring subscriptions, apply `20261129000100_membership_launch.sql`, `20261129000200_group_photo_boosts.sql`, `20261129000300_first_month_offer.sql`, and `20261129000400_recurring_subscriptions.sql` after the admin reports migration. The boost migration expects the existing Split and Trip Photo Vault tables. Deploy both `console-billing` and `console-payment-events` before publishing the membership page. Start in a separate sandbox project and leave checkout paused until configuration is verified.
 
-Personal starts at ₹59 for a prepaid month and ₹399 for a prepaid launch year. Under **Plans & pricing**, **End yearly launch offer** sets the yearly price for new orders to ₹599. Family adds ₹349 per invited seat per year. Pending invitations are listed under **Membership → Family invitations** after payment. **Share by email** opens the sender's email app.
+Personal starts at ₹59/month recurring and ₹399/year launch recurring. Under **Plans & pricing**, **End yearly launch offer** sets the yearly price for new subscriptions to ₹599/year. Family adds ₹349 per invited seat per year (auto-renewing yearly with seats carried forward across renewals). Pending invitations are listed under **Membership → Family invitations** after payment. **Share by email** opens the sender's email app.
 
-New accounts created after the migration can receive a trial when membership is enabled. The 10% reward applies to one Personal monthly order and is available for one month after reveal. The five group boosts reset per account on the first paid-access anniversary. A boost adds 5 GB of photo capacity for 48 hours.
+New accounts created after the launch migration can receive a free month trial when membership is enabled. The 10% first-purchase reward applies to the first month of a Personal monthly subscription (`₹53.10` first month, then `₹59/month` recurring). The five group boosts reset per account on the first paid-access anniversary. A boost adds 5 GB of photo capacity for 48 hours.
 
-The catalog starts with prepaid Plus at ₹59 per month and ₹399 per year. Checkout uses one-time orders. Customers renew manually. A confirmed payment extends access from the later of today and the last paid-through date. Full refunds remove the refunded order's access. Partial refunds keep the term active. A manual Free or Plus override takes precedence until its expiry or removal. Price edits apply to new orders.
+Checkout creates real auto-renewing subscriptions on Cashfree Subscriptions (`x-api-version: 2025-01-01`) or Razorpay Subscriptions (`/v1/plans` + `/v1/subscriptions`). Each initial charge and automatic renewal writes a captured cycle record into `billing_orders` so Sales Report, Geography, Settlements, and Payment History stay complete. Customers or owners can cancel auto-renewal anytime; paid access remains active through `current_period_end`. Full refunds remove the refunded cycle's access, partial refunds keep it active, and manual Free/Plus overrides take precedence until expiry or removal. Price edits apply to new subscriptions.
 
 The dashboard uses paid order amounts and completed refunds. Complimentary grants have no order. Record individual order allocations from gateway settlement statements under Settlements to track actual deposits and fees. The date filter uses India time.
 

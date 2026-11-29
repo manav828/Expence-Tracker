@@ -320,6 +320,129 @@ insert into auth.users(id,email) values ('${a}','a@example.com'),('${b}','b@exam
       ),
       /out of space/,
     );
+
+    // Recurring subscriptions across Personal monthly (discounted cycle 1), Personal yearly, and Family yearly renewals.
+    await db.exec("reset role");
+    await db.exec(
+      await Deno.readTextFile(
+        "supabase/migrations/20261129000400_recurring_subscriptions.sql",
+      ),
+    );
+    const f = "60000000-0000-4000-8000-000000000006";
+    const g = "70000000-0000-4000-8000-000000000007";
+    await db.exec(`insert into auth.users(id,email) values
+      ('${f}','f@example.com'),('${g}','g@example.com');`);
+
+    const beginSub =
+      "select membership_begin_subscription($1,'razorpay','sandbox',$2,$3,$4::text[],$5,$6,$7) as result";
+    await db.exec(`set role authenticated; set qa.uid='${f}';`);
+    await assert.rejects(
+      db.query(beginSub, [f, "monthly", "personal", [], true, 5310, 5900]),
+      /permission denied/,
+    );
+
+    await db.exec("reset role; set role service_role");
+    await assert.rejects(
+      db.query(beginSub, [f, "monthly", "personal", [], true, 5200, 5900]),
+      /price changed/,
+    );
+    const monthlyBegun = (
+      await db.query(beginSub, [f, "monthly", "personal", [], true, 5310, 5900])
+    ).rows[0].result;
+    const monthlySubId = monthlyBegun.subscription.id;
+    await db.query(
+      "update public.billing_subscriptions set gateway_plan_id='plan_m1', gateway_subscription_id='sub_m1', gateway_session_id='url_m1' where id=$1",
+      [monthlySubId],
+    );
+    await db.query(
+      "select billing_record_subscription_payment($1, 'pay_m_c1', 5310, now(), now() + interval '1 month', now() + interval '1 month', 'inv_m1', 'active')",
+      [monthlySubId],
+    );
+
+    await db.exec(`reset role; set role authenticated; set qa.uid='${f}';`);
+    const fStatus = await launch("status");
+    assert.equal(fStatus.plan, "Plus");
+    assert.equal(fStatus.firstMonthOffer, false);
+    assert.equal(fStatus.activeSubscription.status, "active");
+    assert.equal(fStatus.activeSubscription.paidCycles, 1);
+
+    await db.exec("reset role; set role service_role");
+    await assert.rejects(
+      db.query(beginSub, [f, "yearly", "personal", [], false, 39900, 39900]),
+      /already have an active auto-renewing subscription/,
+    );
+
+    // Renewal cycle 2 charges regular 5900 paise and is idempotent on replay.
+    await db.query(
+      "select billing_record_subscription_payment($1, 'pay_m_c2', 5900, now() + interval '1 month', now() + interval '2 months', now() + interval '2 months', 'inv_m2', 'active')",
+      [monthlySubId],
+    );
+    await db.query(
+      "select billing_record_subscription_payment($1, 'pay_m_c2', 5900, now() + interval '1 month', now() + interval '2 months', now() + interval '2 months', 'inv_m2', 'active')",
+      [monthlySubId],
+    );
+    const fOrders = await db.query(
+      "select cycle_number, amount_paise, status from billing_orders where subscription_id=$1 order by cycle_number",
+      [monthlySubId],
+    );
+    assert.equal(fOrders.rows.length, 2);
+    assert.equal(fOrders.rows[0].amount_paise, 5310);
+    assert.equal(fOrders.rows[1].cycle_number, 2);
+    assert.equal(fOrders.rows[1].amount_paise, 5900);
+
+    // Cancel auto-renew keeps active access through period end while clearing next_charge_at.
+    await db.query(
+      "select billing_update_subscription_state($1, 'cancelled', null, null, true)",
+      [monthlySubId],
+    );
+    await db.exec(`reset role; set role authenticated; set qa.uid='${f}';`);
+    const afterCancel = await launch("status");
+    assert.equal(afterCancel.plan, "Plus");
+    assert.equal(afterCancel.activeSubscription.cancelAtPeriodEnd, true);
+    assert.equal(afterCancel.activeSubscription.nextChargeAt, null);
+
+    // Family yearly subscription carries seat acceptance seamlessly across renewal cycles.
+    await db.exec("reset role; set role service_role");
+    const famBegun = (
+      await db.query(beginSub, [
+        e,
+        "yearly",
+        "family",
+        ["g@example.com"],
+        false,
+        74800,
+        74800,
+      ])
+    ).rows[0].result;
+    const famSubId = famBegun.subscription.id;
+    await db.query(
+      "update public.billing_subscriptions set gateway_plan_id='plan_f1', gateway_subscription_id='sub_f1', gateway_session_id='sess_f1' where id=$1",
+      [famSubId],
+    );
+    await db.query(
+      "select billing_record_subscription_payment($1, 'cf_fam_c1', 74800, now() - interval '364 days', now() + interval '1 day', now() + interval '1 day', null, 'active')",
+      [famSubId],
+    );
+
+    await db.exec(`reset role; set role authenticated; set qa.uid='${g}';`);
+    assert.equal((await db.query("select membership_family() result")).rows[0].result.incoming.length, 1);
+    await db.query("select membership_family($1)", [famBegun.order.id]);
+    assert.equal((await launch("status")).plan, "Plus");
+
+    // Cycle 2 Family renewal updates seats automatically without requiring re-acceptance.
+    await db.exec("reset role; set role service_role");
+    await db.query(
+      "select billing_record_subscription_payment($1, 'cf_fam_c2', 74800, now() + interval '1 day', now() + interval '366 days', now() + interval '366 days', null, 'active')",
+      [famSubId],
+    );
+    await db.exec("reset role");
+    const seatRows = await db.query(
+      "select order_id, member_id from family_seats where subscription_id=$1 and email='g@example.com'",
+      [famSubId],
+    );
+    assert.equal(seatRows.rows.length, 2);
+    assert.ok(seatRows.rows.every((r) => r.member_id === g));
+
     await db.close();
   },
 );

@@ -32,9 +32,59 @@ const comparisons = [
   ["Included group boosts per account", "—", "5 per year"],
 ];
 
+function subscriptionTitle(sub) {
+  if (sub.planKind === "family") {
+    return (
+      "Family yearly · +" +
+      sub.seatCount +
+      (sub.seatCount === 1 ? " member" : " members")
+    );
+  }
+  return sub.term === "yearly" ? "Personal yearly" : "Personal monthly";
+}
+
+function subscriptionBadge(sub) {
+  if (sub.cancelAtPeriodEnd && sub.status !== "cancelled") {
+    return "Cancels at period end";
+  }
+  switch (sub.status) {
+    case "active":
+      return "Auto-renewing";
+    case "authenticated":
+      return "Mandate active";
+    case "past_due":
+      return "Payment issue";
+    case "paused":
+      return "Paused";
+    case "cancelled":
+      return "Cancelled";
+    case "completed":
+      return "Completed";
+    default:
+      return sub.status || "Pending";
+  }
+}
+
 export function renderMembership(out, { access, family, offers, orders }, ui) {
-  const { el, button, table, date, openCheckout, navigate, rpc, refresh } = ui;
+  const {
+    el,
+    button,
+    table,
+    date,
+    openCheckout,
+    navigate,
+    rpc,
+    refresh,
+    verifySubscription,
+    cancelSubscription,
+  } = ui;
   const active = access.plan === "Plus";
+  const sub = access.activeSubscription;
+  const hasLiveAutoRenew = Boolean(
+    sub &&
+      !sub.cancelAtPeriodEnd &&
+      ["authenticated", "active", "past_due", "paused"].includes(sub.status),
+  );
   const monthly = offers.find((p) => p.term === "monthly");
   const yearly = offers.find((p) => p.term === "yearly");
   const launch = Boolean(access.launchOffer && yearly?.amount_paise === 39900);
@@ -53,9 +103,11 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
     el(
       "span",
       active
-        ? access.trialEnds && new Date(access.trialEnds) > new Date()
-          ? "Free month through " + date(access.trialEnds)
-          : "Current plan · Plus"
+        ? hasLiveAutoRenew
+          ? "Plus subscription · Auto-renewing"
+          : access.trialEnds && new Date(access.trialEnds) > new Date()
+            ? "Free month through " + date(access.trialEnds)
+            : "Current plan · Plus"
         : "Current plan · Free",
       "current-membership",
     ),
@@ -68,6 +120,82 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
   art.append(logo);
   hero.append(copy, art);
   out.append(hero);
+
+  if (sub) {
+    const subCard = el("section", null, "membership-detail membership-sub-card");
+    const heading = el("div", null, "membership-sub-heading");
+    heading.append(
+      el("h2", subscriptionTitle(sub)),
+      el("span", subscriptionBadge(sub), "membership-saving"),
+    );
+    const meta = el("div", null, "membership-sub-meta");
+    const cycleSuffix = sub.term === "yearly" ? " / year" : " / month";
+    meta.append(
+      el(
+        "p",
+        price(sub.recurringAmountPaise) +
+          cycleSuffix +
+          " via " +
+          (sub.provider === "cashfree" ? "Cashfree" : "Razorpay") +
+          " · " +
+          (sub.paidCycles || 0) +
+          (sub.paidCycles === 1 ? " cycle paid" : " cycles paid"),
+      ),
+    );
+    if (sub.cancelAtPeriodEnd) {
+      meta.append(
+        el(
+          "p",
+          sub.currentPeriodEnd
+            ? "Auto-renewal is off. Access stays active through " +
+                date(sub.currentPeriodEnd) +
+                "."
+            : "Auto-renewal has been cancelled.",
+        ),
+      );
+    } else if (sub.nextChargeAt || sub.currentPeriodEnd) {
+      meta.append(
+        el(
+          "p",
+          "Next automatic charge: " +
+            date(sub.nextChargeAt || sub.currentPeriodEnd),
+        ),
+      );
+    }
+
+    const actions = el("div", null, "membership-sub-actions");
+    actions.append(
+      button("Check status", () => verifySubscription(sub.id)),
+    );
+    if (
+      !sub.cancelAtPeriodEnd &&
+      !["cancelled", "completed", "expired"].includes(sub.status)
+    ) {
+      actions.append(
+        button("Cancel auto-renew", async () => {
+          const untilText = sub.currentPeriodEnd
+            ? " Your Plus access stays active through " +
+              date(sub.currentPeriodEnd) +
+              "."
+            : "";
+          if (
+            !confirm(
+              "Cancel automatic renewal for " +
+                subscriptionTitle(sub) +
+                "?" +
+                untilText +
+                " You will not be billed again.",
+            )
+          ) {
+            return;
+          }
+          await cancelSubscription(sub.id);
+        }),
+      );
+    }
+    subCard.append(heading, meta, actions);
+    out.append(subCard);
+  }
 
   if (family.incoming.length || family.owned.length) {
     const invites = el("section", null, "membership-detail family-invites");
@@ -116,7 +244,13 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
     }
     out.append(invites);
   }
-  if (access.enabled && monthly && (access.rewardAvailable || rewardActive)) {
+
+  if (
+    access.enabled &&
+    !hasLiveAutoRenew &&
+    monthly &&
+    (access.rewardAvailable || rewardActive)
+  ) {
     const card = el(
       "section",
       null,
@@ -130,19 +264,26 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
       el(
         "p",
         rewardActive
-          ? "Use it for one Personal month by " + date(access.rewardUntil) + "."
-          : "Your free month is complete. Reveal your offer for your next Personal month.",
+          ? "Get your first month for " +
+              price(Math.round(monthly.amount_paise * 0.9)) +
+              ", then renew automatically at " +
+              price(monthly.amount_paise) +
+              "/month. Offer valid by " +
+              date(access.rewardUntil) +
+              "."
+          : "Your free month is complete. Reveal a 10% offer on your first month of Personal.",
       ),
     );
     if (rewardActive) {
       const discounted = Math.round(monthly.amount_paise * 0.9);
       card.append(
         button(
-          "Get one month for " + price(discounted),
+          "Start first month for " + price(discounted),
           () =>
             openCheckout({
               ...monthly,
               amount_paise: discounted,
+              recurring_paise: monthly.amount_paise,
               useReward: true,
             }),
           "primary",
@@ -163,8 +304,13 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
   }
 
   function planAction(label, action, cls) {
-    const control = button(access.enabled ? label : "Checkout paused", action, cls);
-    control.disabled = !access.enabled;
+    const text = !access.enabled
+      ? "Checkout paused"
+      : hasLiveAutoRenew
+        ? "Manage subscription above"
+        : label;
+    const control = button(text, action, cls);
+    control.disabled = !access.enabled || hasLiveAutoRenew;
     return control;
   }
   function highlights(items) {
@@ -172,21 +318,38 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
     for (const item of items) list.append(el("li", item));
     return list;
   }
+
   const pricing = el("section", null, "membership-pricing");
   pricing.append(
-    el("h2", active ? "Extend your membership" : "Find your plan"),
+    el(
+      "h2",
+      hasLiveAutoRenew
+        ? "Compare subscription plans"
+        : active
+          ? "Switch to auto-renew"
+          : "Choose your subscription",
+    ),
   );
   if (!access.enabled || offers.length === 0) {
     pricing.append(
-      el("p", "You can compare the plans below. Checkout is temporarily paused.", "membership-availability"),
+      el(
+        "p",
+        "You can compare the plans below. Checkout is temporarily paused.",
+        "membership-availability",
+      ),
     );
   }
   if (offers.length) {
     const cards = el("div", null, "membership-cards");
     for (const offer of [monthly, yearly].filter(Boolean)) {
       const annual = offer.term === "yearly";
-      const discounted = !annual && (access.firstMonthOffer || access.rewardAvailable || rewardActive);
-      const payable = discounted ? Math.round(offer.amount_paise * 0.9) : offer.amount_paise;
+      const discounted =
+        !annual &&
+        !hasLiveAutoRenew &&
+        (access.firstMonthOffer || access.rewardAvailable || rewardActive);
+      const payable = discounted
+        ? Math.round(offer.amount_paise * 0.9)
+        : offer.amount_paise;
       const featured = annual;
       const card = el(
         "article",
@@ -197,9 +360,13 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
       name.append(el("h3", annual ? "Personal yearly" : "Personal monthly"));
       if (annual && launch)
         name.append(el("span", "Launch offer", "membership-saving"));
-      if (discounted) name.append(el("span", "First month · 10% off", "membership-saving"));
+      if (discounted)
+        name.append(el("span", "First month · 10% off", "membership-saving"));
       const amount = el("p", null, "membership-price");
-      if (discounted) amount.append(el("del", price(offer.amount_paise), "membership-reference"));
+      if (discounted)
+        amount.append(
+          el("del", price(offer.amount_paise), "membership-reference"),
+        );
       if (annual && launch) {
         const reference = el("del", "₹599", "membership-reference");
         reference.setAttribute("aria-label", "Regular yearly price ₹599");
@@ -218,23 +385,42 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
           "p",
           annual
             ? price(Math.round(offer.amount_paise / 12)) +
-                "/month equivalent. Pay " +
+                "/month equivalent. Auto-renews at " +
                 price(offer.amount_paise) +
-                " per year."
+                "/year. Cancel anytime."
             : discounted
-              ? "Your first month costs " + price(payable) + ". Renew manually for " + price(offer.amount_paise) + "."
-              : price(offer.amount_paise) + " for one month.",
+              ? "First month costs " +
+                price(payable) +
+                ", then auto-renews at " +
+                price(offer.amount_paise) +
+                "/month. Cancel anytime."
+              : "Auto-renews at " +
+                price(offer.amount_paise) +
+                "/month. Cancel anytime.",
           "membership-price-note",
         ),
-        highlights(["Spending calendar and custom date ranges", "Unlimited recurring bill reminders", "2 GB per Split group you create", "5 group photo boosts per account each year with paid access"]),
+        highlights([
+          "Spending calendar and custom date ranges",
+          "Unlimited recurring bill reminders",
+          "2 GB per Split group you create",
+          "5 group photo boosts per account each year with paid access",
+        ]),
         planAction(
-          (active ? "Extend with " : "Choose ") +
-            (annual ? "yearly" : "monthly"),
+          annual ? "Subscribe yearly" : "Subscribe monthly",
           async () => {
             if (discounted && access.rewardAvailable) {
               await rpc("membership_launch", { action: "reveal" });
             }
-            await openCheckout(discounted ? { ...offer, amount_paise: payable, useReward: true } : offer);
+            await openCheckout(
+              discounted
+                ? {
+                    ...offer,
+                    amount_paise: payable,
+                    recurring_paise: offer.amount_paise,
+                    useReward: true,
+                  }
+                : { ...offer, recurring_paise: offer.amount_paise },
+            );
           },
           featured ? "primary membership-cta" : "membership-cta",
         ),
@@ -253,9 +439,10 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
         option.value = String(i);
         seatControl.append(option);
       }
-      const total = el("strong", price(yearly.amount_paise + 34900));
+      const initialFamilyTotal = yearly.amount_paise + 34900;
+      const total = el("strong", price(initialFamilyTotal));
       const totalLine = el("p", null, "membership-price");
-      totalLine.append(total, el("span", " / year total"));
+      totalLine.append(total, el("span", " / year subscription"));
       seatControl.onchange = () => {
         total.textContent = price(
           yearly.amount_paise + Number(seatControl.value) * 34900,
@@ -265,25 +452,33 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
         el("h3", "Family yearly"),
         el(
           "p",
-          "Personal access for each person, with separate private ledgers.",
+          "Personal access for each person, with separate private ledgers. Auto-renews yearly.",
         ),
         el(
           "p",
-          price(yearly.amount_paise) + " for you + ₹349 per extra member",
+          price(yearly.amount_paise) +
+            " for you + ₹349 per extra member per year",
         ),
         seatControl,
         totalLine,
-        highlights(["Personal access for each member", "2 GB per Split group each member creates", "5 group photo boosts per member each year with paid access"]),
+        highlights([
+          "Personal access for each member",
+          "2 GB per Split group each member creates",
+          "5 group photo boosts per member each year with paid access",
+        ]),
         planAction(
-          "Choose Family",
-          () =>
-            openCheckout({
+          "Subscribe Family",
+          () => {
+            const totalPaise =
+              yearly.amount_paise + Number(seatControl.value) * 34900;
+            return openCheckout({
               term: "yearly",
               kind: "family",
               seats: Number(seatControl.value),
-              amount_paise:
-                yearly.amount_paise + Number(seatControl.value) * 34900,
-            }),
+              amount_paise: totalPaise,
+              recurring_paise: totalPaise,
+            });
+          },
           "primary membership-cta",
         ),
       );
@@ -292,14 +487,17 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
     const free = el("section", null, "membership-detail membership-free");
     free.append(
       el("h3", active ? "ExpenCircle Free" : "You can keep using Free"),
-      el("p", "Log expenses, set budgets, split bills, and share photos with 1 GB per group you create."),
+      el(
+        "p",
+        "Log expenses, set budgets, split bills, and share photos with 1 GB per group you create.",
+      ),
     );
     pricing.append(
       cards,
       free,
       el(
         "p",
-        "One payment upfront. Renew manually whenever you want.",
+        "All Personal and Family plans are recurring subscriptions via UPI AutoPay, Cards, or eNACH. Cancel anytime.",
         "membership-billing-note",
       ),
     );
@@ -317,10 +515,15 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
     featureGrid.append(benefit);
   }
   const sms = el("section", null, "membership-detail sms-preview");
-  sms.append(el("span", "Included on Free · Android", "membership-kicker"),
+  sms.append(
+    el("span", "Included on Free · Android", "membership-kicker"),
     el("h2", "Turn a bank text into an entry"),
-    el("p", "Enable bank SMS detection on Android for supported debit and credit messages. Try a sample in Profile & Settings → Bank SMS logging."),
-    el("p", "Sample debit  ·  ₹320 spent via UPI", "sms-example"));
+    el(
+      "p",
+      "Enable bank SMS detection on Android for supported debit and credit messages. Try a sample in Profile & Settings → Bank SMS logging.",
+    ),
+    el("p", "Sample debit  ·  ₹320 spent via UPI", "sms-example"),
+  );
   const comparison = el("details", null, "membership-detail");
   comparison.append(
     el("summary", "Compare Free and Plus"),
@@ -342,6 +545,7 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
         [
           "Payment date (IST)",
           "Plan",
+          "Cycle",
           "Amount",
           "Status",
           "Access through (IST)",
@@ -354,6 +558,7 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
             : order.term === "yearly"
               ? "Personal yearly"
               : "Personal monthly",
+          order.cycle_number ? "#" + order.cycle_number : "One-time",
           price(order.amount_paise),
           order.status === "paid" ? "Paid" : "Awaiting confirmation",
           date(order.access_until),
@@ -368,7 +573,7 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
 
   const help = el("div", null, "membership-help");
   help.append(
-    el("span", "Questions about a payment?"),
+    el("span", "Questions about a subscription?"),
     button("Get billing help", () => navigate("Support")),
   );
   out.append(help);

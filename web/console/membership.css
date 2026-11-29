@@ -461,3 +461,36 @@
 .membership-free { margin-top: 16px; }
 .membership-free h3 { margin: 0 0 6px; }
 .membership-free p { margin: 0; }
+
+.membership-sub-card {
+  margin-top: 18px;
+  border-color: #28a787;
+  background: linear-gradient(145deg, #f0fbf4, #fff 80%);
+}
+.membership-sub-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 10px;
+}
+.membership-sub-heading h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--membership-ink);
+}
+.membership-sub-meta {
+  display: grid;
+  gap: 4px;
+  color: var(--membership-muted);
+}
+.membership-sub-meta p {
+  margin: 0;
+}
+.membership-sub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}

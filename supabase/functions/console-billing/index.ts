@@ -1,4 +1,7 @@
-import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.49.8";
+import {
+  createClient,
+  type SupabaseClient,
+} from "npm:@supabase/supabase-js@2.49.8";
 
 type GatewayConfig = {
   provider: "cashfree" | "razorpay";
@@ -45,20 +48,32 @@ const env = (name: string) => {
   if (!value) throw new Error("Missing configuration: " + name);
   return value;
 };
+
 const headers = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
     "authorization, apikey, content-type, x-client-info",
   "Content-Type": "application/json",
 };
+
+class GatewayHttpError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
 async function gateway(
   config: GatewayConfig,
   path: string,
   body?: object,
   key?: string,
+  cashfreeApiVersion = "2023-08-01",
 ) {
-  if (!config.keyId || !config.apiSecret)
+  if (!config.keyId || !config.apiSecret) {
     throw new Error("Payment gateway credentials are missing");
+  }
   const cash = config.provider === "cashfree";
   const root = cash
     ? config.mode === "sandbox"
@@ -67,7 +82,7 @@ async function gateway(
     : "https://api.razorpay.com/v1";
   const auth: Record<string, string> = cash
     ? {
-        "x-api-version": "2023-08-01",
+        "x-api-version": cashfreeApiVersion,
         "x-client-id": config.keyId,
         "x-client-secret": config.apiSecret,
       }
@@ -80,14 +95,348 @@ async function gateway(
     headers: { ...auth, "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (!res.ok)
-    throw new Error(
+  if (!res.ok) {
+    throw new GatewayHttpError(
+      res.status,
       "Gateway request unsuccessful (" +
         res.status +
         "). Check the transaction before retrying.",
     );
+  }
   return await res.json();
 }
+
+function unixIso(seconds: unknown): string | null {
+  const n = Number(seconds);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return new Date(n * 1000).toISOString();
+}
+
+function safeIso(raw: unknown): string | null {
+  if (typeof raw !== "string" || !raw.trim()) return null;
+  const parsed = Date.parse(raw);
+  if (Number.isNaN(parsed)) return null;
+  return new Date(parsed).toISOString();
+}
+
+function mapCashfreeSubStatus(raw: unknown): string {
+  switch (String(raw ?? "").toUpperCase()) {
+    case "ACTIVE":
+      return "active";
+    case "AUTHENTICATED":
+    case "BANK_APPROVAL_PENDING":
+      return "authenticated";
+    case "ON_HOLD":
+      return "past_due";
+    case "PAUSED":
+    case "CUSTOMER_PAUSED":
+      return "paused";
+    case "CUSTOMER_CANCELLED":
+    case "MERCHANT_CANCELLED":
+    case "CANCELLED":
+      return "cancelled";
+    case "COMPLETED":
+      return "completed";
+    case "EXPIRED":
+      return "expired";
+    default:
+      return "created";
+  }
+}
+
+function mapRazorpaySubStatus(raw: unknown): string {
+  switch (String(raw ?? "").toLowerCase()) {
+    case "authenticated":
+      return "authenticated";
+    case "active":
+      return "active";
+    case "pending":
+    case "halted":
+      return "past_due";
+    case "paused":
+      return "paused";
+    case "cancelled":
+      return "cancelled";
+    case "completed":
+      return "completed";
+    case "expired":
+      return "expired";
+    default:
+      return "created";
+  }
+}
+
+function addMonthsUnix(baseDate: Date, months: number): number {
+  const next = new Date(baseDate.getTime());
+  next.setUTCMonth(next.getUTCMonth() + months);
+  return Math.floor(next.getTime() / 1000);
+}
+
+function sanitizeReturnUrl(raw: unknown, subId: string): string | undefined {
+  if (typeof raw !== "string" || !/^https?:\/\//i.test(raw.trim())) {
+    return undefined;
+  }
+  try {
+    const url = new URL(raw.trim());
+    url.searchParams.set("sub", subId);
+    return url.toString();
+  } catch {
+    return undefined;
+  }
+}
+
+function planLabel(kind: string, term: string, seatCount: number): string {
+  if (kind === "family") {
+    return `ExpenCircle Family Yearly (+${seatCount} ${seatCount === 1 ? "seat" : "seats"})`;
+  }
+  return term === "yearly"
+    ? "ExpenCircle Personal Yearly"
+    : "ExpenCircle Personal Monthly";
+}
+
+async function ensureGatewayPlan(
+  db: SupabaseClient,
+  config: GatewayConfig,
+  params: {
+    term: string;
+    kind: string;
+    seatCount: number;
+    recurringPaise: number;
+  },
+): Promise<string> {
+  const { data: existing } = await db
+    .from("billing_gateway_plans")
+    .select("gateway_plan_id")
+    .eq("provider", config.provider)
+    .eq("mode", config.mode)
+    .eq("term", params.term)
+    .eq("plan_kind", params.kind)
+    .eq("seat_count", params.seatCount)
+    .eq("amount_paise", params.recurringPaise)
+    .maybeSingle();
+
+  if (existing?.gateway_plan_id) {
+    return existing.gateway_plan_id;
+  }
+
+  const label = planLabel(params.kind, params.term, params.seatCount);
+  let gatewayPlanId: string;
+
+  if (config.provider === "cashfree") {
+    gatewayPlanId =
+      `ec_${params.kind}_${params.term}_s${params.seatCount}_p${params.recurringPaise}_${config.mode === "live" ? "l" : "s"}`;
+    const amountInr = Number((params.recurringPaise / 100).toFixed(2));
+    try {
+      await gateway(
+        config,
+        "/plans",
+        {
+          plan_id: gatewayPlanId,
+          plan_name: label,
+          plan_type: "PERIODIC",
+          plan_currency: "INR",
+          plan_recurring_amount: amountInr,
+          plan_max_amount: amountInr,
+          plan_max_cycles: params.term === "yearly" ? 10 : 120,
+          plan_intervals: 1,
+          plan_interval_type: params.term === "yearly" ? "YEAR" : "MONTH",
+          plan_note: `${label} recurring membership`,
+        },
+        undefined,
+        "2025-01-01",
+      );
+    } catch (err) {
+      if (!(err instanceof GatewayHttpError && err.status === 409)) {
+        throw err;
+      }
+    }
+  } else {
+    const rzpPlan = await gateway(config, "/plans", {
+      period: params.term === "yearly" ? "yearly" : "monthly",
+      interval: 1,
+      item: {
+        name: label,
+        amount: params.recurringPaise,
+        currency: "INR",
+        description: `${label} auto-renewing membership`,
+      },
+      notes: {
+        plan_kind: params.kind,
+        term: params.term,
+        seat_count: String(params.seatCount),
+      },
+    });
+    gatewayPlanId = rzpPlan.id;
+  }
+
+  await db.from("billing_gateway_plans").upsert(
+    {
+      provider: config.provider,
+      mode: config.mode,
+      term: params.term,
+      plan_kind: params.kind,
+      seat_count: params.seatCount,
+      amount_paise: params.recurringPaise,
+      gateway_plan_id: gatewayPlanId,
+    },
+    {
+      onConflict: "provider,mode,term,plan_kind,seat_count,amount_paise",
+    },
+  );
+
+  return gatewayPlanId;
+}
+
+async function verifySubscriptionWithGateway(
+  db: SupabaseClient,
+  sub: Record<string, any>,
+) {
+  if (!sub.gateway_subscription_id) {
+    return {
+      status: sub.status,
+      paidCycles: sub.paid_cycles ?? 0,
+      cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
+    };
+  }
+  const config = await getGatewayConfig(db, sub.provider);
+
+  if (sub.provider === "cashfree") {
+    const cfSub = await gateway(
+      config,
+      "/subscriptions/" + encodeURIComponent(sub.gateway_subscription_id),
+      undefined,
+      undefined,
+      "2025-01-01",
+    );
+    const cfPayments = await gateway(
+      config,
+      "/subscriptions/" +
+        encodeURIComponent(sub.gateway_subscription_id) +
+        "/payments",
+      undefined,
+      undefined,
+      "2025-01-01",
+    );
+
+    const mappedStatus = mapCashfreeSubStatus(
+      cfSub.subscription_status ?? cfSub.cf_status,
+    );
+    const nextSchedule = safeIso(cfSub.next_schedule_date);
+    const payments = (
+      Array.isArray(cfPayments) ? cfPayments : cfPayments?.payments ?? []
+    )
+      .slice()
+      .sort((a: any, b: any) => {
+        const ta = Date.parse(a?.payment_initiated_date ?? "") || 0;
+        const tb = Date.parse(b?.payment_initiated_date ?? "") || 0;
+        return ta - tb;
+      });
+
+    for (const p of payments) {
+      const currency = p?.payment_currency ?? "INR";
+      if (p?.payment_status !== "SUCCESS" || currency !== "INR") continue;
+      const paidPaise = Math.round(Number(p.payment_amount) * 100);
+      if (!Number.isFinite(paidPaise) || paidPaise <= 0) continue;
+      const paymentKey = String(p.cf_payment_id ?? p.payment_id ?? "");
+      if (!paymentKey) continue;
+
+      const effectiveStatus =
+        mappedStatus === "created" ? "active" : mappedStatus;
+      await db.rpc("billing_record_subscription_payment", {
+        sub_key: sub.id,
+        payment_key: paymentKey,
+        paid_paise: paidPaise,
+        cycle_start: safeIso(p.payment_initiated_date),
+        cycle_end: nextSchedule,
+        next_charge: nextSchedule,
+        gateway_invoice: null,
+        new_status: effectiveStatus,
+      });
+    }
+
+    if (mappedStatus !== "created") {
+      await db.rpc("billing_update_subscription_state", {
+        sub_key: sub.id,
+        next_status: mappedStatus,
+        next_charge: nextSchedule,
+        period_end: null,
+        mark_cancel_at_period_end:
+          mappedStatus === "cancelled" || mappedStatus === "completed"
+            ? true
+            : null,
+      });
+    }
+  } else {
+    const rzpSub = await gateway(
+      config,
+      "/subscriptions/" + encodeURIComponent(sub.gateway_subscription_id),
+    );
+    const rzpInvoices = await gateway(
+      config,
+      "/invoices?subscription_id=" +
+        encodeURIComponent(sub.gateway_subscription_id),
+    );
+
+    const mappedStatus = mapRazorpaySubStatus(rzpSub.status);
+    const nextCharge = unixIso(rzpSub.charge_at);
+    const subPeriodEnd = unixIso(rzpSub.current_end);
+    const hasScheduledCancel = Boolean(
+      rzpSub.has_scheduled_changes ||
+        rzpSub.ended_at ||
+        mappedStatus === "cancelled",
+    );
+
+    const invoices = (Array.isArray(rzpInvoices?.items) ? rzpInvoices.items : [])
+      .slice()
+      .reverse();
+
+    for (const inv of invoices) {
+      if (inv?.status !== "paid" || !inv?.payment_id || inv?.currency !== "INR") {
+        continue;
+      }
+      const paidPaise = Number(inv.amount_paid ?? inv.amount);
+      if (!Number.isFinite(paidPaise) || paidPaise <= 0) continue;
+      const startIso = unixIso(inv.billing_start ?? inv.paid_at ?? inv.created_at);
+      const endIso = unixIso(
+        inv.billing_end ?? rzpSub.current_end ?? rzpSub.start_at ?? rzpSub.charge_at,
+      );
+      await db.rpc("billing_record_subscription_payment", {
+        sub_key: sub.id,
+        payment_key: String(inv.payment_id),
+        paid_paise: paidPaise,
+        cycle_start: startIso,
+        cycle_end: endIso,
+        next_charge: nextCharge,
+        gateway_invoice: inv.id ? String(inv.id) : null,
+        new_status: mappedStatus === "created" ? "active" : mappedStatus,
+      });
+    }
+
+    if (mappedStatus !== "created") {
+      await db.rpc("billing_update_subscription_state", {
+        sub_key: sub.id,
+        next_status: mappedStatus,
+        next_charge: nextCharge,
+        period_end: subPeriodEnd,
+        mark_cancel_at_period_end: hasScheduledCancel ? true : null,
+      });
+    }
+  }
+
+  const { data: latest } = await db
+    .from("billing_subscriptions")
+    .select("status, paid_cycles, cancel_at_period_end, current_period_end")
+    .eq("id", sub.id)
+    .single();
+
+  return {
+    status: latest?.status ?? sub.status,
+    paidCycles: latest?.paid_cycles ?? sub.paid_cycles ?? 0,
+    cancelAtPeriodEnd: Boolean(latest?.cancel_at_period_end),
+    currentPeriodEnd: latest?.current_period_end ?? null,
+  };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers });
   const reply = (value: object, status = 200) =>
@@ -105,17 +454,21 @@ Deno.serve(async (req) => {
       (req.headers.get("authorization") ?? "").replace(/^Bearer /i, ""),
     );
     if (!user) return reply({ error: "Sign in required" }, 401);
+
     const db = createClient(url, env("SUPABASE_SERVICE_ROLE_KEY"));
     const input = await req.json();
     const owner = (await userDb.rpc("console_owner")).data === true;
+
     if (input.action === "checkout" || input.action === "checkout_options") {
       const { data: settings, error: settingsError } = await db
         .from("billing_settings")
         .select("enabled")
         .eq("id", true)
         .single();
-      if (settingsError || !settings.enabled)
+      if (settingsError || !settings.enabled) {
         return reply({ error: "Membership checkout is currently closed" }, 409);
+      }
+
       const config = await getGatewayConfig(db);
       const provider = config.provider;
       if (input.action === "checkout_options") {
@@ -123,8 +476,10 @@ Deno.serve(async (req) => {
           provider,
           requiresPhone: provider === "cashfree",
           mode: config.mode,
+          recurring: true,
         });
       }
+
       if (input.provider && input.provider !== provider) {
         return reply(
           {
@@ -134,85 +489,313 @@ Deno.serve(async (req) => {
           409,
         );
       }
-      if (provider === "cashfree" && !/^\d{10}$/.test(input.phone ?? ""))
+      if (provider === "cashfree" && !/^\d{10}$/.test(input.phone ?? "")) {
         throw new Error("Enter a 10-digit phone number for Cashfree checkout");
+      }
+
       const term = input.term;
-      if (term !== "monthly" && term !== "yearly")
+      if (term !== "monthly" && term !== "yearly") {
         return reply({ error: "Choose a valid plan" }, 400);
+      }
       const { data: price, error: priceError } = await db
         .from("plus_prices")
         .select("amount_paise")
         .eq("term", term)
         .single();
       if (priceError) throw priceError;
-      const { data: o, error: orderError } = await db.rpc(
-        "membership_begin_order",
+
+      const kind = input.kind ?? "personal";
+      const inviteEmails = Array.isArray(input.inviteEmails)
+        ? input.inviteEmails
+        : [];
+      const fallbackRecurring =
+        kind === "family"
+          ? price.amount_paise + inviteEmails.length * 34900
+          : price.amount_paise;
+      const expectedInitial = input.expectedAmount ?? fallbackRecurring;
+      const expectedRecurring = input.expectedRecurring ?? fallbackRecurring;
+
+      const { data: begun, error: beginError } = await db.rpc(
+        "membership_begin_subscription",
         {
           buyer: user.id,
           gateway: provider,
+          gateway_mode: config.mode,
           billing_term: term,
-          kind: input.kind ?? "personal",
-          invite_emails: input.inviteEmails ?? [],
+          kind,
+          invite_emails: inviteEmails,
           use_reward: input.useReward === true,
-          expected_amount: input.expectedAmount ?? price.amount_paise,
+          expected_initial: expectedInitial,
+          expected_recurring: expectedRecurring,
         },
       );
-      if (orderError) return reply({ error: orderError.message }, 409);
-      let checkout;
-      let gatewayId;
-      if (provider === "cashfree") {
-        const order = o.gateway_order
-          ? await gateway(
-              config,
-              "/orders/" + encodeURIComponent(o.gateway_order),
-            )
-          : await gateway(
-              config,
-              "/orders",
-              {
-                order_id: o.id,
-                order_amount: o.amount_paise / 100,
-                order_currency: "INR",
-                customer_details: {
-                  customer_id: user.id,
-                  customer_phone: input.phone,
-                  customer_email: user.email,
-                },
+      if (beginError) return reply({ error: beginError.message }, 409);
+
+      const sub = begun.subscription;
+      const order = begun.order;
+
+      if (sub.gateway_subscription_id && sub.gateway_session_id) {
+        return reply(
+          provider === "cashfree"
+            ? {
+                mode: "subscription",
+                provider: "cashfree",
+                id: sub.id,
+                orderId: order.id,
+                subsSessionId: sub.gateway_session_id,
+                gatewayMode:
+                  config.mode === "sandbox" ? "sandbox" : "production",
+                subscriptionId: sub.gateway_subscription_id,
+              }
+            : {
+                mode: "subscription",
+                provider: "razorpay",
+                id: sub.id,
+                orderId: order.id,
+                key: config.keyId,
+                subscriptionId: sub.gateway_subscription_id,
               },
-              o.id,
-            );
-        checkout = {
-          session: order.payment_session_id,
-          mode: config.mode === "sandbox" ? "sandbox" : "production",
-        };
-        gatewayId = order.order_id;
-      } else {
-        const order = o.gateway_order
-          ? { id: o.gateway_order }
-          : await gateway(config, "/orders", {
-              amount: o.amount_paise,
-              currency: "INR",
-              receipt: o.id,
-            });
-        checkout = { key: config.keyId, order: order.id };
-        gatewayId = order.id;
+        );
       }
-      const { error: save } = await db
+
+      const gatewayPlanId = await ensureGatewayPlan(db, config, {
+        term: sub.term,
+        kind: sub.plan_kind,
+        seatCount: sub.seat_count,
+        recurringPaise: sub.recurring_amount_paise,
+      });
+
+      let gatewaySubscriptionId: string;
+      let gatewaySessionId: string;
+      let checkoutPayload: object;
+
+      if (provider === "cashfree") {
+        const returnUrl = sanitizeReturnUrl(input.returnUrl, sub.id);
+        const expiryIso = new Date(
+          Date.now() + 11 * 365 * 86400 * 1000,
+        ).toISOString();
+        const customerName =
+          String(
+            user.user_metadata?.full_name ??
+              user.email?.split("@")[0] ??
+              "ExpenCircle Member",
+          ).slice(0, 80) || "ExpenCircle Member";
+
+        const cfSub = await gateway(
+          config,
+          "/subscriptions",
+          {
+            subscription_id: sub.id,
+            customer_details: {
+              customer_name: customerName,
+              customer_email: user.email ?? "member@expencircle.app",
+              customer_phone: input.phone,
+            },
+            plan_details: {
+              plan_id: gatewayPlanId,
+            },
+            authorization_details: {
+              authorization_amount: Number(
+                (sub.initial_amount_paise / 100).toFixed(2),
+              ),
+              authorization_amount_refund: false,
+              payment_methods: ["upi", "card", "enach"],
+            },
+            subscription_expiry_time: expiryIso,
+            ...(returnUrl
+              ? { subscription_meta: { return_url: returnUrl } }
+              : {}),
+          },
+          undefined,
+          "2025-01-01",
+        );
+
+        gatewaySubscriptionId = String(cfSub.subscription_id ?? sub.id);
+        gatewaySessionId = String(
+          cfSub.subscription_session_id ?? cfSub.subs_session_id ?? "",
+        );
+        if (!gatewaySessionId) {
+          throw new Error("Cashfree subscription session unavailable");
+        }
+        checkoutPayload = {
+          subsSessionId: gatewaySessionId,
+          gatewayMode: config.mode === "sandbox" ? "sandbox" : "production",
+          subscriptionId: gatewaySubscriptionId,
+        };
+      } else {
+        const subBody: Record<string, unknown> = {
+          plan_id: gatewayPlanId,
+          total_count: sub.term === "yearly" ? 10 : 120,
+          quantity: 1,
+          customer_notify: 1,
+          notes: {
+            app_subscription_id: sub.id,
+            user_id: user.id,
+            plan_kind: sub.plan_kind,
+            term: sub.term,
+          },
+        };
+
+        if (sub.trial_discount) {
+          subBody.start_at = addMonthsUnix(new Date(), 1);
+          subBody.addons = [
+            {
+              item: {
+                name: "First month of ExpenCircle Personal (10% off)",
+                amount: sub.initial_amount_paise,
+                currency: "INR",
+              },
+            },
+          ];
+        }
+
+        const rzpSub = await gateway(config, "/subscriptions", subBody);
+        gatewaySubscriptionId = String(rzpSub.id);
+        gatewaySessionId = String(rzpSub.short_url ?? rzpSub.id);
+        checkoutPayload = {
+          key: config.keyId,
+          subscriptionId: gatewaySubscriptionId,
+        };
+      }
+
+      const { error: subSaveError } = await db
+        .from("billing_subscriptions")
+        .update({
+          gateway_plan_id: gatewayPlanId,
+          gateway_subscription_id: gatewaySubscriptionId,
+          gateway_session_id: gatewaySessionId,
+        })
+        .eq("id", sub.id);
+      if (subSaveError) throw subSaveError;
+
+      const { error: orderSaveError } = await db
         .from("billing_orders")
-        .update({ gateway_order: gatewayId })
-        .eq("id", o.id);
-      if (save) throw save;
-      return reply({ provider, id: o.id, ...checkout });
+        .update({ gateway_order: "sub:" + gatewaySubscriptionId })
+        .eq("id", order.id);
+      if (orderSaveError) throw orderSaveError;
+
+      return reply({
+        mode: "subscription",
+        provider,
+        id: sub.id,
+        orderId: order.id,
+        ...checkoutPayload,
+      });
     }
+
+    if (
+      input.action === "verify_subscription" ||
+      input.action === "cancel_subscription"
+    ) {
+      const { data: sub, error: subErr } = await db
+        .from("billing_subscriptions")
+        .select()
+        .eq("id", input.subscription)
+        .single();
+      if (subErr || (!owner && sub.user_id !== user.id)) {
+        return reply({ error: "Subscription unavailable" }, 404);
+      }
+
+      if (input.action === "verify_subscription") {
+        const result = await verifySubscriptionWithGateway(db, sub);
+        return reply(result);
+      }
+
+      // Cancel subscription (customer or owner)
+      if (!sub.gateway_subscription_id) {
+        return reply({ error: "Subscription has no gateway reference" }, 409);
+      }
+      if (["cancelled", "completed", "expired"].includes(sub.status)) {
+        return reply({
+          status: sub.status,
+          cancelAtPeriodEnd: true,
+        });
+      }
+
+      const config = await getGatewayConfig(db, sub.provider);
+      if (sub.provider === "cashfree") {
+        await gateway(
+          config,
+          "/subscriptions/" +
+            encodeURIComponent(sub.gateway_subscription_id) +
+            "/manage",
+          { action: "CANCEL" },
+          undefined,
+          "2025-01-01",
+        );
+        await db.rpc("billing_update_subscription_state", {
+          sub_key: sub.id,
+          next_status: "cancelled",
+          next_charge: null,
+          period_end: null,
+          mark_cancel_at_period_end: true,
+        });
+      } else {
+        const immediate = sub.status === "created";
+        const rzpRes = await gateway(
+          config,
+          "/subscriptions/" +
+            encodeURIComponent(sub.gateway_subscription_id) +
+            "/cancel",
+          { cancel_at_cycle_end: immediate ? 0 : 1 },
+        );
+        const mapped = mapRazorpaySubStatus(rzpRes.status);
+        await db.rpc("billing_update_subscription_state", {
+          sub_key: sub.id,
+          next_status: immediate ? "cancelled" : mapped,
+          next_charge: null,
+          period_end: unixIso(rzpRes.current_end),
+          mark_cancel_at_period_end: true,
+        });
+      }
+
+      if (owner) {
+        await userDb.rpc("console_audit_subscription_cancel", {
+          sub_key: sub.id,
+          note: typeof input.reason === "string" ? input.reason : null,
+        });
+      }
+
+      const { data: updated } = await db
+        .from("billing_subscriptions")
+        .select("status, cancel_at_period_end, current_period_end")
+        .eq("id", sub.id)
+        .single();
+
+      return reply({
+        status: updated?.status ?? "cancelled",
+        cancelAtPeriodEnd: Boolean(updated?.cancel_at_period_end),
+        currentPeriodEnd: updated?.current_period_end ?? null,
+      });
+    }
+
     const { data: o, error } = await db
       .from("billing_orders")
       .select()
       .eq("id", input.order)
       .single();
-    if (error || (!owner && o.user_id !== user.id))
+    if (error || (!owner && o.user_id !== user.id)) {
       return reply({ error: "Order unavailable" }, 404);
+    }
+
     if (input.action === "verify") {
       if (o.status === "paid") return reply({ status: "paid" });
+      if (o.subscription_id) {
+        const { data: sub } = await db
+          .from("billing_subscriptions")
+          .select()
+          .eq("id", o.subscription_id)
+          .single();
+        if (sub) {
+          await verifySubscriptionWithGateway(db, sub);
+          const { data: refreshedOrder } = await db
+            .from("billing_orders")
+            .select("status")
+            .eq("id", o.id)
+            .single();
+          return reply({ status: refreshedOrder?.status ?? "pending" });
+        }
+      }
       if (!o.gateway_order) return reply({ status: "pending" });
       const cash = o.provider === "cashfree";
       const config = await getGatewayConfig(db, o.provider);
@@ -240,13 +823,24 @@ Deno.serve(async (req) => {
       if (save) throw save;
       return reply({ status: "paid" });
     }
+
     if (!owner) return reply({ error: "Owner required" }, 403);
     const config = await getGatewayConfig(db, o.provider);
     const cash = o.provider === "cashfree";
     const path = cash
       ? "/orders/" + o.gateway_order + "/refunds"
       : "/payments/" + o.payment_id + "/refund";
+
     if (input.action === "refund" || input.action === "retry_refund") {
+      if (cash && (!o.gateway_order || String(o.gateway_order).startsWith("sub:"))) {
+        return reply(
+          {
+            error:
+              "Cashfree subscription cycle refunds should be processed from the Cashfree Subscriptions dashboard.",
+          },
+          409,
+        );
+      }
       let id, amount, reason;
       if (input.action === "refund") {
         const { data: reservedId, error: reserve } = await userDb.rpc(
@@ -258,7 +852,7 @@ Deno.serve(async (req) => {
         amount = input.paise;
         reason = input.reason;
       } else {
-        const { data: r, error } = await db
+        const { data: r, error: refundErr } = await db
           .from("billing_refunds")
           .select()
           .eq("order_id", o.id)
@@ -266,7 +860,7 @@ Deno.serve(async (req) => {
           .eq("status", "pending")
           .is("gateway_id", null)
           .single();
-        if (error) throw error;
+        if (refundErr) throw refundErr;
         id = r.id;
         amount = r.amount_paise;
         reason = r.reason;
@@ -290,6 +884,7 @@ Deno.serve(async (req) => {
       if (e) throw e;
       return reply({ status: "pending", id });
     }
+
     if (input.action === "check_refund") {
       const { data: r, error: e } = await db
         .from("billing_refunds")
@@ -321,6 +916,7 @@ Deno.serve(async (req) => {
       if (save) throw save;
       return reply({ status });
     }
+
     return reply({ error: "Unknown operation" }, 400);
   } catch (e) {
     return reply(

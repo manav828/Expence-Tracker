@@ -383,7 +383,13 @@ const navigation = customer
       ["Management", ["Users", "Plans & pricing", "Messages", "Support"]],
       [
         "Finance",
-        ["Payments", "Refunds", "Settlements", "Payment integration"],
+        [
+          "Subscriptions",
+          "Payments",
+          "Refunds",
+          "Settlements",
+          "Payment integration",
+        ],
       ],
       ["Workspace", ["Activity", "Settings"]],
     ];
@@ -393,7 +399,9 @@ const pageDescriptions = {
   Geography: "See where new accounts and paid orders are coming from.",
   Users: "Find an account and manage its membership access.",
   "Plans & pricing": "Set the Plus price for new purchases.",
-  Payments: "Review checkout orders and verify their payment status.",
+  Subscriptions:
+    "Track active auto-renewing plans and recurring billing mandates.",
+  Payments: "Review checkout and renewal cycle orders.",
   Refunds: "Follow customer refunds from request to completion.",
   Settlements:
     "Record deposits and gateway fees from your settlement statements.",
@@ -699,12 +707,65 @@ async function render(out) {
         navigate,
         openCheckout,
         checkPayment,
+        verifySubscription,
+        cancelSubscription,
         rpc,
         refresh,
       },
     );
     if (offset || orders.length === 50) out.append(pager(orders.length));
     if (location) out.append(location);
+    return;
+  }
+  if (section === "Subscriptions") {
+    const list = await rows(
+      "billing_subscriptions",
+      "&order=created_at.desc" + slice,
+    );
+    out.append(
+      table(
+        [
+          "Plan",
+          "Cycle rate",
+          "Status",
+          "Cycles",
+          "Next charge / End (IST)",
+          "Gateway",
+          "",
+          "",
+        ],
+        list.map((s) => [
+          s.plan_kind === "family"
+            ? "Family yearly (+" + s.seat_count + ")"
+            : s.term === "yearly"
+              ? "Personal yearly"
+              : "Personal monthly",
+          money(s.recurring_amount_paise) +
+            (s.term === "yearly" ? "/yr" : "/mo"),
+          s.cancel_at_period_end && s.status !== "cancelled"
+            ? "Cancels at period end"
+            : s.status,
+          String(s.paid_cycles || 0),
+          s.cancel_at_period_end
+            ? date(s.current_period_end)
+            : date(s.next_charge_at || s.current_period_end),
+          s.provider,
+          button("Check gateway", () => verifySubscription(s.id)),
+          !s.cancel_at_period_end &&
+          !["cancelled", "completed", "expired"].includes(s.status)
+            ? button("Cancel auto-renew", () =>
+                form(
+                  "Cancel recurring subscription",
+                  [["reason", "Reason", "textarea"]],
+                  (f) => cancelSubscription(s.id, f.reason),
+                  "Cancel subscription",
+                ),
+              )
+            : "",
+        ]),
+      ),
+      pager(list.length),
+    );
     return;
   }
   if (section === "Payments") {
@@ -714,6 +775,7 @@ async function render(out) {
         [
           "Order",
           "Term",
+          "Cycle",
           "Amount",
           "Status",
           "Paid through (IST)",
@@ -722,7 +784,12 @@ async function render(out) {
         ],
         list.map((o) => [
           o.id,
-          o.plan_kind === "family" ? "Family yearly" : o.term === "yearly" ? "Personal yearly" : "Personal monthly",
+          o.plan_kind === "family"
+            ? "Family yearly"
+            : o.term === "yearly"
+              ? "Personal yearly"
+              : "Personal monthly",
+          o.cycle_number ? "#" + o.cycle_number : "One-time",
           money(o.amount_paise),
           o.status,
           date(o.access_until),
@@ -985,9 +1052,10 @@ async function renderPaymentIntegration(out) {
     el("p", supabaseUrl + "/functions/v1/console-payment-events", "mono"),
   );
   const setup = el("details");
-  setup.append(el("summary", "Connect Cashfree webhooks"),
-    el("p", "Cashfree sends payment and refund confirmations to the URL above, even when a customer closes checkout."),
-    el("p", "In the matching Cashfree test or live dashboard, open Payment Gateway → Developers → Webhooks. Choose Add Webhook Endpoint, paste the URL, choose a version, then select Test and Next. Select Success Payment and Refund, then Add Webhook."),
+  setup.append(el("summary", "Connect Cashfree & Razorpay webhooks"),
+    el("p", "Gateways send payment, subscription charge, status change, and refund confirmations to the URL above, even when a customer closes checkout."),
+    el("p", "Cashfree: open Payment Gateway → Developers → Webhooks AND Subscriptions → Webhooks. Add this endpoint URL and enable Payment/Refund events plus Subscription events (SUBSCRIPTION_PAYMENT_SUCCESS, SUBSCRIPTION_PAYMENT_FAILED, SUBSCRIPTION_PAYMENT_CANCELLED, SUBSCRIPTION_STATUS_CHANGED, SUBSCRIPTION_AUTH_STATUS)."),
+    el("p", "Razorpay: enable subscription.authenticated, subscription.activated, subscription.charged, subscription.cancelled, subscription.halted, subscription.paused, and refund.processed using your saved webhook secret."),
     button("Copy webhook URL", async () => {
       await navigator.clipboard.writeText(supabaseUrl + "/functions/v1/console-payment-events");
       notice("Webhook URL copied.");
@@ -1078,8 +1146,9 @@ async function renderPaymentIntegration(out) {
 
 async function profile(u) {
   const dbFilter = "&user_id=eq." + encodeURIComponent(u.user_id);
-  const [orders, overrides, tickets] = await Promise.all([
+  const [orders, subs, overrides, tickets] = await Promise.all([
     rows("billing_orders", dbFilter + "&order=created_at.desc&limit=25"),
+    rows("billing_subscriptions", dbFilter + "&order=created_at.desc&limit=25"),
     rows("plan_overrides", dbFilter),
     rows("support_tickets", dbFilter + "&order=created_at.desc&limit=25"),
   ]);
@@ -1104,11 +1173,46 @@ async function profile(u) {
     );
   }
   out.append(
+    el("h2", "Subscriptions"),
+    table(
+      ["Plan", "Rate", "Status", "Cycles", "Next / End (IST)", "", ""],
+      subs.map((s) => [
+        s.plan_kind === "family"
+          ? "Family yearly (+" + s.seat_count + ")"
+          : s.term === "yearly"
+            ? "Personal yearly"
+            : "Personal monthly",
+        money(s.recurring_amount_paise) +
+          (s.term === "yearly" ? "/yr" : "/mo"),
+        s.cancel_at_period_end && s.status !== "cancelled"
+          ? "Cancels at period end"
+          : s.status,
+        String(s.paid_cycles || 0),
+        date(
+          s.cancel_at_period_end
+            ? s.current_period_end
+            : s.next_charge_at || s.current_period_end,
+        ),
+        button("Check", () => verifySubscription(s.id)),
+        !s.cancel_at_period_end &&
+        !["cancelled", "completed", "expired"].includes(s.status)
+          ? button("Cancel", () =>
+              form(
+                "Cancel subscription",
+                [["reason", "Reason", "textarea"]],
+                (f) => cancelSubscription(s.id, f.reason),
+                "Cancel auto-renew",
+              ),
+            )
+          : "",
+      ]),
+    ),
     el("h2", "Recent payments"),
     table(
-      ["Order", "Provider", "Amount", "Status", "Paid through"],
+      ["Order", "Cycle", "Provider", "Amount", "Status", "Paid through"],
       orders.map((o) => [
         o.id,
+        o.cycle_number ? "#" + o.cycle_number : "One-time",
         o.provider,
         money(o.amount_paise),
         o.status,
@@ -1141,7 +1245,9 @@ async function openCheckout(offer) {
     : yearly
       ? "Personal yearly"
       : "Personal monthly";
+  const recurringPaise = offer.recurring_paise ?? offer.amount_paise;
   const amount = money(offer.amount_paise);
+  const recurringAmount = money(recurringPaise);
   const fields = options.requiresPhone
     ? [["phone", "10-digit mobile number", "tel"]]
     : [];
@@ -1156,14 +1262,14 @@ async function openCheckout(offer) {
       );
       return checkout(offer, options.provider, values.phone?.trim(), invites);
     },
-    "Continue to payment",
+    "Continue to mandate",
     false,
   );
   if (isFamily)
     $("#fields").prepend(
       el(
         "p",
-        "After payment, each invited person can accept from Membership using the email below.",
+        "After authorization, each invited person can accept from Membership using the email below.",
         "checkout-review",
       ),
     );
@@ -1171,12 +1277,21 @@ async function openCheckout(offer) {
   $("#fields").prepend(
     el(
       "p",
-      amount +
-        " for " +
-        (yearly ? "12 months" : "one month") +
-        " of Plus. One-time payment through " +
-        provider +
-        ".",
+      offer.amount_paise < recurringPaise
+        ? amount +
+            " today for your first month (10% off), then auto-renews monthly at " +
+            recurringAmount +
+            " through " +
+            provider +
+            ". Cancel anytime."
+        : amount +
+            " today, then auto-renews " +
+            (yearly ? "yearly" : "monthly") +
+            " at " +
+            recurringAmount +
+            " through " +
+            provider +
+            ". Cancel anytime.",
       "checkout-review",
     ),
   );
@@ -1203,23 +1318,62 @@ async function checkPayment(orderId) {
   );
 }
 
+async function verifySubscription(subscriptionId) {
+  const result = await billing("verify_subscription", {
+    subscription: subscriptionId,
+  });
+  await refresh();
+  notice(
+    result.paidCycles > 0 || result.status === "active"
+      ? customer
+        ? "Subscription confirmed. Auto-renewal is active."
+        : "Subscription synced (" + result.status + ")."
+      : "Mandate authorization is awaiting confirmation. Check status shortly before trying again.",
+  );
+}
+
+async function cancelSubscription(subscriptionId, reason) {
+  await billing("cancel_subscription", {
+    subscription: subscriptionId,
+    ...(reason ? { reason } : {}),
+  });
+  await refresh();
+  notice(
+    customer
+      ? "Auto-renewal cancelled. You keep access through the end of your paid period."
+      : "Subscription cancelled.",
+  );
+}
+
 async function checkout(offer, provider, phone, inviteEmails) {
+  const returnUrl =
+    location.origin +
+    location.pathname +
+    (customer && location.search.includes("view=membership")
+      ? "?view=membership"
+      : "");
   const c = await billing("checkout", {
     term: offer.term,
     phone,
     provider,
     expectedAmount: offer.amount_paise,
+    expectedRecurring: offer.recurring_paise ?? offer.amount_paise,
     kind: offer.kind || "personal",
     useReward: offer.useReward === true,
     inviteEmails,
+    returnUrl,
   });
   if (c.provider === "cashfree") {
     if (!window.Cashfree)
       await sdk("https://sdk.cashfree.com/js/v3/cashfree.js");
     dialog.close();
     await window
-      .Cashfree({ mode: c.mode })
-      .checkout({ paymentSessionId: c.session, redirectTarget: "_modal" });
+      .Cashfree({ mode: c.gatewayMode })
+      .subscriptionsCheckout({
+        subsSessionId: c.subsSessionId,
+        redirectTarget: "_self",
+      });
+    await verifySubscription(c.id);
   } else {
     if (!window.Razorpay)
       await sdk("https://checkout.razorpay.com/v1/checkout.js");
@@ -1227,14 +1381,20 @@ async function checkout(offer, provider, phone, inviteEmails) {
     await new Promise((resolve) =>
       new window.Razorpay({
         key: c.key,
-        order_id: c.order,
+        subscription_id: c.subscriptionId,
         name: "ExpenCircle Plus",
+        description:
+          offer.kind === "family"
+            ? "Family yearly subscription"
+            : offer.term === "yearly"
+              ? "Personal yearly subscription"
+              : "Personal monthly subscription",
         handler: resolve,
         modal: { ondismiss: resolve },
       }).open(),
     );
+    await verifySubscription(c.id);
   }
-  await checkPayment(c.id);
 }
 async function resetPassword(recoveryToken) {
   clearAdminSession();
@@ -1284,6 +1444,19 @@ async function resetPassword(recoveryToken) {
 document.title = customer ? "ExpenCircle · Membership" : "ExpenCircle · Admin";
 async function start() {
   const hash = new URLSearchParams(location.hash.slice(1));
+  const query = new URLSearchParams(location.search);
+  const returnedSub = customer ? query.get("sub") : null;
+  if (returnedSub) {
+    query.delete("sub");
+    const cleanSearch = query.toString();
+    history.replaceState(
+      null,
+      "",
+      location.pathname +
+        (cleanSearch ? "?" + cleanSearch : "") +
+        location.hash,
+    );
+  }
   if (
     !customer &&
     (hash.get("type") === "recovery" || hash.has("error_code"))
@@ -1304,6 +1477,7 @@ async function start() {
         token = saved.access_token;
         user = await request("/auth/v1/user");
         await enter();
+        if (returnedSub) await verifySubscription(returnedSub);
         return;
       }
     } catch {
