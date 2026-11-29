@@ -11,7 +11,7 @@ class LegalSheets {
       builder: (_) => _buildLegalModal(
         context: context,
         title: 'Privacy Policy',
-        lastUpdated: 'October 2026',
+        lastUpdated: 'November 2026',
         sections: [
           _LegalSection(
             title: '1. Hybrid Data Storage & Privacy',
@@ -29,9 +29,9 @@ class LegalSheets {
                 'Shared group bills, member names, and settlement balances are shared only with members who possess the specific group invite code or link. Personal expenses outside of groups remain completely confidential.',
           ),
           _LegalSection(
-            title: '4. Zero Advertising & No Data Selling',
+            title: '4. Mobile Advertising',
             content:
-                'We do not sell, rent, monetize, or broker your personal or financial data to advertising networks, marketers, or data brokers. Your financial records belong solely to you.',
+                'Some Free accounts may see a sponsored card at the end of the mobile Breakdown report. Google AdMob may process device identifiers, IP address and ad interactions to deliver and measure ads. ExpenCircle does not send your financial entries, SMS messages or account email in ad requests. We store the times of up to three recent ad placements on your account to limit how often ads appear. Where available, you can update your ad privacy choices in Settings.',
           ),
           _LegalSection(
             title: '5. Data Deletion & Export',

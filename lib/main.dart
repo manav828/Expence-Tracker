@@ -20,6 +20,7 @@ import 'screens/auth/login_screen.dart';
 import 'screens/auth/onboarding_screen.dart';
 import 'screens/main_screen.dart';
 import 'services/auth_service.dart';
+import 'services/mobile_ads_service.dart';
 import 'services/push_notification_service.dart';
 import 'utils/session_manager.dart';
 
@@ -62,6 +63,7 @@ void main() async {
       child: const ExpenseTrackerApp(),
     ),
   );
+  unawaited(MobileAdsService.instance.refreshPrivacyOptions());
 }
 
 class ExpenseTrackerApp extends StatelessWidget {

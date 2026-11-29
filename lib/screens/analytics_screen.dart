@@ -8,6 +8,9 @@ import '../widgets/common/responsive_layout.dart';
 import '../providers/expense_provider.dart';
 import '../models/expense.dart';
 import '../services/membership_access.dart';
+import '../services/mobile_ads_service.dart';
+import '../services/auth_service.dart';
+import '../widgets/breakdown_ad_footer.dart';
 import '../widgets/add_expense_sheet.dart';
 import '../utils/category_icons.dart';
 
@@ -642,6 +645,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               totalIncome: totalIncome,
                               rangeIncomes: rangeIncomes,
                             ),
+                            if (rangeAllTransactions.isNotEmpty &&
+                                MobileAdsService.instance.breakdownUnitId != null &&
+                                AuthService.instance.currentUser?.isAnonymous == false)
+                              BreakdownAdFooter(
+                                key: ValueKey((_dateRange.start, _dateRange.end,
+                                  _isExpenseBreakdownExpanded, _isIncomeBreakdownExpanded)),
+                              ),
                           ],
                         ],
                       ),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../services/membership_access.dart';
+import '../services/mobile_ads_service.dart';
 import 'package:flutter/material.dart';
 import '../core/utils/responsive.dart';
 import '../widgets/common/responsive_layout.dart';
@@ -216,6 +217,32 @@ class SettingsScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => LegalSheets.showPrivacyPolicy(context),
                 ),
+                if (MobileAdsService.instance.isEnabled)
+                  ValueListenableBuilder<bool>(
+                    valueListenable:
+                        MobileAdsService.instance.privacyOptionsRequired,
+                    builder: (context, required, _) {
+                      if (!required) return const SizedBox.shrink();
+                      return ListTile(
+                        leading: const Icon(
+                          Icons.shield_outlined,
+                          color: AppColors.primary,
+                        ),
+                        title: const Text('Ad privacy choices'),
+                        onTap: () async {
+                          final opened =
+                              await MobileAdsService.instance.showPrivacyOptions();
+                          if (!opened && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Couldn’t open ad privacy choices. Try again.'),
+                              ),
+                            );
+                          }
+                        },
+                      );
+                    },
+                  ),
                 const Divider(height: 1, indent: 56),
                 ListTile(
                   leading: const Icon(Icons.description_outlined, color: Color(0xFF4B41E1)),
