@@ -431,7 +431,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                     selected: false,
                     icon: Icons.workspace_premium_outlined,
                     label: 'Membership',
-                    onTap: MembershipAccess.open,
+                    onTap: () => MembershipAccess.open(context),
                   ),
               ],
             ),

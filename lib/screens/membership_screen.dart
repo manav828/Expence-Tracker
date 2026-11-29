@@ -1,0 +1,651 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../services/membership_checkout_stub.dart'
+    if (dart.library.js_interop) '../services/membership_checkout_web.dart';
+
+class MembershipScreen extends StatefulWidget {
+  const MembershipScreen({super.key});
+
+  @override
+  State<MembershipScreen> createState() => _MembershipScreenState();
+}
+
+class _MembershipScreenState extends State<MembershipScreen> {
+  static const ink = Color(0xff092b22);
+  static const mint = Color(0xffb8f5cc);
+  final currency = NumberFormat.currency(locale: 'en_IN', symbol: '₹');
+  late final client = Supabase.instance.client;
+  late Future<void> loading = load();
+  Map<String, dynamic> access = {};
+  Map<String, dynamic> family = {};
+  List<Map<String, dynamic>> prices = [];
+  List<Map<String, dynamic>> subscriptions = [];
+  List<Map<String, dynamic>> orders = [];
+  int seats = 1;
+  bool busy = false;
+
+  String money(int paise) =>
+      paise % 100 == 0 ? '₹${paise ~/ 100}' : currency.format(paise / 100);
+
+  Future<void> load() async {
+    final uid = client.auth.currentUser?.id;
+    if (uid == null) throw StateError('Sign in to view your membership.');
+    final results = await Future.wait<dynamic>([
+      client
+          .rpc('membership_launch', params: {'action': 'start'})
+          .then((value) => value),
+      client
+          .from('plus_prices')
+          .select('term,amount_paise')
+          .then((value) => value),
+      client
+          .from('billing_subscriptions')
+          .select('id,plan_kind,term,status')
+          .eq('user_id', uid)
+          .order('created_at', ascending: false)
+          .limit(20)
+          .then((value) => value),
+      client.rpc('membership_family').then((value) => value),
+      client
+          .from('billing_orders')
+          .select('amount_paise,status,term,plan_kind')
+          .eq('user_id', uid)
+          .order('created_at', ascending: false)
+          .limit(20)
+          .then((value) => value),
+    ]);
+    access = Map<String, dynamic>.from(results[0] as Map);
+    prices = List<Map<String, dynamic>>.from(results[1] as List);
+    subscriptions = List<Map<String, dynamic>>.from(results[2] as List);
+    family = Map<String, dynamic>.from(results[3] as Map);
+    orders = List<Map<String, dynamic>>.from(results[4] as List);
+  }
+
+  Future<void> refresh() async {
+    setState(() => loading = load());
+    await loading;
+  }
+
+  Future<Map<String, dynamic>> billing(
+    String action, [
+    Map<String, dynamic> fields = const {},
+  ]) async {
+    final response = await client.functions.invoke(
+      'console-billing',
+      body: {'action': action, ...fields},
+    );
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  Future<void> run(Future<void> Function() action) async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      await action();
+    } catch (error) {
+      if (mounted) {
+        final details = error is FunctionException ? error.details : null;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              details is Map && details['error'] is String
+                  ? details['error'] as String
+                  : 'Couldn’t complete that action. Please try again.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> checkout(
+    String term,
+    int recurring, {
+    int extra = 0,
+    bool reward = false,
+  }) async {
+    final options = await billing('checkout_options');
+    if (!mounted) return;
+    final initial = reward ? (recurring * .9).round() : recurring;
+    final interval = term == 'yearly' ? 'year' : 'month';
+    final inputs = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder:
+          (_) => _MandateReview(
+            requiresPhone: options['requiresPhone'] == true,
+            test: options['mode'] == 'sandbox',
+            extra: extra,
+            summary:
+                '${money(initial)} for the first $interval, then ${money(recurring)} per $interval with auto-renewal.',
+          ),
+    );
+    if (inputs == null || !mounted) return;
+    if (reward && access['rewardAvailable'] == true) {
+      await client.rpc('membership_launch', params: {'action': 'reveal'});
+    }
+    final result = await billing('checkout', {
+      ...inputs,
+      'term': term,
+      'kind': extra == 0 ? 'personal' : 'family',
+      'provider': options['provider'],
+      'expectedAmount': initial,
+      'expectedRecurring': recurring,
+      'useReward': reward,
+    });
+    try {
+      await openMembershipCheckout(result);
+    } catch (_) {
+      if (mounted) await refresh();
+      rethrow;
+    }
+    if (mounted) await checkStatus(result['id'] as String);
+  }
+
+  bool get hasAutoRenewal {
+    final subscription = access['activeSubscription'];
+    return subscription is Map &&
+        subscription['cancelAtPeriodEnd'] != true &&
+        const [
+          'authenticated',
+          'active',
+          'past_due',
+          'paused',
+        ].contains(subscription['status']);
+  }
+
+  Future<void> cancelAutoRenewal() async {
+    final subscription = access['activeSubscription'] as Map;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Cancel auto-renewal?'),
+            content: const Text(
+              'You keep access through the end of the paid period.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Keep subscription'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Cancel auto-renewal'),
+              ),
+            ],
+          ),
+    );
+    if (confirmed != true || !mounted) return;
+    await billing('cancel_subscription', {'subscription': subscription['id']});
+    if (mounted) await refresh();
+  }
+
+  Future<void> checkStatus(String id) async {
+    final result = await billing('verify_subscription', {'subscription': id});
+    if (!mounted) return;
+    await refresh();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result['status'] == 'active'
+                ? 'Your subscription mandate is active.'
+                : 'Status: ${result['status'] ?? 'pending'}. You can check again below.',
+          ),
+        ),
+      );
+    }
+  }
+
+  Widget plan({
+    required String title,
+    required String price,
+    required String period,
+    required String note,
+    required List<String> benefits,
+    String? badge,
+    String? regular,
+    Widget? extra,
+    VoidCallback? subscribe,
+    bool paid = false,
+    bool featured = false,
+  }) {
+    final fg = featured ? Colors.white : ink;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        gradient:
+            featured
+                ? const LinearGradient(colors: [ink, Color(0xff08624a)])
+                : null,
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: featured ? const Color(0xff337c61) : const Color(0xffd7e5dd),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 12,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.w800,
+                  color: fg,
+                ),
+              ),
+              if (badge != null)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: mint,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      badge,
+                      style: const TextStyle(
+                        color: ink,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (regular != null)
+                Text(
+                  regular,
+                  style: TextStyle(
+                    color: fg.withValues(alpha: .82),
+                    decoration: TextDecoration.lineThrough,
+                    decorationColor: fg,
+                  ),
+                ),
+              Text(
+                price,
+                style: TextStyle(
+                  fontSize: 40,
+                  fontWeight: FontWeight.w800,
+                  color: fg,
+                ),
+              ),
+              Text(period, style: TextStyle(color: fg)),
+            ],
+          ),
+          Text(note, style: TextStyle(color: fg.withValues(alpha: .86))),
+          if (extra != null) ...[const SizedBox(height: 10), extra],
+          if (paid) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  backgroundColor: featured ? mint : ink,
+                  foregroundColor: featured ? ink : Colors.white,
+                ),
+                onPressed: subscribe,
+                child: Text(
+                  access['enabled'] == true
+                      ? hasAutoRenewal
+                          ? 'Auto-renewal active'
+                          : 'Choose $title'
+                      : 'Checkout paused',
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          for (final benefit in benefits)
+            Padding(
+              padding: const EdgeInsets.only(top: 7),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.check_rounded,
+                    size: 18,
+                    color: featured ? mint : const Color(0xff087251),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(benefit, style: TextStyle(color: fg))),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled =
+        access['enabled'] == true &&
+        !busy &&
+        membershipCheckoutAvailable &&
+        !hasAutoRenewal;
+    final reward =
+        access['firstMonthOffer'] == true ||
+        access['rewardAvailable'] == true ||
+        (DateTime.tryParse(
+              '${access['rewardUntil']}',
+            )?.isAfter(DateTime.now()) ??
+            false);
+    const personal = [
+      'Spending calendar and custom date ranges',
+      'Unlimited recurring reminders',
+      '2 GB of photos per Split group you create',
+      '5 group photo boosts each paid year',
+    ];
+    return Scaffold(
+      backgroundColor: const Color(0xfff1f7f3),
+      appBar: AppBar(title: const Text('Membership')),
+      body: SafeArea(
+        child: FutureBuilder<void>(
+          future: loading,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              return Center(
+                child: TextButton(
+                  onPressed: () => run(refresh),
+                  child: const Text('Couldn’t load membership. Try again'),
+                ),
+              );
+            }
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 580),
+                child: ListView(
+                  padding: const EdgeInsets.all(18),
+                  children: [
+                    Text(
+                      'More room to plan',
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(color: ink, fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      'Current access · ${access['plan'] == 'Plus' ? 'Plus' : 'Free'}',
+                    ),
+                    if (busy) const LinearProgressIndicator(),
+                    if (hasAutoRenewal)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton(
+                          onPressed: busy ? null : () => run(cancelAutoRenewal),
+                          child: const Text('Cancel auto-renewal'),
+                        ),
+                      ),
+                    const SizedBox(height: 20),
+                    for (final term in ['yearly', 'monthly'])
+                      for (final item in prices.where((p) => p['term'] == term))
+                        plan(
+                          title:
+                              term == 'yearly'
+                                  ? 'Personal yearly'
+                                  : 'Personal monthly',
+                          price: money(
+                            term == 'monthly' && reward
+                                ? ((item['amount_paise'] as int) * .9).round()
+                                : item['amount_paise'] as int,
+                          ),
+                          period:
+                              term == 'yearly'
+                                  ? '/ year'
+                                  : reward
+                                  ? 'first month'
+                                  : '/ month',
+                          badge:
+                              term == 'yearly' && access['launchOffer'] == true
+                                  ? 'Launch offer'
+                                  : term == 'monthly' && reward
+                                  ? '10% off'
+                                  : null,
+                          regular:
+                              term == 'yearly' &&
+                                      access['launchOffer'] == true &&
+                                      item['amount_paise'] == 39900
+                                  ? '₹599'
+                                  : null,
+                          note:
+                              'Auto-renews at ${money(item['amount_paise'] as int)} per ${term == 'yearly' ? 'year' : 'month'}. Cancel anytime.',
+                          benefits: personal,
+                          featured: term == 'yearly',
+                          paid: true,
+                          subscribe:
+                              enabled
+                                  ? () => run(
+                                    () => checkout(
+                                      term,
+                                      item['amount_paise'] as int,
+                                      reward: term == 'monthly' && reward,
+                                    ),
+                                  )
+                                  : null,
+                        ),
+                    for (final item in prices.where(
+                      (p) => p['term'] == 'yearly',
+                    ))
+                      plan(
+                        title: 'Family yearly',
+                        price: money(
+                          (item['amount_paise'] as int) + 34900 * seats,
+                        ),
+                        period: '/ year',
+                        note:
+                            'Personal yearly + ₹349 per extra member. Auto-renews yearly.',
+                        benefits: const [
+                          'Private ledger for every member',
+                          'Each person gets their own 2 GB per group and 5 annual boosts',
+                        ],
+                        extra: DropdownButton<int>(
+                          value: seats,
+                          onChanged:
+                              busy
+                                  ? null
+                                  : (value) => setState(() => seats = value!),
+                          items: [
+                            for (int count = 1; count <= 4; count++)
+                              DropdownMenuItem(
+                                value: count,
+                                child: Text(
+                                  '$count extra ${count == 1 ? 'member' : 'members'}',
+                                ),
+                              ),
+                          ],
+                        ),
+                        paid: true,
+                        subscribe:
+                            enabled
+                                ? () => run(
+                                  () => checkout(
+                                    'yearly',
+                                    (item['amount_paise'] as int) +
+                                        34900 * seats,
+                                    extra: seats,
+                                  ),
+                                )
+                                : null,
+                      ),
+                    plan(
+                      title: 'Free',
+                      price: '₹0',
+                      period: '',
+                      note: 'Your everyday ledger and split groups.',
+                      benefits: const [
+                        'Expense tracking, budgets and bill splitting',
+                        '1 GB of photos per Split group you create',
+                      ],
+                    ),
+                    ExpansionTile(
+                      title: const Text('Payment history'),
+                      children: [
+                        if (orders.isEmpty)
+                          const ListTile(title: Text('No payments yet')),
+                        for (final order in orders)
+                          ListTile(
+                            title: Text(
+                              '${order['plan_kind'] == 'family' ? 'Family' : 'Personal'} ${order['term']}',
+                            ),
+                            subtitle: Text('${order['status']}'),
+                            trailing: Text(money(order['amount_paise'] as int)),
+                          ),
+                      ],
+                    ),
+                    for (final row in subscriptions)
+                      ListTile(
+                        title: Text(
+                          '${row['plan_kind'] == 'family' ? 'Family' : 'Personal'} ${row['term']}',
+                        ),
+                        subtitle: Text('${row['status']}'),
+                        trailing: TextButton(
+                          onPressed:
+                              busy
+                                  ? null
+                                  : () => run(
+                                    () => checkStatus(row['id'] as String),
+                                  ),
+                          child: const Text('Check status'),
+                        ),
+                      ),
+                    for (final invite in (family['incoming'] as List? ?? []))
+                      ListTile(
+                        title: const Text('Family invitation'),
+                        trailing: TextButton(
+                          onPressed:
+                              busy
+                                  ? null
+                                  : () => run(() async {
+                                    await client.rpc(
+                                      'membership_family',
+                                      params: {'accept_order': invite['order']},
+                                    );
+                                    if (mounted) await refresh();
+                                  }),
+                          child: const Text('Accept'),
+                        ),
+                      ),
+                    for (final invite in (family['owned'] as List? ?? []))
+                      ListTile(
+                        title: Text('${invite['email']}'),
+                        subtitle: Text(
+                          invite['accepted'] == true
+                              ? 'Accepted'
+                              : 'Invitation pending',
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _MandateReview extends StatefulWidget {
+  final bool requiresPhone;
+  final bool test;
+  final int extra;
+  final String summary;
+
+  const _MandateReview({
+    required this.requiresPhone,
+    required this.test,
+    required this.extra,
+    required this.summary,
+  });
+
+  @override
+  State<_MandateReview> createState() => _MandateReviewState();
+}
+
+class _MandateReviewState extends State<_MandateReview> {
+  final form = GlobalKey<FormState>();
+  String? phone;
+  late final emails = List<String>.filled(widget.extra, '');
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(
+      widget.test ? 'Review test subscription' : 'Review subscription',
+    ),
+    scrollable: true,
+    content: Form(
+      key: form,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(widget.summary),
+          if (widget.requiresPhone)
+            TextFormField(
+              decoration: const InputDecoration(labelText: 'Mobile number'),
+              keyboardType: TextInputType.phone,
+              maxLength: 10,
+              validator:
+                  (value) =>
+                      RegExp(r'^\d{10}$').hasMatch(value?.trim() ?? '')
+                          ? null
+                          : 'Enter a 10-digit mobile number',
+              onSaved: (value) => phone = value?.trim(),
+            ),
+          for (int i = 0; i < widget.extra; i++)
+            TextFormField(
+              decoration: InputDecoration(
+                labelText: 'Family member ${i + 1} email',
+              ),
+              keyboardType: TextInputType.emailAddress,
+              validator:
+                  (value) =>
+                      RegExp(
+                            r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                          ).hasMatch(value?.trim() ?? '')
+                          ? null
+                          : 'Enter a valid email',
+              onSaved: (value) => emails[i] = value!.trim(),
+            ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        onPressed: () {
+          if (!form.currentState!.validate()) return;
+          form.currentState!.save();
+          Navigator.pop(context, {
+            if (phone != null) 'phone': phone,
+            'inviteEmails': emails,
+          });
+        },
+        child: const Text('Continue to authorization'),
+      ),
+    ],
+  );
+}

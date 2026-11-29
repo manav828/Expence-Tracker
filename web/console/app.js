@@ -257,7 +257,7 @@ async function signin() {
     link.href = "/";
     box.append(
       el("h2", "Sign in to ExpenCircle"),
-      el("p", "Sign in using the app, then open Membership & support in Settings."),
+      el("p", "Sign in using the app, then open Membership in Settings."),
       link,
     );
     content.replaceChildren(box);

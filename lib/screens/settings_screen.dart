@@ -100,8 +100,8 @@ class SettingsScreen extends StatelessWidget {
                 if (kIsWeb)
                   ListTile(
                     leading: const Icon(Icons.account_circle_outlined, color: AppColors.primary),
-                    title: const Text('Membership & support'),
-                    onTap: MembershipAccess.open,
+                    title: const Text('Membership'),
+                    onTap: () => MembershipAccess.open(context),
                   ),
                 const Divider(height: 1, indent: 56),
                 ListTile(

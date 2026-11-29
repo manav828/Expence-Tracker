@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../screens/membership_screen.dart';
 import '../core/theme/app_colors.dart';
 
 /// The owner enables the web pilot after configuring and testing checkout.
@@ -42,7 +42,10 @@ class MembershipAccess {
         messenger.showSnackBar(
           SnackBar(
             content: Text('$feature is included with Personal.'),
-            action: SnackBarAction(label: 'View plans', onPressed: open),
+            action: SnackBarAction(
+              label: 'View plans',
+              onPressed: () => open(context),
+            ),
           ),
         );
         return false;
@@ -110,7 +113,7 @@ class MembershipAccess {
                   FilledButton(
                     onPressed: () {
                       Navigator.pop(sheet);
-                      open();
+                      open(context);
                     },
                     child: const Text('View plans and offers'),
                   ),
@@ -128,8 +131,10 @@ class MembershipAccess {
     return false;
   }
 
-  static Future<void> open() async {
-    await launchUrl(Uri.base.resolve('/console/index.html?view=membership'));
+  static Future<void> open(BuildContext context) async {
+    await Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute(builder: (_) => const MembershipScreen()));
   }
 
   static Future<void> showLaunchMessage(BuildContext context) async {
@@ -206,6 +211,6 @@ class MembershipAccess {
             ],
           ),
     );
-    if (explore == true) await open();
+    if (explore == true && context.mounted) await open(context);
   }
 }
