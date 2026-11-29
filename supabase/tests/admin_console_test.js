@@ -211,6 +211,115 @@ insert into auth.users(id,email) values ('${a}','a@example.com'),('${b}','b@exam
     );
     assert.equal(report.geography.find((g) => g.country === "IN").gross, 39900);
     assert.equal(report.geography.find((g) => g.country === null).gross, 5900);
+
+    await db.exec("reset role");
+    await db.exec(`
+      alter table auth.users add column email_confirmed_at timestamptz default now();
+      create table public.split_groups (id text primary key, user_id text);
+      create table public.split_members (group_id text, user_id text);
+      create table public.split_group_photos (group_id text, file_size_bytes bigint, created_at timestamptz, expires_at timestamptz);
+    `);
+    for (const name of ["membership_launch", "group_photo_boosts"]) {
+      const stamp = name === "membership_launch" ? "000100" : "000200";
+      await db.exec(
+        await Deno.readTextFile(
+          `supabase/migrations/20261129${stamp}_${name}.sql`,
+        ),
+      );
+    }
+    await db.exec(await Deno.readTextFile("supabase/migrations/20261129000300_first_month_offer.sql"));
+    const c = "30000000-0000-4000-8000-000000000003";
+    const d = "40000000-0000-4000-8000-000000000004";
+    const e = "50000000-0000-4000-8000-000000000005";
+    await db.exec(`insert into auth.users(id,email) values
+      ('${c}','c@example.com'),('${d}','d@example.com'),('${e}','e@example.com');
+      update public.billing_settings set enabled=true;
+      set role authenticated; set qa.uid='${c}';`);
+    const launch = async (action) =>
+      (await db.query("select membership_launch($1) as result", [action]))
+        .rows[0].result;
+    assert.equal((await launch("start")).plan, "Plus");
+    assert.equal((await launch("welcome")).claimed, true);
+    assert.equal((await launch("welcome")).claimed, false);
+    assert.equal((await launch("reveal")).rewardUntil, null);
+    await db.exec(`reset role; update membership_trials set starts_at=now()-interval '32 days', ends_at=now()-interval '1 day' where user_id='${c}';
+      set role authenticated;`);
+    assert.equal((await launch("status")).rewardAvailable, true);
+    assert.equal((await launch("prompt")).claimed, true);
+    assert.equal((await launch("prompt")).claimed, false);
+    assert.ok((await launch("reveal")).rewardUntil);
+    const order =
+      "select (membership_begin_order($1,'cashfree',$2,$3,$4::text[],$5,$6)).id as id";
+    const reward = [c, "monthly", "personal", [], true, 5310];
+    await assert.rejects(db.query(order, reward), /permission denied/);
+    await db.exec("reset role; set role service_role");
+    await assert.rejects(
+      db.query(order, [c, "monthly", "personal", [], true, 5290]),
+      /price changed/,
+    );
+    const discounted = (await db.query(order, reward)).rows[0].id;
+    assert.equal((await db.query(order, reward)).rows[0].id, discounted);
+    await db.query("select billing_capture($1,'discounted',5310)", [
+      discounted,
+    ]);
+    await assert.rejects(db.query(order, reward), /already used/);
+    await db.exec(`reset role; set role authenticated; set qa.uid='${e}'`);
+    assert.equal((await launch("status")).firstMonthOffer, true);
+    await db.exec("reset role; set role service_role");
+    const family = (
+      await db.query(order, [
+        e,
+        "yearly",
+        "family",
+        ["d@example.com"],
+        false,
+        74800,
+      ])
+    ).rows[0].id;
+    await db.query("select billing_capture($1,'family',74800)", [family]);
+    await assert.rejects(db.query(order, [e, "monthly", "personal", [], true, 5310]), /already used/);
+    await db.exec(`reset role; set role authenticated; set qa.uid='${e}'`);
+    assert.equal((await launch("status")).firstMonthOffer, false);
+    await db.exec(`reset role; set role authenticated; set qa.uid='${c}';`);
+    await assert.rejects(
+      db.query("select membership_family($1)", [family]),
+      /unavailable/,
+    );
+    await db.exec(`set qa.uid='${d}';`);
+    assert.equal(
+      (await db.query("select membership_family() result")).rows[0].result
+        .incoming.length,
+      1,
+    );
+    await db.query("select membership_family($1)", [family]);
+    assert.equal((await launch("status")).plan, "Plus");
+
+    await db.exec(`reset role; insert into split_groups values ('free-album','${a}');
+      insert into split_members values ('free-album','${d}'),('free-album','${e}');
+      set role authenticated; set qa.uid='${d}';`);
+    const boost = async (apply) =>
+      (
+        await db.query(
+          "select membership_photo_boost('free-album',$1) result",
+          [apply],
+        )
+      ).rows[0].result;
+    assert.equal((await boost(false)).remaining, 5);
+    assert.equal((await boost(true)).capacityBytes, 6 * 1073741824);
+    assert.equal((await boost(false)).remaining, 4);
+    await assert.rejects(boost(true), /already has an active boost/);
+    assert.equal((await boost(false)).remaining, 4);
+    await db.exec(`set qa.uid='${e}'`);
+    assert.equal((await boost(false)).remaining, 5);
+    await db.exec(
+      "reset role; insert into split_group_photos(group_id,file_size_bytes) values ('free-album',1073741824)",
+    );
+    await assert.rejects(
+      db.exec(
+        "insert into split_group_photos(group_id,file_size_bytes) values ('free-album',6442450944)",
+      ),
+      /out of space/,
+    );
     await db.close();
   },
 );

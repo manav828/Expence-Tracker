@@ -1,0 +1,5 @@
+project_id = "expencircle"
+
+# The receiver authenticates callbacks with the gateway signature.
+[functions.console-payment-events]
+verify_jwt = false

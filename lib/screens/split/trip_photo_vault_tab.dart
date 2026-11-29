@@ -5,6 +5,7 @@ import '../../models/split_models.dart';
 import '../../models/trip_photo.dart';
 import '../../providers/trip_photo_provider.dart';
 import '../../services/trip_photo_service.dart';
+import '../../services/membership_access.dart';
 import '../../services/file_picker_service.dart';
 import '../../services/app_permission_service.dart';
 import '../../services/photo_download_helper.dart';
@@ -40,13 +41,56 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
   final Set<String> _selectedPhotoIds = {};
   bool get _isSelectionMode => _selectedPhotoIds.isNotEmpty;
   bool _isProcessingAction = false;
+  Map<String, dynamic>? _photoSpace;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       context.read<TripPhotoProvider>().loadPhotos(widget.group.id);
+      _loadPhotoSpace();
     });
+  }
+
+  Future<void> _loadPhotoSpace() async {
+    try {
+      final result = await TripPhotoService.instance.photoBoost(widget.group.id);
+      if (mounted) setState(() => _photoSpace = result);
+    } catch (_) {}
+  }
+
+  Future<void> _boostGroup() async {
+    final remaining = _photoSpace?['remaining'] as num? ?? 0;
+    if (remaining == 0 && (!await MembershipAccess.allowPlus(context, 'Group photo boost') || !mounted)) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Boost your group'),
+        content: Text(remaining > 0
+            ? 'Use one included boost to give this group 5 GB of extra photo space for 48 hours. You have $remaining boosts left.'
+            : 'Paid Personal and Family members get five included boosts per account.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Close')),
+          if (remaining > 0)
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Use one boost')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      final result = await TripPhotoService.instance.photoBoost(widget.group.id, apply: true);
+      if (!mounted) return;
+      setState(() => _photoSpace = result);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Group boosted for 48 hours.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString())),
+      );
+    }
   }
 
   void _zoomIn() {
@@ -282,6 +326,11 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
   Widget build(BuildContext context) {
     return Consumer<TripPhotoProvider>(
       builder: (context, provider, _) {
+        final capacity = _photoSpace?['capacityBytes'] as num?;
+        final capacityLabel = capacity == null ? provider.formattedStorageCapacity : '${(capacity / 1073741824).toStringAsFixed(0)} GB';
+        final usage = capacity == null ? provider.storageUsageRatio : (provider.totalSizeBytes / capacity).clamp(0.0, 1.0).toDouble();
+        final boostEnd = DateTime.tryParse(_photoSpace?['endsAt']?.toString() ?? '')?.toLocal();
+        final activeBoost = boostEnd != null && boostEnd.isAfter(DateTime.now());
         if (provider.isLoading && provider.allPhotos.isEmpty) {
           return VaultGallerySkeleton(crossAxisCount: _crossAxisCount);
         }
@@ -329,7 +378,10 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
               GestureDetector(
                 onScaleUpdate: _handleScaleUpdate,
                 child: RefreshIndicator(
-                  onRefresh: () => provider.loadPhotos(widget.group.id),
+                  onRefresh: () async {
+                    await provider.loadPhotos(widget.group.id);
+                    await _loadPhotoSpace();
+                  },
                   color: _primaryColor,
                   child: CustomScrollView(
                     cacheExtent: 300,
@@ -426,7 +478,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                                   const SizedBox(width: 4),
                                   Expanded(
                                     child: Text(
-                                      'Storage: ${provider.formattedUsedStorage} / ${provider.formattedStorageCapacity}',
+                                      'Storage: ${provider.formattedUsedStorage} / $capacityLabel',
                                       style: const TextStyle(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w600,
@@ -436,7 +488,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
-                                    '${(provider.storageUsageRatio * 100).toStringAsFixed(1)}% used',
+                                    '${(usage * 100).toStringAsFixed(1)}% used',
                                     style: const TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
@@ -449,7 +501,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(3),
                                 child: LinearProgressIndicator(
-                                  value: provider.storageUsageRatio,
+                                  value: usage,
                                   minHeight: 3.5,
                                   backgroundColor: const Color(0xFFE2E8F0),
                                   valueColor: AlwaysStoppedAnimation<Color>(
@@ -457,6 +509,17 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                                   ),
                                 ),
                               ),
+                              if (_photoSpace != null)
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: activeBoost
+                                      ? Text('Boost active until ${MaterialLocalizations.of(context).formatMediumDate(boostEnd)} · ${TimeOfDay.fromDateTime(boostEnd).format(context)}')
+                                      : TextButton.icon(
+                                          onPressed: _boostGroup,
+                                          icon: const Icon(Icons.bolt_rounded, size: 18),
+                                          label: const Text('Boost your group'),
+                                        ),
+                                ),
                             ],
                           ),
                         ),

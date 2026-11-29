@@ -12,6 +12,7 @@ import '../providers/expense_provider.dart';
 import '../providers/split_provider.dart';
 import '../providers/reminder_provider.dart';
 import '../services/announcement_service.dart';
+import '../services/membership_access.dart';
 import '../services/split_service.dart';
 import '../services/transaction_detection_service.dart';
 import '../widgets/add_expense_sheet.dart';
@@ -72,8 +73,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     }
 
     _checkWebDeepLink();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      StorageChoiceDialog.showIfNeeded(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await StorageChoiceDialog.showIfNeeded(context);
+      if (mounted) await MembershipAccess.showLaunchMessage(context);
     });
   }
 

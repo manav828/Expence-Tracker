@@ -79,6 +79,24 @@ nav {
   overflow-y: auto;
   padding-bottom: 4px;
 }
+.sidebar nav {
+  scrollbar-width: thin;
+  scrollbar-color: #669889 transparent;
+}
+.sidebar nav::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.sidebar nav::-webkit-scrollbar-thumb {
+  background: #669889;
+  border-radius: 999px;
+}
+.sidebar nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar nav::-webkit-scrollbar-button {
+  display: none;
+}
 .nav-group {
   display: grid;
   gap: 2px;

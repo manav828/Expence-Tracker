@@ -13,6 +13,7 @@ import '../providers/expense_provider.dart';
 import '../widgets/category_payment_manager_sheet.dart';
 import '../widgets/storage_choice_dialog.dart';
 import '../widgets/export_data_sheet.dart';
+import '../widgets/sms_tester_sheet.dart';
 import '../widgets/legal_sheets.dart';
 import '../widgets/user_profile_avatar.dart';
 import 'payment_reminders_screen.dart';
@@ -76,6 +77,18 @@ class SettingsScreen extends StatelessWidget {
             child: Column(
               children: [
                 const _StorageModeTile(),
+                ListTile(
+                  leading: const Icon(Icons.sms_outlined, color: AppColors.primary),
+                  title: const Text('Bank SMS logging'),
+                  subtitle: const Text('Try a sample bank message'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    builder: (_) => const SmsTesterSheet(),
+                  ),
+                ),
                 if (kIsWeb)
                   ListTile(
                     leading: const Icon(Icons.account_circle_outlined, color: AppColors.primary),

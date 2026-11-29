@@ -29,7 +29,7 @@ class _SmsTesterSheetState extends State<SmsTesterSheet> {
   }
 
   Future<void> _checkSmsPermission() async {
-    if (!kIsWeb) {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       final granted = await Permission.sms.isGranted;
       if (mounted) setState(() => _hasSmsPermission = granted);
     }
@@ -43,14 +43,14 @@ by UPI 125529188357
 On 30-06''',
     'HDFC UPI ₹80': '''Sent Rs.80.00
 From HDFC Bank A/C *8401
-To dilipbhai ghughrwala
+To Sample Groceries
 On 11/07/26
 Ref 126100685141''',
     'SBI Debit ₹1000': '''Dear UPI user A/C X1412 debited by 1000.00 on date 30Mar26 trf to MUTUAL FUNDS ICC Refno 645596222024''',
     'HDFC Credit ₹600': '''Credit Alert!
-Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA mistryshreya99@oksbi (UPI 624864884939)''',
-    'HDFC Salary ₹30,185': '''Update! INR 30,185.00 deposited in HDFC Bank A/c XX8401 on 07-SEP-26 for A2AINT01 - ONPRINTSHOP SOFTWARE PRIVATE LIMITED - Salary - SALARY AUG 2026.Avl bal INR 30,810.89. Cheque deposits in A/C are subject to clearing''',
-    'SBI Credit ₹12000': '''Dear SBI User, your A/c X1412-credited by Rs.12000 on 08Mar26 transfer from SATASIYA MANAV SURESHBHAI Ref No 119687655301 -SBI''',
+Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oksbi (UPI 624864884939)''',
+    'HDFC Salary ₹30,185': '''Update! INR 30,185.00 deposited in HDFC Bank A/c XX8401 on 07-SEP-26 for A2AINT01 - EXAMPLE EMPLOYER - Salary - SALARY AUG 2026.Avl bal INR 30,810.89. Cheque deposits in A/C are subject to clearing''',
+    'SBI Credit ₹12000': '''Dear SBI User, your A/c X1412-credited by Rs.12000 on 08Mar26 transfer from SAMPLE SENDER Ref No 119687655301 -SBI''',
   };
 
   @override
@@ -163,7 +163,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA mistryshreya99@o
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Bank SMS Auto-Parser',
+                      'Bank SMS logging',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -172,7 +172,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA mistryshreya99@o
                       ),
                     ),
                     Text(
-                      'Simulate real-time HDFC & SBI text interception',
+                      'Preview a supported debit or credit',
                       style: TextStyle(fontSize: 11, color: Color(0xFF6D7A72)),
                     ),
                   ],
@@ -180,7 +180,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA mistryshreya99@o
               ],
             ),
             const SizedBox(height: 16),
-            if (!kIsWeb)
+            if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
               Container(
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(12),
@@ -248,7 +248,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA mistryshreya99@o
                 ),
               ),
             const Text(
-              'Select a sample transaction pattern or paste custom SMS:',
+              'Choose a sample or paste a bank message to preview its entry.',
               style: TextStyle(color: Color(0xFF3D4A42), fontSize: 12, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
@@ -324,12 +324,11 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA mistryshreya99@o
                       ],
                     ),
                     const Divider(color: Color(0x1A000000), height: 20),
-                    Row(
+                    Wrap(
+                      spacing: 8, runSpacing: 8,
                       children: [
                         _buildInfoBadge('Bank', _parsedResult!.bank),
-                        const SizedBox(width: 8),
                         _buildInfoBadge('Method', _parsedResult!.paymentMethod),
-                        const SizedBox(width: 8),
                         _buildInfoBadge('Category', _parsedResult!.category),
                       ],
                     ),
@@ -351,7 +350,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA mistryshreya99@o
                   onPressed: _openDetectedTransactionPopup,
                   icon: const Icon(Icons.flash_on, color: Colors.white, size: 18),
                   label: const Text(
-                    'Open Auto-Fill Popup & Select Category',
+                    'Review entry',
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white),
                   ),
                   style: ElevatedButton.styleFrom(
@@ -374,7 +373,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA mistryshreya99@o
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   child: const Text(
-                    'Quick Auto-Save with Default Category',
+                    'Save with suggested category',
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ),

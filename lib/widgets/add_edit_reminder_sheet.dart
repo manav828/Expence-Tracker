@@ -237,7 +237,7 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
     final addsRecurring = reminder.frequency != ReminderFrequency.oneTime &&
         (widget.reminderToEdit == null || widget.reminderToEdit!.frequency == ReminderFrequency.oneTime);
     if (addsRecurring && provider.activeReminders.where((r) => r.frequency != ReminderFrequency.oneTime).length >= 3) {
-      if (!await MembershipAccess.allowPlus(context) || !mounted) return;
+      if (!await MembershipAccess.allowPlus(context, 'More recurring reminders') || !mounted) return;
     }
     if (widget.reminderToEdit == null) {
       await provider.addReminder(reminder);

@@ -1,14 +1,25 @@
 import { renderReport, locationPreference } from "./reports.js";
+import { renderMembership } from "./membership.js";
 import { supabaseUrl, publicKey } from "./config.js";
 const customer =
   location.pathname.startsWith("/membership") ||
   new URLSearchParams(location.search).get("view") === "membership";
+const adminSessionKey = "expencircle-admin-session:" + supabaseUrl;
 const $ = (s) => document.querySelector(s);
 const content = $("#content"),
   dialog = $("dialog");
+if (customer) {
+  document.body.classList.add("membership-page");
+  $(".sidebar").insertBefore($("#account"), $("#logout"));
+  const back = el("a", "Back to app", "membership-back");
+  back.href = "/";
+  $(".sidebar").insertBefore(back, $("nav"));
+}
 let token = "",
   refreshToken = "",
   expires = 0,
+  pendingRefresh = null,
+  adminVerified = false,
   user = null,
   section = "",
   offset = 0,
@@ -37,10 +48,14 @@ async function request(path, body, method) {
     Date.now() > expires - 60000 &&
     !path.startsWith("/auth/v1/token")
   ) {
-    const next = await request("/auth/v1/token?grant_type=refresh_token", {
+    pendingRefresh ??= request("/auth/v1/token?grant_type=refresh_token", {
       refresh_token: refreshToken,
-    });
-    session(next);
+    })
+      .then(session)
+      .finally(() => {
+        pendingRefresh = null;
+      });
+    await pendingRefresh;
   }
   const r = await fetch(supabaseUrl + path, {
     method: method || (body ? "POST" : "GET"),
@@ -188,6 +203,49 @@ function session(s) {
   token = s.access_token;
   refreshToken = s.refresh_token;
   expires = Date.now() + s.expires_in * 1000;
+  if (adminVerified) storeAdminSession();
+}
+function storeAdminSession() {
+  try {
+    sessionStorage.setItem(
+      adminSessionKey,
+      JSON.stringify({ token, refreshToken, expires }),
+    );
+  } catch {
+    // Sign-in still works if the browser disables session storage.
+  }
+}
+function clearAdminSession() {
+  adminVerified = false;
+  token = "";
+  refreshToken = "";
+  expires = 0;
+  try {
+    sessionStorage.removeItem(adminSessionKey);
+  } catch {
+    // There is no saved session to clear if storage is unavailable.
+  }
+}
+async function restoreAdminSession() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(adminSessionKey) || "null");
+    if (
+      !saved ||
+      typeof saved.token !== "string" ||
+      !saved.token ||
+      typeof saved.refreshToken !== "string" ||
+      !saved.refreshToken ||
+      !Number.isFinite(saved.expires)
+    )
+      return false;
+    ({ token, refreshToken, expires } = saved);
+    user = await request("/auth/v1/user");
+    await enter();
+    return true;
+  } catch {
+    clearAdminSession();
+    return false;
+  }
 }
 async function signin() {
   const box = el("form", null, "card login");
@@ -337,8 +395,12 @@ async function navigate(page) {
   await refresh();
 }
 async function enter() {
-  if (!customer && !(await rpc("console_owner")))
-    throw Error("Verified owner access required.");
+  if (!customer) {
+    if (!(await rpc("console_owner")))
+      throw Error("Verified owner access required.");
+    adminVerified = true;
+    storeAdminSession();
+  }
   $("#identity").textContent = user.email;
   $("#avatar").textContent = user.email?.slice(0, 1).toUpperCase() || "E";
   $("#account").hidden = false;
@@ -365,6 +427,7 @@ $("#logout").onclick = async () => {
   try {
     await request("/auth/v1/logout?scope=local", {});
   } finally {
+    if (!customer) clearAdminSession();
     if (customer && !refreshToken)
       localStorage.removeItem(
         "sb-" + new URL(supabaseUrl).hostname.split(".")[0] + "-auth-token",
@@ -394,6 +457,10 @@ function pager(count) {
 async function refresh() {
   const seq = ++revision;
   notice();
+  document.body.classList.toggle(
+    "membership-plans",
+    customer && section === "Membership",
+  );
   $("#title").textContent = section;
   $("#eyebrow").textContent = customer
     ? "EXPENCIRCLE ACCOUNT"
@@ -514,7 +581,30 @@ async function render(out) {
     return;
   }
   if (section === "Plans & pricing") {
-    const plans = await rows("plus_prices", "&order=term");
+    const [plans, access] = await Promise.all([
+      rows("plus_prices", "&order=term"),
+      rpc("membership_launch", { action: "status" }),
+    ]);
+    out.append(
+      button(
+        access.launchOffer
+          ? "End yearly launch offer"
+          : "Enable yearly launch offer",
+        async () => {
+          const activate = !access.launchOffer;
+          if (
+            !confirm(
+              "Set the yearly price for new purchases to " +
+                (activate ? "₹399" : "₹599") +
+                "?",
+            )
+          )
+            return;
+          await rpc("membership_launch_offer", { activate });
+          await refresh();
+        },
+      ),
+    );
     out.append(
       table(
         ["Plus access", "Prepaid price", ""],
@@ -537,36 +627,36 @@ async function render(out) {
     );
     return;
   }
-  if (section === "Payments" || section === "Membership") {
-    if (customer) {
-      const plan = await rpc("console_plan", { uid: user.id });
-      out.append(metric("Current access", plan));
-      const location = await locationPreference({ el, rpc, notice });
-      if (location) out.append(location);
-      const access = await rpc("membership_access");
-      const offers = !access.enabled
-        ? []
-        : await rows("plus_prices", "&order=term");
-      for (const p of offers)
-        out.append(
-          button("Plus " + p.term + " · " + money(p.amount_paise), () =>
-            form(
-              "Buy prepaid Plus",
-              [["phone", "Mobile number for checkout", "tel"]],
-              (f) => checkout(p.term, f.phone),
-              "Continue to payment",
-            ),
-          ),
-        );
-      out.append(
-        el(
-          "p",
-          access.enabled
-            ? "Prepaid access ends after one month or one year. Renew manually."
-            : "Membership checkout is currently closed.",
-        ),
-      );
-    }
+  if (section === "Membership") {
+    const [access, family, orders, location] = await Promise.all([
+      rpc("membership_launch", { action: "start" }),
+      rpc("membership_family"),
+      rows("billing_orders", "&order=created_at.desc" + slice),
+      locationPreference({ el, rpc, notice }),
+    ]);
+    const offers = access.enabled
+      ? await rows("plus_prices", "&order=term")
+      : [];
+    renderMembership(
+      out,
+      { access, family, offers, orders },
+      {
+        el,
+        button,
+        table,
+        date,
+        navigate,
+        openCheckout,
+        checkPayment,
+        rpc,
+        refresh,
+      },
+    );
+    if (offset || orders.length === 50) out.append(pager(orders.length));
+    if (location) out.append(location);
+    return;
+  }
+  if (section === "Payments") {
     const list = await rows("billing_orders", "&order=created_at.desc" + slice);
     out.append(
       table(
@@ -587,34 +677,28 @@ async function render(out) {
           date(o.access_until),
           o.provider,
           o.status === "pending"
-            ? button("Check payment", async () => {
-                const r = await billing("verify", { order: o.id });
-                await refresh();
-                notice("Payment status: " + r.status);
-              })
-            : customer
-              ? ""
-              : button("Request refund", () =>
-                  form(
-                    "Refund " + money(o.amount_paise),
+            ? button("Check payment", () => checkPayment(o.id))
+            : button("Request refund", () =>
+                form(
+                  "Refund " + money(o.amount_paise),
+                  [
                     [
-                      [
-                        "amount",
-                        "Refund amount (₹)",
-                        "number",
-                        o.amount_paise / 100,
-                      ],
-                      ["reason", "Reason", "textarea"],
+                      "amount",
+                      "Refund amount (₹)",
+                      "number",
+                      o.amount_paise / 100,
                     ],
-                    (f) =>
-                      billing("refund", {
-                        order: o.id,
-                        paise: Math.round(f.amount * 100),
-                        reason: f.reason,
-                      }),
-                    "Submit refund",
-                  ),
+                    ["reason", "Reason", "textarea"],
+                  ],
+                  (f) =>
+                    billing("refund", {
+                      order: o.id,
+                      paise: Math.round(f.amount * 100),
+                      reason: f.reason,
+                    }),
+                  "Submit refund",
                 ),
+              ),
         ]),
       ),
       pager(list.length),
@@ -849,6 +933,15 @@ async function renderPaymentIntegration(out) {
     el("small", "WEBHOOK URL"),
     el("p", supabaseUrl + "/functions/v1/console-payment-events", "mono"),
   );
+  const setup = el("details");
+  setup.append(el("summary", "Connect Cashfree webhooks"),
+    el("p", "Cashfree sends payment and refund confirmations to the URL above, even when a customer closes checkout."),
+    el("p", "In the matching Cashfree test or live dashboard, open Payment Gateway → Developers → Webhooks. Choose Add Webhook Endpoint, paste the URL, choose a version, then select Test and Next. Select Success Payment and Refund, then Add Webhook."),
+    button("Copy webhook URL", async () => {
+      await navigator.clipboard.writeText(supabaseUrl + "/functions/v1/console-payment-events");
+      notice("Webhook URL copied.");
+    }));
+  intro.append(setup);
   out.append(intro);
 
   const cards = el("div", null, "grid");
@@ -988,18 +1081,98 @@ async function sdk(src) {
     document.head.append(script);
   });
 }
-async function checkout(term, phone) {
-  const c = await billing("checkout", { term, phone });
-  dialog.close();
+async function openCheckout(offer) {
+  const options = await billing("checkout_options", {});
+  const yearly = offer.term === "yearly";
+  const isFamily = offer.kind === "family";
+  const term = isFamily
+    ? "Family yearly"
+    : yearly
+      ? "Personal yearly"
+      : "Personal monthly";
+  const amount = money(offer.amount_paise);
+  const fields = options.requiresPhone
+    ? [["phone", "10-digit mobile number", "tel"]]
+    : [];
+  for (let i = 0; i < (offer.seats || 0); i++)
+    fields.push(["seat" + i, "Family member " + (i + 1) + " email", "email"]);
+  form(
+    term + " · " + amount,
+    fields,
+    (values) => {
+      const invites = Array.from({ length: offer.seats || 0 }, (_, i) =>
+        values["seat" + i].trim(),
+      );
+      return checkout(offer, options.provider, values.phone?.trim(), invites);
+    },
+    "Continue to payment",
+    false,
+  );
+  if (isFamily)
+    $("#fields").prepend(
+      el(
+        "p",
+        "After payment, each invited person can accept from Membership using the email below.",
+        "checkout-review",
+      ),
+    );
+  const provider = options.provider === "cashfree" ? "Cashfree" : "Razorpay";
+  $("#fields").prepend(
+    el(
+      "p",
+      amount +
+        " for " +
+        (yearly ? "12 months" : "one month") +
+        " of Plus. One-time payment through " +
+        provider +
+        ".",
+      "checkout-review",
+    ),
+  );
+  if (options.mode === "sandbox")
+    $("#fields").prepend(el("p", "Test checkout", "membership-availability"));
+  const phoneInput = $("input[name='phone']");
+  if (phoneInput) {
+    phoneInput.autocomplete = "tel-national";
+    phoneInput.inputMode = "numeric";
+    phoneInput.pattern = "[0-9]{10}";
+    phoneInput.maxLength = 10;
+  }
+}
+
+async function checkPayment(orderId) {
+  const result = await billing("verify", { order: orderId });
+  await refresh();
+  notice(
+    result.status === "paid"
+      ? customer
+        ? "Payment confirmed. Your membership has been updated."
+        : "Payment confirmed."
+      : "Payment is awaiting confirmation. If you were charged, check its status in Payment history before trying again.",
+  );
+}
+
+async function checkout(offer, provider, phone, inviteEmails) {
+  const c = await billing("checkout", {
+    term: offer.term,
+    phone,
+    provider,
+    expectedAmount: offer.amount_paise,
+    kind: offer.kind || "personal",
+    useReward: offer.useReward === true,
+    inviteEmails,
+  });
   if (c.provider === "cashfree") {
     if (!window.Cashfree)
       await sdk("https://sdk.cashfree.com/js/v3/cashfree.js");
+    dialog.close();
     await window
       .Cashfree({ mode: c.mode })
       .checkout({ paymentSessionId: c.session, redirectTarget: "_modal" });
   } else {
     if (!window.Razorpay)
       await sdk("https://checkout.razorpay.com/v1/checkout.js");
+    dialog.close();
     await new Promise((resolve) =>
       new window.Razorpay({
         key: c.key,
@@ -1010,9 +1183,10 @@ async function checkout(term, phone) {
       }).open(),
     );
   }
-  await billing("verify", { order: c.id });
+  await checkPayment(c.id);
 }
 async function resetPassword(recoveryToken) {
+  clearAdminSession();
   token = recoveryToken;
   try {
     await request("/auth/v1/user");
@@ -1084,6 +1258,8 @@ async function start() {
     } catch {
       token = "";
     }
+  } else if (await restoreAdminSession()) {
+    return;
   }
   await signin();
 }

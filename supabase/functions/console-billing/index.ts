@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
     const db = createClient(url, env("SUPABASE_SERVICE_ROLE_KEY"));
     const input = await req.json();
     const owner = (await userDb.rpc("console_owner")).data === true;
-    if (input.action === "checkout") {
+    if (input.action === "checkout" || input.action === "checkout_options") {
       const { data: settings, error: settingsError } = await db
         .from("billing_settings")
         .select("enabled")
@@ -83,54 +83,82 @@ Deno.serve(async (req) => {
         return reply({ error: "Membership checkout is currently closed" }, 409);
       const config = await getGatewayConfig(db);
       const provider = config.provider;
+      if (input.action === "checkout_options") {
+        return reply({
+          provider,
+          requiresPhone: provider === "cashfree",
+          mode: config.mode,
+        });
+      }
+      if (input.provider && input.provider !== provider) {
+        return reply(
+          {
+            error:
+              "The payment provider changed. Close this review and choose your plan again.",
+          },
+          409,
+        );
+      }
       if (provider === "cashfree" && !/^\d{10}$/.test(input.phone ?? ""))
         throw new Error("Enter a 10-digit phone number for Cashfree checkout");
-      const { data: price, error } = await db
+      const term = input.term;
+      if (term !== "monthly" && term !== "yearly")
+        return reply({ error: "Choose a valid plan" }, 400);
+      const { data: price, error: priceError } = await db
         .from("plus_prices")
-        .select()
-        .eq("term", input.term)
+        .select("amount_paise")
+        .eq("term", term)
         .single();
-      if (error) throw error;
-      const { data: o, error: e } = await db
-        .from("billing_orders")
-        .insert({
-          provider,
-          term: price.term,
-          user_id: user.id,
-          amount_paise: price.amount_paise,
-        })
-        .select()
-        .single();
-      if (e) throw e;
+      if (priceError) throw priceError;
+      const { data: o, error: orderError } = await db.rpc(
+        "membership_begin_order",
+        {
+          buyer: user.id,
+          gateway: provider,
+          billing_term: term,
+          kind: input.kind ?? "personal",
+          invite_emails: input.inviteEmails ?? [],
+          use_reward: input.useReward === true,
+          expected_amount: input.expectedAmount ?? price.amount_paise,
+        },
+      );
+      if (orderError) return reply({ error: orderError.message }, 409);
       let checkout;
       let gatewayId;
       if (provider === "cashfree") {
-        const order = await gateway(
-          config,
-          "/orders",
-          {
-            order_id: o.id,
-            order_amount: o.amount_paise / 100,
-            order_currency: "INR",
-            customer_details: {
-              customer_id: user.id,
-              customer_phone: input.phone,
-              customer_email: user.email,
-            },
-          },
-          o.id,
-        );
+        const order = o.gateway_order
+          ? await gateway(
+              config,
+              "/orders/" + encodeURIComponent(o.gateway_order),
+            )
+          : await gateway(
+              config,
+              "/orders",
+              {
+                order_id: o.id,
+                order_amount: o.amount_paise / 100,
+                order_currency: "INR",
+                customer_details: {
+                  customer_id: user.id,
+                  customer_phone: input.phone,
+                  customer_email: user.email,
+                },
+              },
+              o.id,
+            );
         checkout = {
           session: order.payment_session_id,
           mode: config.mode === "sandbox" ? "sandbox" : "production",
         };
         gatewayId = order.order_id;
       } else {
-        const order = await gateway(config, "/orders", {
-          amount: o.amount_paise,
-          currency: "INR",
-          receipt: o.id,
-        });
+        const order = o.gateway_order
+          ? { id: o.gateway_order }
+          : await gateway(config, "/orders", {
+              amount: o.amount_paise,
+              currency: "INR",
+              receipt: o.id,
+            });
         checkout = { key: config.keyId, order: order.id };
         gatewayId = order.id;
       }

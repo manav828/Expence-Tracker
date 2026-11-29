@@ -27,6 +27,25 @@ class TripPhotoService {
     return _client?.auth.currentUser?.id ?? 'anonymous';
   }
 
+  Future<Map<String, dynamic>?> photoBoost(
+    String groupId, {
+    bool apply = false,
+  }) async {
+    final client = _client;
+    if (client?.auth.currentUser == null) return null;
+    try {
+      final result = await client!.rpc(
+        'membership_photo_boost',
+        params: {'album': groupId, 'apply_boost': apply},
+      );
+      if (result == null) return null;
+      return Map<String, dynamic>.from(result as Map);
+    } on PostgrestException catch (error) {
+      if (!apply && error.code == 'PGRST202') return null;
+      rethrow;
+    }
+  }
+
   /// Returns standard MIME type for an image extension.
   static String getMimeType(String ext) {
     final clean = ext.toLowerCase().replaceAll('.', '').trim();
@@ -81,6 +100,13 @@ class TripPhotoService {
   }) async {
     final client = _client;
     if (client == null || files.isEmpty) return <TripPhoto>[];
+
+    final space = await photoBoost(groupId);
+    final uploadBytes = files.fold<int>(0, (sum, file) => sum + file.bytes.length);
+    if (space != null &&
+        (space['usedBytes'] as num) + uploadBytes > (space['capacityBytes'] as num)) {
+      throw StateError('This batch exceeds the available photo space. Remove photos or boost your group.');
+    }
 
     final uploaderId = currentUserId;
     final List<Map<String, dynamic>> recordsToInsert = [];
@@ -149,9 +175,33 @@ class TripPhotoService {
       return (inserted as List<dynamic>)
           .map((row) => TripPhoto.fromMap(row as Map<String, dynamic>))
           .toList();
-    } catch (dbError) {
+    } on PostgrestException catch (dbError) {
+      if (dbError.message == 'This photo album is out of space') {
+        await Future.wait(recordsToInsert.map((record) async {
+          try {
+            await _removeStoredPhoto(
+              client,
+              record['photo_url'] as String,
+              record['storage_path'] as String,
+            );
+          } catch (_) {}
+        }));
+        rethrow;
+      }
       debugPrint('Error inserting photos to Supabase: $dbError');
       return <TripPhoto>[];
+    }
+  }
+
+  Future<void> _removeStoredPhoto(
+    SupabaseClient client,
+    String url,
+    String? storagePath,
+  ) async {
+    if (url.contains('r2.dev') || url.contains('cloudflarestorage.com')) {
+      await CloudflareR2Service.instance.deleteByUrl(url);
+    } else if (storagePath != null && storagePath.isNotEmpty) {
+      await client.storage.from(_bucketName).remove([storagePath]);
     }
   }
 
@@ -174,14 +224,9 @@ class TripPhotoService {
           .eq('id', photo.id);
 
       // 2. Clean up from Cloudflare R2 or Supabase storage
-      if (photo.photoUrl.contains('r2.dev') ||
-          photo.photoUrl.contains('cloudflarestorage.com')) {
-        await CloudflareR2Service.instance.deleteByUrl(photo.photoUrl);
-      } else if (photo.storagePath != null && photo.storagePath!.isNotEmpty) {
-        try {
-          await client.storage.from(_bucketName).remove([photo.storagePath!]);
-        } catch (_) {}
-      }
+      try {
+        await _removeStoredPhoto(client, photo.photoUrl, photo.storagePath);
+      } catch (_) {}
 
       return true;
     } catch (e) {

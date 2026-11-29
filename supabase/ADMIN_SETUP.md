@@ -29,6 +29,12 @@ In Supabase **Authentication → URL Configuration → Redirect URLs**, allow `h
 
 ## Billing behavior
 
+For the launch membership flow, apply `20261129000100_membership_launch.sql` and then `20261129000200_group_photo_boosts.sql` after the admin reports migration, followed by `20261129000300_first_month_offer.sql`. The boost migration expects the existing Split and Trip Photo Vault tables. Deploy the updated `console-billing` function before publishing the new membership page. Start in a separate sandbox project and leave checkout paused until configuration is verified.
+
+Personal starts at ₹59 for a prepaid month and ₹399 for a prepaid launch year. Under **Plans & pricing**, **End yearly launch offer** sets the yearly price for new orders to ₹599. Family adds ₹349 per invited seat per year. Pending invitations are listed under **Membership → Family invitations** after payment. **Share by email** opens the sender's email app.
+
+New accounts created after the migration can receive a trial when membership is enabled. The 10% reward applies to one Personal monthly order and is available for one month after reveal. The five group boosts reset per account on the first paid-access anniversary. A boost adds 5 GB of photo capacity for 48 hours.
+
 The catalog starts with prepaid Plus at ₹59 per month and ₹399 per year. Checkout uses one-time orders. Customers renew manually. A confirmed payment extends access from the later of today and the last paid-through date. Full refunds remove the refunded order's access. Partial refunds keep the term active. A manual Free or Plus override takes precedence until its expiry or removal. Price edits apply to new orders.
 
 The dashboard uses paid order amounts and completed refunds. Complimentary grants have no order. Record individual order allocations from gateway settlement statements under Settlements to track actual deposits and fees. The date filter uses India time.

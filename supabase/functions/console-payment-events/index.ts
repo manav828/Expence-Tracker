@@ -1,7 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.8";
 
-import { getGatewayConfig } from "../_shared/gateway_config.ts";
-
 // Deploy with --no-verify-jwt. Authentication here uses the gateway signature.
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response(null, { status: 405 });
@@ -16,12 +14,14 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
-  let secret: string;
-  try {
-    secret = (await getGatewayConfig(db, provider)).webhookSecret;
-  } catch {
-    return new Response(null, { status: 503 });
-  }
+  const { data: config, error: configError } = await db.rpc(
+    "billing_gateway_config",
+    { gateway_provider: provider },
+  );
+  if (configError) return new Response(null, { status: 503 });
+  const secret = config
+    ? config.webhookSecret
+    : Deno.env.get(cash ? "CASHFREE_SECRET" : "RAZORPAY_WEBHOOK_SECRET");
   if (!secret) return new Response(null, { status: 401 });
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(

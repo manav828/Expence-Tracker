@@ -97,7 +97,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   void _setViewMode(String mode) async {
-    if (mode == 'calendar' && (!await MembershipAccess.allowPlus(context) || !mounted)) return;
+    if (mode == 'calendar' && (!await MembershipAccess.allowPlus(context, 'Spending calendar') || !mounted)) return;
     setState(() => _viewMode = mode);
     if (widget.viewModeNotifier != null && widget.viewModeNotifier!.value != mode) {
       widget.viewModeNotifier!.value = mode;
@@ -352,7 +352,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Future<void> _pickCustomDateOrRange(BuildContext context) async {
-    if (!await MembershipAccess.allowPlus(context) || !context.mounted) return;
+    if (!await MembershipAccess.allowPlus(context, 'Custom date range') || !context.mounted) return;
     final now = DateTime.now();
 
     final choice = await showModalBottomSheet<String>(
