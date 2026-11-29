@@ -162,15 +162,26 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
     out.append(card);
   }
 
+  function planAction(label, action, cls) {
+    const control = button(access.enabled ? label : "Checkout paused", action, cls);
+    control.disabled = !access.enabled;
+    return control;
+  }
+  function highlights(items) {
+    const list = el("ul", null, "membership-highlights");
+    for (const item of items) list.append(el("li", item));
+    return list;
+  }
   const pricing = el("section", null, "membership-pricing");
   pricing.append(
-    el("h2", active ? "Extend your Plus access" : "Choose your Plus plan"),
+    el("h2", active ? "Extend your membership" : "Find your plan"),
   );
   if (!access.enabled || offers.length === 0) {
     pricing.append(
-      el("p", "Plus checkout is currently closed.", "membership-availability"),
+      el("p", "You can compare the plans below. Checkout is temporarily paused.", "membership-availability"),
     );
-  } else {
+  }
+  if (offers.length) {
     const cards = el("div", null, "membership-cards");
     for (const offer of [monthly, yearly].filter(Boolean)) {
       const annual = offer.term === "yearly";
@@ -209,13 +220,14 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
             ? price(Math.round(offer.amount_paise / 12)) +
                 "/month equivalent. Pay " +
                 price(offer.amount_paise) +
-                " today."
+                " per year."
             : discounted
               ? "Your first month costs " + price(payable) + ". Renew manually for " + price(offer.amount_paise) + "."
-              : "Pay " + price(offer.amount_paise) + " today for one month.",
+              : price(offer.amount_paise) + " for one month.",
           "membership-price-note",
         ),
-        button(
+        highlights(["Spending calendar and custom date ranges", "Unlimited recurring bill reminders", "2 GB per Split group you create", "5 group photo boosts per account each year with paid access"]),
+        planAction(
           (active ? "Extend with " : "Choose ") +
             (annual ? "yearly" : "monthly"),
           async () => {
@@ -261,7 +273,8 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
         ),
         seatControl,
         totalLine,
-        button(
+        highlights(["Personal access for each member", "2 GB per Split group each member creates", "5 group photo boosts per member each year with paid access"]),
+        planAction(
           "Choose Family",
           () =>
             openCheckout({
@@ -276,8 +289,14 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
       );
       cards.append(familyCard);
     }
+    const free = el("section", null, "membership-detail membership-free");
+    free.append(
+      el("h3", active ? "ExpenCircle Free" : "You can keep using Free"),
+      el("p", "Log expenses, set budgets, split bills, and share photos with 1 GB per group you create."),
+    );
     pricing.append(
       cards,
+      free,
       el(
         "p",
         "One payment upfront. Renew manually whenever you want.",

@@ -437,3 +437,27 @@
 .sms-preview { background: #eff7f2; }
 .sms-preview .membership-kicker { color: #215942; }
 .sms-preview .sms-example { display: inline-block; padding: 10px 16px; border-left: 3px solid #168560; background: white; border-radius: 4px 12px 12px 4px; font-weight: 650; }
+
+.membership-option { grid-template-rows: auto auto auto 1fr auto; }
+.membership-highlights {
+  list-style: none;
+  padding: 14px 0 0;
+  margin: 0 0 18px;
+  border-top: 1px solid var(--membership-border);
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  font-size: 14px;
+}
+.membership-highlights li { display: flex; gap: 9px; }
+.membership-highlights li::before { content: "\2713"; color: #087654; font-weight: 800; }
+.membership-cta:disabled {
+  opacity: 1;
+  color: #52645c;
+  background: #eef3ef;
+  border-color: #d9e4dd;
+  cursor: default;
+}
+.membership-free { margin-top: 16px; }
+.membership-free h3 { margin: 0 0 6px; }
+.membership-free p { margin: 0; }

@@ -248,6 +248,21 @@ async function restoreAdminSession() {
   }
 }
 async function signin() {
+  if (customer) {
+    $("#title").textContent = "Membership";
+    $("#eyebrow").textContent = "EXPENCIRCLE ACCOUNT";
+    $("#description").textContent = "";
+    const box = el("section", null, "card login");
+    const link = el("a", "Open ExpenCircle", "primary");
+    link.href = "/";
+    box.append(
+      el("h2", "Sign in to ExpenCircle"),
+      el("p", "Sign in using the app, then open Membership & support in Settings."),
+      link,
+    );
+    content.replaceChildren(box);
+    return;
+  }
   const box = el("form", null, "card login");
   const email = el("input"),
     pass = el("input");
@@ -486,6 +501,10 @@ async function refresh() {
   } catch (e) {
     if (seq === revision) {
       content.replaceChildren(button("Try again", refresh));
+      if (customer && section === "Membership" && /schema cache/i.test(e.message)) {
+        notice("Membership is temporarily unavailable. You can keep using ExpenCircle and try again later.");
+        return;
+      }
       notice(e.message);
     }
   }
@@ -605,9 +624,43 @@ async function render(out) {
         },
       ),
     );
+    const yearly = plans.find((plan) => plan.term === "yearly");
+    const catalog = el("section", null, "admin-plan-grid");
+    const free = el("article", null, "card");
+    free.append(el("h2", "Free"), el("p", "₹0", "admin-plan-price"),
+      el("p", "Expense tracking, budgets, split groups and bank SMS logging."),
+      el("p", "1 GB of photo space per group · Up to 3 recurring reminders"));
+    const personal = el("article", null, "card");
+    personal.append(el("h2", "Personal"),
+      el("p", "Monthly and yearly", "admin-plan-price"),
+      el("p", "Calendar, custom date ranges and unlimited recurring reminders."),
+      el("p", "2 GB per group · 5 complimentary boosts per paid account each year"));
+    const family = el("article", null, "card admin-plan-family");
+    family.append(el("h2", "Family"), el("p", "Yearly", "admin-plan-price"),
+      el("p", "Each invited member receives Personal access, 2 GB per group and 5 annual boosts."),
+      el("p", "Invite 1–4 extra members by email. Each person keeps their own ledger."));
+    if (yearly) {
+      const seats = el("select");
+      seats.setAttribute("aria-label", "Extra Family members");
+      for (let count = 1; count <= 4; count++) {
+        const option = el("option", count + (count === 1 ? " extra member" : " extra members"));
+        option.value = String(count);
+        seats.append(option);
+      }
+      const total = el("p", null, "admin-plan-price");
+      const updateTotal = () => {
+        total.textContent = money(yearly.amount_paise + Number(seats.value) * 34900) + " / year total";
+      };
+      seats.onchange = updateTotal;
+      updateTotal();
+      family.append(el("p", money(yearly.amount_paise) + " base + ₹349 per extra member per year"), seats, total,
+        el("p", "The base follows Personal yearly pricing. The extra-member rate is fixed at ₹349."));
+    }
+    catalog.append(free, personal, family);
+    out.append(catalog);
     out.append(
       table(
-        ["Plus access", "Prepaid price", ""],
+        ["Personal billing period", "Price for new purchases", ""],
         plans.map((p) => [
           p.term,
           money(p.amount_paise),
@@ -634,9 +687,7 @@ async function render(out) {
       rows("billing_orders", "&order=created_at.desc" + slice),
       locationPreference({ el, rpc, notice }),
     ]);
-    const offers = access.enabled
-      ? await rows("plus_prices", "&order=term")
-      : [];
+    const offers = await rows("plus_prices", "&order=term");
     renderMembership(
       out,
       { access, family, offers, orders },
@@ -671,7 +722,7 @@ async function render(out) {
         ],
         list.map((o) => [
           o.id,
-          o.term,
+          o.plan_kind === "family" ? "Family yearly" : o.term === "yearly" ? "Personal yearly" : "Personal monthly",
           money(o.amount_paise),
           o.status,
           date(o.access_until),
