@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/responsive.dart';
+import '../../widgets/common/responsive_layout.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../models/split_models.dart';
@@ -375,9 +377,12 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
           child: ShimmerLoading(
             child: Stack(
               children: [
-              GestureDetector(
-                onScaleUpdate: _handleScaleUpdate,
-                child: RefreshIndicator(
+              ResponsiveCenter(
+                maxWidth: 1080,
+                padding: EdgeInsets.zero,
+                child: GestureDetector(
+                  onScaleUpdate: _handleScaleUpdate,
+                  child: RefreshIndicator(
                   onRefresh: () async {
                     await provider.loadPhotos(widget.group.id);
                     await _loadPhotoSpace();
@@ -672,10 +677,19 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                       )
                     else
                       SliverPadding(
-                        padding: EdgeInsets.fromLTRB(horizontalPadding, 0, horizontalPadding, 80),
+                        padding: EdgeInsets.fromLTRB(
+                          horizontalPadding,
+                          0,
+                          horizontalPadding,
+                          Responsive.useWebRail(context) ? 32 : 80,
+                        ),
                         sliver: SliverGrid(
                           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: _crossAxisCount,
+                            crossAxisCount: Responsive.isDesktop(context)
+                                ? (_crossAxisCount + 2).clamp(4, 8)
+                                : (Responsive.width(context) >= 640
+                                    ? (_crossAxisCount + 1).clamp(3, 7)
+                                    : _crossAxisCount),
                             mainAxisSpacing: spacing,
                             crossAxisSpacing: spacing,
                             childAspectRatio: 1.0,
@@ -823,6 +837,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                   ],
                 ),
               ),
+            ),
             ),
 
             // Floating "+ Upload Photos" Button (shown only when NOT selecting)

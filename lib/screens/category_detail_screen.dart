@@ -8,6 +8,8 @@ import '../widgets/add_expense_sheet.dart';
 import '../widgets/searchable_selection_sheet.dart';
 import '../utils/category_icons.dart';
 import '../core/theme/app_colors.dart';
+import '../core/utils/responsive.dart';
+import '../widgets/common/responsive_layout.dart';
 
 
 enum TimeFramePreset { week, month, threeMonths, sixMonths, nineMonths, year, custom }
@@ -195,29 +197,49 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         centerTitle: true,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 1. Searchable Category Selector
-            _buildCategorySelector(provider),
-            const SizedBox(height: 16),
-
-            // 2. Summary Hero Card
-            _buildSummaryCard(totalSpent, filteredExpenses.length),
-            const SizedBox(height: 16),
-
-            // 3. Calendar Type Filter (Dropdown on left + Date Range on right)
-            _buildCalendarFilterCard(),
-            const SizedBox(height: 16),
-
-            // 4. Spending Trend Chart (Bar & Line switchable)
-            _buildChartCard(filteredExpenses),
-            const SizedBox(height: 20),
-
-            // 5. Expense Entries List
-            _buildExpenseList(filteredExpenses),
-          ],
+        padding: Responsive.pagePadding(context, bottomMobile: 100, bottomWeb: 32),
+        child: ResponsiveCenter(
+          maxWidth: AppBreakpoints.contentMaxWidth,
+          child: Responsive.isDesktop(context)
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 6,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildCategorySelector(provider),
+                          const SizedBox(height: 16),
+                          _buildSummaryCard(totalSpent, filteredExpenses.length),
+                          const SizedBox(height: 16),
+                          _buildCalendarFilterCard(),
+                          const SizedBox(height: 16),
+                          _buildChartCard(filteredExpenses),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    Expanded(
+                      flex: 5,
+                      child: _buildExpenseList(filteredExpenses),
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildCategorySelector(provider),
+                    const SizedBox(height: 16),
+                    _buildSummaryCard(totalSpent, filteredExpenses.length),
+                    const SizedBox(height: 16),
+                    _buildCalendarFilterCard(),
+                    const SizedBox(height: 16),
+                    _buildChartCard(filteredExpenses),
+                    const SizedBox(height: 20),
+                    _buildExpenseList(filteredExpenses),
+                  ],
+                ),
         ),
       ),
     );

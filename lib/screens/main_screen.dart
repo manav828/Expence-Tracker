@@ -7,6 +7,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/constants/app_constants.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/invite_code_parser.dart';
+import '../core/utils/responsive.dart';
+import '../widgets/common/responsive_layout.dart';
 import '../providers/budget_provider.dart';
 import '../providers/expense_provider.dart';
 import '../providers/split_provider.dart';
@@ -190,8 +192,69 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     AddExpenseSheet.showForNewEntry(context);
   }
 
+  void _selectTab(int index) {
+    setState(() => _currentIndex = index);
+    if (index == 2) {
+      context.read<SplitProvider>().loadGroups(isBackgroundRefresh: true);
+    }
+  }
+
+  Widget _buildOverspendBanner(BuildContext context) {
+    return Consumer2<BudgetProvider, ExpenseProvider>(
+      builder: (context, budgetProv, expenseProv, _) {
+        final warning = budgetProv.recentOverspendWarning;
+        if (warning == null) return const SizedBox.shrink();
+
+        final overspent = budgetProv.getOverspentBudgets(expenseProv.expenses);
+        final isStillOverspent = overspent.any((p) => warning.contains(p.category));
+        if (!isStillOverspent) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            budgetProv.clearRecentWarning();
+          });
+          return const SizedBox.shrink();
+        }
+
+        return BudgetAlertBanner(
+          message: warning,
+          onDismiss: () => budgetProv.clearRecentWarning(),
+          onViewBudgets: () {
+            budgetProv.clearRecentWarning();
+            _openPlanTab(0);
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final useWebRail = Responsive.useWebRail(context);
+    if (useWebRail) {
+      final isDesktop = Responsive.isDesktop(context);
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
+          child: Row(
+            children: [
+              _buildWebSidebar(context, expanded: isDesktop),
+              Expanded(
+                child: Column(
+                  children: [
+                    _buildDesktopTopBar(context),
+                    ResponsiveCenter(
+                      maxWidth: AppBreakpoints.contentMaxWidth,
+                      child: _buildOverspendBanner(context),
+                    ),
+                    Expanded(child: _screens[_currentIndex]),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       extendBody: true,
       body: SafeArea(
@@ -199,35 +262,377 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         child: Column(
           children: [
             _buildTopAppBar(context),
-            Consumer2<BudgetProvider, ExpenseProvider>(
-              builder: (context, budgetProv, expenseProv, _) {
-                final warning = budgetProv.recentOverspendWarning;
-                if (warning == null) return const SizedBox.shrink();
-
-                final overspent = budgetProv.getOverspentBudgets(expenseProv.expenses);
-                final isStillOverspent = overspent.any((p) => warning.contains(p.category));
-                if (!isStillOverspent) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    budgetProv.clearRecentWarning();
-                  });
-                  return const SizedBox.shrink();
-                }
-
-                return BudgetAlertBanner(
-                  message: warning,
-                  onDismiss: () => budgetProv.clearRecentWarning(),
-                  onViewBudgets: () {
-                    budgetProv.clearRecentWarning();
-                    _openPlanTab(0);
-                  },
-                );
-              },
-            ),
+            _buildOverspendBanner(context),
             Expanded(child: _screens[_currentIndex]),
           ],
         ),
       ),
       bottomNavigationBar: _buildCustomBottomNav(context),
+    );
+  }
+
+  Widget _buildWebSidebar(BuildContext context, {required bool expanded}) {
+    final sectionItems = const [
+      (0, Icons.home_outlined, Icons.home_rounded, 'Home'),
+      (1, Icons.insert_chart_outlined_rounded, Icons.insert_chart_rounded, 'Analytics'),
+      (2, Icons.group_outlined, Icons.group_rounded, 'Split'),
+      (3, Icons.account_balance_wallet_outlined, Icons.account_balance_wallet_rounded, 'Plan'),
+    ];
+
+    return Container(
+      width: expanded ? 236 : 82,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          right: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+        ),
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(expanded ? 20 : 12, 18, expanded ? 20 : 12, 14),
+            child: Row(
+              mainAxisAlignment:
+                  expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.asset(
+                    'screen/logos/logo.png',
+                    width: 34,
+                    height: 34,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+                if (expanded) ...[
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'ExpenCircle',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.textPrimary,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: expanded ? 16 : 12, vertical: 6),
+            child: expanded
+                ? SizedBox(
+                    width: double.infinity,
+                    height: 44,
+                    child: ElevatedButton.icon(
+                      key: const ValueKey('main-add-transaction'),
+                      onPressed: () => _openAddExpenseSheet(context),
+                      icon: const Icon(Icons.add_rounded, size: 20, color: Colors.white),
+                      label: const Text(
+                        'New Transaction',
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                    ),
+                  )
+                : Tooltip(
+                    message: 'New Transaction',
+                    child: InkWell(
+                      key: const ValueKey('main-add-transaction'),
+                      onTap: () => _openAddExpenseSheet(context),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        width: 48,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(Icons.add_rounded, color: Colors.white, size: 24),
+                      ),
+                    ),
+                  ),
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.symmetric(horizontal: expanded ? 12 : 10),
+              children: [
+                if (expanded)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(10, 6, 10, 6),
+                    child: Text(
+                      'WORKSPACE',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.0,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+                for (final item in sectionItems)
+                  _buildSidebarTile(
+                    expanded: expanded,
+                    selected: _currentIndex == item.$1,
+                    icon: _currentIndex == item.$1 ? item.$3 : item.$2,
+                    label: item.$4,
+                    onTap: () => _selectTab(item.$1),
+                  ),
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                const SizedBox(height: 12),
+                if (expanded)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(10, 2, 10, 6),
+                    child: Text(
+                      'TOOLS',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.0,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+                _buildSidebarTile(
+                  expanded: expanded,
+                  selected: false,
+                  icon: Icons.search_rounded,
+                  label: 'Search & Filter',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SearchScreen()),
+                  ),
+                ),
+                _buildSidebarTile(
+                  expanded: expanded,
+                  selected: false,
+                  icon: Icons.settings_outlined,
+                  label: 'Settings',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                  ),
+                ),
+                if (kIsWeb)
+                  _buildSidebarTile(
+                    expanded: expanded,
+                    selected: false,
+                    icon: Icons.workspace_premium_outlined,
+                    label: 'Membership',
+                    onTap: MembershipAccess.open,
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.all(expanded ? 14 : 10),
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
+              ),
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: expanded ? 10 : 6, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: Row(
+                  mainAxisAlignment:
+                      expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
+                  children: [
+                    const UserProfileAvatar(size: 32),
+                    if (expanded) ...[
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Text(
+                          'Profile & Account',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSidebarTile({
+    required bool expanded,
+    required bool selected,
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    final child = InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 4),
+        padding: EdgeInsets.symmetric(horizontal: expanded ? 12 : 0, vertical: 11),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primaryLight : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisAlignment:
+              expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 21,
+              color: selected ? AppColors.primary : AppColors.textSecondary,
+            ),
+            if (expanded) ...[
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    color: selected ? AppColors.primaryDark : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+    return expanded ? child : Tooltip(message: label, child: child);
+  }
+
+  Widget _buildDesktopTopBar(BuildContext context) {
+    final titles = [
+      'Home Overview',
+      'Analytics & Ledger',
+      'Split Expenses',
+      'Budgets & Bills',
+    ];
+    return Container(
+      height: 60,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              titles[_currentIndex],
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: AppColors.textPrimary,
+                letterSpacing: -0.3,
+              ),
+            ),
+          ),
+          IconButton(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const SearchScreen()),
+              );
+            },
+            icon: const Icon(Icons.search_rounded, color: AppColors.textSecondary, size: 22),
+            tooltip: 'Search & Filter',
+          ),
+          _buildNotificationBell(context),
+          const SizedBox(width: 8),
+          UserProfileAvatar(
+            size: 32,
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const SettingsScreen()),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNotificationBell(BuildContext context) {
+    return ListenableBuilder(
+      listenable: AnnouncementService.instance,
+      builder: (context, _) {
+        final remProvider = context.watch<ReminderProvider>();
+        final budgetProvider = context.watch<BudgetProvider>();
+        final expenseProvider = context.watch<ExpenseProvider>();
+        final badgeCount = NotificationsScreen.computeBadgeCount(
+          reminderProvider: remProvider,
+          budgetProvider: budgetProvider,
+          expenseProvider: expenseProvider,
+          announcementService: AnnouncementService.instance,
+        );
+
+        return IconButton(
+          tooltip: 'Notifications & Alerts',
+          onPressed: () {
+            NotificationsScreen.show(
+              context,
+              onNavigateRoute: _handleNotificationRoute,
+            );
+          },
+          icon: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              const Icon(Icons.notifications_outlined, color: AppColors.textSecondary, size: 24),
+              if (badgeCount > 0)
+                Positioned(
+                  top: -2,
+                  right: -3,
+                  child: Container(
+                    padding: const EdgeInsets.all(3.5),
+                    decoration: const BoxDecoration(
+                      color: AppColors.error,
+                      shape: BoxShape.circle,
+                    ),
+                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                    child: Text(
+                      badgeCount > 9 ? '9+' : '$badgeCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w900,
+                        height: 1.0,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 

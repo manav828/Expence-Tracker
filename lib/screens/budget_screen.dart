@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../core/utils/responsive.dart';
+import '../widgets/common/responsive_layout.dart';
 import 'package:provider/provider.dart';
 import '../core/theme/app_colors.dart';
 import '../utils/category_icons.dart';
@@ -101,11 +103,24 @@ class BudgetScreen extends StatelessWidget {
       return Scaffold(
         backgroundColor: AppColors.background,
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
+          padding: Responsive.pagePadding(context, bottomMobile: 110, bottomWeb: 32),
           children: [
-            _buildCycleHeader(context, currentMonthStr, daysRemaining, showAdd: false),
-            const SizedBox(height: 16),
-            _buildNoBudgetsPlaceholder(context),
+            ResponsiveCenter(
+              maxWidth: 1120,
+              padding: EdgeInsets.zero,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildCycleHeader(context, currentMonthStr, daysRemaining, showAdd: false),
+                  const SizedBox(height: 16),
+                  ResponsiveCenter(
+                    maxWidth: 580,
+                    padding: EdgeInsets.zero,
+                    child: _buildNoBudgetsPlaceholder(context),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       );
@@ -130,76 +145,90 @@ class BudgetScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF8FF),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
+        padding: Responsive.pagePadding(context, bottomMobile: 110, bottomWeb: 32),
         children: [
-          // 1. Header with Cycle Pill Selector & Add Budget Button
-          _buildCycleHeader(context, currentMonthStr, daysRemaining),
-          const SizedBox(height: 16),
+          ResponsiveCenter(
+            maxWidth: 1120,
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // 1. Header with Cycle Pill Selector & Add Budget Button
+                _buildCycleHeader(context, currentMonthStr, daysRemaining),
+                const SizedBox(height: 16),
 
-          // 2. Hero Visual Donut Breakdown Card
-          _buildHeroDonutCard(
-            totalBudget: totalBudget,
-            totalSpent: totalSpent,
-            overallPercentage: overallPercentage,
-            allProgress: sortedProgress,
-          ),
-          const SizedBox(height: 16),
+                // 2. Hero Visual Donut Breakdown Card
+                _buildHeroDonutCard(
+                  totalBudget: totalBudget,
+                  totalSpent: totalSpent,
+                  overallPercentage: overallPercentage,
+                  allProgress: sortedProgress,
+                ),
+                const SizedBox(height: 16),
 
-          // 3. Overspent Alert Banner
-          if (overspentList.isNotEmpty) ...[
-            _buildOverspendAlertBanner(context, overspentList),
-            const SizedBox(height: 16),
-          ],
+                // 3. Overspent Alert Banner
+                if (overspentList.isNotEmpty) ...[
+                  _buildOverspendAlertBanner(context, overspentList),
+                  const SizedBox(height: 16),
+                ],
 
-          // 4. Active Category Budgets Header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  const Text(
-                    'Active Categories',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF131B2E),
-                      letterSpacing: -0.3,
+                // 4. Active Category Budgets Header
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Text(
+                          'Active Categories',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF131B2E),
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEAEDFF),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            '${budgets.length} ${budgets.length == 1 ? 'Budget' : 'Budgets'}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF3D4A42),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEAEDFF),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      '${budgets.length} Budgets',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF3D4A42),
+                    const Text(
+                      'Sorted by risk',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF6D7A72),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const Text(
-                'Sorted by risk',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: Color(0xFF6D7A72),
+                  ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
+                const SizedBox(height: 10),
 
-          for (final progress in sortedProgress) ...[
-            _buildEnvelopeCard(context, progress, daysRemaining),
-            const SizedBox(height: 10),
-          ],
+                ResponsiveGrid(
+                  columns: Responsive.useWebRail(context) ? 2 : 1,
+                  spacing: 12,
+                  runSpacing: 10,
+                  children: [
+                    for (final progress in sortedProgress)
+                      _buildEnvelopeCard(context, progress, daysRemaining),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

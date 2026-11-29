@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/responsive.dart';
+import '../../../widgets/common/responsive_layout.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -411,11 +413,17 @@ class _SplitMembersViewState extends State<SplitMembersView> {
 
                   // 2. Content Area
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
+                    padding: Responsive.pagePadding(context, bottomMobile: 110, bottomWeb: 90),
                     sliver: SliverList(
                       delegate: SliverChildListDelegate([
-                        // A. CheQ Style Compact Trip Overview Card
-                        _buildTripOverviewCard(context),
+                        ResponsiveCenter(
+                          maxWidth: 1080,
+                          padding: EdgeInsets.zero,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // A. CheQ Style Compact Trip Overview Card
+                              _buildTripOverviewCard(context),
                         const SizedBox(height: 12),
 
                         // B. Minimal Filter Chips & Invite Action
@@ -498,17 +506,19 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                             );
                           }),
                         ],
-
-                      ]),
+                      ],
                     ),
                   ),
-                ],
+                ]),
               ),
+            ),
+          ],
+        ),
 
-              // Floating Sticky "+ Add Member" Button (CheQ Style Signature Action)
+        // Floating Sticky "+ Add Member" Button (CheQ Style Signature Action)
               Positioned(
-                right: 16,
-                bottom: 86,
+                right: Responsive.useWebRail(context) ? 28 : 16,
+                bottom: Responsive.useWebRail(context) ? 24 : 86,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _primaryGreen,

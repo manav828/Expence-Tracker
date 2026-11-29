@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../services/membership_access.dart';
 import 'package:flutter/material.dart';
+import '../core/utils/responsive.dart';
+import '../widgets/common/responsive_layout.dart';
 import 'package:provider/provider.dart';
 import '../services/auth_service.dart';
 import '../utils/session_manager.dart';
@@ -47,8 +49,14 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
+        padding: Responsive.pagePadding(context, bottomMobile: 40, bottomWeb: 40),
         children: [
+          ResponsiveCenter(
+            maxWidth: 780,
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
           // User Profile Header Card
           _buildUserProfileHeader(context),
           const SizedBox(height: 20),
@@ -256,6 +264,9 @@ class SettingsScreen extends StatelessWidget {
                   'Version 1.0.2',
                   style: TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
                 ),
+              ],
+            ),
+          ),
               ],
             ),
           ),

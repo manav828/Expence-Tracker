@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/common/responsive_layout.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme/app_colors.dart';
@@ -78,34 +79,38 @@ class _PlanScreenState extends State<PlanScreen> {
                 bottom: BorderSide(color: Color(0x0D000000), width: 1),
               ),
             ),
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _buildSubTabChip(
-                      index: 0,
-                      icon: Icons.account_balance_wallet_outlined,
-                      label: 'Budgets',
-                      badgeCount: budgetAlertCount,
-                      badgeColor: const Color(0xFFD97706),
+            child: ResponsiveCenter(
+              maxWidth: 460,
+              padding: EdgeInsets.zero,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _buildSubTabChip(
+                        index: 0,
+                        icon: Icons.account_balance_wallet_outlined,
+                        label: 'Budgets',
+                        badgeCount: budgetAlertCount,
+                        badgeColor: const Color(0xFFD97706),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: _buildSubTabChip(
-                      index: 1,
-                      icon: Icons.receipt_long_outlined,
-                      label: 'Bills & Reminders',
-                      badgeCount: urgentBillsCount,
-                      badgeColor: AppColors.error,
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: _buildSubTabChip(
+                        index: 1,
+                        icon: Icons.receipt_long_outlined,
+                        label: 'Bills & Reminders',
+                        badgeCount: urgentBillsCount,
+                        badgeColor: AppColors.error,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

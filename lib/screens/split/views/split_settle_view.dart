@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/responsive.dart';
+import '../../../widgets/common/responsive_layout.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -240,12 +242,15 @@ class _SplitSettleViewState extends State<SplitSettleView> {
 
         return Scaffold(
           backgroundColor: const Color(0xFFF5F8F7),
-          body: RefreshIndicator(
-            onRefresh: () async {
-              await sp.loadGroupDetail(widget.group.id);
-            },
-            color: _primaryGreen,
-            child: CustomScrollView(
+          body: ResponsiveCenter(
+            maxWidth: 1080,
+            padding: EdgeInsets.zero,
+            child: RefreshIndicator(
+              onRefresh: () async {
+                await sp.loadGroupDetail(widget.group.id);
+              },
+              color: _primaryGreen,
+              child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 // Top Dark Forest Teal Hero Section with CheQ Wallet Hero Card
@@ -355,7 +360,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
 
                 // Main Scrollable Content Area
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
+                  padding: Responsive.pagePadding(context, bottomMobile: 100, bottomWeb: 32),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
                       // 1. Debt Simplification Toggle Section
@@ -463,6 +468,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                 ),
               ],
             ),
+          ),
           ),
         );
       },

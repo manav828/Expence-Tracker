@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import '../core/theme/app_colors.dart';
+import '../core/utils/responsive.dart';
+import '../widgets/common/responsive_layout.dart';
 import '../providers/expense_provider.dart';
 import '../models/expense.dart';
 import '../services/membership_access.dart';
@@ -578,53 +580,72 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               // 2. Main Scrollable Content
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
+                  padding: Responsive.pagePadding(context, bottomMobile: 80, bottomWeb: 32),
                   children: [
-                    // Hero Summary Card (Total Expenses, trend, sparkline)
-                    _buildSummaryCard(
-                      totalSpent: totalSpent,
-                      filteredSpent: filteredSpent,
-                      totalCount: rangeExpenses.length,
-                      filteredCount: ledgerExpenses.length,
-                      vsLastMonthPercent: vsLastMonthPercent,
-                      hasPrevComparison: hasPrevComparison,
-                      dayTotals: dayTotals,
-                      hasActiveFilters: hasActiveFilters,
-                    ),
-                    const SizedBox(height: 12),
+                    ResponsiveCenter(
+                      maxWidth: AppBreakpoints.contentMaxWidth,
+                      padding: EdgeInsets.zero,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Hero Summary Card (Total Expenses, trend, sparkline)
+                          _buildSummaryCard(
+                            totalSpent: totalSpent,
+                            filteredSpent: filteredSpent,
+                            totalCount: rangeExpenses.length,
+                            filteredCount: ledgerExpenses.length,
+                            vsLastMonthPercent: vsLastMonthPercent,
+                            hasPrevComparison: hasPrevComparison,
+                            dayTotals: dayTotals,
+                            hasActiveFilters: hasActiveFilters,
+                          ),
+                          const SizedBox(height: 12),
 
-                    // 3-Way Mode Switcher: Ledger | Calendar | Breakdown
-                    _buildModeSwitcher(),
-                    const SizedBox(height: 14),
+                          // 3-Way Mode Switcher: Ledger | Calendar | Breakdown
+                          Align(
+                            alignment: Responsive.useWebRail(context)
+                                ? Alignment.centerLeft
+                                : Alignment.center,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: Responsive.useWebRail(context) ? 480 : double.infinity,
+                              ),
+                              child: _buildModeSwitcher(),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
 
-                    if (_viewMode == 'list') ...[
-                      // Search & Filter Bar
-                      _buildSearchAndFilterBar(),
-                      const SizedBox(height: 10),
+                          if (_viewMode == 'list') ...[
+                            // Search & Filter Bar
+                            _buildSearchAndFilterBar(),
+                            const SizedBox(height: 10),
 
-                      // Category Filter Chips (count reflects all ledger items: expenses + incomes)
-                      _buildCategoryChipsRow(categorySpendMap, rangeAllTransactions.length),
-                      const SizedBox(height: 12),
+                            // Category Filter Chips (count reflects all ledger items: expenses + incomes)
+                            _buildCategoryChipsRow(categorySpendMap, rangeAllTransactions.length),
+                            const SizedBox(height: 12),
 
-                      // Active Filters Indicator (if any)
-                      if (hasActiveFilters) _buildActiveFilterBanner(),
+                            // Active Filters Indicator (if any)
+                            if (hasActiveFilters) _buildActiveFilterBanner(),
 
-                      // Grouped Transactions Ledger in Timeline View with Payment Time
-                      _buildTransactionsLedger(ledgerAll, provider),
-                    ] else if (_viewMode == 'calendar') ...[
-                      // Interactive Calendar Grid & Day Outflow View
-                      _buildCalendarView(rangeExpenses, provider),
-                    ] else ...[
-                      // Breakdown View: Separate Expandable Expense & Income Cards
-                      _buildCategoryBreakdownSection(
-                        categorySpendMap: categorySpendMap,
-                        totalSpent: totalSpent,
-                        rangeExpenses: rangeExpenses,
-                        categoryIncomeMap: categoryIncomeMap,
-                        totalIncome: totalIncome,
-                        rangeIncomes: rangeIncomes,
+                            // Grouped Transactions Ledger in Timeline View with Payment Time
+                            _buildTransactionsLedger(ledgerAll, provider),
+                          ] else if (_viewMode == 'calendar') ...[
+                            // Interactive Calendar Grid & Day Outflow View
+                            _buildCalendarView(rangeExpenses, provider),
+                          ] else ...[
+                            // Breakdown View: Separate Expandable Expense & Income Cards
+                            _buildCategoryBreakdownSection(
+                              categorySpendMap: categorySpendMap,
+                              totalSpent: totalSpent,
+                              rangeExpenses: rangeExpenses,
+                              categoryIncomeMap: categoryIncomeMap,
+                              totalIncome: totalIncome,
+                              rangeIncomes: rangeIncomes,
+                            ),
+                          ],
+                        ],
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
@@ -648,8 +669,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     return Container(
       color: Colors.white,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-      child: Column(
+      padding: Responsive.useWebRail(context)
+          ? const EdgeInsets.fromLTRB(24, 10, 24, 12)
+          : const EdgeInsets.fromLTRB(16, 8, 16, 10),
+      child: ResponsiveCenter(
+        maxWidth: AppBreakpoints.contentMaxWidth,
+        padding: EdgeInsets.zero,
+        child: Column(
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -776,6 +802,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -1805,10 +1832,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final activeDay = (_selectedCalendarDay ?? DateTime.now().day).clamp(1, daysInMonth);
     final daySelectedSpend = dailyTotals[activeDay] ?? 0.0;
 
-    return Column(
-      children: [
-        // 1. Calendar Card
-        Container(
+    // 1. Calendar Card
+    final calendarCard = Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             color: Colors.white,
@@ -1987,11 +2012,33 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 16),
+        );
 
-        // 2. Outflows of Selected Date Card
-        _buildSelectedDayOutflows(context, provider, year, month, activeDay),
+    // 2. Outflows of Selected Date Card
+    final outflowsCard = _buildSelectedDayOutflows(
+      context,
+      provider,
+      year,
+      month,
+      activeDay,
+    );
+
+    if (Responsive.isDesktop(context)) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(flex: 6, child: calendarCard),
+          const SizedBox(width: 16),
+          Expanded(flex: 5, child: outflowsCard),
+        ],
+      );
+    }
+
+    return Column(
+      children: [
+        calendarCard,
+        const SizedBox(height: 16),
+        outflowsCard,
       ],
     );
   }
@@ -2094,32 +2141,38 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Transactions for $dayStr',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF131B2E),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                Text(
+                  'Transactions for $dayStr',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF131B2E),
+                  ),
                 ),
-              ),
-              Builder(builder: (ctx) {
-                final dayOutflows = dayExpenses.where((e) => e.isExpense).length;
-                final dayInflows = dayExpenses.where((e) => e.isIncome).length;
-                String subtitle = '$dayOutflows Outflow${dayOutflows == 1 ? '' : 's'}';
-                if (dayOutflows > 0 && dayInflows > 0) {
-                  subtitle = '$dayOutflows Outflow${dayOutflows == 1 ? '' : 's'} • $dayInflows Inflow${dayInflows == 1 ? '' : 's'}';
-                } else if (dayInflows > 0) {
-                  subtitle = '$dayInflows Inflow${dayInflows == 1 ? '' : 's'}';
-                }
-                return Text(
-                  subtitle,
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary),
-                );
-              }),
-            ],
+                Builder(builder: (ctx) {
+                  final dayOutflows = dayExpenses.where((e) => e.isExpense).length;
+                  final dayInflows = dayExpenses.where((e) => e.isIncome).length;
+                  String subtitle = '$dayOutflows Outflow${dayOutflows == 1 ? '' : 's'}';
+                  if (dayOutflows > 0 && dayInflows > 0) {
+                    subtitle = '$dayOutflows Outflow${dayOutflows == 1 ? '' : 's'} • $dayInflows Inflow${dayInflows == 1 ? '' : 's'}';
+                  } else if (dayInflows > 0) {
+                    subtitle = '$dayInflows Inflow${dayInflows == 1 ? '' : 's'}';
+                  }
+                  return Text(
+                    subtitle,
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary),
+                  );
+                }),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           if (dayExpenses.isEmpty)
@@ -2268,12 +2321,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     required List<Expense> rangeIncomes,
   }) {
     final currencyFmt = NumberFormat.currency(locale: 'en_IN', symbol: '₹\u00A0', decimalDigits: 2);
+    final isDesktop = Responsive.isDesktop(context);
 
-    return Column(
-      children: [
-        // CARD 1: EXPENSE BREAKDOWN (Expandable)
-        Container(
-          margin: const EdgeInsets.only(bottom: 16),
+    // CARD 1: EXPENSE BREAKDOWN (Expandable)
+    final expenseCard = Container(
+      margin: EdgeInsets.only(bottom: isDesktop ? 0 : 16),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(22),
@@ -2364,11 +2416,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ],
             ],
           ),
-        ),
+        );
 
         // CARD 2: INCOME BREAKDOWN (Expandable)
-        Container(
-          margin: const EdgeInsets.only(bottom: 24),
+        final incomeCard = Container(
+          margin: EdgeInsets.only(bottom: isDesktop ? 0 : 24),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(22),
@@ -2459,7 +2511,26 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ],
             ],
           ),
+        );
+
+    if (isDesktop) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 24),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: expenseCard),
+            const SizedBox(width: 16),
+            Expanded(child: incomeCard),
+          ],
         ),
+      );
+    }
+
+    return Column(
+      children: [
+        expenseCard,
+        incomeCard,
       ],
     );
   }

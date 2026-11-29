@@ -1,5 +1,7 @@
 import 'widgets/split_group_cover.dart';
 import 'package:flutter/material.dart';
+import '../../core/utils/responsive.dart';
+import '../../widgets/common/responsive_layout.dart';
 import 'package:provider/provider.dart';
 import '../../providers/split_provider.dart';
 import '../../services/auth_service.dart';
@@ -255,8 +257,14 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: Responsive.pagePadding(context, bottomMobile: 40, bottomWeb: 40),
           children: [
+            ResponsiveCenter(
+              maxWidth: 600,
+              padding: EdgeInsets.zero,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
             _SectionHeader(title: 'Group Info', icon: Icons.group),
             const SizedBox(height: 12),
             _InputField(
@@ -362,6 +370,9 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                     ? const SizedBox(width: 24, height: 24,
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                     : const Text('Create Group', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              ),
+            ),
+                ],
               ),
             ),
           ],

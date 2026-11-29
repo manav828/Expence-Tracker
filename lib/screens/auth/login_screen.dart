@@ -3,7 +3,9 @@ import '../../services/auth_service.dart';
 import '../../utils/session_manager.dart';
 import 'register_screen.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/responsive.dart';
 import '../../widgets/common/google_logo_icon.dart';
+import '../../widgets/common/responsive_layout.dart';
 
 
 class LoginScreen extends StatefulWidget {
@@ -115,67 +117,90 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final isDesktop = Responsive.isDesktop(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Form(
+        child: ResponsiveAuthFrame(
+          headline: 'Welcome back to\nExpenCircle.',
+          subtitle:
+              'Keep track of monthly spending, shared bills, and recurring due dates across every device.',
+          formChild: Form(
             key: _formKey,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment:
+                  isDesktop ? CrossAxisAlignment.start : CrossAxisAlignment.center,
               children: [
-                // Top 3D Financial Illustration
-                SizedBox(
-                  height: screenHeight * 0.28,
-                  child: Center(
-                    child: Image.asset(
-                      'screen/reg_login_illus.png',
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.account_balance_wallet_rounded,
-                        size: 90,
-                        color: AppColors.primary,
+                if (!isDesktop) ...[
+                  // Top 3D Financial Illustration
+                  SizedBox(
+                    height: (screenHeight * 0.28).clamp(130.0, 220.0),
+                    child: Center(
+                      child: Image.asset(
+                        'screen/reg_login_illus.png',
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.account_balance_wallet_rounded,
+                          size: 90,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ),
                   ),
-                ),
-
-                // Brand Title
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Image.asset(
-                      'screen/logos/logo.png',
-                      width: 36,
-                      height: 36,
-                      fit: BoxFit.contain,
-                    ),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'ExpenCircle',
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.5,
-                        color: Color(0xFF131B2E),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        'screen/logos/logo.png',
+                        width: 36,
+                        height: 36,
+                        fit: BoxFit.contain,
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                const Text(
-                  'SMART EXPENSES FOR A BRIGHTER YOU',
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.1,
-                    color: AppColors.primary,
+                      const SizedBox(width: 8),
+                      const Text(
+                        'ExpenCircle',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.5,
+                          color: Color(0xFF131B2E),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 24),
+                  const SizedBox(height: 3),
+                  const Text(
+                    'SMART EXPENSES FOR A BRIGHTER YOU',
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.1,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                ] else ...[
+                  const Text(
+                    'Sign in to your account',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF131B2E),
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Enter your email and password or continue with Google.',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: Color(0xFF6D7A72),
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                ],
 
                 if (_errorMessage != null)
                   Container(
@@ -390,29 +415,32 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 24),
 
                 // Sign Up Redirection Link
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text(
-                      'Don’t have an account? ',
-                      style: TextStyle(fontSize: 13, color: Color(0xFF6D7A72)),
-                    ),
-                    InkWell(
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const RegisterScreen()),
-                        );
-                      },
-                      child: const Text(
-                        'Sign Up',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const Text(
+                        'Don’t have an account? ',
+                        style: TextStyle(fontSize: 13, color: Color(0xFF6D7A72)),
+                      ),
+                      InkWell(
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                          );
+                        },
+                        child: const Text(
+                          'Sign Up',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 16),
               ],

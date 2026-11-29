@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/responsive.dart';
+import '../../../widgets/common/responsive_layout.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../models/split_models.dart';
@@ -67,10 +69,13 @@ class SplitExpensesView extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: const Color(0xFFF6F7F9),
-          body: RefreshIndicator(
-            color: _cheqGreen,
-            onRefresh: () => sp.loadGroupDetail(group.id),
-            child: CustomScrollView(
+          body: ResponsiveCenter(
+            maxWidth: 1080,
+            padding: EdgeInsets.zero,
+            child: RefreshIndicator(
+              color: _cheqGreen,
+              onRefresh: () => sp.loadGroupDetail(group.id),
+              child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 // 1. Top Forest Teal Hero Header & Stitched CheQ Card
@@ -641,7 +646,12 @@ class SplitExpensesView extends StatelessWidget {
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 90),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      0,
+                      16,
+                      Responsive.useWebRail(context) ? 32 : 90,
+                    ),
                     sliver: SliverList(
                       delegate: SliverChildBuilderDelegate(
                         (context, groupIndex) {
@@ -691,6 +701,7 @@ class SplitExpensesView extends StatelessWidget {
                   ),
               ],
             ),
+          ),
           ),
         );
       },

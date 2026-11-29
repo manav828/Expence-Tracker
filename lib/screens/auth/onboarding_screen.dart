@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import 'login_screen.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/responsive.dart';
+import '../../widgets/common/responsive_layout.dart';
 
 
 class OnboardingScreen extends StatefulWidget {
@@ -61,159 +64,195 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final wide = !Responsive.isCompact(context);
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final illusHeight = (screenHeight * 0.38).clamp(180.0, 290.0);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Column(
-          children: [
-            // Top PageView
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: _pages.length,
-                onPageChanged: (idx) => setState(() => _currentPage = idx),
-                itemBuilder: (context, index) {
-                  final item = _pages[index];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Spacer(flex: 1),
-                        // 3D Illustration
-                        SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.42,
-                          child: Center(
-                            child: Image.asset(
-                              item.imagePath,
-                              fit: BoxFit.contain,
-                              errorBuilder: (ctx, err, stack) {
-                                return Container(
-                                  width: 220,
-                                  height: 220,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primary.withValues(alpha: 0.08),
-                                    shape: BoxShape.circle,
+        child: ResponsiveCenter(
+          maxWidth: 860,
+          child: Column(
+            children: [
+              // Top PageView with clickable arrow steppers on wider viewports
+              Expanded(
+                child: Row(
+                  children: [
+                    if (wide)
+                      IconButton(
+                        tooltip: 'Previous',
+                        onPressed: _currentPage > 0
+                            ? () => _pageController.previousPage(
+                                  duration: const Duration(milliseconds: 280),
+                                  curve: Curves.easeInOut,
+                                )
+                            : null,
+                        icon: const Icon(Icons.chevron_left_rounded, size: 32),
+                      ),
+                    Expanded(
+                      child: PageView.builder(
+                        controller: _pageController,
+                        itemCount: _pages.length,
+                        onPageChanged: (idx) => setState(() => _currentPage = idx),
+                        itemBuilder: (context, index) {
+                          final item = _pages[index];
+                          final subtitle = index == 1 && kIsWeb
+                              ? 'Auto-detect bank SMS entries on Android, or try sample SMS messages right from Settings on Web.'
+                              : item.subtitle;
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Spacer(flex: 1),
+                                SizedBox(
+                                  height: illusHeight,
+                                  child: Center(
+                                    child: Image.asset(
+                                      item.imagePath,
+                                      fit: BoxFit.contain,
+                                      errorBuilder: (ctx, err, stack) {
+                                        return Container(
+                                          width: 220,
+                                          height: 220,
+                                          decoration: BoxDecoration(
+                                            color: AppColors.primary.withValues(alpha: 0.08),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(
+                                            Icons.savings_rounded,
+                                            size: 80,
+                                            color: AppColors.primary,
+                                          ),
+                                        );
+                                      },
+                                    ),
                                   ),
-                                  child: const Icon(
-                                    Icons.savings_rounded,
-                                    size: 80,
-                                    color: AppColors.primary,
+                                ),
+                                const Spacer(flex: 1),
+                                RichText(
+                                  textAlign: TextAlign.center,
+                                  text: TextSpan(
+                                    style: TextStyle(
+                                      fontFamily: 'Plus Jakarta Sans',
+                                      fontSize: wide ? 34 : 32,
+                                      fontWeight: FontWeight.w800,
+                                      color: const Color(0xFF131B2E),
+                                      height: 1.15,
+                                      letterSpacing: -0.5,
+                                    ),
+                                    children: [
+                                      TextSpan(text: item.titlePrefix),
+                                      TextSpan(
+                                        text: item.titleHighlight,
+                                        style: const TextStyle(color: AppColors.primary),
+                                      ),
+                                    ],
                                   ),
-                                );
-                              },
+                                ),
+                                const SizedBox(height: 14),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 460),
+                                  child: Text(
+                                    subtitle,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 14.5,
+                                      color: Color(0xFF6D7A72),
+                                      fontWeight: FontWeight.w500,
+                                      height: 1.45,
+                                    ),
+                                  ),
+                                ),
+                                const Spacer(flex: 1),
+                              ],
                             ),
-                          ),
-                        ),
-                        const Spacer(flex: 1),
-                        // Title with highlight
-                        RichText(
-                          textAlign: TextAlign.center,
-                          text: TextSpan(
-                            style: const TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontSize: 32,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF131B2E),
-                              height: 1.15,
-                              letterSpacing: -0.5,
-                            ),
-                            children: [
-                              TextSpan(text: item.titlePrefix),
-                              TextSpan(
-                                text: item.titleHighlight,
-                                style: const TextStyle(color: AppColors.primary),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        // Subtitle
-                        Text(
-                          item.subtitle,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF6D7A72),
-                            fontWeight: FontWeight.w500,
-                            height: 1.45,
-                          ),
-                        ),
-                        const Spacer(flex: 1),
-                      ],
+                          );
+                        },
+                      ),
+                    ),
+                    if (wide)
+                      IconButton(
+                        tooltip: 'Next',
+                        onPressed: _handleNext,
+                        icon: const Icon(Icons.chevron_right_rounded, size: 32),
+                      ),
+                  ],
+                ),
+              ),
+
+              // Pagination Dots Indicator
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(_pages.length, (i) {
+                  final isSelected = _currentPage == i;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: isSelected ? 22 : 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: isSelected ? AppColors.primary : const Color(0xFFD9DDEB),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                   );
-                },
+                }),
               ),
-            ),
+              const SizedBox(height: 28),
 
-            // Pagination Dots Indicator
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_pages.length, (i) {
-                final isSelected = _currentPage == i;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: isSelected ? 22 : 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    color: isSelected ? AppColors.primary : const Color(0xFFD9DDEB),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                );
-              }),
-            ),
-            const SizedBox(height: 28),
-
-            // Bottom Action Buttons
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(
-                children: [
-                  SizedBox(
-                    width: double.infinity,
-                    height: 54,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28),
-                        ),
-                      ),
-                      onPressed: _handleNext,
-                      child: Center(
-                        child: Text(
-                          _currentPage == _pages.length - 1 ? 'Get Started' : 'Next',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.2,
+              // Bottom Action Buttons
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(28),
+                            ),
+                          ),
+                          onPressed: _handleNext,
+                          child: Center(
+                            child: Text(
+                              _currentPage == _pages.length - 1 ? 'Get Started' : 'Next',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.2,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextButton(
-                    onPressed: _handleFinish,
-                    child: const Text(
-                      'Skip',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF6D7A72),
+                      const SizedBox(height: 10),
+                      TextButton(
+                        onPressed: _handleFinish,
+                        child: const Text(
+                          'Skip',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF6D7A72),
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 12),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

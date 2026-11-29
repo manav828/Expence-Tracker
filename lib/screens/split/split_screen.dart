@@ -1,5 +1,7 @@
 import 'widgets/split_group_cover.dart';
 import 'package:flutter/material.dart';
+import '../../core/utils/responsive.dart';
+import '../../widgets/common/responsive_layout.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../../providers/split_provider.dart';
@@ -123,8 +125,10 @@ class _SplitScreenState extends State<SplitScreen> {
                 minHeight: constraints.maxHeight,
               ),
             child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 540),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -227,6 +231,7 @@ class _SplitScreenState extends State<SplitScreen> {
                   ],
                 ),
               ),
+              ),
             ),
           ),
         ),
@@ -260,71 +265,151 @@ class _SplitScreenState extends State<SplitScreen> {
       filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     }
 
+    final isWebRail = Responsive.useWebRail(context);
+    final gridColumns = Responsive.isDesktop(context)
+        ? 3
+        : (Responsive.width(context) >= 680 ? 2 : 1);
+
     return RefreshIndicator(
       onRefresh: sp.loadGroups,
       color: _primaryColor,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 200),
+        padding: Responsive.pagePadding(context, bottomMobile: 200, bottomWeb: 40),
         children: [
-          // 1. Hero Banner Card
-          _buildHeroBannerCard(),
-          const SizedBox(height: 16),
-
-          if (sp.hasPendingSync) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFBFDBFE)),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.cloud_sync_outlined, size: 18, color: Color(0xFF2563EB)),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Text(
-                      'Offline changes saved locally. Will sync when online.',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF1E40AF), fontWeight: FontWeight.w600),
-                    ),
+          ResponsiveCenter(
+            maxWidth: 1140,
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (isWebRail) ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Your Split Groups',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF131B2E),
+                          letterSpacing: -0.4,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => const JoinGroupScreen()),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: _secondaryColor,
+                              side: const BorderSide(color: Color(0xFFCBD5E1)),
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            icon: const Icon(Icons.link, size: 18),
+                            label: const Text('Join Group', style: TextStyle(fontWeight: FontWeight.w700)),
+                          ),
+                          const SizedBox(width: 10),
+                          FilledButton.icon(
+                            onPressed: () async {
+                              final group = await Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (_) => const CreateGroupScreen()),
+                              );
+                              if (!context.mounted) return;
+                              if (group is SplitGroup) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (_) => SplitGroupDetailScreen(group: group)),
+                                );
+                              }
+                            },
+                            style: FilledButton.styleFrom(
+                              backgroundColor: _primaryColor,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            icon: const Icon(Icons.add, size: 18),
+                            label: const Text('Create Group', style: TextStyle(fontWeight: FontWeight.w800)),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  TextButton(
-                    onPressed: () => sp.syncAll(),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: const Text('Sync Now', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF2563EB))),
-                  ),
+                  const SizedBox(height: 14),
                 ],
-              ),
+                // 1. Hero Banner Card
+                _buildHeroBannerCard(),
+                const SizedBox(height: 16),
+
+                if (sp.hasPendingSync) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEFF6FF),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFBFDBFE)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.cloud_sync_outlined, size: 18, color: Color(0xFF2563EB)),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Text(
+                            'Offline changes saved locally. Will sync when online.',
+                            style: TextStyle(fontSize: 12, color: Color(0xFF1E40AF), fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => sp.syncAll(),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: const Text('Sync Now', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF2563EB))),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ],
+
+                // 2. Search & Sort Bar
+                _buildSearchAndSortBar(),
+                const SizedBox(height: 14),
+
+                // 3. Group List Cards
+                if (filtered.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 40),
+                    alignment: Alignment.center,
+                    child: Column(
+                      children: [
+                        const Icon(Icons.search_off_rounded, size: 40, color: Color(0xFF94A3B8)),
+                        const SizedBox(height: 8),
+                        Text(
+                          'No groups found matching "$_searchQuery"',
+                          style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF131B2E)),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  ResponsiveGrid(
+                    columns: gridColumns,
+                    spacing: 14,
+                    runSpacing: 2,
+                    children: [
+                      for (final group in filtered) _buildGroupCard(context, group, sp),
+                    ],
+                  ),
+              ],
             ),
-            const SizedBox(height: 14),
-          ],
-
-          // 2. Search & Sort Bar
-          _buildSearchAndSortBar(),
-          const SizedBox(height: 14),
-
-          // 3. Group List Cards
-          if (filtered.isEmpty)
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 40),
-              alignment: Alignment.center,
-              child: Column(
-                children: [
-                  const Icon(Icons.search_off_rounded, size: 40, color: Color(0xFF94A3B8)),
-                  const SizedBox(height: 8),
-                  Text(
-                    'No groups found matching "$_searchQuery"',
-                    style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF131B2E)),
-                  ),
-                ],
-              ),
-            )
-          else
-            ...filtered.map((group) => _buildGroupCard(context, group, sp)),
+          ),
         ],
       ),
     );
@@ -804,6 +889,9 @@ class _SplitScreenState extends State<SplitScreen> {
 
   // ─── Floating Actions (Populated State) ────────────────────────────────────
   Widget _buildFloatingActions(BuildContext context) {
+    if (Responsive.useWebRail(context)) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 86),
       child: Column(

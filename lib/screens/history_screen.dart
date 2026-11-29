@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/common/responsive_layout.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../models/expense.dart';
@@ -33,7 +34,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFAF8FF),
-      body: Consumer<ExpenseProvider>(
+      body: ResponsiveCenter(
+        maxWidth: 980,
+        padding: EdgeInsets.zero,
+        child: Consumer<ExpenseProvider>(
         builder: (context, provider, child) {
           if (provider.isLoading) {
             return const Center(child: CircularProgressIndicator(color: AppColors.primary));
@@ -348,6 +352,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             },
           );
         },
+      ),
       ),
     );
   }

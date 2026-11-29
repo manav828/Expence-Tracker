@@ -18,6 +18,8 @@ import '../providers/split_provider.dart';
 import '../models/split_models.dart';
 import 'split/split_group_detail_screen.dart';
 import '../core/theme/app_colors.dart';
+import '../core/utils/responsive.dart';
+import '../widgets/common/responsive_layout.dart';
 
 
 class DashboardScreen extends StatefulWidget {
@@ -129,54 +131,91 @@ class _DashboardScreenState extends State<DashboardScreen> {
           return const DashboardShimmer();
         }
 
+        final isDesktop = Responsive.isDesktop(context);
+        final pagePad = Responsive.pagePadding(context);
+
+        Widget? activeTripBanner;
+        SplitProvider? sp;
+        try {
+          sp = Provider.of<SplitProvider>(context);
+        } catch (_) {}
+        final activeGroup = sp?.activeTripGroup;
+        if (sp != null && sp.isTripModeActive && activeGroup != null) {
+          activeTripBanner = _buildTripModeBanner(context, activeGroup, sp);
+        }
+
         return RefreshIndicator(
           onRefresh: () => provider.refreshFromPull(),
           color: AppColors.primary,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+            padding: pagePad,
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
-              // 1. Executive Header & Greeting Pill
-              _buildGreetingRow(context),
-              const SizedBox(height: 14),
+              ResponsiveCenter(
+                maxWidth: isDesktop ? AppBreakpoints.contentMaxWidth : 820,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 1. Executive Header & Greeting Pill
+                    _buildGreetingRow(context),
+                    const SizedBox(height: 14),
 
-              // Active Trip Mode Banner
-              Builder(
-                builder: (context) {
-                  SplitProvider? sp;
-                  try {
-                    sp = Provider.of<SplitProvider>(context);
-                  } catch (_) {}
-                  final activeGroup = sp?.activeTripGroup;
-                  if (sp == null || !sp.isTripModeActive || activeGroup == null) {
-                    return const SizedBox.shrink();
-                  }
-                  return _buildTripModeBanner(context, activeGroup, sp);
-                },
+                    if (activeTripBanner != null) activeTripBanner,
+
+                    if (provider.expenses.isEmpty) ...[
+                      ReminderCarouselBanner(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        onTapBanner: widget.onOpenReminders,
+                      ),
+                      _buildBudgetSnapshotCard(context, provider),
+                      _buildFirstTransactionCard(context),
+                    ] else if (isDesktop) ...[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 7,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _buildTopSpendHeroCard(context, provider),
+                                const SizedBox(height: 14),
+                                _buildBudgetSnapshotCard(context, provider),
+                                _buildWhereYouSpendCard(context, provider),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 20),
+                          Expanded(
+                            flex: 5,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                ReminderCarouselBanner(
+                                  margin: const EdgeInsets.only(bottom: 14),
+                                  onTapBanner: widget.onOpenReminders,
+                                ),
+                                _buildVerifiedLedgerSection(context, provider),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ] else ...[
+                      _buildTopSpendHeroCard(context, provider),
+                      const SizedBox(height: 10),
+                      ReminderCarouselBanner(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        onTapBanner: widget.onOpenReminders,
+                      ),
+                      _buildBudgetSnapshotCard(context, provider),
+                      _buildWhereYouSpendCard(context, provider),
+                      const SizedBox(height: 16),
+                      _buildVerifiedLedgerSection(context, provider),
+                    ],
+                  ],
+                ),
               ),
-
-              // 2. Top Spend Summary & Trend Graph Hero Card
-              if (provider.expenses.isNotEmpty) ...[
-                _buildTopSpendHeroCard(context, provider),
-                const SizedBox(height: 10),
-              ],
-
-              // 3. Payment Reminders & Upcoming Bills Carousel Banner
-              ReminderCarouselBanner(
-                margin: const EdgeInsets.only(bottom: 10),
-                onTapBanner: widget.onOpenReminders,
-              ),
-
-              // 4. Monthly Category Budget Snapshot Card
-              _buildBudgetSnapshotCard(context, provider),
-
-              if (provider.expenses.isEmpty)
-                _buildFirstTransactionCard(context)
-              else ...[
-                _buildWhereYouSpendCard(context, provider),
-                const SizedBox(height: 16),
-                _buildVerifiedLedgerSection(context, provider),
-              ],
             ],
           ),
         );
@@ -312,6 +351,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ? 'Good afternoon'
             : 'Good evening';
 
+    final isWide = Responsive.useWebRail(context);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -319,10 +360,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Expanded(
           child: Text(
             timeGreeting,
-            style: const TextStyle(
-              fontSize: 24,
+            style: TextStyle(
+              fontSize: isWide ? 28 : 24,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF131B2E),
+              color: const Color(0xFF131B2E),
               letterSpacing: -0.5,
             ),
             maxLines: 1,

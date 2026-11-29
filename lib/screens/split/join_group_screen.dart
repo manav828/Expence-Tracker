@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/responsive.dart';
+import '../../widgets/common/responsive_layout.dart';
 import 'package:provider/provider.dart';
 import '../../providers/split_provider.dart';
 import '../../services/auth_service.dart';
@@ -88,11 +90,14 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
           child: Container(height: 1, color: const Color(0x0D000000)),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      body: SingleChildScrollView(
+        padding: Responsive.pagePadding(context, bottomMobile: 40, bottomWeb: 40),
+        child: ResponsiveCenter(
+          maxWidth: 560,
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -165,7 +170,8 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                     : const Text('Join Group', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               ),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -5,6 +5,8 @@ import '../../utils/session_manager.dart';
 import '../../widgets/legal_sheets.dart';
 import '../../widgets/common/google_logo_icon.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/responsive.dart';
+import '../../widgets/common/responsive_layout.dart';
 
 
 class RegisterScreen extends StatefulWidget {
@@ -116,11 +118,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final isDesktop = Responsive.isDesktop(context);
     final strength = _calculatePasswordStrength(_passwordController.text);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -130,73 +133,76 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-          child: Form(
+        child: ResponsiveAuthFrame(
+          headline: 'Create your free\nExpenCircle account.',
+          subtitle:
+              'Start with local storage or cloud sync, set smart budgets, and split bills with friends.',
+          formChild: Form(
             key: _formKey,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment:
+                  isDesktop ? CrossAxisAlignment.start : CrossAxisAlignment.center,
               children: [
-                // Top 3D Financial Illustration
-                SizedBox(
-                  height: screenHeight * 0.22,
-                  child: Center(
-                    child: Image.asset(
-                      'screen/reg_login_illus.png',
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Icon(
-                        Icons.account_balance_wallet_rounded,
-                        size: 80,
-                        color: AppColors.primary,
+                if (!isDesktop) ...[
+                  // Top 3D Financial Illustration
+                  SizedBox(
+                    height: (screenHeight * 0.22).clamp(110.0, 180.0),
+                    child: Center(
+                      child: Image.asset(
+                        'screen/reg_login_illus.png',
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.account_balance_wallet_rounded,
+                          size: 80,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ),
                   ),
-                ),
-
-                // Brand Title
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Image.asset(
-                      'screen/logos/logo.png',
-                      width: 32,
-                      height: 32,
-                      fit: BoxFit.contain,
-                    ),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'ExpenCircle',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -0.5,
-                        color: Color(0xFF131B2E),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        'screen/logos/logo.png',
+                        width: 32,
+                        height: 32,
+                        fit: BoxFit.contain,
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 3),
-                const Text(
-                  'SMART EXPENSES FOR A BRIGHTER YOU',
-                  style: TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.1,
-                    color: AppColors.primary,
+                      const SizedBox(width: 8),
+                      const Text(
+                        'ExpenCircle',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -0.5,
+                          color: Color(0xFF131B2E),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 14),
+                  const SizedBox(height: 3),
+                  const Text(
+                    'SMART EXPENSES FOR A BRIGHTER YOU',
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.1,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ],
 
                 // Headline
-                const Text(
+                Text(
                   'Create Your Account',
                   style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF131B2E),
+                    fontSize: isDesktop ? 24 : 22,
+                    fontWeight: FontWeight.w900,
+                    color: const Color(0xFF131B2E),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
                 if (_errorMessage != null)
                   Container(
@@ -582,25 +588,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 20),
 
                 // Sign In Redirection Link
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text(
-                      'Already have an account? ',
-                      style: TextStyle(fontSize: 13, color: Color(0xFF6D7A72)),
-                    ),
-                    InkWell(
-                      onTap: () => Navigator.of(context).pop(),
-                      child: const Text(
-                        'Sign In',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
+                Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const Text(
+                        'Already have an account? ',
+                        style: TextStyle(fontSize: 13, color: Color(0xFF6D7A72)),
+                      ),
+                      InkWell(
+                        onTap: () => Navigator.of(context).pop(),
+                        child: const Text(
+                          'Sign In',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 16),
               ],

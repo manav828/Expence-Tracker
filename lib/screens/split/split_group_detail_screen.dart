@@ -1,5 +1,7 @@
 import 'widgets/split_group_cover.dart';
 import 'package:flutter/material.dart';
+import '../../core/utils/responsive.dart';
+import '../../widgets/common/responsive_layout.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -618,25 +620,131 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
           ),
         ];
 
+        final isWebRail = Responsive.useWebRail(context);
+
         return Scaffold(
           backgroundColor: const Color(0xFFF5F8F7),
-          body: IndexedStack(
-            index: _currentTabIndex,
-            children: views,
-          ),
-          bottomNavigationBar: SplitBottomNavBar(
-            currentIndex: _currentTabIndex,
-            onTabSelected: (index) {
-              setState(() {
-                _currentTabIndex = index;
-                _tabController.index = index;
-              });
-            },
-            onAddExpenseTap: _openAddExpenseSheet,
-            photoCount: photoProv?.totalCount ?? 0,
-          ),
+          body: isWebRail
+              ? Column(
+                  children: [
+                    Container(
+                      color: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+                      child: ResponsiveCenter(
+                        maxWidth: 1080,
+                        padding: EdgeInsets.zero,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: [
+                                    _buildDesktopTabButton(0, Icons.receipt_long_rounded, 'Expenses'),
+                                    const SizedBox(width: 8),
+                                    _buildDesktopTabButton(1, Icons.handshake_outlined, 'Settle'),
+                                    const SizedBox(width: 8),
+                                    _buildDesktopTabButton(2, Icons.groups_2_outlined, 'Members'),
+                                    const SizedBox(width: 8),
+                                    _buildDesktopTabButton(
+                                      3,
+                                      Icons.photo_library_outlined,
+                                      'Photos (${photoProv?.totalCount ?? 0})',
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            FilledButton.icon(
+                              key: const ValueKey('split-desktop-add-expense'),
+                              onPressed: _openAddExpenseSheet,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                              icon: const Icon(Icons.add_rounded, size: 18),
+                              label: const Text(
+                                'Add Expense',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                    Expanded(
+                      child: IndexedStack(
+                        index: _currentTabIndex,
+                        children: views,
+                      ),
+                    ),
+                  ],
+                )
+              : IndexedStack(
+                  index: _currentTabIndex,
+                  children: views,
+                ),
+          bottomNavigationBar: isWebRail
+              ? null
+              : SplitBottomNavBar(
+                  currentIndex: _currentTabIndex,
+                  onTabSelected: (index) {
+                    setState(() {
+                      _currentTabIndex = index;
+                      _tabController.index = index;
+                    });
+                  },
+                  onAddExpenseTap: _openAddExpenseSheet,
+                  photoCount: photoProv?.totalCount ?? 0,
+                ),
         );
       },
+    );
+  }
+
+  Widget _buildDesktopTabButton(int index, IconData icon, String label) {
+    final isSelected = _currentTabIndex == index;
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _currentTabIndex = index;
+          _tabController.index = index;
+        });
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.primaryLight : const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? AppColors.primaryBorder : const Color(0xFFE2E8F0),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: isSelected ? AppColors.primary : const Color(0xFF475569),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                color: isSelected ? AppColors.primary : const Color(0xFF475569),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

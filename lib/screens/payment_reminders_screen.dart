@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../core/utils/responsive.dart';
+import '../widgets/common/responsive_layout.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../core/theme/app_colors.dart';
@@ -78,17 +80,25 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
         final bodyContent = Column(
           children: [
             if (widget.embedded) ...[
-              _buildTabBar(
-                activeReminders,
-                completedReminders,
-                pausedReminders,
+              ResponsiveCenter(
+                maxWidth: 1120,
+                padding: EdgeInsets.zero,
+                child: _buildTabBar(
+                  activeReminders,
+                  completedReminders,
+                  pausedReminders,
+                ),
               ),
             ],
-            _buildMonthlySummary(
-              monthlyCommitted,
-              activeReminders
-                  .where((r) => r.frequency != ReminderFrequency.oneTime)
-                  .length,
+            ResponsiveCenter(
+              maxWidth: 1120,
+              padding: EdgeInsets.zero,
+              child: _buildMonthlySummary(
+                monthlyCommitted,
+                activeReminders
+                    .where((r) => r.frequency != ReminderFrequency.oneTime)
+                    .length,
+              ),
             ),
 
             // TabBar View
@@ -138,10 +148,14 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
             elevation: 0,
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(48),
-              child: _buildTabBar(
-                activeReminders,
-                completedReminders,
-                pausedReminders,
+              child: ResponsiveCenter(
+                maxWidth: 1120,
+                padding: EdgeInsets.zero,
+                child: _buildTabBar(
+                  activeReminders,
+                  completedReminders,
+                  pausedReminders,
+                ),
               ),
             ),
           ),
@@ -304,6 +318,29 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                   color: AppColors.textMuted,
                 ),
               ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (Responsive.useWebRail(context)) {
+      return SingleChildScrollView(
+        padding: Responsive.pagePadding(
+          context,
+          bottomMobile: widget.embedded ? 110 : 80,
+          bottomWeb: 32,
+        ),
+        child: ResponsiveCenter(
+          maxWidth: 1120,
+          padding: EdgeInsets.zero,
+          child: ResponsiveGrid(
+            columns: 2,
+            spacing: 12,
+            runSpacing: 10,
+            children: [
+              for (final reminder in list)
+                _buildReminderCard(context, reminder, provider, isCompletedTab),
             ],
           ),
         ),

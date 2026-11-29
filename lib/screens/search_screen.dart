@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/common/responsive_layout.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../models/expense.dart';
@@ -137,19 +138,29 @@ class _SearchScreenState extends State<SearchScreen> {
         child: Column(
           children: [
             _buildSearchHeader(context),
-            _buildDatePresetBar(),
-            if (_filter.hasActiveFilters) _buildActiveFiltersBar(),
-            _buildSummaryRow(
-              count: results.length,
-              expenseTotal: expenseTotal,
-              incomeTotal: incomeTotal,
-              hasExpenses: expenseItems.isNotEmpty,
-              hasIncome: incomeItems.isNotEmpty,
-            ),
             Expanded(
-              child: results.isEmpty
-                  ? _buildEmptyState()
-                  : _buildResultsList(context, results, provider),
+              child: ResponsiveCenter(
+                maxWidth: 980,
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    _buildDatePresetBar(),
+                    if (_filter.hasActiveFilters) _buildActiveFiltersBar(),
+                    _buildSummaryRow(
+                      count: results.length,
+                      expenseTotal: expenseTotal,
+                      incomeTotal: incomeTotal,
+                      hasExpenses: expenseItems.isNotEmpty,
+                      hasIncome: incomeItems.isNotEmpty,
+                    ),
+                    Expanded(
+                      child: results.isEmpty
+                          ? _buildEmptyState()
+                          : _buildResultsList(context, results, provider),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
@@ -173,8 +184,11 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
         ],
       ),
-      child: Row(
-        children: [
+      child: ResponsiveCenter(
+        maxWidth: 980,
+        padding: EdgeInsets.zero,
+        child: Row(
+          children: [
           IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF131B2E)),
             onPressed: () => Navigator.of(context).pop(),
@@ -262,6 +276,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ],
           ),
         ],
+      ),
       ),
     );
   }
