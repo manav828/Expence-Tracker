@@ -17,7 +17,7 @@ import '../services/split_service.dart';
 import '../services/transaction_detection_service.dart';
 import '../widgets/add_expense_sheet.dart';
 import '../widgets/budget_alert_banner.dart';
-import '../widgets/notifications_sheet.dart';
+import 'notifications_screen.dart';
 import '../widgets/storage_choice_dialog.dart';
 import '../widgets/user_profile_avatar.dart';
 import 'analytics_screen.dart';
@@ -352,7 +352,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                   final remProvider = context.watch<ReminderProvider>();
                   final budgetProvider = context.watch<BudgetProvider>();
                   final expenseProvider = context.watch<ExpenseProvider>();
-                  final badgeCount = NotificationsSheet.computeBadgeCount(
+                  final badgeCount = NotificationsScreen.computeBadgeCount(
                     reminderProvider: remProvider,
                     budgetProvider: budgetProvider,
                     expenseProvider: expenseProvider,
@@ -362,7 +362,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                   return IconButton(
                     tooltip: 'Notifications & Alerts',
                     onPressed: () {
-                      NotificationsSheet.show(
+                      NotificationsScreen.show(
                         context,
                         onNavigateRoute: _handleNotificationRoute,
                       );

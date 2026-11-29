@@ -78,92 +78,17 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
         final bodyContent = Column(
           children: [
             if (widget.embedded) ...[
-              _buildTabBar(activeReminders, completedReminders, pausedReminders),
+              _buildTabBar(
+                activeReminders,
+                completedReminders,
+                pausedReminders,
+              ),
             ],
-            // Monthly Fixed Commitments Header Card
-            Container(
-              margin: EdgeInsets.fromLTRB(16, widget.embedded ? 12 : 16, 16, 8),
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.primary, Color(0xFF00855D)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(22),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x1F00B865),
-                    blurRadius: 16,
-                    offset: Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.calendar_month_rounded, color: Colors.white, size: 28),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Monthly Fixed Bills Commitment',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _currencyFmt.format(monthlyCommitted),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${activeReminders.length} active recurring commitments',
-                          style: const TextStyle(color: Colors.white60, fontSize: 11),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (widget.embedded) ...[
-                    const SizedBox(width: 8),
-                    ElevatedButton.icon(
-                      onPressed: () => _openAddSheet(),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: AppColors.primaryDark,
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      icon: const Icon(Icons.add_rounded, size: 16),
-                      label: const Text(
-                        'Add Bill',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+            _buildMonthlySummary(
+              monthlyCommitted,
+              activeReminders
+                  .where((r) => r.frequency != ReminderFrequency.oneTime)
+                  .length,
             ),
 
             // TabBar View
@@ -172,13 +97,25 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                 controller: _tabController,
                 children: [
                   // Tab 1: Active / Due / Upcoming
-                  _buildReminderList(activeReminders, provider, isCompletedTab: false),
+                  _buildReminderList(
+                    activeReminders,
+                    provider,
+                    isCompletedTab: false,
+                  ),
 
                   // Tab 2: Completed / History
-                  _buildReminderList(completedReminders, provider, isCompletedTab: true),
+                  _buildReminderList(
+                    completedReminders,
+                    provider,
+                    isCompletedTab: true,
+                  ),
 
                   // Tab 3: Paused
-                  _buildReminderList(pausedReminders, provider, isPausedTab: true),
+                  _buildReminderList(
+                    pausedReminders,
+                    provider,
+                    isPausedTab: true,
+                  ),
                 ],
               ),
             ),
@@ -186,10 +123,7 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
         );
 
         if (widget.embedded) {
-          return Container(
-            color: AppColors.background,
-            child: bodyContent,
-          );
+          return Container(color: AppColors.background, child: bodyContent);
         }
 
         return Scaffold(
@@ -204,7 +138,11 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
             elevation: 0,
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(48),
-              child: _buildTabBar(activeReminders, completedReminders, pausedReminders),
+              child: _buildTabBar(
+                activeReminders,
+                completedReminders,
+                pausedReminders,
+              ),
             ),
           ),
           floatingActionButton: FloatingActionButton.extended(
@@ -212,11 +150,92 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Add Reminder', style: TextStyle(fontWeight: FontWeight.w700)),
+            label: const Text(
+              'Add Reminder',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
           body: bodyContent,
         );
       },
+    );
+  }
+
+  Widget _buildMonthlySummary(double amount, int recurringCount) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.primaryBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const CircleAvatar(
+                radius: 18,
+                backgroundColor: AppColors.primaryLight,
+                child: Icon(
+                  Icons.calendar_month_outlined,
+                  color: AppColors.primary,
+                  size: 19,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Monthly bills estimate',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            _currencyFmt.format(amount),
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: AppColors.primaryDark,
+              height: 1.1,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 14,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                '$recurringCount recurring ${recurringCount == 1 ? 'bill' : 'bills'} active',
+                style: const TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 13,
+                ),
+              ),
+              if (widget.embedded)
+                FilledButton.icon(
+                  onPressed: () => _openAddSheet(),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(88, 44),
+                  ),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text('Add Bill'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Includes recurring bills and one-time bills due this month.',
+            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+          ),
+        ],
+      ),
     );
   }
 
@@ -235,15 +254,15 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
           !isCompletedTab && !isPausedTab && provider.reminders.isEmpty;
       return Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 80),
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (isFirstReminder)
                 Image.asset(
-                  'assets/illustrations/first-payment-reminder.webp',
-                  width: 120,
-                  height: 120,
+                  'assets/illustrations/payment-reminder-clock.png',
+                  width: 180,
+                  height: 144,
                   excludeFromSemantics: true,
                 )
               else
@@ -251,8 +270,8 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                   isCompletedTab
                       ? Icons.task_alt_rounded
                       : isPausedTab
-                          ? Icons.pause_circle_outline_rounded
-                          : Icons.notifications_off_outlined,
+                      ? Icons.pause_circle_outline_rounded
+                      : Icons.notifications_off_outlined,
                   size: 54,
                   color: AppColors.textMuted.withValues(alpha: 0.5),
                 ),
@@ -261,8 +280,10 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                 isCompletedTab
                     ? 'No completed bills yet'
                     : isPausedTab
-                        ? 'No paused reminders'
-                        : 'No pending reminders scheduled',
+                    ? 'No paused reminders'
+                    : isFirstReminder
+                    ? 'Add your first bill reminder'
+                    : 'No upcoming bills',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 16,
@@ -275,10 +296,13 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                 isCompletedTab
                     ? 'When you mark a reminder as paid, it will show up here.'
                     : isPausedTab
-                        ? 'Reminders you pause will appear here.'
-                        : 'Set a reminder for rent, internet, or another upcoming bill.',
+                    ? 'Reminders you pause will appear here.'
+                    : 'Set a reminder for rent, internet, or another upcoming bill.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textMuted,
+                ),
               ),
             ],
           ),
@@ -327,7 +351,10 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: isOverdue ? AppColors.error.withValues(alpha: 0.3) : const Color(0x0F000000),
+          color:
+              isOverdue
+                  ? AppColors.error.withValues(alpha: 0.3)
+                  : const Color(0x0F000000),
           width: isOverdue ? 1.5 : 1,
         ),
         boxShadow: const [
@@ -389,13 +416,20 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                             children: [
                               Text(
                                 reminder.frequency.label,
-                                style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textMuted,
+                                ),
                               ),
                               if (reminder.splitGroupId != null)
                                 const Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.group_rounded, size: 14, color: AppColors.secondary),
+                                    Icon(
+                                      Icons.group_rounded,
+                                      size: 14,
+                                      color: AppColors.secondary,
+                                    ),
                                     SizedBox(width: 2),
                                     Text(
                                       'Split',
@@ -427,7 +461,10 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                         const SizedBox(height: 4),
                         // Status Badge
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: tagBg,
                             borderRadius: BorderRadius.circular(8),
@@ -445,7 +482,11 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                     ),
 
                     PopupMenuButton<String>(
-                      icon: const Icon(Icons.more_vert_rounded, color: AppColors.textMuted, size: 20),
+                      icon: const Icon(
+                        Icons.more_vert_rounded,
+                        color: AppColors.textMuted,
+                        size: 20,
+                      ),
                       onSelected: (action) async {
                         if (action == 'edit') {
                           _openAddSheet(reminder);
@@ -454,34 +495,55 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                         } else if (action == 'delete') {
                           final confirm = await showDialog<bool>(
                             context: context,
-                            builder: (ctx) => AlertDialog(
-                              title: const Text('Delete Reminder?'),
-                              content: Text('Are you sure you want to delete "${reminder.title}"?'),
-                              actions: [
-                                TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-                                TextButton(
-                                  onPressed: () => Navigator.pop(ctx, true),
-                                  child: const Text('Delete', style: TextStyle(color: Colors.red)),
+                            builder:
+                                (ctx) => AlertDialog(
+                                  title: const Text('Delete Reminder?'),
+                                  content: Text(
+                                    'Are you sure you want to delete "${reminder.title}"?',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed:
+                                          () => Navigator.pop(ctx, false),
+                                      child: const Text('Cancel'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(ctx, true),
+                                      child: const Text(
+                                        'Delete',
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
                           );
                           if (confirm == true) {
                             await provider.deleteReminder(reminder.id);
                           }
                         }
                       },
-                      itemBuilder: (ctx) => [
-                        const PopupMenuItem(value: 'edit', child: Text('Edit Reminder')),
-                        PopupMenuItem(
-                          value: 'toggle',
-                          child: Text(reminder.isActive ? 'Pause Reminder' : 'Resume Reminder'),
-                        ),
-                        const PopupMenuItem(
-                          value: 'delete',
-                          child: Text('Delete', style: TextStyle(color: Colors.red)),
-                        ),
-                      ],
+                      itemBuilder:
+                          (ctx) => [
+                            const PopupMenuItem(
+                              value: 'edit',
+                              child: Text('Edit Reminder'),
+                            ),
+                            PopupMenuItem(
+                              value: 'toggle',
+                              child: Text(
+                                reminder.isActive
+                                    ? 'Pause Reminder'
+                                    : 'Resume Reminder',
+                              ),
+                            ),
+                            const PopupMenuItem(
+                              value: 'delete',
+                              child: Text(
+                                'Delete',
+                                style: TextStyle(color: Colors.red),
+                              ),
+                            ),
+                          ],
                     ),
                   ],
                 ),
@@ -493,7 +555,11 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                 // Bottom Row: Due Date display & 1-Tap "Mark Paid" button
                 Row(
                   children: [
-                    Icon(Icons.schedule_rounded, size: 15, color: isOverdue ? AppColors.error : AppColors.textMuted),
+                    Icon(
+                      Icons.schedule_rounded,
+                      size: 15,
+                      color: isOverdue ? AppColors.error : AppColors.textMuted,
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -502,8 +568,10 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                             : 'Due on ${DateFormat('EEE, d MMM yyyy').format(reminder.nextDueDate)}',
                         style: TextStyle(
                           fontSize: 12,
-                          color: isOverdue ? AppColors.error : AppColors.textMuted,
-                          fontWeight: isOverdue ? FontWeight.w700 : FontWeight.w500,
+                          color:
+                              isOverdue ? AppColors.error : AppColors.textMuted,
+                          fontWeight:
+                              isOverdue ? FontWeight.w700 : FontWeight.w500,
                         ),
                       ),
                     ),
@@ -511,7 +579,8 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                     if (!reminder.isCompleted && reminder.isActive)
                       ElevatedButton(
                         onPressed: () async {
-                          final expenseProvider = context.read<ExpenseProvider>();
+                          final expenseProvider =
+                              context.read<ExpenseProvider>();
                           final paid = await provider.markAsPaid(
                             reminder.id,
                             expenseProvider: expenseProvider,
@@ -533,8 +602,13 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                           foregroundColor: Colors.white,
                           iconColor: Colors.white,
                           elevation: 0,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                           minimumSize: const Size(0, 36),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),

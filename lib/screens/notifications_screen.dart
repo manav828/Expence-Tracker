@@ -11,13 +11,13 @@ import '../providers/reminder_provider.dart';
 import '../services/announcement_service.dart';
 import '../utils/category_icons.dart';
 
-/// Unified Notification Center bottom sheet opened by the top-bar Bell icon.
+/// Notification center opened by the app bar bell.
 /// Combines urgent Payment Reminders, Budget Alerts (>=80% / Over Budget),
 /// and promotional/update messages from [AnnouncementService].
-class NotificationsSheet extends StatelessWidget {
+class NotificationsScreen extends StatelessWidget {
   final void Function(String route)? onNavigateRoute;
 
-  const NotificationsSheet({super.key, this.onNavigateRoute});
+  const NotificationsScreen({super.key, this.onNavigateRoute});
 
   static int computeBadgeCount({
     required ReminderProvider reminderProvider,
@@ -26,10 +26,11 @@ class NotificationsSheet extends StatelessWidget {
     required AnnouncementService announcementService,
   }) {
     final urgentBills = reminderProvider.notificationBadgeCount;
-    final budgetAlerts = budgetProvider
-        .getAllBudgetProgress(expenseProvider.expenses)
-        .where((p) => p.isOverspent || p.isNearLimit)
-        .length;
+    final budgetAlerts =
+        budgetProvider
+            .getAllBudgetProgress(expenseProvider.expenses)
+            .where((p) => p.isOverspent || p.isNearLimit)
+            .length;
     final promoUnread = announcementService.unreadCount;
     return urgentBills + budgetAlerts + promoUnread;
   }
@@ -39,11 +40,11 @@ class NotificationsSheet extends StatelessWidget {
     void Function(String route)? onNavigateRoute,
   }) {
     AnnouncementService.instance.refresh();
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => NotificationsSheet(onNavigateRoute: onNavigateRoute),
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        settings: const RouteSettings(name: '/notifications'),
+        builder: (_) => NotificationsScreen(onNavigateRoute: onNavigateRoute),
+      ),
     );
   }
 
@@ -67,158 +68,109 @@ class NotificationsSheet extends StatelessWidget {
           ...remProvider.dueTodayReminders,
           ...remProvider.dueTomorrowReminders,
         ];
-        final budgetAlerts = budgetProvider
-            .getAllBudgetProgress(expenseProvider.expenses)
-            .where((p) => p.isOverspent || p.isNearLimit)
-            .toList()
-          ..sort((a, b) => b.percentage.compareTo(a.percentage));
+        final budgetAlerts =
+            budgetProvider
+                .getAllBudgetProgress(expenseProvider.expenses)
+                .where((p) => p.isOverspent || p.isNearLimit)
+                .toList()
+              ..sort((a, b) => b.percentage.compareTo(a.percentage));
         final announcements = annService.activeAnnouncements;
 
         final totalCount =
             urgentReminders.length + budgetAlerts.length + announcements.length;
-        final currencyFmt = NumberFormat.currency(symbol: '₹', decimalDigits: 0, locale: 'en_IN');
+        final currencyFmt = NumberFormat.currency(
+          symbol: '₹',
+          decimalDigits: 0,
+          locale: 'en_IN',
+        );
 
-        return DraggableScrollableSheet(
-          initialChildSize: 0.68,
-          minChildSize: 0.45,
-          maxChildSize: 0.92,
-          expand: false,
-          builder: (sheetCtx, scrollController) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              ),
-              child: Column(
-                children: [
-                  const SizedBox(height: 10),
-                  Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE2E8F0),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primaryLight,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.notifications_active_outlined,
-                            color: AppColors.primary,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Notifications',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              Text(
-                                totalCount == 0
-                                    ? 'All caught up'
-                                    : '$totalCount active ${totalCount == 1 ? 'alert' : 'alerts'}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (announcements.isNotEmpty)
-                          TextButton(
-                            onPressed: () => annService.markAllRead(),
-                            child: const Text(
-                              'Mark read',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            title: const Text('Notifications'),
+            backgroundColor: AppColors.surface,
+            foregroundColor: AppColors.textPrimary,
+            actions: [
+              if (annService.unreadCount > 0)
+                TextButton(
+                  onPressed: annService.markAllRead,
+                  child: const Text('Mark read'),
+                ),
+              const SizedBox(width: 8),
+            ],
+          ),
+          body: SafeArea(
+            top: false,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child:
+                    totalCount == 0
+                        ? SingleChildScrollView(
+                          child: _buildEmptyState(context),
+                        )
+                        : ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: Text(
+                                '$totalCount active ${totalCount == 1 ? 'alert' : 'alerts'}',
+                                style: Theme.of(context).textTheme.titleMedium,
                               ),
                             ),
-                          ),
-                        IconButton(
-                          icon: const Icon(Icons.close_rounded, color: AppColors.textMuted),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                  Expanded(
-                    child: totalCount == 0
-                        ? _buildEmptyState(context)
-                        : ListView(
-                            controller: scrollController,
-                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-                            children: [
-                              if (urgentReminders.isNotEmpty) ...[
-                                _buildSectionHeader(
-                                  'BILL REMINDERS (${urgentReminders.length})',
-                                  actionLabel: 'Manage Bills',
-                                  onAction: () => _handleRoute(context, 'plan:1'),
+                            if (urgentReminders.isNotEmpty) ...[
+                              _buildSectionHeader(
+                                'BILL REMINDERS (${urgentReminders.length})',
+                                actionLabel: 'Manage Bills',
+                                onAction: () => _handleRoute(context, 'plan:1'),
+                              ),
+                              const SizedBox(height: 8),
+                              ...urgentReminders.map(
+                                (r) => _buildReminderNotificationTile(
+                                  context,
+                                  r,
+                                  remProvider,
+                                  expenseProvider,
+                                  currencyFmt,
                                 ),
-                                const SizedBox(height: 8),
-                                ...urgentReminders.map(
-                                  (r) => _buildReminderNotificationTile(
-                                    context,
-                                    r,
-                                    remProvider,
-                                    expenseProvider,
-                                    currencyFmt,
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                              ],
-                              if (budgetAlerts.isNotEmpty) ...[
-                                _buildSectionHeader(
-                                  'BUDGET ALERTS (${budgetAlerts.length})',
-                                  actionLabel: 'View Budgets',
-                                  onAction: () => _handleRoute(context, 'plan:0'),
-                                ),
-                                const SizedBox(height: 8),
-                                ...budgetAlerts.map(
-                                  (p) => _buildBudgetNotificationTile(
-                                    context,
-                                    p,
-                                    currencyFmt,
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                              ],
-                              if (announcements.isNotEmpty) ...[
-                                _buildSectionHeader(
-                                  'UPDATES & OFFERS (${announcements.length})',
-                                ),
-                                const SizedBox(height: 8),
-                                ...announcements.map(
-                                  (a) => _buildAnnouncementTile(context, a, annService),
-                                ),
-                              ],
+                              ),
+                              const SizedBox(height: 16),
                             ],
-                          ),
-                  ),
-                ],
+                            if (budgetAlerts.isNotEmpty) ...[
+                              _buildSectionHeader(
+                                'BUDGET ALERTS (${budgetAlerts.length})',
+                                actionLabel: 'View Budgets',
+                                onAction: () => _handleRoute(context, 'plan:0'),
+                              ),
+                              const SizedBox(height: 8),
+                              ...budgetAlerts.map(
+                                (p) => _buildBudgetNotificationTile(
+                                  context,
+                                  p,
+                                  currencyFmt,
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                            ],
+                            if (announcements.isNotEmpty) ...[
+                              _buildSectionHeader(
+                                'UPDATES & OFFERS (${announcements.length})',
+                              ),
+                              const SizedBox(height: 8),
+                              ...announcements.map(
+                                (a) => _buildAnnouncementTile(
+                                  context,
+                                  a,
+                                  annService,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
               ),
-            );
-          },
+            ),
+          ),
         );
       },
     );
@@ -246,7 +198,7 @@ class NotificationsSheet extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             const Text(
-              'No New Notifications',
+              'You’re all caught up',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
@@ -257,7 +209,11 @@ class NotificationsSheet extends StatelessWidget {
             const Text(
               'Due bill reminders, budget limit warnings, and special updates will appear here.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppColors.textMuted, height: 1.4),
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.textMuted,
+                height: 1.4,
+              ),
             ),
             const SizedBox(height: 18),
             OutlinedButton.icon(
@@ -265,8 +221,13 @@ class NotificationsSheet extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.primary,
                 side: const BorderSide(color: AppColors.primaryBorder),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
               ),
               icon: const Icon(Icons.event_note_outlined, size: 18),
               label: const Text(
@@ -325,11 +286,14 @@ class NotificationsSheet extends StatelessWidget {
     NumberFormat fmt,
   ) {
     final isOverdue = reminder.isOverdue;
-    final badgeBg = isOverdue ? const Color(0xFFFFEDED) : const Color(0xFFFFF4E5);
-    final badgeFg = isOverdue ? const Color(0xFFD92D20) : const Color(0xFFB45309);
-    final dueText = reminder.isDueTomorrow
-        ? 'Due tomorrow'
-        : (reminder.isDueToday ? 'Due today' : reminder.dueStatusText);
+    final badgeBg =
+        isOverdue ? const Color(0xFFFFEDED) : const Color(0xFFFFF4E5);
+    final badgeFg =
+        isOverdue ? const Color(0xFFD92D20) : const Color(0xFFB45309);
+    final dueText =
+        reminder.isDueTomorrow
+            ? 'Due tomorrow'
+            : (reminder.isDueToday ? 'Due today' : reminder.dueStatusText);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -376,7 +340,10 @@ class NotificationsSheet extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 3),
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           fmt.format(reminder.amount),
@@ -386,9 +353,11 @@ class NotificationsSheet extends StatelessWidget {
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: badgeBg,
                             borderRadius: BorderRadius.circular(6),
@@ -419,10 +388,14 @@ class NotificationsSheet extends StatelessWidget {
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  minimumSize: const Size(64, 44),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 child: const Text(
                   'Mark Paid',
@@ -444,9 +417,10 @@ class NotificationsSheet extends StatelessWidget {
     final isOver = progress.isOverspent;
     final bg = isOver ? const Color(0xFFFFEDED) : const Color(0xFFFEF3C7);
     final fg = isOver ? const Color(0xFFBA1A1A) : const Color(0xFFB45309);
-    final statusText = isOver
-        ? 'Over Budget (${progress.percentage.toStringAsFixed(0)}%)'
-        : 'Near Limit (${progress.percentage.toStringAsFixed(0)}%)';
+    final statusText =
+        isOver
+            ? 'Over Budget (${progress.percentage.toStringAsFixed(0)}%)'
+            : 'Near Limit (${progress.percentage.toStringAsFixed(0)}%)';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -467,12 +441,11 @@ class NotificationsSheet extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(
-                  color: bg,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
                 child: Icon(
-                  isOver ? Icons.warning_amber_rounded : Icons.trending_up_rounded,
+                  isOver
+                      ? Icons.warning_amber_rounded
+                      : Icons.trending_up_rounded,
                   color: fg,
                   size: 21,
                 ),
@@ -567,10 +540,7 @@ class NotificationsSheet extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(
-              color: accentBg,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: accentBg, shape: BoxShape.circle),
             child: Icon(icon, color: accent, size: 20),
           ),
           const SizedBox(width: 12),
@@ -581,7 +551,10 @@ class NotificationsSheet extends StatelessWidget {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: accentBg,
                         borderRadius: BorderRadius.circular(6),
@@ -611,7 +584,11 @@ class NotificationsSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       child: const Padding(
                         padding: EdgeInsets.all(2),
-                        child: Icon(Icons.close_rounded, size: 16, color: AppColors.textMuted),
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 16,
+                          color: AppColors.textMuted,
+                        ),
                       ),
                     ),
                   ],
@@ -636,11 +613,16 @@ class NotificationsSheet extends StatelessWidget {
                       _handleRoute(context, item.ctaRoute!);
                     },
                     style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       backgroundColor: accentBg,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                     child: Text(
                       item.ctaLabel!,

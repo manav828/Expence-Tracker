@@ -14,6 +14,7 @@ import 'package:expense_tracker/providers/split_provider.dart';
 import 'package:expense_tracker/providers/trip_photo_provider.dart';
 import 'package:expense_tracker/screens/main_screen.dart';
 import 'package:expense_tracker/screens/plan_screen.dart';
+import 'package:expense_tracker/screens/notifications_screen.dart';
 import 'package:expense_tracker/services/announcement_service.dart';
 
 void main() {
@@ -88,12 +89,12 @@ void main() {
     await tester.tap(find.text('Bills & Reminders'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Monthly Fixed Bills Commitment'), findsOneWidget);
+    expect(find.text('Monthly bills estimate'), findsOneWidget);
     expect(find.text('Broadband Bill'), findsOneWidget);
     expect(find.text('Add Bill'), findsOneWidget);
   });
 
-  testWidgets('Bell icon opens unified Notifications sheet with Reminders, Budget Alerts, and Promos', (tester) async {
+  testWidgets('Bell icon opens a full Notifications screen with Reminders, Budget Alerts, and Promos', (tester) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() => tester.view.resetPhysicalSize());
@@ -163,6 +164,8 @@ void main() {
     await tester.tap(find.byTooltip('Notifications & Alerts'));
     await tester.pumpAndSettle();
 
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
     expect(find.text('Notifications'), findsOneWidget);
     expect(find.text('BILL REMINDERS (1)'), findsOneWidget);
     expect(find.text('BUDGET ALERTS (1)'), findsOneWidget);

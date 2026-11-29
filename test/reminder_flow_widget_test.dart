@@ -215,7 +215,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final emptyArtwork = find.image(
-        const AssetImage('assets/illustrations/first-payment-reminder.webp'),
+        const AssetImage('assets/illustrations/payment-reminder-clock.png'),
       );
       expect(emptyArtwork, findsOneWidget);
       expect(find.text('Add Reminder'), findsOneWidget);
@@ -225,7 +225,7 @@ void main() {
       expect(emptyArtwork, findsNothing);
 
       // Verify Header committed card
-      expect(find.text('Monthly Fixed Bills Commitment'), findsOneWidget);
+      expect(find.text('Monthly bills estimate'), findsOneWidget);
       expect(find.text('Electricity Bill'), findsWidgets);
       expect(find.text('₹2,450'), findsWidgets);
 
