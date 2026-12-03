@@ -438,7 +438,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
           children: [
             const Text(
               'Split with',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: Color(0xFF131B2E)),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: Color(0xFF17211D)),
             ),
             Text(
               '${_includedMembers.length} of ${widget.members.length} selected',
@@ -685,7 +685,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
           children: [
             const Text(
               'Bill & Receipt',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF131B2E)),
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF17211D)),
             ),
             if (_receiptUrl != null)
               TextButton(
@@ -814,7 +814,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                           SizedBox(width: 4),
                           Text(
                             'Receipt Attached',
-                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF131B2E)),
+                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF17211D)),
                           ),
                         ],
                       ),
@@ -881,7 +881,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
     return Container(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       decoration: const BoxDecoration(
-        color: Color(0xFFFAF8FF),
+        color: Color(0xFFF5F6F8),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SingleChildScrollView(
@@ -905,7 +905,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
               children: [
                 Text(
                   isEditing ? 'Edit Expense' : 'Add Expense',
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF131B2E)),
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                 ),
                 if (isEditing)
                   IconButton(
@@ -934,7 +934,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
             ),
             const SizedBox(height: 12),
             // Paid by
-            const Text('Paid by', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF131B2E))),
+            const Text('Paid by', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF17211D))),
             const SizedBox(height: 8),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -951,7 +951,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                     ),
                     child: Text(m.name, style: TextStyle(
                       fontWeight: FontWeight.w600, fontSize: 13,
-                      color: _paidByMemberId == m.id ? Colors.white : const Color(0xFF131B2E),
+                      color: _paidByMemberId == m.id ? Colors.white : const Color(0xFF17211D),
                     )),
                   ),
                 )).toList(),
@@ -959,7 +959,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
             ),
             const SizedBox(height: 16),
             // Split type
-            const Text('Split Type', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF131B2E))),
+            const Text('Split Type', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF17211D))),
             const SizedBox(height: 8),
             Row(
               children: SplitType.values.map((t) => GestureDetector(
@@ -980,7 +980,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                   ),
                   child: Text(t.label, style: TextStyle(
                     fontWeight: FontWeight.w600, fontSize: 13,
-                    color: _splitType == t ? Colors.white : const Color(0xFF131B2E),
+                    color: _splitType == t ? Colors.white : const Color(0xFF17211D),
                   )),
                 ),
               )).toList(),

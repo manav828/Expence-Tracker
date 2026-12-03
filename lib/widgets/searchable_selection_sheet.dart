@@ -128,8 +128,8 @@ class _SearchableSelectionSheetState extends State<SearchableSelectionSheet> {
                     widget.title,
                     style: const TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF131B2E),
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF17211D),
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -242,7 +242,7 @@ class _SearchableSelectionSheetState extends State<SearchableSelectionSheet> {
                           Text(
                             'No matches found for "$_query"',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF131B2E)),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF17211D)),
                           ),
                           if (widget.onAddNew != null) ...[
                             const SizedBox(height: 16),
@@ -315,8 +315,8 @@ class _SearchableSelectionSheetState extends State<SearchableSelectionSheet> {
                                       item,
                                       style: TextStyle(
                                         fontSize: 14,
-                                        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                                        color: const Color(0xFF131B2E),
+                                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                                        color: const Color(0xFF17211D),
                                       ),
                                     ),
                                     const SizedBox(height: 2),

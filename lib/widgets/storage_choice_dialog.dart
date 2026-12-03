@@ -184,8 +184,8 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                         'Data Storage Choice',
                         style: TextStyle(
                           fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF131B2E),
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF17211D),
                         ),
                       ),
                       Text(
@@ -410,8 +410,8 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                         title,
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w700,
-                          color: const Color(0xFF131B2E),
+                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w700,
+                          color: const Color(0xFF17211D),
                         ),
                       ),
                       Container(
@@ -422,7 +422,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                         ),
                         child: Text(
                           badge,
-                          style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w800, color: iconColor),
+                          style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, color: iconColor),
                         ),
                       ),
                     ],

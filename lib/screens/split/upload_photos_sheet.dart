@@ -110,7 +110,7 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
                       'Upload to ${widget.groupName} Vault',
                       style: const TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: Color(0xFF0F172A),
                       ),
                     ),
@@ -235,7 +235,7 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
             'UPLOAD QUALITY',
             style: TextStyle(
               fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: Color(0xFF64748B),
               letterSpacing: 0.6,
             ),
@@ -378,7 +378,7 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
                 'Upload ${_files.length} ${_files.length == 1 ? 'Photo' : 'Photos'} (${_originalQuality ? 'Original' : 'Smart HD'})',
                 style: const TextStyle(
                   fontSize: 14.5,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),
               ),

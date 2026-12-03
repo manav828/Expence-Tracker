@@ -24,7 +24,7 @@ class SplitScreen extends StatefulWidget {
 class _SplitScreenState extends State<SplitScreen> {
   static const _primaryColor = AppColors.primary;
   static const _secondaryColor = Color(0xFF4B41E1);
-  static const _bgColor = Color(0xFFFAF9FD);
+  static const _bgColor = Color(0xFFF5F6F8);
 
   String _searchQuery = '';
   String _sortBy = 'recent'; // 'recent', 'highest', 'name'
@@ -154,8 +154,8 @@ class _SplitScreenState extends State<SplitScreen> {
                       'No Split Groups Yet',
                       style: TextStyle(
                         fontSize: 23,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF131B2E),
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF17211D),
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -203,7 +203,7 @@ class _SplitScreenState extends State<SplitScreen> {
                               elevation: 2,
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                              textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
+                              textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
                             ),
                           ),
                         ),
@@ -222,7 +222,7 @@ class _SplitScreenState extends State<SplitScreen> {
                               elevation: 2,
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                              textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800),
+                              textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
                             ),
                           ),
                         ),
@@ -290,8 +290,8 @@ class _SplitScreenState extends State<SplitScreen> {
                         'Your Split Groups',
                         style: TextStyle(
                           fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF131B2E),
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF17211D),
                           letterSpacing: -0.4,
                         ),
                       ),
@@ -333,7 +333,7 @@ class _SplitScreenState extends State<SplitScreen> {
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                             icon: const Icon(Icons.add, size: 18),
-                            label: const Text('Create Group', style: TextStyle(fontWeight: FontWeight.w800)),
+                            label: const Text('Create Group', style: TextStyle(fontWeight: FontWeight.w700)),
                           ),
                         ],
                       ),
@@ -393,7 +393,7 @@ class _SplitScreenState extends State<SplitScreen> {
                         const SizedBox(height: 8),
                         Text(
                           'No groups found matching "$_searchQuery"',
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF131B2E)),
+                          style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                         ),
                       ],
                     ),
@@ -445,7 +445,7 @@ class _SplitScreenState extends State<SplitScreen> {
                   'SPLIT EXPENSES',
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
                     color: AppColors.primary,
                   ),
@@ -455,8 +455,8 @@ class _SplitScreenState extends State<SplitScreen> {
                   'Shared moments,\nsimpler splits.',
                   style: TextStyle(
                     fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF131B2E),
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF17211D),
                     height: 1.2,
                     letterSpacing: -0.4,
                   ),
@@ -509,7 +509,7 @@ class _SplitScreenState extends State<SplitScreen> {
             child: TextField(
               controller: _searchController,
               onChanged: (val) => setState(() => _searchQuery = val.trim()),
-              style: const TextStyle(fontSize: 13, color: Color(0xFF131B2E), fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 13, color: Color(0xFF17211D), fontWeight: FontWeight.w600),
               decoration: InputDecoration(
                 hintText: 'Search groups...',
                 hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
@@ -551,14 +551,14 @@ class _SplitScreenState extends State<SplitScreen> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.swap_vert, size: 16, color: Color(0xFF131B2E)),
+                const Icon(Icons.swap_vert, size: 16, color: Color(0xFF17211D)),
                 const SizedBox(width: 4),
                 Text(
                   _sortBy == 'recent' ? 'Recent' : (_sortBy == 'highest' ? 'Highest' : 'Name'),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF131B2E),
+                    color: Color(0xFF17211D),
                   ),
                 ),
               ],
@@ -632,8 +632,8 @@ class _SplitScreenState extends State<SplitScreen> {
                     group.name,
                     style: const TextStyle(
                       fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF131B2E),
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF17211D),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -693,8 +693,8 @@ class _SplitScreenState extends State<SplitScreen> {
                   '₹${NumberFormat('#,##,##0', 'en_IN').format(totalExpense.round())}',
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF131B2E),
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF17211D),
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -743,7 +743,7 @@ class _SplitScreenState extends State<SplitScreen> {
                   '₹${NumberFormat('#,##,##0', 'en_IN').format(balance.round())}',
                   style: const TextStyle(
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.primaryDark,
                     height: 1.1,
                   ),
@@ -783,7 +783,7 @@ class _SplitScreenState extends State<SplitScreen> {
                   '₹${NumberFormat('#,##,##0', 'en_IN').format(balance.abs().round())}',
                   style: const TextStyle(
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     color: Color(0xFFDC2626),
                     height: 1.1,
                   ),
@@ -856,7 +856,7 @@ class _SplitScreenState extends State<SplitScreen> {
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 10,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -877,7 +877,7 @@ class _SplitScreenState extends State<SplitScreen> {
               '+$extraCount',
               style: const TextStyle(
                 fontSize: 9.5,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: Color(0xFF475569),
               ),
             ),
@@ -926,7 +926,7 @@ class _SplitScreenState extends State<SplitScreen> {
                 );
               }
             },
-            label: const Text('Create Group', style: TextStyle(fontWeight: FontWeight.w800)),
+            label: const Text('Create Group', style: TextStyle(fontWeight: FontWeight.w700)),
             icon: const Icon(Icons.add, size: 20),
             backgroundColor: _primaryColor,
             foregroundColor: Colors.white,

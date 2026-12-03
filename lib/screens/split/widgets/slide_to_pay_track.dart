@@ -179,7 +179,7 @@ class _SlideToPayTrackState extends State<SlideToPayTrack>
                                   '${widget.label} • ₹${widget.amount.toStringAsFixed(0)}',
                                   style: const TextStyle(
                                     color: _emeraldDark,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                     fontSize: 12.5,
                                     letterSpacing: -0.2,
                                   ),

@@ -95,7 +95,7 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Text('Edit Group Details', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+          title: const Text('Edit Group Details', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -320,7 +320,7 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
                         children: [
                           Text(
                             'End Trip Mode: ${group.name}',
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF131B2E)),
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                           ),
                           const Text(
                             'Review trip spend and sync to personal expenses',
@@ -353,7 +353,7 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text('Your Total Net Share', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 13.5)),
-                          Text('₹${fmt.format(userNetShare)}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: AppColors.primary)),
+                          Text('₹${fmt.format(userNetShare)}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.primary)),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -382,7 +382,7 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
                           children: [
                             const Text(
                               'Save Trip Share to Personal Expenses',
-                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF131B2E)),
+                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF17211D)),
                             ),
                             Text(
                               'Logs ₹${fmt.format(userNetShare)} under category "Travel"',
@@ -584,7 +584,7 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
                         'Photo Vault',
                         style: TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: Color(0xFF191C1E),
                           letterSpacing: -0.3,
                         ),
@@ -738,7 +738,7 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
               label,
               style: TextStyle(
                 fontSize: 13,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 color: isSelected ? AppColors.primary : const Color(0xFF475569),
               ),
             ),
@@ -808,7 +808,7 @@ void _showExpenseGroupModal(
                         children: [
                           Text(
                             existing == null ? 'Create Expense Group' : 'Edit Expense Group',
-                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: Color(0xFF0F172A)),
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: Color(0xFF0F172A)),
                           ),
                           const SizedBox(height: 2),
                           const Text(
@@ -1028,7 +1028,7 @@ void _showSettlementGroupModal(
                         children: [
                           Text(
                             existing == null ? 'Combine Settlement' : 'Edit Combined Settlement',
-                            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: Color(0xFF0F172A)),
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: Color(0xFF0F172A)),
                           ),
                           const SizedBox(height: 2),
                           const Text(

@@ -68,7 +68,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Reset to default Webhook URL'),
-          backgroundColor: Color(0xFF131B2E),
+          backgroundColor: Color(0xFF17211D),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -199,7 +199,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                     children: const [
                       Text(
                         'Google Sheets Sync',
-                        style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Color(0xFF131B2E)),
+                        style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                       ),
                       Text(
                         'Real-time cloud backup to your spreadsheet',
@@ -236,7 +236,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                         children: [
                           const Text(
                             'WEBHOOK URL (APPS SCRIPT)',
-                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF6D7A72), letterSpacing: 0.8),
+                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF6D7A72), letterSpacing: 0.8),
                           ),
                           TextButton(
                             onPressed: _resetToDefault,
@@ -253,7 +253,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                       TextField(
                         controller: _urlController,
                         maxLines: 2,
-                        style: const TextStyle(fontSize: 12, fontFamily: 'monospace', color: Color(0xFF131B2E)),
+                        style: const TextStyle(fontSize: 12, fontFamily: 'monospace', color: Color(0xFF17211D)),
                         decoration: InputDecoration(
                           filled: true,
                           fillColor: Colors.white,
@@ -389,7 +389,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                             children: const [
                               Text(
                                 'Auto-Sync on New Spend',
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF131B2E)),
+                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF17211D)),
                               ),
                               Text(
                                 'Instantly send new expenses to Google Sheet',
@@ -432,7 +432,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF131B2E),
+                      backgroundColor: const Color(0xFF17211D),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                   ),
@@ -453,7 +453,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                         leading: const Icon(Icons.help_outline, color: Color(0xFF4B41E1), size: 20),
                         title: const Text(
                           'How to connect your own Google Sheet (Setup Guide)',
-                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Color(0xFF131B2E)),
+                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: Color(0xFF17211D)),
                         ),
                         trailing: Icon(
                           _isGuideExpanded ? Icons.expand_less : Icons.expand_more,
@@ -552,7 +552,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
             children: [
               Text(
                 title,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF131B2E)),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF17211D)),
               ),
               const SizedBox(height: 2),
               Text(

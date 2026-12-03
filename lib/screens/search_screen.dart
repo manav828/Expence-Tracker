@@ -71,7 +71,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 primary: AppColors.primary,
                 onPrimary: Colors.white,
                 surface: Colors.white,
-                onSurface: Color(0xFF131B2E),
+                onSurface: Color(0xFF17211D),
               ),
             ),
             child: child!,
@@ -133,7 +133,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final incomeTotal = incomeItems.fold(0.0, (sum, item) => sum + item.amount);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: const Color(0xFFF5F6F8),
       body: SafeArea(
         child: Column(
           children: [
@@ -192,7 +192,7 @@ class _SearchScreenState extends State<SearchScreen> {
         child: Row(
           children: [
           IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF131B2E)),
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF17211D)),
             onPressed: () => Navigator.of(context).pop(),
             tooltip: 'Back',
           ),
@@ -212,7 +212,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 focusNode: _searchFocusNode,
                 onChanged: _onQueryChanged,
                 textInputAction: TextInputAction.search,
-                style: const TextStyle(fontSize: 14, color: Color(0xFF131B2E), fontWeight: FontWeight.w500),
+                style: const TextStyle(fontSize: 14, color: Color(0xFF17211D), fontWeight: FontWeight.w500),
                 decoration: InputDecoration(
                   hintText: 'Search remarks, categories, payment...',
                   hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF8C9BA2)),
@@ -449,7 +449,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF131B2E),
+                    color: Color(0xFF17211D),
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -471,7 +471,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         'Spent: ${inrFmt.format(expenseTotal)}',
                         style: const TextStyle(
                           fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: Color(0xFFE11D48),
                         ),
                       ),
@@ -479,7 +479,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         'Income: +${inrFmt.format(incomeTotal)}',
                         style: const TextStyle(
                           fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.primary,
                         ),
                       ),
@@ -490,7 +490,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     'Income: +${inrFmt.format(incomeTotal)}',
                     style: const TextStyle(
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.primary,
                     ),
                   )
@@ -499,7 +499,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     'Spent: ${inrFmt.format(expenseTotal)}',
                     style: const TextStyle(
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.primary,
                     ),
                   ),
@@ -528,7 +528,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   const SizedBox(width: 4),
                   Text(
                     _getShortSortLabel(_filter.sortBy),
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF131B2E)),
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                   ),
                 ],
               ),
@@ -604,7 +604,7 @@ class _SearchScreenState extends State<SearchScreen> {
               builder: (ctx) => AlertDialog(
                 backgroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                title: const Text('Delete Expense', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF131B2E))),
+                title: const Text('Delete Expense', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF17211D))),
                 content: const Text('Are you sure you want to delete this recorded transaction?'),
                 actions: [
                   TextButton(
@@ -680,7 +680,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                   style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF131B2E),
+                                    color: Color(0xFF17211D),
                                   ),
                                 ),
                                 const SizedBox(width: 6),
@@ -748,8 +748,8 @@ class _SearchScreenState extends State<SearchScreen> {
                                 : '-₹${expense.amount.toStringAsFixed(2)}',
                             style: TextStyle(
                               fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: expense.isIncome ? AppColors.primary : const Color(0xFF131B2E),
+                              fontWeight: FontWeight.w700,
+                              color: expense.isIncome ? AppColors.primary : const Color(0xFF17211D),
                             ),
                           ),
                           const SizedBox(height: 3),
@@ -802,7 +802,7 @@ class _SearchScreenState extends State<SearchScreen> {
             const SizedBox(height: 20),
             const Text(
               'No Transactions Match',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF131B2E)),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF17211D)),
             ),
             const SizedBox(height: 8),
             const Text(
@@ -945,7 +945,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
             children: [
               const Text(
                 'Filter Transactions',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF131B2E)),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF17211D)),
               ),
               TextButton.icon(
                 onPressed: _reset,
@@ -964,7 +964,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                   // Categories section
                   const Text(
                     'Categories',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF131B2E)),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -1003,7 +1003,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                   // Payment methods section
                   const Text(
                     'Payment Methods',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF131B2E)),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -1042,7 +1042,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                   // Amount Range section
                   const Text(
                     'Amount Range (₹)',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF131B2E)),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -1084,7 +1084,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                   // Sort section
                   const Text(
                     'Sort Order',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF131B2E)),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                   ),
                   const SizedBox(height: 8),
                   Wrap(

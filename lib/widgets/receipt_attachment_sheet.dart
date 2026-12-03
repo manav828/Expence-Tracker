@@ -131,7 +131,7 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                 const SizedBox(width: 10),
                 const Text(
                   'Attach Bill & Receipt',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF131B2E)),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                 ),
                 const Spacer(),
                 IconButton(
@@ -166,7 +166,7 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                     SizedBox(height: 14),
                     Text(
                       'Uploading receipt...',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF131B2E)),
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF17211D)),
                     ),
                   ],
                 ),
@@ -200,7 +200,7 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                             const SizedBox(height: 10),
                             const Text(
                               'Take Photo',
-                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF131B2E)),
+                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF17211D)),
                             ),
                             const SizedBox(height: 2),
                             const Text(
@@ -238,7 +238,7 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                             const SizedBox(height: 10),
                             const Text(
                               'Upload File',
-                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF131B2E)),
+                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF17211D)),
                             ),
                             const SizedBox(height: 2),
                             const Text(

@@ -55,7 +55,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
     return Container(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom + 16),
       decoration: const BoxDecoration(
-        color: Color(0xFFFAF8FF),
+        color: Color(0xFFF5F6F8),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Padding(
@@ -76,7 +76,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Record Settlement', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                  const Text('Record Settlement', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
                   if (widget.debt.isFromGroup || widget.debt.isToGroup)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -161,7 +161,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                       selected: isSelected,
                       selectedColor: AppColors.primary,
                       labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : const Color(0xFF131B2E),
+                        color: isSelected ? Colors.white : const Color(0xFF17211D),
                         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                         fontSize: 12.5,
                       ),
@@ -192,7 +192,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                       selected: isSelected,
                       selectedColor: AppColors.primary,
                       labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : const Color(0xFF131B2E),
+                        color: isSelected ? Colors.white : const Color(0xFF17211D),
                         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                         fontSize: 12.5,
                       ),
@@ -208,7 +208,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
               TextField(
                 controller: _amountCtrl,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
                 decoration: InputDecoration(
                   labelText: 'Amount (₹)',
                   prefixIcon: const Icon(Icons.currency_rupee, color: AppColors.primary),
@@ -259,7 +259,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                         children: const [
                           Text(
                             'Save to Personal Expenses',
-                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF131B2E)),
+                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF17211D)),
                           ),
                           Text(
                             'Auto-logs under category "Travel" with trip note',

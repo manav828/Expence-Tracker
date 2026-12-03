@@ -163,9 +163,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         'ExpenCircle',
                         style: TextStyle(
                           fontSize: 26,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.5,
-                          color: Color(0xFF131B2E),
+                          color: Color(0xFF17211D),
                         ),
                       ),
                     ],
@@ -175,7 +175,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     'SMART EXPENSES FOR A BRIGHTER YOU',
                     style: TextStyle(
                       fontSize: 9.5,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 1.1,
                       color: AppColors.primary,
                     ),
@@ -186,8 +186,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     'Sign in to your account',
                     style: TextStyle(
                       fontSize: 24,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF131B2E),
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF17211D),
                       letterSpacing: -0.5,
                     ),
                   ),
@@ -229,7 +229,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
-                  style: const TextStyle(fontSize: 14, color: Color(0xFF131B2E), fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 14, color: Color(0xFF17211D), fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
                     hintText: 'Email address',
                     hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
@@ -266,7 +266,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
-                  style: const TextStyle(fontSize: 14, color: Color(0xFF131B2E), fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 14, color: Color(0xFF17211D), fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
                     hintText: 'Password',
                     hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
@@ -349,7 +349,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 'Sign In',
                                 style: TextStyle(
                                   fontSize: 16,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                               SizedBox(width: 8),
@@ -388,7 +388,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF131B2E),
+                      foregroundColor: const Color(0xFF17211D),
                       side: const BorderSide(color: Color(0xFFE5E7EB)),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(25),
@@ -405,7 +405,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           style: TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF131B2E),
+                            color: Color(0xFF17211D),
                           ),
                         ),
                       ],
@@ -434,7 +434,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           'Sign Up',
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: AppColors.primary,
                           ),
                         ),

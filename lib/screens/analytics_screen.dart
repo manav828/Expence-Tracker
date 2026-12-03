@@ -201,7 +201,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             colorScheme: const ColorScheme.light(
               primary: AppColors.primary,
               onPrimary: Colors.white,
-              onSurface: Color(0xFF131B2E),
+              onSurface: Color(0xFF17211D),
             ),
           ),
           child: child!,
@@ -286,8 +286,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           'Filter & Sort Ledger',
                           style: TextStyle(
                             fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF131B2E),
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF17211D),
                           ),
                         ),
                         TextButton(
@@ -313,7 +313,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       'PAYMENT METHOD',
                       style: TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: Color(0xFF64748B),
                         letterSpacing: 0.5,
                       ),
@@ -361,7 +361,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       'SORT BY',
                       style: TextStyle(
                         fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: Color(0xFF64748B),
                         letterSpacing: 0.5,
                       ),
@@ -473,7 +473,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF131B2E),
+                      color: Color(0xFF17211D),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -521,7 +521,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               colorScheme: const ColorScheme.light(
                 primary: AppColors.primary,
                 onPrimary: Colors.white,
-                onSurface: Color(0xFF131B2E),
+                onSurface: Color(0xFF17211D),
               ),
             ),
             child: child!,
@@ -561,7 +561,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               colorScheme: const ColorScheme.light(
                 primary: AppColors.primary,
                 onPrimary: Colors.white,
-                onSurface: Color(0xFF131B2E),
+                onSurface: Color(0xFF17211D),
               ),
             ),
             child: child!,
@@ -959,7 +959,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       icon: const Icon(
                         Icons.chevron_left,
                         size: 24,
-                        color: Color(0xFF131B2E),
+                        color: Color(0xFF17211D),
                       ),
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
@@ -982,8 +982,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               monthTitle,
                               style: const TextStyle(
                                 fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF131B2E),
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF17211D),
                                 letterSpacing: -0.3,
                               ),
                             ),
@@ -1003,7 +1003,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       icon: const Icon(
                         Icons.chevron_right,
                         size: 24,
-                        color: Color(0xFF131B2E),
+                        color: Color(0xFF17211D),
                       ),
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
@@ -1139,52 +1139,21 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            AppColors.primaryDeep,
-            AppColors.primaryDark,
-            AppColors.primary,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.borderSubtle),
+        borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.24),
+            color: const Color(0x06000000),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(26),
         child: Stack(
           children: [
-            Positioned(
-              top: -32,
-              right: -24,
-              child: Container(
-                width: 112,
-                height: 112,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.07),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -44,
-              left: -18,
-              child: Container(
-                width: 120,
-                height: 120,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.accentMint.withValues(alpha: 0.06),
-                ),
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
               child: Column(
@@ -1200,9 +1169,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             : 'TOTAL EXPENSES',
                         style: const TextStyle(
                           fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: 0.9,
-                          color: Color(0xFFD1FAE5),
+                          color: AppColors.textMuted,
                         ),
                       ),
                       Container(
@@ -1211,11 +1180,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.14),
+                          color: AppColors.primaryLight,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.2),
-                          ),
+                          border: Border.all(color: AppColors.borderSubtle),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -1223,7 +1190,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             const Icon(
                               Icons.receipt_long,
                               size: 13,
-                              color: Colors.white,
+                              color: AppColors.textPrimary,
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -1233,7 +1200,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                                color: AppColors.textPrimary,
                               ),
                             ),
                           ],
@@ -1260,8 +1227,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 softWrap: false,
                                 style: const TextStyle(
                                   fontSize: 30,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textPrimary,
                                   letterSpacing: -0.6,
                                 ),
                               ),
@@ -1279,7 +1246,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                           ? const Color(
                                             0xFFFCA5A5,
                                           ).withValues(alpha: 0.18)
-                                          : AppColors.accentMint.withValues(
+                                          : AppColors.primary.withValues(
                                             alpha: 0.18,
                                           ),
                                   borderRadius: BorderRadius.circular(8),
@@ -1289,7 +1256,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                             ? const Color(
                                               0xFFFCA5A5,
                                             ).withValues(alpha: 0.35)
-                                            : AppColors.accentMint.withValues(
+                                            : AppColors.primary.withValues(
                                               alpha: 0.35,
                                             ),
                                   ),
@@ -1304,8 +1271,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                       size: 13,
                                       color:
                                           vsLastMonthPercent > 0
-                                              ? const Color(0xFFFEE2E2)
-                                              : AppColors.accentMint,
+                                              ? AppColors.error
+                                              : AppColors.primary,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
@@ -1315,8 +1282,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                         fontWeight: FontWeight.w700,
                                         color:
                                             vsLastMonthPercent > 0
-                                                ? const Color(0xFFFEE2E2)
-                                                : AppColors.accentMint,
+                                                ? AppColors.error
+                                                : AppColors.primary,
                                       ),
                                     ),
                                   ],
@@ -1330,7 +1297,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w500,
-                                  color: Colors.white.withValues(alpha: 0.78),
+                                  color: AppColors.textMuted,
                                 ),
                               ),
                           ],
@@ -1341,7 +1308,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       _buildMiniBarSparkline(
                         dayTotals,
                         _dateRange,
-                        onDarkBg: true,
+                        onDarkBg: false,
                       ),
                     ],
                   ),
@@ -1475,7 +1442,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               label,
               style: TextStyle(
                 fontSize: 11.5,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 color: isSelected ? Colors.white : const Color(0xFF64748B),
               ),
             ),
@@ -1506,7 +1473,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               onChanged: (val) => setState(() => _searchQuery = val.trim()),
               style: const TextStyle(
                 fontSize: 13,
-                color: Color(0xFF131B2E),
+                color: Color(0xFF17211D),
                 fontWeight: FontWeight.w600,
               ),
               decoration: InputDecoration(
@@ -1825,7 +1792,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF131B2E),
+                color: Color(0xFF17211D),
               ),
             ),
             const SizedBox(height: 4),
@@ -1912,7 +1879,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 '+ ${currencyFmt.format(dayIncomeTotal)}',
                 style: const TextStyle(
                   fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.primary,
                 ),
               );
@@ -1921,8 +1888,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 '- ${currencyFmt.format(dayExpenseTotal)}',
                 style: const TextStyle(
                   fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF131B2E),
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF17211D),
                 ),
               );
             } else {
@@ -1933,7 +1900,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     '+${currencyFmt.format(dayIncomeTotal)}',
                     style: const TextStyle(
                       fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.primary,
                     ),
                   ),
@@ -1942,8 +1909,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     '-${currencyFmt.format(dayExpenseTotal)}',
                     style: const TextStyle(
                       fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF131B2E),
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF17211D),
                     ),
                   ),
                 ],
@@ -2114,7 +2081,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             style: const TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF131B2E),
+                              color: Color(0xFF17211D),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -2196,11 +2163,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               : '- ${currencyFmt.format(expense.amount)}',
                           style: TextStyle(
                             fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color:
                                 expense.isIncome
                                     ? AppColors.primary
-                                    : const Color(0xFF131B2E),
+                                    : const Color(0xFF17211D),
                           ),
                         ),
                       ],
@@ -2235,8 +2202,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           style: TextStyle(
             color: Colors.white,
             fontSize: 17,
-            fontWeight: FontWeight.w900,
-            fontFamily: 'serif',
+            fontWeight: FontWeight.w700,
+            fontFamily: 'Inter',
           ),
         ),
       );
@@ -2457,8 +2424,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     monthStr,
                     style: const TextStyle(
                       fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF131B2E),
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF17211D),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -2548,7 +2515,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           d,
                           style: TextStyle(
                             fontSize: 11,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color:
                                 isWeekend
                                     ? const Color(0xFF4B41E1)
@@ -2607,7 +2574,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF131B2E),
+                        color: Color(0xFF17211D),
                       ),
                     ),
                   ],
@@ -2622,7 +2589,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       '₹${daySelectedSpend.toStringAsFixed(2)}',
                       style: const TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.primary,
                       ),
                     ),
@@ -2668,9 +2635,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     String badgeText = hasSpend ? '₹${spend.toInt()}' : 'Rest';
 
     Color cellBg = const Color(0xFFF2F3FF);
-    Color textColor = const Color(0xFF131B2E);
+    Color textColor = const Color(0xFF17211D);
     Color badgeBg = const Color(0xFFEAEDFF);
-    Color badgeColor = const Color(0xFF131B2E);
+    Color badgeColor = const Color(0xFF17211D);
 
     if (isSelected) {
       cellBg = AppColors.primary;
@@ -2707,7 +2674,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               '$day',
               style: TextStyle(
                 fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                 color: textColor,
               ),
             ),
@@ -2722,7 +2689,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 badgeText,
                 style: TextStyle(
                   fontSize: 8,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: badgeColor,
                 ),
               ),
@@ -2780,8 +2747,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   'Transactions for $dayStr',
                   style: const TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF131B2E),
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF17211D),
                   ),
                 ),
                 Builder(
@@ -2925,7 +2892,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF131B2E),
+                                color: Color(0xFF17211D),
                               ),
                             ),
                             Text(
@@ -2944,11 +2911,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             : '-₹${expense.amount.toStringAsFixed(2)}',
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color:
                               expense.isIncome
                                   ? AppColors.primary
-                                  : const Color(0xFF131B2E),
+                                  : const Color(0xFF17211D),
                         ),
                       ),
                     ],
@@ -3076,8 +3043,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             'Expense Breakdown',
                             style: TextStyle(
                               fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF131B2E),
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF17211D),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -3190,8 +3157,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             'Income Breakdown',
                             style: TextStyle(
                               fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF131B2E),
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF17211D),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -3333,8 +3300,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       '${sortedCategories.length}',
                       style: const TextStyle(
                         fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF131B2E),
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF17211D),
                       ),
                     ),
                     Text(
@@ -3404,7 +3371,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF131B2E),
+                                  color: Color(0xFF17211D),
                                 ),
                               ),
                               Text(
@@ -3426,11 +3393,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                   : currencyFmt.format(entry.value),
                               style: TextStyle(
                                 fontSize: 13.5,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color:
                                     isIncome
                                         ? AppColors.primary
-                                        : const Color(0xFF131B2E),
+                                        : const Color(0xFF17211D),
                               ),
                             ),
                             Text(

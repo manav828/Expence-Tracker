@@ -135,10 +135,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   textAlign: TextAlign.center,
                                   text: TextSpan(
                                     style: TextStyle(
-                                      fontFamily: 'Plus Jakarta Sans',
+                                      fontFamily: 'Inter',
                                       fontSize: wide ? 34 : 32,
-                                      fontWeight: FontWeight.w800,
-                                      color: const Color(0xFF131B2E),
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF17211D),
                                       height: 1.15,
                                       letterSpacing: -0.5,
                                     ),
@@ -227,7 +227,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 fontSize: 16,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 letterSpacing: 0.2,
                               ),
                             ),

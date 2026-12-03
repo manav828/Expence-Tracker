@@ -272,7 +272,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Delete $count photo${count > 1 ? "s" : ""}?', style: const TextStyle(fontWeight: FontWeight.w800)),
+        title: Text('Delete $count photo${count > 1 ? "s" : ""}?', style: const TextStyle(fontWeight: FontWeight.w700)),
         content: Text(
           'Are you sure you want to permanently delete the selected $count photo${count > 1 ? "s" : ""} you uploaded? This action cannot be undone.',
         ),
@@ -866,7 +866,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF131B2E),
+                    color: const Color(0xFF17211D),
                     borderRadius: BorderRadius.circular(22),
                     boxShadow: [
                       BoxShadow(
@@ -893,7 +893,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                         '${_selectedPhotoIds.length} selected',
                         style: const TextStyle(
                           color: Colors.white,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           fontSize: 13.5,
                         ),
                       ),
@@ -1008,7 +1008,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
           label,
           style: TextStyle(
             fontSize: 11.5,
-            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
             color: isSelected ? Colors.white : const Color(0xFF334155),
           ),
         ),

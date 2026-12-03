@@ -147,7 +147,7 @@ class BudgetScreen extends StatelessWidget {
     });
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: const Color(0xFFF5F6F8),
       body: ListView(
         padding: Responsive.pagePadding(context, bottomMobile: 110, bottomWeb: 32),
         children: [
@@ -186,8 +186,8 @@ class BudgetScreen extends StatelessWidget {
                           'Active Categories',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF131B2E),
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF17211D),
                             letterSpacing: -0.3,
                           ),
                         ),
@@ -270,7 +270,7 @@ class BudgetScreen extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF131B2E),
+                      color: Color(0xFF17211D),
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -372,7 +372,7 @@ class BudgetScreen extends StatelessWidget {
                     'OVERALL HEALTH',
                     style: TextStyle(
                       fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 0.8,
                       color: Color(0xFF6D7A72),
                     ),
@@ -399,7 +399,7 @@ class BudgetScreen extends StatelessWidget {
                   healthLabel,
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: healthBadgeText,
                   ),
                 ),
@@ -433,7 +433,7 @@ class BudgetScreen extends StatelessWidget {
                           isExceeded ? 'EXCEEDED' : 'REMAINING',
                           style: const TextStyle(
                             fontSize: 10,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: 0.6,
                             color: Color(0xFF6D7A72),
                           ),
@@ -445,9 +445,9 @@ class BudgetScreen extends StatelessWidget {
                               : '₹${remaining.toStringAsFixed(0)}',
                           style: TextStyle(
                             fontSize: 18,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: -0.5,
-                            color: isExceeded ? const Color(0xFFBA1A1A) : const Color(0xFF131B2E),
+                            color: isExceeded ? const Color(0xFFBA1A1A) : const Color(0xFF17211D),
                           ),
                         ),
                         Text(
@@ -505,7 +505,7 @@ class BudgetScreen extends StatelessWidget {
                                           style: const TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
-                                            color: Color(0xFF131B2E),
+                                            color: Color(0xFF17211D),
                                           ),
                                         ),
                                       ),
@@ -517,10 +517,10 @@ class BudgetScreen extends StatelessWidget {
                                   _formatCompactAmount(item.spentThisMonth),
                                   style: TextStyle(
                                     fontSize: 12,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                     color: item.isOverspent
                                         ? const Color(0xFFBA1A1A)
-                                        : const Color(0xFF131B2E),
+                                        : const Color(0xFF17211D),
                                   ),
                                 ),
                               ],
@@ -568,7 +568,7 @@ class BudgetScreen extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               text: TextSpan(
-                style: const TextStyle(fontSize: 12, color: Color(0xFF131B2E)),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF17211D)),
                 children: [
                   TextSpan(
                     text: topOverspent.category,
@@ -577,7 +577,7 @@ class BudgetScreen extends StatelessWidget {
                   const TextSpan(text: ' exceeds cap by '),
                   TextSpan(
                     text: '₹${excess.toStringAsFixed(0)}',
-                    style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFBA1A1A)),
+                    style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFBA1A1A)),
                   ),
                 ],
               ),
@@ -597,7 +597,7 @@ class BudgetScreen extends StatelessWidget {
                 'Adjust',
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: Color(0xFFBA1A1A),
                 ),
               ),
@@ -705,8 +705,8 @@ class BudgetScreen extends StatelessWidget {
                             progress.category,
                             style: const TextStyle(
                               fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF131B2E),
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF17211D),
                               letterSpacing: -0.2,
                             ),
                           ),
@@ -732,7 +732,7 @@ class BudgetScreen extends StatelessWidget {
                         badgeLabel,
                         style: TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: badgeText,
                         ),
                       ),
@@ -815,7 +815,7 @@ class BudgetScreen extends StatelessWidget {
           const Text(
             'No Category Budgets Set',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF131B2E)),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
           ),
           const SizedBox(height: 6),
           const Text(

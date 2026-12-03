@@ -117,7 +117,7 @@ class SettlementCelebrationModal extends StatelessWidget {
                     'SETTLEMENT COMPLETE',
                     style: TextStyle(
                       fontSize: 10,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: Color(0xFF008A4B),
                       letterSpacing: 0.8,
                     ),
@@ -131,7 +131,7 @@ class SettlementCelebrationModal extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: Color(0xFF1E293B),
                     letterSpacing: -0.3,
                   ),
@@ -169,7 +169,7 @@ class SettlementCelebrationModal extends StatelessWidget {
                               payerName,
                               style: const TextStyle(
                                 fontSize: 13,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: Color(0xFF1E293B),
                               ),
                             ),
@@ -192,7 +192,7 @@ class SettlementCelebrationModal extends StatelessWidget {
                             '₹${fmt.format(amount)}',
                             style: const TextStyle(
                               fontSize: 14,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: Color(0xFF008A4B),
                             ),
                           ),
@@ -242,7 +242,7 @@ class SettlementCelebrationModal extends StatelessWidget {
                       'Done / Great!',
                       style: TextStyle(
                         color: Colors.white,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
                     ),

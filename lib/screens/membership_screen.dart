@@ -240,7 +240,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                 title,
                 style: TextStyle(
                   fontSize: 25,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: fg,
                 ),
               ),
@@ -284,7 +284,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                 price,
                 style: TextStyle(
                   fontSize: 40,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: fg,
                 ),
               ),
@@ -383,7 +383,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                     Text(
                       'More room to plan',
                       style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(color: ink, fontWeight: FontWeight.w800),
+                          ?.copyWith(color: ink, fontWeight: FontWeight.w700),
                     ),
                     Text(
                       'Current access · ${access['plan'] == 'Plus' ? 'Plus' : 'Free'}',

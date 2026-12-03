@@ -87,7 +87,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     children: [
                       Text(
                         'Debt Simplification',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
                       ),
                       Text(
                         'How it works in ExpenCircle',
@@ -136,7 +136,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Got It', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                child: const Text('Got It', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
               ),
             ),
           ],
@@ -302,7 +302,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                               'ExpenCircle',
                               style: TextStyle(
                                 fontSize: 22,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: Colors.white,
                                 letterSpacing: -0.5,
                               ),
@@ -322,7 +322,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                     'GROUP',
                                     style: TextStyle(
                                       fontSize: 9,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                       color: Colors.white.withValues(alpha: 0.6),
                                       letterSpacing: 0.5,
                                     ),
@@ -332,7 +332,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                     widget.group.name.toLowerCase(),
                                     style: const TextStyle(
                                       fontSize: 10,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                       color: _mintBadge,
                                     ),
                                   ),
@@ -556,7 +556,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                               isHousehold ? 'HOUSEHOLD NET BALANCE' : 'YOUR NET BALANCE',
                               style: const TextStyle(
                                 fontSize: 11,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: Color(0xFFD1FAE5),
                                 letterSpacing: 1.1,
                               ),
@@ -617,7 +617,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                       '$sign₹${fmt.format(netBalance.abs())}',
                       style: const TextStyle(
                         fontSize: 32,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white,
                         letterSpacing: -0.5,
                       ),
@@ -682,7 +682,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                   '₹${fmt.format(userOwed)}',
                                   style: const TextStyle(
                                     fontSize: 14,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                     color: Colors.white,
                                     letterSpacing: -0.2,
                                   ),
@@ -718,7 +718,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                   '₹${fmt.format(userOwes)}',
                                   style: const TextStyle(
                                     fontSize: 14,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                     color: Colors.white,
                                     letterSpacing: -0.2,
                                   ),
@@ -788,7 +788,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                       'Debt Simplification',
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: Color(0xFF1E293B),
                       ),
                     ),
@@ -806,7 +806,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         isSimplified ? 'On' : 'Off',
                         style: TextStyle(
                           fontSize: 9.5,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: isSimplified ? const Color(0xFF047857) : const Color(0xFF64748B),
                         ),
                       ),
@@ -874,7 +874,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
             hasNoExpenses ? 'No expenses yet' : 'All settled up! 🎉',
             style: const TextStyle(
               fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: Color(0xFF1E293B),
             ),
           ),
@@ -914,7 +914,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
               title.toUpperCase(),
               style: const TextStyle(
                 fontSize: 11,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: Color(0xFF334155),
                 letterSpacing: 0.8,
               ),
@@ -930,7 +930,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                 badge,
                 style: TextStyle(
                   fontSize: 9.5,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: badgeTextColor,
                 ),
               ),
@@ -982,7 +982,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     backgroundColor: _brandDark,
                     child: Text(
                       initial,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -992,7 +992,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         fromName,
                         style: const TextStyle(
                           fontSize: 13,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: Color(0xFF1E293B),
                         ),
                       ),
@@ -1004,7 +1004,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         'You',
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: _walletTeal,
                         ),
                       ),
@@ -1016,7 +1016,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                 '₹${fmt.format(debt.amount)}',
                 style: const TextStyle(
                   fontSize: 15,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   color: Color(0xFF047857),
                   letterSpacing: -0.3,
                 ),
@@ -1050,7 +1050,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                   icon: const Icon(Icons.notifications_none_rounded, size: 16, color: Colors.white),
                   label: const Text(
                     'Remind',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -1131,7 +1131,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     backgroundColor: _walletTeal,
                     child: const Text(
                       'Y',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -1144,7 +1144,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                             'You',
                             style: TextStyle(
                               fontSize: 13,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: Color(0xFF1E293B),
                             ),
                           ),
@@ -1156,7 +1156,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                             toName,
                             style: const TextStyle(
                               fontSize: 13,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: Color(0xFF1E293B),
                             ),
                           ),
@@ -1178,7 +1178,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     '₹${fmt.format(debt.amount)}',
                     style: const TextStyle(
                       fontSize: 15,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       color: Color(0xFF1E293B),
                       letterSpacing: -0.3,
                     ),
@@ -1299,7 +1299,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                   'GROUP SETTLEMENTS',
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: Color(0xFF334155),
                     letterSpacing: 0.8,
                   ),
@@ -1315,7 +1315,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     '${debts.length} ${debts.length == 1 ? "Direct" : "Direct"}',
                     style: const TextStyle(
                       fontSize: 9.5,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: Color(0xFF475569),
                     ),
                   ),
@@ -1371,7 +1371,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                 backgroundColor: const Color(0xFF475569),
                                 child: Text(
                                   fromInitial,
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12),
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
                                 ),
                               ),
                               const SizedBox(height: 3),
@@ -1445,7 +1445,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                 backgroundColor: _brandDark,
                                 child: Text(
                                   toInitial,
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12),
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
                                 ),
                               ),
                               const SizedBox(height: 3),
@@ -1478,7 +1478,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                           '₹${fmt.format(debt.amount)}',
                           style: const TextStyle(
                             fontSize: 15,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             color: Color(0xFF1E293B),
                             letterSpacing: -0.3,
                           ),
@@ -1494,7 +1494,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                             'Pending',
                             style: TextStyle(
                               fontSize: 9,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: Color(0xFF92400E),
                             ),
                           ),
@@ -1529,7 +1529,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         icon: const Icon(Icons.notifications_none_rounded, size: 14),
                         label: const Text(
                           'Remind',
-                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
                         ),
                       ),
                     ),
@@ -1559,7 +1559,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         icon: const Icon(Icons.check, size: 14, color: Colors.white),
                         label: const Text(
                           'Settle',
-                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
                         ),
                       ),
                     ),
@@ -1633,7 +1633,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
               'NET BALANCES',
               style: TextStyle(
                 fontSize: 11,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: Color(0xFF334155),
                 letterSpacing: 0.8,
               ),
@@ -1694,7 +1694,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                   : 'Y',
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 fontSize: 12,
                               ),
                             ),
@@ -1707,7 +1707,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                 'You (${currentMember.name})',
                                 style: const TextStyle(
                                   fontSize: 12.5,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   color: Color(0xFF1E293B),
                                 ),
                               ),
@@ -1732,7 +1732,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         '$userSign₹${fmt.format(userBal.abs())}',
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           color: isUserPositive
                               ? const Color(0xFF059669)
                               : (isUserNegative ? const Color(0xFFE11D48) : const Color(0xFF64748B)),
@@ -1794,7 +1794,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                           groupInitial,
                                           style: const TextStyle(
                                             color: Colors.white,
-                                            fontWeight: FontWeight.w800,
+                                            fontWeight: FontWeight.w700,
                                             fontSize: 12,
                                           ),
                                         ),
@@ -1815,7 +1815,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                             '${sg.memberIds.length}',
                                             style: const TextStyle(
                                               color: Colors.white,
-                                              fontWeight: FontWeight.w900,
+                                              fontWeight: FontWeight.w700,
                                               fontSize: 8,
                                             ),
                                           ),
@@ -1833,7 +1833,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                             sg.name,
                                             style: const TextStyle(
                                               fontSize: 12.5,
-                                              fontWeight: FontWeight.w800,
+                                              fontWeight: FontWeight.w700,
                                               color: Color(0xFF1E293B),
                                             ),
                                           ),
@@ -1879,7 +1879,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                     '$sign₹${fmt.format(groupBal.abs())}',
                                     style: TextStyle(
                                       fontSize: 13,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w700,
                                       color: isPositive
                                           ? const Color(0xFF059669)
                                           : (isNegative ? const Color(0xFFE11D48) : const Color(0xFF64748B)),
@@ -1948,7 +1948,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                             style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 9,
-                                              fontWeight: FontWeight.w800,
+                                              fontWeight: FontWeight.w700,
                                             ),
                                           ),
                                         ),
@@ -1983,7 +1983,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                           '$mSign₹${fmt.format(mBal.abs())}',
                                           style: TextStyle(
                                             fontSize: 11.5,
-                                            fontWeight: FontWeight.w800,
+                                            fontWeight: FontWeight.w700,
                                             color: mPositive
                                                 ? const Color(0xFF059669)
                                                 : (mNegative ? const Color(0xFFE11D48) : const Color(0xFF64748B)),
@@ -2028,7 +2028,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                 initial,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   fontSize: 11.5,
                                 ),
                               ),
@@ -2041,7 +2041,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                   m.name,
                                   style: const TextStyle(
                                     fontSize: 12.5,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                     color: Color(0xFF1E293B),
                                   ),
                                 ),
@@ -2066,7 +2066,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                           '$sign₹${fmt.format(bal.abs())}',
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             color: isPositive
                                 ? const Color(0xFF059669)
                                 : (isNegative ? const Color(0xFFE11D48) : const Color(0xFF64748B)),
@@ -2113,7 +2113,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
               children: [
                 const Text(
                   'Group Ledger Summary',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(ctx),
@@ -2140,7 +2140,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                       '$sign₹${fmt.format(bal.abs())}',
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         color: isPositive ? const Color(0xFF059669) : (isNegative ? const Color(0xFFE11D48) : const Color(0xFF64748B)),
                       ),
                     ),
@@ -2190,7 +2190,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                   'SETTLEMENT HISTORY',
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: Color(0xFF334155),
                     letterSpacing: 0.8,
                   ),
@@ -2206,7 +2206,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     '${settlements.length} Settled',
                     style: const TextStyle(
                       fontSize: 9.5,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: Color(0xFF047857),
                     ),
                   ),
@@ -2299,7 +2299,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                   fromInitial,
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                     fontSize: 13,
                                   ),
                                 ),
@@ -2339,7 +2339,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                         displayFrom,
                                         style: const TextStyle(
                                           fontSize: 12.5,
-                                          fontWeight: FontWeight.w800,
+                                          fontWeight: FontWeight.w700,
                                           color: Color(0xFF1E293B),
                                         ),
                                         maxLines: 1,
@@ -2359,7 +2359,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                         displayTo,
                                         style: const TextStyle(
                                           fontSize: 12.5,
-                                          fontWeight: FontWeight.w800,
+                                          fontWeight: FontWeight.w700,
                                           color: Color(0xFF1E293B),
                                         ),
                                         maxLines: 1,
@@ -2413,7 +2413,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                     '₹${fmt.format(s.amount)}',
                                     style: const TextStyle(
                                       fontSize: 13.5,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: FontWeight.w700,
                                       color: Color(0xFF0F172A),
                                       letterSpacing: -0.3,
                                     ),
@@ -2516,7 +2516,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                       children: [
                         const Text(
                           'Settlement Receipt',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
                         ),
                         Text(
                           receiptNum,
@@ -2548,7 +2548,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                       const Text('Settled Amount', style: TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
                       Text(
                         '₹${fmt.format(s.amount)}',
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
                       ),
                     ],
                   ),
@@ -2557,7 +2557,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text('Paid By', style: TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
-                      Text(fromName, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
+                      Text(fromName, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF1E293B))),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -2565,7 +2565,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text('Paid To', style: TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
-                      Text(toName, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
+                      Text(toName, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF1E293B))),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -2680,7 +2680,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     children: [
                       const Text(
                         'Settlement History',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
                       ),
                       const SizedBox(width: 8),
                       Container(
@@ -2691,7 +2691,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         ),
                         child: Text(
                           '${settlements.length} Settled',
-                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF047857)),
+                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF047857)),
                         ),
                       ),
                     ],
@@ -2752,7 +2752,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                   backgroundColor: const Color(0xFF334155),
                                   child: Text(
                                     fromInitial,
-                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
+                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
                                   ),
                                 ),
                                 Positioned(
@@ -2782,7 +2782,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                       Flexible(
                                         child: Text(
                                           displayFrom,
-                                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF1E293B)),
+                                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF1E293B)),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -2794,7 +2794,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                       Flexible(
                                         child: Text(
                                           displayTo,
-                                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF1E293B)),
+                                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF1E293B)),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -2831,7 +2831,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                               children: [
                                 Text(
                                   '₹${fmt.format(s.amount)}',
-                                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: Color(0xFF0F172A)),
+                                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
                                 ),
                                 const SizedBox(height: 1.5),
                                 Text(

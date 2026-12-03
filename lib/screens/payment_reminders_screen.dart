@@ -141,7 +141,7 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
           appBar: AppBar(
             title: const Text(
               'Payment Reminders',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
             ),
             backgroundColor: Colors.white,
             foregroundColor: AppColors.textPrimary,
@@ -214,7 +214,7 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
           Text(
             _currencyFmt.format(amount),
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: AppColors.primaryDark,
               height: 1.1,
             ),
@@ -491,7 +491,7 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                           _currencyFmt.format(reminder.amount),
                           style: const TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
                           ),
                         ),
@@ -511,7 +511,7 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                             style: TextStyle(
                               color: tagColor,
                               fontSize: 10,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),

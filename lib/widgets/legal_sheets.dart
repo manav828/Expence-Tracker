@@ -118,8 +118,8 @@ class LegalSheets {
                       title,
                       style: const TextStyle(
                         fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF131B2E),
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF17211D),
                       ),
                     ),
                     Text(
@@ -150,7 +150,7 @@ class LegalSheets {
                       s.title,
                       style: const TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.primary,
                       ),
                     ),

@@ -122,7 +122,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               primary: AppColors.primary,
               onPrimary: Colors.white,
               surface: Colors.white,
-              onSurface: Color(0xFF131B2E),
+              onSurface: Color(0xFF17211D),
               secondary: AppColors.primaryLight,
             ),
             dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
@@ -171,7 +171,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     final totalSpent = filteredExpenses.fold(0.0, (sum, e) => sum + e.amount);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: const Color(0xFFF5F6F8),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -190,8 +190,8 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
           'Category Details',
           style: TextStyle(
             fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF131B2E),
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF17211D),
           ),
         ),
         centerTitle: true,
@@ -306,8 +306,8 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                     effectiveCategory,
                     style: const TextStyle(
                       fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF131B2E),
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF17211D),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -381,7 +381,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                   '₹${totalSpent.toStringAsFixed(2)}',
                   style: const TextStyle(
                     fontSize: 26,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     color: Colors.white,
                     letterSpacing: -0.5,
                   ),
@@ -453,7 +453,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 icon: const Icon(Icons.arrow_drop_down, color: AppColors.primary, size: 22),
                 style: const TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.primary,
                 ),
                 items: const [
@@ -516,7 +516,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                               ),
                               Text(
                                 startStr,
-                                style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF131B2E), fontSize: 11),
+                                style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF17211D), fontSize: 11),
                               ),
                             ],
                           ),
@@ -529,7 +529,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                               ),
                               Text(
                                 endStr,
-                                style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF131B2E), fontSize: 11),
+                                style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF17211D), fontSize: 11),
                               ),
                             ],
                           ),
@@ -576,8 +576,8 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 'Spending Trend',
                 style: TextStyle(
                   fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF131B2E),
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF17211D),
                 ),
               ),
               const Spacer(),
@@ -1000,8 +1000,8 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 'All Entries (${expenses.length})',
                 style: const TextStyle(
                   fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF131B2E),
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF17211D),
                 ),
               ),
             ],
@@ -1059,7 +1059,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF131B2E),
+                      color: Color(0xFF17211D),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -1087,7 +1087,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               '₹${expense.amount.toStringAsFixed(2)}',
               style: const TextStyle(
                 fontSize: 15,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: Color(0xFFBA1A1A),
               ),
             ),

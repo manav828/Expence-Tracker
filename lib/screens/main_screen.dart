@@ -1,3 +1,4 @@
+import '../core/theme/app_motion.dart';
 import '../providers/family_app_scope.dart';
 import '../widgets/family_scope_host.dart';
 import 'family_home.dart';
@@ -215,6 +216,7 @@ class _MainScreenState extends State<_MainScreenContent>
   }
 
   void _selectTab(int index) {
+    if (_currentIndex == index) return;
     setState(() => _currentIndex = index);
     if (index == 2) {
       context.read<SplitProvider>().loadGroups(isBackgroundRefresh: true);
@@ -269,7 +271,12 @@ class _MainScreenState extends State<_MainScreenContent>
                       maxWidth: AppBreakpoints.contentMaxWidth,
                       child: _buildOverspendBanner(context),
                     ),
-                    Expanded(child: _screens[_currentIndex]),
+                    Expanded(
+                      child: AppPageTransition(
+                        identity: _currentIndex,
+                        child: _screens[_currentIndex],
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -287,7 +294,12 @@ class _MainScreenState extends State<_MainScreenContent>
           children: [
             _buildTopAppBar(context),
             _buildOverspendBanner(context),
-            Expanded(child: _screens[_currentIndex]),
+            Expanded(
+              child: AppPageTransition(
+                identity: _currentIndex,
+                child: _screens[_currentIndex],
+              ),
+            ),
           ],
         ),
       ),
@@ -350,7 +362,7 @@ class _MainScreenState extends State<_MainScreenContent>
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 19,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                         letterSpacing: -0.5,
                       ),
@@ -429,7 +441,7 @@ class _MainScreenState extends State<_MainScreenContent>
                       'WORKSPACE',
                       style: TextStyle(
                         fontSize: 10.5,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 1.0,
                         color: AppColors.textMuted,
                       ),
@@ -453,7 +465,7 @@ class _MainScreenState extends State<_MainScreenContent>
                       'TOOLS',
                       style: TextStyle(
                         fontSize: 10.5,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 1.0,
                         color: AppColors.textMuted,
                       ),
@@ -585,7 +597,7 @@ class _MainScreenState extends State<_MainScreenContent>
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13.5,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                     color:
                         selected
                             ? AppColors.primaryDark
@@ -622,7 +634,7 @@ class _MainScreenState extends State<_MainScreenContent>
               '${titles[_currentIndex]}${context.watch<FamilyAppScope>().active ? ' · Family' : ''}',
               style: const TextStyle(
                 fontSize: 17,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
                 letterSpacing: -0.3,
               ),
@@ -705,7 +717,7 @@ class _MainScreenState extends State<_MainScreenContent>
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 9.5,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         height: 1.0,
                       ),
                       textAlign: TextAlign.center,
@@ -762,7 +774,7 @@ class _MainScreenState extends State<_MainScreenContent>
                       'ExpenCircle',
                       style: TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                         letterSpacing: -0.4,
                       ),
@@ -791,7 +803,7 @@ class _MainScreenState extends State<_MainScreenContent>
                         'Analytics',
                         style: TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.primary,
                           letterSpacing: -0.3,
                         ),
@@ -808,7 +820,7 @@ class _MainScreenState extends State<_MainScreenContent>
                         'Split',
                         style: TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.primary,
                           letterSpacing: -0.3,
                         ),
@@ -825,7 +837,7 @@ class _MainScreenState extends State<_MainScreenContent>
                         'Budgets & Bills',
                         style: TextStyle(
                           fontSize: 15,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.primary,
                           letterSpacing: -0.3,
                         ),
@@ -900,7 +912,7 @@ class _MainScreenState extends State<_MainScreenContent>
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 9.5,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w700,
                                   height: 1.0,
                                 ),
                                 textAlign: TextAlign.center,
@@ -930,64 +942,75 @@ class _MainScreenState extends State<_MainScreenContent>
 
   Widget _buildCustomBottomNav(BuildContext context) {
     return Container(
-      height: 84,
-      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
+      height: 88,
+      padding: const EdgeInsets.only(left: 18, right: 18, bottom: 14),
       child: Stack(
         alignment: Alignment.bottomCenter,
         clipBehavior: Clip.none,
         children: [
-          Container(
-            height: 64,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.95),
-              borderRadius: BorderRadius.circular(32),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x140F172A),
-                  blurRadius: 24,
-                  offset: Offset(0, 4),
-                ),
-              ],
-              border: Border.all(color: const Color(0x0D000000), width: 1),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildNavItem(0, Icons.home_outlined, 'Home'),
-                _buildNavItem(
-                  1,
-                  Icons.insert_chart_outlined_rounded,
-                  'Analytics',
-                ),
-                const SizedBox(width: 54),
-                _buildNavItem(2, Icons.group_outlined, 'Split'),
-                _buildNavItem(3, Icons.account_balance_wallet_outlined, 'Plan'),
-              ],
+          AppGlass(
+            radius: 30,
+            child: Container(
+              height: 66,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .86),
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: Colors.white.withValues(alpha: .9)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildNavItem(0, Icons.home_outlined, 'Home'),
+                  _buildNavItem(
+                    1,
+                    Icons.insert_chart_outlined_rounded,
+                    'Analytics',
+                  ),
+                  const SizedBox(width: 54),
+                  _buildNavItem(2, Icons.group_outlined, 'Split'),
+                  _buildNavItem(
+                    3,
+                    Icons.account_balance_wallet_outlined,
+                    'Plan',
+                  ),
+                ],
+              ),
             ),
           ),
           Positioned(
-            top: -14,
-            child: GestureDetector(
-              key: const ValueKey('main-add-transaction'),
-              onTap: () => _openAddExpenseSheet(context),
-              child: Container(
-                width: 54,
-                height: 54,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.42),
-                      blurRadius: 18,
-                      offset: const Offset(0, 8),
+            top: -10,
+            child: AppPress(
+              child: GestureDetector(
+                key: const ValueKey('main-add-transaction'),
+                onTap: () => _openAddExpenseSheet(context),
+                child: Semantics(
+                  button: true,
+                  label: 'Add transaction',
+                  child: Container(
+                    width: 54,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF008A60), AppColors.primaryDark],
+                      ),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 3),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x29004D34),
+                          blurRadius: 16,
+                          offset: Offset(0, 5),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.add_rounded,
-                  color: Colors.white,
-                  size: 28,
+                    child: const Icon(
+                      Icons.add_rounded,
+                      color: Colors.white,
+                      size: 28,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -998,46 +1021,53 @@ class _MainScreenState extends State<_MainScreenContent>
   }
 
   Widget _buildNavItem(int index, IconData icon, String label) {
-    final isSelected = _currentIndex == index;
-    return InkWell(
-      onTap: () {
-        setState(() => _currentIndex = index);
-        if (index == 2) {
-          context.read<SplitProvider>().loadGroups(isBackgroundRefresh: true);
-        }
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 42,
-              height: 28,
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.primaryLight : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                icon,
-                color: isSelected ? AppColors.primary : AppColors.textMuted,
-                size: 21,
-              ),
+    final selected = _currentIndex == index;
+    return AppPress(
+      child: Semantics(
+        selected: selected,
+        child: InkWell(
+          onTap: () => _selectTab(index),
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: AppMotion.duration(context),
+                  curve: AppMotion.curve,
+                  width: 43,
+                  height: 29,
+                  decoration: BoxDecoration(
+                    color:
+                        selected ? AppColors.primaryLight : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 21,
+                    color: selected ? AppColors.primary : AppColors.textMuted,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                AnimatedDefaultTextStyle(
+                  duration: AppMotion.duration(context),
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 10,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    color: selected ? AppColors.primary : AppColors.textMuted,
+                  ),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.fade,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.fade,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? AppColors.primary : AppColors.textMuted,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

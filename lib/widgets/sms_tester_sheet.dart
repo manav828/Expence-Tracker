@@ -166,8 +166,8 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                       'Bank SMS logging',
                       style: TextStyle(
                         fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF131B2E),
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF17211D),
                         letterSpacing: -0.4,
                       ),
                     ),
@@ -214,7 +214,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
-                              color: Color(0xFF131B2E),
+                              color: Color(0xFF17211D),
                             ),
                           ),
                           Text(
@@ -260,7 +260,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                   label: Text(e.key, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
                   backgroundColor: const Color(0xFFF2F3FF),
                   side: const BorderSide(color: Color(0x1A006948), width: 1),
-                  labelStyle: const TextStyle(color: Color(0xFF131B2E)),
+                  labelStyle: const TextStyle(color: Color(0xFF17211D)),
                   onPressed: () {
                     _smsController.text = e.value;
                     _parseCurrentText();
@@ -273,7 +273,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
               controller: _smsController,
               maxLines: 3,
               onChanged: (_) => _parseCurrentText(),
-              style: const TextStyle(fontSize: 13, color: Color(0xFF131B2E)),
+              style: const TextStyle(fontSize: 13, color: Color(0xFF17211D)),
               decoration: InputDecoration(
                 hintText: 'Paste incoming bank transaction SMS here...',
                 hintStyle: const TextStyle(color: Color(0xFF6D7A72)),
@@ -308,7 +308,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                           _parsedResult!.isExpense ? 'VERIFIED OUTFLOW' : 'VERIFIED INFLOW',
                           style: TextStyle(
                             color: _parsedResult!.isExpense ? AppColors.primary : const Color(0xFF4B41E1),
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             fontSize: 11,
                             letterSpacing: 0.5,
                           ),
@@ -317,7 +317,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                           '₹${_parsedResult!.amount.toStringAsFixed(2)}',
                           style: TextStyle(
                             fontSize: 22,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             color: _parsedResult!.isExpense ? AppColors.primary : const Color(0xFF4B41E1),
                           ),
                         ),
@@ -351,7 +351,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                   icon: const Icon(Icons.flash_on, color: Colors.white, size: 18),
                   label: const Text(
                     'Review entry',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
@@ -405,7 +405,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
       ),
       child: Text(
         '$label: $value',
-        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF131B2E)),
+        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF17211D)),
       ),
     );
   }

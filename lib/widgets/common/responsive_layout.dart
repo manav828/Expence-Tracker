@@ -1,3 +1,4 @@
+import '../../core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 import '../../core/utils/responsive.dart';
 
@@ -26,10 +27,7 @@ class ResponsiveCenter extends StatelessWidget {
     if (padding != null) {
       content = Padding(padding: padding!, child: content);
     }
-    return Align(
-      alignment: alignment,
-      child: content,
-    );
+    return Align(alignment: alignment, child: content);
   }
 }
 
@@ -112,27 +110,35 @@ class ResponsiveModal {
       return showDialog<T>(
         context: context,
         barrierDismissible: barrierDismissible,
-        builder: (dialogCtx) => Dialog(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: maxWidth,
-              maxHeight: maxHeight,
+        builder:
+            (dialogCtx) => Dialog(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: 24,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: maxWidth,
+                  maxHeight: maxHeight,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: builder(dialogCtx),
+                ),
+              ),
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: builder(dialogCtx),
-            ),
-          ),
-        ),
       );
     }
 
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
+      sheetAnimationStyle: AnimationStyle(
+        duration: AppMotion.duration(context, AppMotion.page),
+        reverseDuration: AppMotion.duration(context),
+      ),
       enableDrag: barrierDismissible,
       isDismissible: barrierDismissible,
       backgroundColor: Colors.transparent,
@@ -251,7 +257,7 @@ class ResponsiveAuthFrame extends StatelessWidget {
                             'ExpenCircle',
                             style: TextStyle(
                               fontSize: 22,
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w700,
                               color: Colors.white,
                               letterSpacing: -0.4,
                             ),
@@ -263,7 +269,7 @@ class ResponsiveAuthFrame extends StatelessWidget {
                         headline,
                         style: const TextStyle(
                           fontSize: 34,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           color: Colors.white,
                           height: 1.12,
                           letterSpacing: -0.8,
@@ -284,11 +290,12 @@ class ResponsiveAuthFrame extends StatelessWidget {
                           'screen/reg_login_illus.png',
                           height: 190,
                           fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => const Icon(
-                            Icons.account_balance_wallet_rounded,
-                            size: 96,
-                            color: Colors.white70,
-                          ),
+                          errorBuilder:
+                              (_, __, ___) => const Icon(
+                                Icons.account_balance_wallet_rounded,
+                                size: 96,
+                                color: Colors.white70,
+                              ),
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -304,7 +311,8 @@ class ResponsiveAuthFrame extends StatelessWidget {
                       const SizedBox(height: 10),
                       const _AuthHighlightRow(
                         icon: Icons.insights_outlined,
-                        text: 'Budgets, due bill alerts & daily spending calendar',
+                        text:
+                            'Budgets, due bill alerts & daily spending calendar',
                       ),
                     ],
                   ),
@@ -364,4 +372,3 @@ class _AuthHighlightRow extends StatelessWidget {
     );
   }
 }
-

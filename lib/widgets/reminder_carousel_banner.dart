@@ -1,3 +1,4 @@
+import '../core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -34,15 +35,15 @@ class ReminderCarouselBanner extends StatelessWidget {
         child:
             reminders.length == 1
                 ? _ReminderCard(
-                    reminder: reminders.single,
-                    provider: provider,
-                    onTapBanner: onTapBanner,
-                  )
+                  reminder: reminders.single,
+                  provider: provider,
+                  onTapBanner: onTapBanner,
+                )
                 : _ReminderSlider(
-                    reminders: reminders,
-                    provider: provider,
-                    onTapBanner: onTapBanner,
-                  ),
+                  reminders: reminders,
+                  provider: provider,
+                  onTapBanner: onTapBanner,
+                ),
       ),
     );
   }
@@ -105,10 +106,10 @@ class _ReminderSliderState extends State<_ReminderSlider> {
           },
           child: ClipRect(
             child: AnimatedSize(
-              duration: const Duration(milliseconds: 200),
+              duration: AppMotion.duration(context),
               alignment: Alignment.topCenter,
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
+                duration: AppMotion.duration(context),
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeIn,
                 transitionBuilder:
@@ -345,7 +346,7 @@ class _ReminderCard extends StatelessWidget {
                                         style: const TextStyle(
                                           color: AppColors.textPrimary,
                                           fontSize: 17,
-                                          fontWeight: FontWeight.w800,
+                                          fontWeight: FontWeight.w700,
                                         ),
                                       ),
                                       Container(

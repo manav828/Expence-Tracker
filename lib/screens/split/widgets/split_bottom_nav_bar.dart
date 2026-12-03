@@ -167,7 +167,7 @@ class SplitBottomNavBar extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 10.5,
-                  fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
+                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
                   color: isActive ? _activeGreen : _inactiveSlate,
                   letterSpacing: -0.2,
                 ),

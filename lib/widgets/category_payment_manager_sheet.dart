@@ -52,7 +52,7 @@ class _CategoryPaymentManagerSheetState extends State<CategoryPaymentManagerShee
               isCategory
                   ? (isIncome ? 'Add New Income Category' : 'Add New Category')
                   : 'Add Payment Method',
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: Color(0xFF131B2E)),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: Color(0xFF17211D)),
             ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
@@ -113,7 +113,7 @@ class _CategoryPaymentManagerSheetState extends State<CategoryPaymentManagerShee
                               const SizedBox(width: 12),
                               const Text(
                                 'Select Icon',
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF131B2E)),
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                               ),
                             ],
                           ),
@@ -191,7 +191,7 @@ class _CategoryPaymentManagerSheetState extends State<CategoryPaymentManagerShee
               isCategory
                   ? (isIncome ? 'Edit Income Category' : 'Edit Category')
                   : 'Edit Payment Method',
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: Color(0xFF131B2E)),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: Color(0xFF17211D)),
             ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
@@ -248,7 +248,7 @@ class _CategoryPaymentManagerSheetState extends State<CategoryPaymentManagerShee
                               const SizedBox(width: 12),
                               const Text(
                                 'Change Icon',
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF131B2E)),
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                               ),
                             ],
                           ),
@@ -442,7 +442,7 @@ class _CategoryPaymentManagerSheetState extends State<CategoryPaymentManagerShee
                           'Most Used',
                           style: TextStyle(
                             fontWeight: sortMode == 'most_used' ? FontWeight.w700 : FontWeight.w500,
-                            color: sortMode == 'most_used' ? AppColors.primary : const Color(0xFF131B2E),
+                            color: sortMode == 'most_used' ? AppColors.primary : const Color(0xFF17211D),
                           ),
                         ),
                       ],
@@ -462,7 +462,7 @@ class _CategoryPaymentManagerSheetState extends State<CategoryPaymentManagerShee
                           'A-Z',
                           style: TextStyle(
                             fontWeight: sortMode == 'az' ? FontWeight.w700 : FontWeight.w500,
-                            color: sortMode == 'az' ? AppColors.primary : const Color(0xFF131B2E),
+                            color: sortMode == 'az' ? AppColors.primary : const Color(0xFF17211D),
                           ),
                         ),
                       ],
@@ -694,7 +694,7 @@ class _CategoryPaymentManagerSheetState extends State<CategoryPaymentManagerShee
                 children: [
                   Text(
                     'Categories & Methods',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF131B2E)),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                   ),
                   Text(
                     'Drag ⠿ to reorder • Tap pencil to edit',

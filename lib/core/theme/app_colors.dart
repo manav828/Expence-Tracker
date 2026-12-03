@@ -27,19 +27,19 @@ class AppColors {
   static const Color tertiaryContainer = Color(0xFF00A2BE);
 
   // --- Backgrounds & Surfaces ---
-  static const Color background = Color(0xFFFAF8FF);
+  static const Color background = Color(0xFFF5F6F8);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color surfaceSubtle = Color(0xFFF4F6F9);
 
   // --- Text & Typography ---
-  static const Color textPrimary = Color(0xFF131B2E);
+  static const Color textPrimary = Color(0xFF17211D);
   static const Color textSecondary = Color(0xFF3D4A42);
-  static const Color textMuted = Color(0xFF6D7A72);
+  static const Color textMuted = Color(0xFF66736C);
 
   // --- Outlines & Dividers ---
-  static const Color outline = Color(0xFF6D7A72);
+  static const Color outline = Color(0xFF66736C);
   static const Color outlineVariant = Color(0xFFBCCAC0);
-  static const Color borderSubtle = Color(0x0A000000);
+  static const Color borderSubtle = Color(0xFFE7EBE8);
 
   // --- Status & Accents ---
   static const Color success = Color(0xFF006948);

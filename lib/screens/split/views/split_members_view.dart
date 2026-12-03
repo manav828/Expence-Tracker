@@ -57,7 +57,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
         title: Center(
           child: Text(
             widget.group.name,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
           ),
         ),
         content: Column(
@@ -93,7 +93,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                   const SizedBox(height: 14),
                   const Text(
                     'GROUP INVITE CODE',
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF94A3B8), letterSpacing: 1.2),
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF94A3B8), letterSpacing: 1.2),
                   ),
                   const SizedBox(height: 4),
                   Container(
@@ -105,7 +105,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                     ),
                     child: Text(
                       widget.group.inviteCode,
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18, letterSpacing: 2, color: _primaryDark),
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18, letterSpacing: 2, color: _primaryDark),
                     ),
                   ),
                 ],
@@ -149,7 +149,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Edit Member Name', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+        title: const Text('Edit Member Name', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
         content: TextField(
           controller: ctrl,
           autofocus: true,
@@ -373,7 +373,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                                 'Members',
                                 style: TextStyle(
                                   fontSize: 16,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   color: Color(0xFF191C1E),
                                   letterSpacing: -0.3,
                                 ),
@@ -445,7 +445,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                               'ALL MEMBERS & GROUPS',
                               style: TextStyle(
                                 fontSize: 11,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: Color(0xFF64748B),
                                 letterSpacing: 0.8,
                               ),
@@ -463,7 +463,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                               icon: const Icon(Icons.call_merge_rounded, size: 14),
                               label: const Text(
                                 'Combine',
-                                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800),
+                                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
                               ),
                             ),
                           ],
@@ -533,7 +533,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                   icon: const Icon(Icons.person_add, size: 18, color: Colors.white),
                   label: const Text(
                     'Add Member',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, letterSpacing: -0.2),
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, letterSpacing: -0.2),
                   ),
                 ),
               ),
@@ -727,7 +727,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                               widget.group.name,
                               style: const TextStyle(
                                 fontSize: 17,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: Color(0xFF191C1E),
                                 letterSpacing: -0.3,
                               ),
@@ -789,7 +789,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                             'Add Member',
                             style: TextStyle(
                               fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -861,7 +861,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
           icon: const Icon(Icons.person_add_outlined, size: 15),
           label: const Text(
             'Invite',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
           ),
         ),
       ],
@@ -891,7 +891,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
           label,
           style: TextStyle(
             fontSize: 11.5,
-            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
             color: isSelected ? const Color(0xFF1E293B) : const Color(0xFF64748B),
           ),
         ),
@@ -937,7 +937,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                           SizedBox(width: 4),
                           Text(
                             'Smart Split',
-                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _primaryDark),
+                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: _primaryDark),
                           ),
                         ],
                       ),
@@ -947,7 +947,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                       'Travel Together, Settle Easy',
                       style: TextStyle(
                         fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: Color(0xFF191C1E),
                         letterSpacing: -0.2,
                       ),
@@ -1083,7 +1083,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                                 group.name,
                                 style: const TextStyle(
                                   fontSize: 13.5,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   color: Color(0xFF1E293B),
                                 ),
                               ),
@@ -1098,7 +1098,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                                   '(${group.memberIds.length})',
                                   style: const TextStyle(
                                     fontSize: 9.5,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                     color: Color(0xFF475569),
                                   ),
                                 ),
@@ -1283,7 +1283,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                       initial,
                       style: TextStyle(
                         color: isCreator ? _primaryDark : const Color(0xFF475569),
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
                     ),
@@ -1315,7 +1315,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                         member.name,
                         style: const TextStyle(
                           fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: Color(0xFF191C1E),
                         ),
                       ),
@@ -1354,7 +1354,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                 ),
                 child: const Text(
                   'Active',
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _primaryDark),
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: _primaryDark),
                 ),
               ),
               const SizedBox(width: 4),

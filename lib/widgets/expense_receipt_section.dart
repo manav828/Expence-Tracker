@@ -31,7 +31,7 @@ class ExpenseReceiptSection extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
-                color: Color(0xFF131B2E),
+                color: Color(0xFF17211D),
               ),
             ),
             if (receiptUrl != null)
@@ -184,7 +184,7 @@ class ExpenseReceiptSection extends StatelessWidget {
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
-                              color: Color(0xFF131B2E),
+                              color: Color(0xFF17211D),
                             ),
                           ),
                         ],

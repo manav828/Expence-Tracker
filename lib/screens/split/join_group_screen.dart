@@ -79,11 +79,11 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: const Color(0xFFF5F6F8),
       appBar: AppBar(
-        title: const Text('Join Split Group', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text('Join Split Group', style: TextStyle(fontWeight: FontWeight.w700)),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF131B2E),
+        foregroundColor: const Color(0xFF17211D),
         elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -126,12 +126,12 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
               ),
             ),
             const SizedBox(height: 32),
-            const Text('Invite Code', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF131B2E))),
+            const Text('Invite Code', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF17211D))),
             const SizedBox(height: 8),
             TextField(
               controller: _codeCtrl,
               textCapitalization: TextCapitalization.characters,
-              style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 4, fontSize: 20),
+              style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 4, fontSize: 20),
               decoration: InputDecoration(
                 hintText: 'e.g. A1B2C3D4',
                 hintStyle: const TextStyle(fontWeight: FontWeight.normal, letterSpacing: 2, fontSize: 16),
@@ -143,7 +143,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            const Text('Your Name', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF131B2E))),
+            const Text('Your Name', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF17211D))),
             const SizedBox(height: 8),
             TextField(
               controller: _nameCtrl,

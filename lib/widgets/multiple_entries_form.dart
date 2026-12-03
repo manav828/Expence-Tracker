@@ -1,3 +1,4 @@
+import '../core/theme/app_motion.dart';
 import '../services/family_finance.dart';
 import 'dart:math' as math;
 
@@ -17,7 +18,7 @@ import 'expense_receipt_section.dart';
 import 'searchable_selection_sheet.dart';
 
 class _AddAnotherEntryButton extends StatelessWidget {
-  const _AddAnotherEntryButton({super.key, required this.onPressed});
+  const _AddAnotherEntryButton({required this.onPressed});
 
   final VoidCallback? onPressed;
 
@@ -142,7 +143,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
     if (!mounted || target == null) return;
     Scrollable.ensureVisible(
       target,
-      duration: const Duration(milliseconds: 200),
+      duration: AppMotion.duration(context),
       alignment: 0.15,
     );
   }
@@ -270,8 +271,9 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
       final receipt = expense.receiptUrl;
       if (receipt != null) {
         _draftReceipts.remove(receipt);
-        if (receipt == widget.firstEntry.receiptUrl)
+        if (receipt == widget.firstEntry.receiptUrl) {
           widget.onInitialReceiptSaved();
+        }
       }
       if (mounted &&
           budgets?.checkForOverspend(expense, provider.expenses) != null) {
@@ -421,7 +423,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                                         : 'Add Spend',
                                     style: const TextStyle(
                                       fontSize: 22,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                       color: AppColors.textPrimary,
                                       letterSpacing: -.4,
                                     ),
@@ -490,7 +492,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                                 style: const TextStyle(
                                   color: AppColors.primaryDark,
                                   fontSize: 18,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
@@ -511,7 +513,10 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                                     _typeToggle(_entries.single),
                                   for (final (index, entry)
                                       in _entries.indexed) ...[
-                                    _buildEntry(entry, index),
+                                    AppReveal(
+                                      key: ObjectKey(entry),
+                                      child: _buildEntry(entry, index),
+                                    ),
                                     const SizedBox(height: 10),
                                     ExpenseReceiptSection(
                                       receiptUrl: entry.receiptUrl,
@@ -734,9 +739,14 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Hide this transaction'),
-                  subtitle: const Text('Only you see the details. The amount counts in family totals.'),
-                  value: entry.familyHidden ?? (FamilyFinance.instance.home?['hidden'] == true),
-                  onChanged: (value) => setState(() => entry.familyHidden = value),
+                  subtitle: const Text(
+                    'Only you see the details. The amount counts in family totals.',
+                  ),
+                  value:
+                      entry.familyHidden ??
+                      (FamilyFinance.instance.home?['hidden'] == true),
+                  onChanged:
+                      (value) => setState(() => entry.familyHidden = value),
                 ),
               if (pairDateAndNote)
                 Row(

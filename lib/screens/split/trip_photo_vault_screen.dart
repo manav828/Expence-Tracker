@@ -22,7 +22,7 @@ class TripPhotoVaultScreen extends StatelessWidget {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF131B2E)),
+          icon: const Icon(Icons.arrow_back, color: Color(0xFF17211D)),
           tooltip: 'Back',
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -32,9 +32,9 @@ class TripPhotoVaultScreen extends StatelessWidget {
             Text(
               '${group.name} Vault',
               style: const TextStyle(
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w700,
                 fontSize: 17,
-                color: Color(0xFF131B2E),
+                color: Color(0xFF17211D),
                 letterSpacing: -0.3,
               ),
               maxLines: 1,

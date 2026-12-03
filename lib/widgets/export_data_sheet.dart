@@ -186,7 +186,7 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
                     children: const [
                       Text(
                         'Export Ledger Data',
-                        style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Color(0xFF131B2E)),
+                        style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                       ),
                       Text(
                         'Download spreadsheet CSV or raw JSON backup',
@@ -218,7 +218,7 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
                   children: [
                     const Text('TOTAL ENTRIES', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF6D7A72))),
                     const SizedBox(height: 4),
-                    Text('$count Records', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF131B2E))),
+                    Text('$count Records', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF17211D))),
                   ],
                 ),
                 Container(width: 1, height: 30, color: const Color(0x1F000000)),
@@ -226,7 +226,7 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
                   children: [
                     const Text('ACCUMULATED SUM', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF6D7A72))),
                     const SizedBox(height: 4),
-                    Text('₹${total.toStringAsFixed(2)}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                    Text('₹${total.toStringAsFixed(2)}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary)),
                   ],
                 ),
               ],
@@ -256,7 +256,7 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
                   children: [
                     const Text(
                       'Comma Separated Values (CSV)',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF131B2E)),
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF17211D)),
                     ),
                     const SizedBox(height: 4),
                     const Text(
@@ -306,7 +306,7 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
                   children: [
                     const Text(
                       'Structured JSON Backup',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF131B2E)),
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF17211D)),
                     ),
                     const SizedBox(height: 4),
                     const Text(
@@ -325,7 +325,7 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
                           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF131B2E),
+                          backgroundColor: const Color(0xFF17211D),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                       ),
@@ -336,13 +336,13 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
                       height: 44,
                       child: OutlinedButton.icon(
                         onPressed: _copyJson,
-                        icon: const Icon(Icons.copy, size: 16, color: Color(0xFF131B2E)),
+                        icon: const Icon(Icons.copy, size: 16, color: Color(0xFF17211D)),
                         label: const Text(
                           'Copy JSON Content to Clipboard',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF131B2E)),
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF17211D)),
                         ),
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Color(0xFF131B2E)),
+                          side: const BorderSide(color: Color(0xFF17211D)),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                       ),

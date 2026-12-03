@@ -123,7 +123,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
               'Remove Limit',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF131B2E),
+                color: Color(0xFF17211D),
               ),
             ),
             content: Text('Remove monthly budget for $_selectedCategory?'),
@@ -231,8 +231,8 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                     isEditing ? 'Edit Budget' : 'Add Budget',
                     style: const TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF131B2E),
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF17211D),
                       letterSpacing: -0.3,
                     ),
                   ),
@@ -269,7 +269,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
             'CATEGORY',
             style: TextStyle(
               fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               letterSpacing: 0.7,
               color: Color(0xFF6D7A72),
             ),
@@ -338,7 +338,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight:
-                                isSelected ? FontWeight.w800 : FontWeight.w600,
+                                isSelected ? FontWeight.w700 : FontWeight.w600,
                             color:
                                 isSelected
                                     ? AppColors.primaryDark
@@ -362,7 +362,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                 'MONTHLY LIMIT',
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 0.7,
                   color: Color(0xFF6D7A72),
                 ),
@@ -401,8 +401,8 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                   '₹',
                   style: TextStyle(
                     fontSize: 26,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF131B2E),
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF17211D),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -414,8 +414,8 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                     ),
                     style: const TextStyle(
                       fontSize: 26,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF131B2E),
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF17211D),
                     ),
                     decoration: const InputDecoration(
                       hintText: '0',
@@ -475,7 +475,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                         'Save Budget',
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
             ),

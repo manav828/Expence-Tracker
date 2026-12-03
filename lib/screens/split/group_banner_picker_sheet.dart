@@ -171,7 +171,7 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
                 const SizedBox(width: 10),
                 const Text(
                   'Choose Group Banner',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF131B2E)),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
                 ),
                 const Spacer(),
                 IconButton(
@@ -434,7 +434,7 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
           const SizedBox(height: 16),
           const Text(
             'Upload Custom Banner',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF131B2E)),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
           ),
           const SizedBox(height: 6),
           const Text(

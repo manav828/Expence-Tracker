@@ -1,3 +1,4 @@
+import '../widgets/common/animated_progress.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -52,7 +53,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               appBar: AppBar(
                 title: Text(mode == 'chart' ? 'Breakdown' : 'Ledger'),
                 backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF131B2E),
+                foregroundColor: const Color(0xFF17211D),
                 elevation: 0,
               ),
               body: AnalyticsScreen(initialViewMode: mode),
@@ -65,7 +66,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if(mounted)context.read<ExpenseProvider>().prepareHome();
+      if (mounted) context.read<ExpenseProvider>().prepareHome();
     });
     _loadDismissedState();
   }
@@ -291,7 +292,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               'Trip Mode: ${group.name}',
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 fontSize: 14.5,
                               ),
                               maxLines: 1,
@@ -338,7 +339,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: TextStyle(
                       color: AppColors.primary,
                       fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -377,8 +378,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             timeGreeting,
             style: TextStyle(
               fontSize: isWide ? 28 : 24,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF131B2E),
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF17211D),
               letterSpacing: -0.5,
             ),
             maxLines: 1,
@@ -490,8 +491,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       'Budget Safeguards',
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF131B2E),
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF17211D),
                       ),
                     ),
                   ],
@@ -577,7 +578,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF131B2E),
+                            color: Color(0xFF17211D),
                           ),
                         ),
                         Text(
@@ -600,7 +601,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       borderRadius: BorderRadius.circular(4),
                       child: SizedBox(
                         height: 6,
-                        child: LinearProgressIndicator(
+                        child: AnimatedProgress(
                           value: (p.percentage / 100).clamp(0.0, 1.0),
                           backgroundColor: const Color(0xFFF2F4F7),
                           valueColor: AlwaysStoppedAnimation<Color>(
@@ -668,9 +669,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ? Icons.arrow_downward_rounded
               : Icons.arrow_upward_rounded;
     } else if (monthlyExpenses.isNotEmpty) {
-      final quantity=monthlyExpenses.fold<int>(0,(n,e)=>n+e.recordCount);
-      final noun=provider.isFamilyScope?'shared expense':'expense';
-      final entry=quantity==1?noun:'${noun}s';
+      final quantity = monthlyExpenses.fold<int>(
+        0,
+        (n, e) => n + e.recordCount,
+      );
+      final noun = provider.isFamilyScope ? 'shared expense' : 'expense';
+      final entry = quantity == 1 ? noun : '${noun}s';
       comparisonText = '$quantity $entry this month';
       comparisonIcon = Icons.receipt_long_outlined;
     } else {
@@ -688,16 +692,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.7,
-            color: AppColors.primaryLight,
+            color: AppColors.textMuted,
           ),
         ),
         const SizedBox(height: 5),
         Text(
           currency.format(thisMonthSpend),
           style: const TextStyle(
-            fontSize: 29,
-            fontWeight: FontWeight.w800,
-            color: AppColors.onPrimary,
+            fontSize: 36,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
             letterSpacing: -0.6,
           ),
         ),
@@ -705,7 +709,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: AppColors.primaryBorder,
+            color: AppColors.primaryLight,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
@@ -730,22 +734,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            AppColors.primaryDark,
-            AppColors.primary,
-            AppColors.primaryContainer,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.borderSubtle),
+        borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.24),
-            blurRadius: 18,
+            color: const Color(0x06000000),
+            blurRadius: 22,
             offset: const Offset(0, 6),
           ),
         ],
@@ -939,8 +936,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 inrFmt.format(segments[i].amount),
                                 style: const TextStyle(
                                   fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF131B2E),
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF17211D),
                                 ),
                               ),
                             ),
@@ -973,7 +970,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             title,
             style: const TextStyle(
               fontSize: 16,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
             ),
           ),
@@ -1089,8 +1086,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             const SizedBox(height: 14),
 
-            if(recentItems.isEmpty)const Text('No shared transaction details for this period.'),
-          for (int i = 0; i < recentItems.length; i++) ...[
+            if (recentItems.isEmpty)
+              const Text('No shared transaction details for this period.'),
+            for (int i = 0; i < recentItems.length; i++) ...[
               if (i > 0)
                 const Divider(
                   height: 16,
@@ -1166,7 +1164,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF131B2E),
+                      color: Color(0xFF17211D),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -1218,8 +1216,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               amountStr,
               style: TextStyle(
                 fontSize: 14.5,
-                fontWeight: FontWeight.w800,
-                color: isInc ? AppColors.primary : const Color(0xFF131B2E),
+                fontWeight: FontWeight.w700,
+                color: isInc ? AppColors.primary : const Color(0xFF17211D),
               ),
             ),
           ],

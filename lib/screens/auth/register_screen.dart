@@ -128,7 +128,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF131B2E)),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF17211D)),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -173,9 +173,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         'ExpenCircle',
                         style: TextStyle(
                           fontSize: 24,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.5,
-                          color: Color(0xFF131B2E),
+                          color: Color(0xFF17211D),
                         ),
                       ),
                     ],
@@ -185,7 +185,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     'SMART EXPENSES FOR A BRIGHTER YOU',
                     style: TextStyle(
                       fontSize: 9,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 1.1,
                       color: AppColors.primary,
                     ),
@@ -198,8 +198,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   'Create Your Account',
                   style: TextStyle(
                     fontSize: isDesktop ? 24 : 22,
-                    fontWeight: FontWeight.w900,
-                    color: const Color(0xFF131B2E),
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF17211D),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -231,7 +231,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 TextFormField(
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
-                  style: const TextStyle(fontSize: 14, color: Color(0xFF131B2E), fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 14, color: Color(0xFF17211D), fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
                     hintText: 'Full Name',
                     hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
@@ -267,7 +267,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
-                  style: const TextStyle(fontSize: 14, color: Color(0xFF131B2E), fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 14, color: Color(0xFF17211D), fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
                     hintText: 'Email Address',
                     hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
@@ -305,7 +305,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   controller: _passwordController,
                   obscureText: _obscurePassword,
                   onChanged: (_) => setState(() {}),
-                  style: const TextStyle(fontSize: 14, color: Color(0xFF131B2E), fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 14, color: Color(0xFF17211D), fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
                     hintText: 'Password',
                     hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
@@ -405,7 +405,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 TextFormField(
                   controller: _confirmPasswordController,
                   obscureText: _obscureConfirm,
-                  style: const TextStyle(fontSize: 14, color: Color(0xFF131B2E), fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 14, color: Color(0xFF17211D), fontWeight: FontWeight.w600),
                   decoration: InputDecoration(
                     hintText: 'Confirm Password',
                     hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
@@ -522,7 +522,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 'Create Account',
                                 style: TextStyle(
                                   fontSize: 16,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                               SizedBox(width: 8),
@@ -561,7 +561,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF131B2E),
+                      foregroundColor: const Color(0xFF17211D),
                       side: const BorderSide(color: Color(0xFFE5E7EB)),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(25),
@@ -578,7 +578,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF131B2E),
+                            color: Color(0xFF17211D),
                           ),
                         ),
                       ],
@@ -603,7 +603,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           'Sign In',
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: AppColors.primary,
                           ),
                         ),

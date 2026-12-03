@@ -1,3 +1,4 @@
+import '../core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 import '../widgets/common/responsive_layout.dart';
 import 'package:provider/provider.dart';
@@ -15,11 +16,7 @@ class PlanScreen extends StatefulWidget {
   final int initialSubTab;
   final ValueNotifier<int>? subTabNotifier;
 
-  const PlanScreen({
-    super.key,
-    this.initialSubTab = 0,
-    this.subTabNotifier,
-  });
+  const PlanScreen({super.key, this.initialSubTab = 0, this.subTabNotifier});
 
   @override
   State<PlanScreen> createState() => _PlanScreenState();
@@ -32,9 +29,10 @@ class _PlanScreenState extends State<PlanScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if(mounted)context.read<ExpenseProvider>().prepareHome();
+      if (mounted) context.read<ExpenseProvider>().prepareHome();
     });
-    _activeSubTab = (widget.subTabNotifier?.value ?? widget.initialSubTab).clamp(0, 1);
+    _activeSubTab = (widget.subTabNotifier?.value ?? widget.initialSubTab)
+        .clamp(0, 1);
     widget.subTabNotifier?.addListener(_onExternalTabChanged);
   }
 
@@ -65,10 +63,11 @@ class _PlanScreenState extends State<PlanScreen> {
     final expenseProvider = context.watch<ExpenseProvider>();
 
     final urgentBillsCount = remProvider.notificationBadgeCount;
-    final budgetAlertCount = budgetProvider
-        .getAllBudgetProgress(expenseProvider.budgetExpenses)
-        .where((p) => p.isOverspent || p.isNearLimit)
-        .length;
+    final budgetAlertCount =
+        budgetProvider
+            .getAllBudgetProgress(expenseProvider.budgetExpenses)
+            .where((p) => p.isOverspent || p.isNearLimit)
+            .length;
 
     return ColoredBox(
       color: AppColors.background,
@@ -118,12 +117,15 @@ class _PlanScreenState extends State<PlanScreen> {
             ),
           ),
           Expanded(
-            child: IndexedStack(
-              index: _activeSubTab,
-              children: const [
-                BudgetScreen(),
-                PaymentRemindersScreen(embedded: true),
-              ],
+            child: AppPageTransition(
+              identity: _activeSubTab,
+              child: IndexedStack(
+                index: _activeSubTab,
+                children: const [
+                  BudgetScreen(),
+                  PaymentRemindersScreen(embedded: true),
+                ],
+              ),
             ),
           ),
         ],
@@ -143,20 +145,22 @@ class _PlanScreenState extends State<PlanScreen> {
       onTap: () => _selectSubTab(index),
       borderRadius: BorderRadius.circular(10),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: AppMotion.duration(context),
+        curve: AppMotion.curve,
         padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.22),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
+          boxShadow:
+              isSelected
+                  ? [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.22),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                  : null,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -182,16 +186,22 @@ class _PlanScreenState extends State<PlanScreen> {
             if (badgeCount > 0) ...[
               const SizedBox(width: 6),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 6,
+                  vertical: 1.5,
+                ),
                 decoration: BoxDecoration(
-                  color: isSelected ? Colors.white.withValues(alpha: 0.25) : badgeColor,
+                  color:
+                      isSelected
+                          ? Colors.white.withValues(alpha: 0.25)
+                          : badgeColor,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   badgeCount > 9 ? '9+' : '$badgeCount',
                   style: const TextStyle(
                     fontSize: 10,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: Colors.white,
                     height: 1.1,
                   ),

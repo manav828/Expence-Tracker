@@ -138,7 +138,7 @@ class SplitExpensesView extends StatelessWidget {
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 22,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w700,
                                   letterSpacing: -0.4,
                                 ),
                               ),
@@ -169,7 +169,7 @@ class SplitExpensesView extends StatelessWidget {
                                       style: TextStyle(
                                         color: isTripActive ? const Color(0xFF4ADE80) : const Color(0xFF4CE088),
                                         fontSize: 9.5,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w700,
                                         letterSpacing: 0.6,
                                       ),
                                     ),
@@ -340,7 +340,7 @@ class SplitExpensesView extends StatelessWidget {
                                             style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 30,
-                                              fontWeight: FontWeight.w900,
+                                              fontWeight: FontWeight.w700,
                                               letterSpacing: -0.6,
                                             ),
                                           ),
@@ -399,7 +399,7 @@ class SplitExpensesView extends StatelessWidget {
                                                   icon: const Icon(Icons.add_rounded, size: 16),
                                                   label: const Text(
                                                     'Add Expense',
-                                                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+                                                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
                                                   ),
                                                 ),
                                               ),
@@ -419,7 +419,7 @@ class SplitExpensesView extends StatelessWidget {
                                                   icon: const Icon(Icons.call_made_rounded, size: 15),
                                                   label: const Text(
                                                     'Settle Up',
-                                                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+                                                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
                                                   ),
                                                 ),
                                               ),
@@ -468,7 +468,7 @@ class SplitExpensesView extends StatelessWidget {
                                           'Group Trip Balances ',
                                           style: TextStyle(
                                             fontSize: 12,
-                                            fontWeight: FontWeight.w800,
+                                            fontWeight: FontWeight.w700,
                                             color: _charcoal,
                                           ),
                                         ),
@@ -476,7 +476,7 @@ class SplitExpensesView extends StatelessWidget {
                                           'Auto-Synced',
                                           style: TextStyle(
                                             fontSize: 12,
-                                            fontWeight: FontWeight.w800,
+                                            fontWeight: FontWeight.w700,
                                             color: _cheqGreenDark,
                                           ),
                                         ),
@@ -525,11 +525,11 @@ class SplitExpensesView extends StatelessWidget {
                                   children: [
                                     Text(
                                       '0%',
-                                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11, height: 1.0),
+                                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 11, height: 1.0),
                                     ),
                                     Text(
                                       'FEES',
-                                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 8, height: 1.2),
+                                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 8, height: 1.2),
                                     ),
                                   ],
                                 ),
@@ -578,7 +578,7 @@ class SplitExpensesView extends StatelessWidget {
                                         'Pay & Settle Direct via UPI',
                                         style: TextStyle(
                                           fontSize: 13,
-                                          fontWeight: FontWeight.w800,
+                                          fontWeight: FontWeight.w700,
                                           color: _charcoal,
                                         ),
                                       ),
@@ -602,7 +602,7 @@ class SplitExpensesView extends StatelessWidget {
                           'Trip Expenses',
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: _charcoal,
                             letterSpacing: -0.3,
                           ),
@@ -632,7 +632,7 @@ class SplitExpensesView extends StatelessWidget {
                             const SizedBox(height: 12),
                             const Text(
                               'No expenses yet',
-                              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: _charcoal),
+                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: _charcoal),
                             ),
                             const SizedBox(height: 4),
                             const Text(
@@ -670,7 +670,7 @@ class SplitExpensesView extends StatelessWidget {
                                       dateKey,
                                       style: const TextStyle(
                                         fontSize: 11,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w700,
                                         color: Color(0xFF94A3B8),
                                         letterSpacing: 0.5,
                                       ),
@@ -848,7 +848,7 @@ class SplitExpensesView extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: _charcoal,
                           ),
                         ),
@@ -922,7 +922,7 @@ class SplitExpensesView extends StatelessWidget {
                         '₹${fmt.format(expense.totalAmount)}',
                         style: const TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w900,
+                          fontWeight: FontWeight.w700,
                           color: _charcoal,
                         ),
                       ),
@@ -936,7 +936,7 @@ class SplitExpensesView extends StatelessWidget {
                           ),
                           child: Text(
                             'You are owed: ₹${(expense.totalAmount - myShareAmount).toStringAsFixed(0)}',
-                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: _cheqGreenDark),
+                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: _cheqGreenDark),
                           ),
                         )
                       else
@@ -948,7 +948,7 @@ class SplitExpensesView extends StatelessWidget {
                           ),
                           child: Text(
                             'You owe: ₹${myShareAmount.toStringAsFixed(0)}',
-                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFFDC2626)),
+                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFFDC2626)),
                           ),
                         ),
                     ],

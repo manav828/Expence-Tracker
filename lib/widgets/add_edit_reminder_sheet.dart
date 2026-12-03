@@ -78,7 +78,7 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             title: Text(
               isCategory ? 'New Category' : 'New Payment Method',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
@@ -388,7 +388,7 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                             : 'Edit Payment Reminder',
                         style: const TextStyle(
                           fontSize: 19,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                         ),
                       ),

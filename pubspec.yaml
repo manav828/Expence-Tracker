@@ -81,12 +81,18 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+
   assets:
     - screen/
     - screen/logos/
     - screen/split/
     - screen/split/member/
     - assets/illustrations/
+    - assets/fonts/OFL.txt
     - shorebird.yaml
 
   # An image asset can refer to one or more resolution-specific "variants", see

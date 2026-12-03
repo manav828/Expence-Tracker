@@ -29,13 +29,13 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: const Color(0xFFF5F6F8),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF131B2E)),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF17211D)),
           onPressed: () => Navigator.of(context).pop(),
           tooltip: 'Back',
         ),
@@ -43,8 +43,8 @@ class SettingsScreen extends StatelessWidget {
           'Profile & Settings',
           style: TextStyle(
             fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF131B2E),
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF17211D),
             letterSpacing: -0.3,
           ),
         ),
@@ -69,7 +69,7 @@ class SettingsScreen extends StatelessWidget {
               'PREFERENCES & DATA',
               style: TextStyle(
                 fontSize: 12,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: Color(0xFF6D7A72),
                 letterSpacing: 0.8,
               ),
@@ -195,7 +195,7 @@ class SettingsScreen extends StatelessWidget {
               'LEGAL & ACCOUNT',
               style: TextStyle(
                 fontSize: 12,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: Color(0xFF6D7A72),
                 letterSpacing: 0.8,
               ),
@@ -281,9 +281,9 @@ class SettingsScreen extends StatelessWidget {
                 const Text(
                   'ExpenCircle',
                   style: TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     fontSize: 16,
-                    color: Color(0xFF131B2E),
+                    color: Color(0xFF17211D),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -346,9 +346,9 @@ class SettingsScreen extends StatelessWidget {
                                 currentName,
                                 style: const TextStyle(
                                   fontSize: 18,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   height: 1.15,
-                                  color: Color(0xFF131B2E),
+                                  color: Color(0xFF17211D),
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -510,7 +510,7 @@ class SettingsScreen extends StatelessWidget {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             title: const Text(
               'Edit Profile',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: Color(0xFF131B2E)),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: Color(0xFF17211D)),
             ),
             content: SingleChildScrollView(
               child: Column(

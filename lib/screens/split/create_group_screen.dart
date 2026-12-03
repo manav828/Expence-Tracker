@@ -121,7 +121,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
           children: [
             const Text(
               'Cover Photo / Banner',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF131B2E)),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF17211D)),
             ),
             if (_customBannerUrl != null)
               TextButton(
@@ -242,12 +242,12 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: const Color(0xFFF5F6F8),
       appBar: AppBar(
         title: const Text('Create Split Group',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF131B2E),
+        foregroundColor: const Color(0xFF17211D),
         elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -389,7 +389,7 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) => Row(children: [
     Icon(icon, size: 18, color: AppColors.primary),
     const SizedBox(width: 6),
-    Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF131B2E))),
+    Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF17211D))),
   ]);
 }
 

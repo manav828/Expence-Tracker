@@ -1,3 +1,4 @@
+import '../core/theme/app_motion.dart';
 import '../services/family_finance.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -41,6 +42,10 @@ class AddExpenseSheet extends StatefulWidget {
       showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
+        sheetAnimationStyle: AnimationStyle(
+          duration: AppMotion.duration(context, AppMotion.page),
+          reverseDuration: AppMotion.duration(context),
+        ),
         enableDrag: false,
         backgroundColor: Colors.transparent,
         builder: (_) => const AddExpenseSheet(),
@@ -181,7 +186,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
             colorScheme: const ColorScheme.light(
               primary: AppColors.primary,
               onPrimary: Colors.white,
-              onSurface: Color(0xFF131B2E),
+              onSurface: Color(0xFF17211D),
             ),
           ),
           child: child!,
@@ -244,9 +249,9 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                             : 'Add New Category')
                         : 'Add Payment Method',
                     style: const TextStyle(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       fontSize: 18,
-                      color: Color(0xFF131B2E),
+                      color: Color(0xFF17211D),
                     ),
                   ),
                   content: Column(
@@ -349,7 +354,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                       style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
-                                        color: Color(0xFF131B2E),
+                                        color: Color(0xFF17211D),
                                       ),
                                     ),
                                   ],
@@ -825,8 +830,8 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                     : 'Add Spend'),
                             style: const TextStyle(
                               fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF131B2E),
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF17211D),
                               letterSpacing: -0.4,
                             ),
                           ),
@@ -870,7 +875,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                           child: const Icon(
                             Icons.close,
                             size: 18,
-                            color: Color(0xFF131B2E),
+                            color: Color(0xFF17211D),
                           ),
                         ),
                         tooltip: 'Discard',
@@ -974,7 +979,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                         _routeToActiveTrip ? 'SPLIT' : 'SOLO',
                                         style: TextStyle(
                                           fontSize: 9.5,
-                                          fontWeight: FontWeight.w800,
+                                          fontWeight: FontWeight.w700,
                                           color:
                                               _routeToActiveTrip
                                                   ? const Color(0xFF047857)
@@ -1167,21 +1172,21 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                   autofocus: !isEditing,
                   style: TextStyle(
                     fontSize: 28,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color:
                         _type == TransactionType.income
                             ? AppColors.primary
-                            : const Color(0xFF131B2E),
+                            : const Color(0xFF17211D),
                   ),
                   decoration: InputDecoration(
                     prefixText: _type == TransactionType.income ? '+ ₹ ' : '₹ ',
                     prefixStyle: TextStyle(
                       fontSize: 28,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color:
                           _type == TransactionType.income
                               ? AppColors.primary
-                              : const Color(0xFF131B2E),
+                              : const Color(0xFF17211D),
                     ),
                     labelText:
                         _type == TransactionType.income
@@ -1269,7 +1274,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                       style: const TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF131B2E),
+                                        color: Color(0xFF17211D),
                                       ),
                                     ),
                                   ],
@@ -1398,7 +1403,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                       style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF131B2E),
+                                        color: Color(0xFF17211D),
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -1487,7 +1492,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                       style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF131B2E),
+                                        color: Color(0xFF17211D),
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -1610,7 +1615,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                               'Cancel',
                               style: TextStyle(
                                 fontSize: 15,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -1640,7 +1645,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                   : 'Save Spend',
                               style: const TextStyle(
                                 fontSize: 16,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: Colors.white,
                               ),
                             ),
@@ -1675,7 +1680,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                 : 'Save Spend'),
                         style: const TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: Colors.white,
                         ),
                       ),

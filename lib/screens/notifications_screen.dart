@@ -201,7 +201,7 @@ class NotificationsScreen extends StatelessWidget {
               'You’re all caught up',
               style: TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
               ),
             ),
@@ -253,7 +253,7 @@ class NotificationsScreen extends StatelessWidget {
           title,
           style: const TextStyle(
             fontSize: 11,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             letterSpacing: 0.7,
             color: Color(0xFF64748B),
           ),
@@ -349,7 +349,7 @@ class NotificationsScreen extends StatelessWidget {
                           fmt.format(reminder.amount),
                           style: const TextStyle(
                             fontSize: 13,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
                           ),
                         ),
@@ -484,7 +484,7 @@ class NotificationsScreen extends StatelessWidget {
                   statusText,
                   style: TextStyle(
                     fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: fg,
                   ),
                 ),
@@ -563,7 +563,7 @@ class NotificationsScreen extends StatelessWidget {
                         badge,
                         style: TextStyle(
                           fontSize: 9.5,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: accent,
                         ),
                       ),

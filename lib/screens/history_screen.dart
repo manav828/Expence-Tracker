@@ -33,7 +33,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: const Color(0xFFF5F6F8),
       body: ResponsiveCenter(
         maxWidth: 980,
         padding: EdgeInsets.zero,
@@ -74,8 +74,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 'Transaction History',
                                 style: TextStyle(
                                   fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF131B2E),
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF17211D),
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -112,7 +112,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 ),
                                 child: Text(
                                   '${provider.expenses.length} Total',
-                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.primary),
+                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary),
                                 ),
                               ),
                             ],
@@ -172,7 +172,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                         title: Text(
                           isInc ? 'Delete Income' : 'Delete Expense',
-                          style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF131B2E)),
+                          style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF17211D)),
                         ),
                         content: const Text('Are you sure you want to delete this recorded transaction?'),
                         actions: [
@@ -250,7 +250,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                         style: const TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w700,
-                                          color: Color(0xFF131B2E),
+                                          color: Color(0xFF17211D),
                                         ),
                                       ),
                                       const SizedBox(width: 6),
@@ -318,8 +318,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                       : '-₹${expense.amount.toStringAsFixed(2)}',
                                   style: TextStyle(
                                     fontSize: 15,
-                                    fontWeight: FontWeight.w800,
-                                    color: isInc ? AppColors.primary : const Color(0xFF131B2E),
+                                    fontWeight: FontWeight.w700,
+                                    color: isInc ? AppColors.primary : const Color(0xFF17211D),
                                   ),
                                 ),
                                 const SizedBox(height: 3),
