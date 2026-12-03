@@ -519,23 +519,17 @@ class DatabaseService {
     }
   }
 
-  Future<Map<String, dynamic>> _executeWithSchemaFallback(
-    Future<Map<String, dynamic>> Function(Map<String, dynamic> payload) op,
+  Future<T> _writeWithOptionalReceipt<T>(
+    Future<T> Function(Map<String, dynamic>) write,
     Map<String, dynamic> payload,
   ) async {
     try {
-      return await op(payload);
-    } catch (err) {
-      final errStr = err.toString().toLowerCase();
-      if (errStr.contains('type') && payload.containsKey('type')) {
-        final fallback = Map<String, dynamic>.from(payload)..remove('type');
-        return await op(fallback);
+      return await write(payload);
+    } on PostgrestException catch (error) {
+      if (error.code != 'PGRST204' || !error.message.contains("'receipt_url'")) {
+        rethrow;
       }
-      if (errStr.contains('receipt_url') && payload.containsKey('receipt_url')) {
-        final fallback = Map<String, dynamic>.from(payload)..remove('receipt_url');
-        return await op(fallback);
-      }
-      rethrow;
+      return write(Map<String, dynamic>.of(payload)..remove('receipt_url'));
     }
   }
 
@@ -547,7 +541,7 @@ class DatabaseService {
     final map = expense.toMap()
       ..remove('id')
       ..['user_id'] = userId;
-    final res = await _executeWithSchemaFallback(
+    final res = await _writeWithOptionalReceipt(
       (p) => client.from('user_expenses').insert(p).select().single(),
       map,
     );
@@ -563,44 +557,22 @@ class DatabaseService {
       ..remove('id')
       ..['user_id'] = userId;
 
-    Future<List<dynamic>> runUpdate(Map<String, dynamic> payload, {required bool byId}) {
-      if (byId && expense.id != null) {
-        return client
-            .from('user_expenses')
-            .update(payload)
-            .eq('id', expense.id!)
-            .eq('user_id', userId)
-            .select('id');
-      }
-      return client
+    Future<List<dynamic>> updateMatchingRows({int? id}) => _writeWithOptionalReceipt(
+      (payload) {
+        final query = client
           .from('user_expenses')
           .update(payload)
           .eq('created_at', expense.createdAt)
-          .eq('user_id', userId)
-          .select('id');
-    }
-
-    Future<List<dynamic>> withFallback(Map<String, dynamic> payload, {required bool byId}) async {
-      try {
-        return await runUpdate(payload, byId: byId);
-      } catch (err) {
-        final errStr = err.toString().toLowerCase();
-        if (errStr.contains('type') && payload.containsKey('type')) {
-          return await runUpdate(Map<String, dynamic>.from(payload)..remove('type'), byId: byId);
-        }
-        if (errStr.contains('receipt_url') && payload.containsKey('receipt_url')) {
-          return await runUpdate(Map<String, dynamic>.from(payload)..remove('receipt_url'), byId: byId);
-        }
-        rethrow;
-      }
-    }
-
-    List<dynamic> rows = [];
-    if (expense.id != null) {
-      rows = await withFallback(map, byId: true);
-    }
-    if (rows.isEmpty) {
-      rows = await withFallback(map, byId: false);
+          .eq('user_id', userId);
+        return (id == null ? query : query.eq('id', id)).select('id');
+      },
+      map,
+    );
+    var rows = expense.id == null
+        ? await updateMatchingRows()
+        : await updateMatchingRows(id: expense.id);
+    if (rows.isEmpty && expense.id != null) {
+      rows = await updateMatchingRows();
     }
     if (rows.isEmpty) {
       final inserted = await _insertCloudExpense(client, userId, expense);
@@ -931,7 +903,7 @@ class DatabaseService {
     final localList = await getLocalExpenses();
     final res = await client
         .from('user_expenses')
-        .select()
+        .select('*,type')
         .eq('user_id', currentUser.id)
         .order('expense_date', ascending: false);
     final cloudList = (res as List).map((m) => Expense.fromMap(m)).toList();
@@ -1171,15 +1143,10 @@ class DatabaseService {
       }
       await saveCategoryOrder(current);
       for (int i = 0; i < _webExpenses.length; i++) {
-        if (_webExpenses[i].category.toLowerCase() == oldName.toLowerCase()) {
-          _webExpenses[i] = Expense(
-            id: _webExpenses[i].id,
-            amount: _webExpenses[i].amount,
+        final expense = _webExpenses[i];
+        if (expense.isExpense && expense.category.toLowerCase() == oldName.toLowerCase()) {
+          _webExpenses[i] = expense.copyWith(
             category: trimmed,
-            paymentMethod: _webExpenses[i].paymentMethod,
-            comment: _webExpenses[i].comment,
-            expenseDate: _webExpenses[i].expenseDate,
-            createdAt: _webExpenses[i].createdAt,
             updatedAt: DateTime.now().millisecondsSinceEpoch,
           );
         }
@@ -1190,7 +1157,7 @@ class DatabaseService {
     try {
       final db = await instance.database;
       await db.update('categories', {'name': trimmed}, where: 'name = ?', whereArgs: [oldName]);
-      await db.update('expenses', {'category': trimmed}, where: 'category = ?', whereArgs: [oldName]);
+      await db.update('expenses', {'category': trimmed}, where: 'category = ? AND type = ?', whereArgs: [oldName, 'expense']);
     } catch (_) {
       final idx = _webCategories.indexWhere((c) => c.toLowerCase() == oldName.toLowerCase());
       if (idx != -1) {
@@ -1354,17 +1321,11 @@ class DatabaseService {
       }
       await saveIncomeCategoryOrder(current);
       for (int i = 0; i < _webExpenses.length; i++) {
-        if (_webExpenses[i].isIncome && _webExpenses[i].category.toLowerCase() == oldName.toLowerCase()) {
-          _webExpenses[i] = Expense(
-            id: _webExpenses[i].id,
-            amount: _webExpenses[i].amount,
+        final expense = _webExpenses[i];
+        if (expense.isIncome && expense.category.toLowerCase() == oldName.toLowerCase()) {
+          _webExpenses[i] = expense.copyWith(
             category: trimmed,
-            paymentMethod: _webExpenses[i].paymentMethod,
-            comment: _webExpenses[i].comment,
-            expenseDate: _webExpenses[i].expenseDate,
-            createdAt: _webExpenses[i].createdAt,
             updatedAt: DateTime.now().millisecondsSinceEpoch,
-            type: _webExpenses[i].type,
           );
         }
       }
@@ -1512,15 +1473,10 @@ class DatabaseService {
       if (idx != -1) current[idx] = trimmed;
       await savePaymentMethodOrder(current);
       for (int i = 0; i < _webExpenses.length; i++) {
-        if (_webExpenses[i].paymentMethod.toLowerCase() == oldName.toLowerCase()) {
-          _webExpenses[i] = Expense(
-            id: _webExpenses[i].id,
-            amount: _webExpenses[i].amount,
-            category: _webExpenses[i].category,
+        final expense = _webExpenses[i];
+        if (expense.paymentMethod.toLowerCase() == oldName.toLowerCase()) {
+          _webExpenses[i] = expense.copyWith(
             paymentMethod: trimmed,
-            comment: _webExpenses[i].comment,
-            expenseDate: _webExpenses[i].expenseDate,
-            createdAt: _webExpenses[i].createdAt,
             updatedAt: DateTime.now().millisecondsSinceEpoch,
           );
         }

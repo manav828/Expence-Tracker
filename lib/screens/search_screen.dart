@@ -153,6 +153,8 @@ class _SearchScreenState extends State<SearchScreen> {
                       hasExpenses: expenseItems.isNotEmpty,
                       hasIncome: incomeItems.isNotEmpty,
                     ),
+                    if(provider.isFamilyScope)ListTile(dense:true,title:const Text('Search within loaded shared family entries'),
+                      trailing:provider.hasMoreLedger?TextButton(onPressed:provider.loadMoreLedger,child:const Text('Load more')):null),
                     Expanded(
                       child: results.isEmpty
                           ? _buildEmptyState()

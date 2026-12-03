@@ -21,7 +21,6 @@ import '../core/theme/app_colors.dart';
 import '../core/utils/responsive.dart';
 import '../widgets/common/responsive_layout.dart';
 
-
 class DashboardScreen extends StatefulWidget {
   final void Function(String analyticsMode)? onOpenAnalytics;
   final VoidCallback? onOpenReminders;
@@ -48,15 +47,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => Scaffold(
-          appBar: AppBar(
-            title: Text(mode == 'chart' ? 'Breakdown' : 'Ledger'),
-            backgroundColor: Colors.white,
-            foregroundColor: const Color(0xFF131B2E),
-            elevation: 0,
-          ),
-          body: AnalyticsScreen(initialViewMode: mode),
-        ),
+        builder:
+            (_) => Scaffold(
+              appBar: AppBar(
+                title: Text(mode == 'chart' ? 'Breakdown' : 'Ledger'),
+                backgroundColor: Colors.white,
+                foregroundColor: const Color(0xFF131B2E),
+                elevation: 0,
+              ),
+              body: AnalyticsScreen(initialViewMode: mode),
+            ),
       ),
     );
   }
@@ -64,6 +64,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if(mounted)context.read<ExpenseProvider>().prepareHome();
+    });
     _loadDismissedState();
   }
 
@@ -162,7 +165,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                     if (activeTripBanner != null) activeTripBanner,
 
-                    if (provider.expenses.isEmpty) ...[
+                    if (provider.analysisExpenses.isEmpty) ...[
                       ReminderCarouselBanner(
                         margin: const EdgeInsets.only(bottom: 10),
                         onTapBanner: widget.onOpenReminders,
@@ -223,7 +226,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildTripModeBanner(BuildContext context, SplitGroup group, SplitProvider sp) {
+  Widget _buildTripModeBanner(
+    BuildContext context,
+    SplitGroup group,
+    SplitProvider sp,
+  ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -265,7 +272,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     shape: BoxShape.circle,
                   ),
                   child: const Center(
-                    child: Icon(Icons.flight_takeoff_rounded, color: Colors.white, size: 22),
+                    child: Icon(
+                      Icons.flight_takeoff_rounded,
+                      color: Colors.white,
+                      size: 22,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -314,7 +325,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
@@ -345,9 +359,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         '${DateFormat('MMM 1').format(firstDay)} – ${DateFormat('MMM d').format(lastDay)}';
 
     final hour = now.hour;
-    final timeGreeting = hour < 12
-        ? 'Good morning'
-        : hour < 17
+    final timeGreeting =
+        hour < 12
+            ? 'Good morning'
+            : hour < 17
             ? 'Good afternoon'
             : 'Good evening';
 
@@ -387,7 +402,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.calendar_today, size: 14, color: Color(0xFF006577)),
+              const Icon(
+                Icons.calendar_today,
+                size: 14,
+                color: Color(0xFF006577),
+              ),
               const SizedBox(width: 6),
               Text(
                 dateRangeStr,
@@ -405,15 +424,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   // --- 2. Monthly Category Budget Snapshot Card ---
-  Widget _buildBudgetSnapshotCard(BuildContext context, ExpenseProvider provider) {
+  Widget _buildBudgetSnapshotCard(
+    BuildContext context,
+    ExpenseProvider provider,
+  ) {
     if (_isSafeguardsDismissed) return const SizedBox.shrink();
 
     final budgetProvider = context.watch<BudgetProvider>();
     final budgets = budgetProvider.budgets;
     if (budgets.isEmpty) return const SizedBox.shrink();
 
-    final allProgress = budgetProvider.getAllBudgetProgress(provider.expenses);
-    final overspent = budgetProvider.getOverspentBudgets(provider.expenses);
+    final allProgress = budgetProvider.getAllBudgetProgress(
+      provider.budgetExpenses,
+    );
+    final overspent = budgetProvider.getOverspentBudgets(
+      provider.budgetExpenses,
+    );
     final topThree = allProgress.take(3).toList();
 
     return Padding(
@@ -424,7 +450,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
-            color: overspent.isNotEmpty ? const Color(0xFFFFCDD2) : const Color(0x0A000000),
+            color:
+                overspent.isNotEmpty
+                    ? const Color(0xFFFFCDD2)
+                    : const Color(0x0A000000),
             width: overspent.isNotEmpty ? 1.5 : 1,
           ),
           boxShadow: const [
@@ -450,7 +479,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         color: AppColors.primary.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.account_balance_wallet_outlined, color: AppColors.primary, size: 18),
+                      child: const Icon(
+                        Icons.account_balance_wallet_outlined,
+                        color: AppColors.primary,
+                        size: 18,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     const Text(
@@ -471,20 +504,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           widget.onOpenBudgets!();
                         } else {
                           Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => const BudgetScreen()),
+                            MaterialPageRoute(
+                              builder: (_) => const BudgetScreen(),
+                            ),
                           );
                         }
                       },
                       borderRadius: BorderRadius.circular(8),
                       child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
                         child: Row(
                           children: [
                             Text(
                               'Manage',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
                             ),
-                            Icon(Icons.chevron_right, size: 16, color: AppColors.primary),
+                            Icon(
+                              Icons.chevron_right,
+                              size: 16,
+                              color: AppColors.primary,
+                            ),
                           ],
                         ),
                       ),
@@ -528,16 +574,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       children: [
                         Text(
                           p.category,
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF131B2E)),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF131B2E),
+                          ),
                         ),
                         Text(
                           '₹${p.spentThisMonth.toStringAsFixed(0)} / ₹${p.limit.toStringAsFixed(0)} (${_formatPercent(p.percentage)}%)',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: p.isOverspent
-                                ? const Color(0xFFBA1A1A)
-                                : p.isNearLimit
+                            color:
+                                p.isOverspent
+                                    ? const Color(0xFFBA1A1A)
+                                    : p.isNearLimit
                                     ? const Color(0xFFE65100)
                                     : AppColors.primary,
                           ),
@@ -556,8 +607,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             p.isOverspent
                                 ? const Color(0xFFBA1A1A)
                                 : p.isNearLimit
-                                    ? const Color(0xFFE65100)
-                                    : const Color(0xFF00855D),
+                                ? const Color(0xFFE65100)
+                                : const Color(0xFF00855D),
                           ),
                         ),
                       ),
@@ -582,12 +633,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
   static const Color _othersSegmentColor = Color(0xFFE2E8F0);
 
   // --- 2. Top Spend Summary & Trend Graph Hero Card ---
-  Widget _buildTopSpendHeroCard(BuildContext context, ExpenseProvider provider) {
+  Widget _buildTopSpendHeroCard(
+    BuildContext context,
+    ExpenseProvider provider,
+  ) {
     final now = DateTime.now();
-    final monthlyExpenses = provider
-        .getExpensesForMonth(now.year, now.month)
-        .where((expense) => expense.isExpense)
-        .toList();
+    final monthlyExpenses =
+        provider
+            .getExpensesForMonth(now.year, now.month)
+            .where((expense) => expense.isExpense)
+            .toList();
     final thisMonthSpend = provider.expensesThisMonth;
     final prevMonth = DateTime(now.year, now.month - 1);
     final prevMonthSpend = provider
@@ -603,16 +658,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final String comparisonText;
     final IconData comparisonIcon;
     if (prevMonthSpend > 0) {
-      final change = ((thisMonthSpend - prevMonthSpend) / prevMonthSpend * 100).round();
+      final change =
+          ((thisMonthSpend - prevMonthSpend) / prevMonthSpend * 100).round();
       comparisonText = '${change.abs()}% vs last month total';
-      comparisonIcon = change == 0
-          ? Icons.remove_rounded
-          : change < 0
+      comparisonIcon =
+          change == 0
+              ? Icons.remove_rounded
+              : change < 0
               ? Icons.arrow_downward_rounded
               : Icons.arrow_upward_rounded;
     } else if (monthlyExpenses.isNotEmpty) {
-      final entry = monthlyExpenses.length == 1 ? 'expense' : 'expenses';
-      comparisonText = '${monthlyExpenses.length} $entry this month';
+      final quantity=monthlyExpenses.fold<int>(0,(n,e)=>n+e.recordCount);
+      final noun=provider.isFamilyScope?'shared expense':'expense';
+      final entry=quantity==1?noun:'${noun}s';
+      comparisonText = '$quantity $entry this month';
       comparisonIcon = Icons.receipt_long_outlined;
     } else {
       comparisonText = 'No expenses this month';
@@ -674,7 +733,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.primaryDark, AppColors.primary, AppColors.primaryContainer],
+          colors: [
+            AppColors.primaryDark,
+            AppColors.primary,
+            AppColors.primaryContainer,
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -692,40 +755,52 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   // --- 3. Compact "Where you spend" Horizontal Segmented Card ---
-  Widget _buildWhereYouSpendCard(BuildContext context, ExpenseProvider provider) {
+  Widget _buildWhereYouSpendCard(
+    BuildContext context,
+    ExpenseProvider provider,
+  ) {
     final double totalOutflow = provider.expensesThisMonth;
     final categoryMap = provider.categoryTotalsThisMonth;
-    final sortedEntries = categoryMap.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+    final sortedEntries =
+        categoryMap.entries.toList()
+          ..sort((a, b) => b.value.compareTo(a.value));
 
     final List<_CategorySpendSegment> segments = [];
     if (totalOutflow > 0 && sortedEntries.isNotEmpty) {
       final topCount = math.min(4, sortedEntries.length);
       for (int i = 0; i < topCount; i++) {
         final entry = sortedEntries[i];
-        segments.add(_CategorySpendSegment(
-          label: entry.key,
-          amount: entry.value,
-          color: _spendSegmentPalette[i % _spendSegmentPalette.length],
-          isOthers: false,
-        ));
+        segments.add(
+          _CategorySpendSegment(
+            label: entry.key,
+            amount: entry.value,
+            color: _spendSegmentPalette[i % _spendSegmentPalette.length],
+            isOthers: false,
+          ),
+        );
       }
       if (sortedEntries.length > 4) {
         final othersAmount = sortedEntries
             .skip(4)
             .fold(0.0, (sum, e) => sum + e.value);
         if (othersAmount > 0) {
-          segments.add(_CategorySpendSegment(
-            label: 'Others',
-            amount: othersAmount,
-            color: _othersSegmentColor,
-            isOthers: true,
-          ));
+          segments.add(
+            _CategorySpendSegment(
+              label: 'Others',
+              amount: othersAmount,
+              color: _othersSegmentColor,
+              isOthers: true,
+            ),
+          );
         }
       }
     }
 
-    final inrFmt = NumberFormat.currency(symbol: '₹', decimalDigits: 0, locale: 'en_IN');
+    final inrFmt = NumberFormat.currency(
+      symbol: '₹',
+      decimalDigits: 0,
+      locale: 'en_IN',
+    );
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -746,131 +821,138 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSectionHeader(context, Icons.pie_chart, 'Where you spend', 'chart'),
-          const SizedBox(height: 14),
-          if (segments.isEmpty)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  height: 16,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'No expenses recorded this month. Tap + to add one.',
-                  style: TextStyle(fontSize: 11.5, color: Color(0xFF6D7A72)),
-                ),
-              ],
-            )
-          else ...[
-            // Horizontal Proportional Segmented Bar
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: SizedBox(
-                height: 16,
-                child: Row(
-                  children: [
-                    for (int i = 0; i < segments.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 2),
-                      Expanded(
-                        flex: math.max(
-                          1,
-                          ((segments[i].amount / totalOutflow) * 1000).round(),
-                        ),
-                        child: Container(color: segments[i].color),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+            _buildSectionHeader(
+              context,
+              Icons.pie_chart,
+              'Where you spend',
+              'chart',
             ),
             const SizedBox(height: 14),
-            // Compact Horizontal Breakdown Columns
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (int i = 0; i < segments.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        if (segments[i].isOthers) {
-                          _openAnalytics(context, 'chart');
-                        } else {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => CategoryDetailScreen(
-                                initialCategory: segments[i].label,
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 7,
-                                height: 7,
-                                decoration: BoxDecoration(
-                                  color: segments[i].color,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  segments[i].label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF3D4A42),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            '${((segments[i].amount / totalOutflow) * 100).round()}%',
-                            style: const TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF6D7A72),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              inrFmt.format(segments[i].amount),
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF131B2E),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+            if (segments.isEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    height: 16,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'No expenses recorded this month. Tap + to add one.',
+                    style: TextStyle(fontSize: 11.5, color: Color(0xFF6D7A72)),
+                  ),
                 ],
-              ],
-            ),
+              )
+            else ...[
+              // Horizontal Proportional Segmented Bar
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: SizedBox(
+                  height: 16,
+                  child: Row(
+                    children: [
+                      for (int i = 0; i < segments.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 2),
+                        Expanded(
+                          flex: math.max(
+                            1,
+                            ((segments[i].amount / totalOutflow) * 1000)
+                                .round(),
+                          ),
+                          child: Container(color: segments[i].color),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              // Compact Horizontal Breakdown Columns
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (int i = 0; i < segments.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 6),
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          if (segments[i].isOthers) {
+                            _openAnalytics(context, 'chart');
+                          } else {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder:
+                                    (_) => CategoryDetailScreen(
+                                      initialCategory: segments[i].label,
+                                    ),
+                              ),
+                            );
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    color: segments[i].color,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    segments[i].label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF3D4A42),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              '${((segments[i].amount / totalOutflow) * 100).round()}%',
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF6D7A72),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                inrFmt.format(segments[i].amount),
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF131B2E),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
           ],
-        ],
         ),
       ),
     );
@@ -918,7 +1000,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
                 SizedBox(width: 2),
-                Icon(Icons.chevron_right_rounded, size: 15, color: AppColors.textSecondary),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 15,
+                  color: AppColors.textSecondary,
+                ),
               ],
             ),
           ),
@@ -954,7 +1040,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Text(
             'Start with something simple, like a coffee, a bill, or your salary.',
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 16),
           FilledButton.icon(
@@ -968,7 +1056,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   // --- 4. Recent Transactions Ledger ---
-  Widget _buildVerifiedLedgerSection(BuildContext context, ExpenseProvider provider) {
+  Widget _buildVerifiedLedgerSection(
+    BuildContext context,
+    ExpenseProvider provider,
+  ) {
     final recentItems = provider.expenses.take(5).toList();
 
     return Container(
@@ -990,40 +1081,61 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSectionHeader(context, Icons.swap_horiz_rounded, 'Recent transactions', 'list'),
-          const SizedBox(height: 14),
+            _buildSectionHeader(
+              context,
+              Icons.swap_horiz_rounded,
+              'Recent transactions',
+              'list',
+            ),
+            const SizedBox(height: 14),
 
+            if(recentItems.isEmpty)const Text('No shared transaction details for this period.'),
           for (int i = 0; i < recentItems.length; i++) ...[
-            if (i > 0)
-              const Divider(height: 16, thickness: 0.7, color: Color(0xFFF1F5F9)),
-            _buildTransactionRow(context, recentItems[i]),
+              if (i > 0)
+                const Divider(
+                  height: 16,
+                  thickness: 0.7,
+                  color: Color(0xFFF1F5F9),
+                ),
+              _buildTransactionRow(context, recentItems[i]),
+            ],
           ],
-        ],
         ),
       ),
     );
   }
 
   Widget _buildTransactionRow(BuildContext context, Expense expense) {
-    final dateStr = DateFormat('MMM d, hh:mm a').format(expense.dateTime);
-    final title = expense.comment != null && expense.comment!.isNotEmpty
-        ? expense.comment!
-        : expense.category;
+    final canEdit = context.read<ExpenseProvider>().canEditExpense(expense);
+    final owner = context.read<ExpenseProvider>().ownerLabel(expense);
+    final dateStr =
+        owner == null
+            ? DateFormat('MMM d, hh:mm a').format(expense.dateTime)
+            : '$owner · ${DateFormat('MMM d').format(expense.dateTime)}';
+    final title =
+        expense.comment != null && expense.comment!.isNotEmpty
+            ? expense.comment!
+            : expense.category;
     final isInc = expense.isIncome;
-    final iconColor = isInc ? AppColors.primary : _colorForCategory(expense.category);
-    final amountStr = isInc
-        ? '+₹${expense.amount.toStringAsFixed(2)}'
-        : '₹${expense.amount.toStringAsFixed(2)}';
+    final iconColor =
+        isInc ? AppColors.primary : _colorForCategory(expense.category);
+    final amountStr =
+        isInc
+            ? '+₹${expense.amount.toStringAsFixed(2)}'
+            : '₹${expense.amount.toStringAsFixed(2)}';
 
     return InkWell(
-      onTap: () {
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (_) => AddExpenseSheet(expenseToEdit: expense),
-        );
-      },
+      onTap:
+          !canEdit
+              ? null
+              : () {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (_) => AddExpenseSheet(expenseToEdit: expense),
+                );
+              },
       borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1036,7 +1148,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 color: iconColor.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: Icon(CategoryIcons.get(expense.category), color: iconColor, size: 19),
+              child: Icon(
+                CategoryIcons.get(expense.category),
+                color: iconColor,
+                size: 19,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -1058,20 +1174,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     '$dateStr • ${expense.paymentMethod}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11.5, color: Color(0xFF6D7A72)),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: Color(0xFF6D7A72),
+                    ),
                   ),
-                  if (expense.receiptUrl != null && expense.receiptUrl!.isNotEmpty) ...[
+                  if (expense.receiptUrl != null &&
+                      expense.receiptUrl!.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     GestureDetector(
-                      onTap: () => FullScreenReceiptViewer.show(
-                        context,
-                        imageUrl: expense.receiptUrl!,
-                        title: '$title Receipt',
-                      ),
+                      onTap:
+                          () => FullScreenReceiptViewer.show(
+                            context,
+                            imageUrl: expense.receiptUrl!,
+                            title: '$title Receipt',
+                          ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: const [
-                          Icon(Icons.receipt_long, size: 12, color: AppColors.primary),
+                          Icon(
+                            Icons.receipt_long,
+                            size: 12,
+                            color: AppColors.primary,
+                          ),
                           SizedBox(width: 3),
                           Text(
                             'Bill Attached',

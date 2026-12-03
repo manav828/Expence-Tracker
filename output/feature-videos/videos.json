@@ -1,0 +1,83 @@
+[
+  {
+    "file": "01-daily-money.mp4",
+    "title": "Record your day",
+    "seconds": 88.6,
+    "width": 3840,
+    "height": 2160,
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-12%"
+  },
+  {
+    "file": "02-understand-spending.mp4",
+    "title": "Understand your spending",
+    "seconds": 91.0,
+    "width": 3840,
+    "height": 2160,
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-12%"
+  },
+  {
+    "file": "03-budgets-and-bills.mp4",
+    "title": "Plan the month",
+    "seconds": 87.6,
+    "width": 3840,
+    "height": 2160,
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-12%"
+  },
+  {
+    "file": "04-shared-trips.mp4",
+    "title": "Share a trip fairly",
+    "seconds": 113.9,
+    "width": 3840,
+    "height": 2160,
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-12%"
+  },
+  {
+    "file": "05-family-finance.mp4",
+    "title": "Your household, familiar screens",
+    "seconds": 129.2,
+    "width": 3840,
+    "height": 2160,
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-12%"
+  },
+  {
+    "file": "06-your-data.mp4",
+    "title": "Keep control of your data",
+    "seconds": 69.5,
+    "width": 3840,
+    "height": 2160,
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-12%"
+  },
+  {
+    "file": "07-membership.mp4",
+    "title": "Choose what helps your day",
+    "seconds": 70.2,
+    "width": 3840,
+    "height": 2160,
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-12%"
+  },
+  {
+    "file": "08-notifications.mp4",
+    "title": "Know what needs attention",
+    "seconds": 25.6,
+    "width": 3840,
+    "height": 2160,
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-12%"
+  },
+  {
+    "file": "09-photo-boosts.mp4",
+    "title": "More room for the group",
+    "seconds": 44.0,
+    "width": 3840,
+    "height": 2160,
+    "voice": "en-IN-NeerjaNeural",
+    "rate": "-12%"
+  }
+]

@@ -100,6 +100,13 @@ class BudgetProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool get canManageBudgets=>true;
+  @protected
+  void replaceScopeBudgets(List<Budget> rows) {
+    _budgets=List.of(rows);
+    notifyListeners();
+  }
+
   @visibleForTesting
   void setBudgetsForTesting(List<Budget> list) {
     _budgets = List.from(list);

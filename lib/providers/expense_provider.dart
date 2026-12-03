@@ -1,3 +1,4 @@
+import '../services/family_finance.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -142,6 +143,12 @@ class ExpenseProvider with ChangeNotifier {
     _paymentMethods = [];
     _errorMessage = null;
     _isLoading = false;
+    notifyListeners();
+  }
+
+  @protected
+  void replaceScopeExpenses(List<Expense> rows) {
+    _expenses=List.of(rows);
     notifyListeners();
   }
 
@@ -411,7 +418,7 @@ class ExpenseProvider with ChangeNotifier {
 
   int getCategoryUsageCount(String category) {
     final lower = category.toLowerCase().trim();
-    return _expenses.where((e) => e.category.toLowerCase().trim() == lower).length;
+    return _expenses.where((e) => e.isExpense && e.category.toLowerCase().trim() == lower).length;
   }
 
   int getIncomeCategoryUsageCount(String category) {
@@ -494,9 +501,28 @@ class ExpenseProvider with ChangeNotifier {
     }
   }
 
-  Future<void> addExpense(Expense expense) async {
+  /// Shared scopes can supply bounded summaries separately from ledger pages.
+  bool get isFamilyScope => false;
+  bool canEditExpense(Expense expense) => true;
+  String? ownerLabel(Expense expense) => null;
+  List<Expense> get analysisExpenses => expenses;
+  List<Expense> get budgetExpenses => analysisExpenses;
+  List<Expense> analysisForRange(DateTime start, DateTime end) =>
+      analysisExpenses.where((e) => !e.dateTime.isBefore(start) && !e.dateTime.isAfter(end)).toList();
+  Future<void> loadAnalysisRange(DateTime start, DateTime end) async {}
+  bool get hasMoreLedger => false;
+  Future<void> loadMoreLedger() async {}
+  Future<void> loadLedgerForDate(DateTime date) async {}
+  bool hasMoreForDate(DateTime date)=>false;
+  Future<void> loadMoreForDate(DateTime date) async {}
+  Future<void> prepareHome() async {}
+  Future<List<Expense>> expensesForExport() async=>expenses;
+  String? get scopeNotice => null;
+
+  Future<void> addExpense(Expense expense, {bool? familyHidden, String? splitPayment}) async {
     final newExpense = await DatabaseService.instance.insertExpense(expense);
     _expenses.insert(0, newExpense);
+    await FamilyFinance.instance.record(newExpense, hidden: familyHidden, splitPayment: splitPayment);
     
     // Maintain descending date order
     _expenses.sort((a, b) => b.expenseDate.compareTo(a.expenseDate));
@@ -511,8 +537,9 @@ class ExpenseProvider with ChangeNotifier {
     return await GoogleSheetsService.instance.syncAllExpenses(_expenses);
   }
 
-  Future<void> updateExpense(Expense expense) async {
+  Future<void> updateExpense(Expense expense, {bool? familyHidden, String? splitPayment}) async {
     await DatabaseService.instance.updateExpense(expense);
+    await FamilyFinance.instance.record(expense, hidden: familyHidden, splitPayment: splitPayment);
     final index = _expenses.indexWhere((e) => e.id == expense.id || e.createdAt == expense.createdAt);
     if (index != -1) {
       _expenses[index] = expense;
@@ -536,6 +563,8 @@ class ExpenseProvider with ChangeNotifier {
       id,
       createdAt: resolvedCreatedAt,
     );
+    final removed = _expenses.where((e) => e.createdAt == resolvedCreatedAt).firstOrNull;
+    if (removed != null) await FamilyFinance.instance.record(removed, remove: true);
     _expenses.removeWhere(
       (e) =>
           e.id == id ||
@@ -546,7 +575,13 @@ class ExpenseProvider with ChangeNotifier {
   }
 
   Future<void> clearAll() async {
+    final removed = List<Expense>.of(_expenses);
     await DatabaseService.instance.clearAllExpenses();
+    if (FamilyFinance.enabled) {
+      for (final expense in removed) {
+        await FamilyFinance.instance.record(expense, remove: true);
+      }
+    }
     _expenses.clear();
     notifyListeners();
     _notifyWidgetUpdate();
@@ -826,7 +861,7 @@ class ExpenseProvider with ChangeNotifier {
 
     final query = filter.query.trim().toLowerCase();
 
-    final results = _expenses.where((e) {
+    final results = expenses.where((e) {
       // 1. Full-text search
       if (query.isNotEmpty) {
         final matchesCategory = e.category.toLowerCase().contains(query);
@@ -865,7 +900,7 @@ class ExpenseProvider with ChangeNotifier {
       }
 
       // 6. Transaction type filtering
-      if (filter.type != null && e.type != filter.type) {
+      if ((filter.type == TransactionType.expense && !e.isExpense) || (filter.type == TransactionType.income && !e.isIncome)) {
         return false;
       }
 

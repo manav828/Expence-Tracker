@@ -142,6 +142,19 @@ void main() {
   });
 
   group('ExpenseSyncReconciler Conflict & Delete Tombstone Safety Tests', () {
+    test('repairs a cloud backup that dropped the local income type', () {
+      final cloud = _exp(id: 42, createdAt: 1000, updatedAt: 2000);
+      final local = cloud.copyWith(id: 1, type: TransactionType.income);
+      final plan = ExpenseSyncReconciler.plan(
+        localExpenses: [local],
+        cloudExpenses: [cloud],
+        tombstones: [],
+      );
+      expect(plan.toUpdateInCloud.single.type, TransactionType.income);
+      expect(plan.toUpdateInCloud.single.id, 42);
+      expect(plan.toUpdateLocally, isEmpty);
+    });
+
     test('Local delete tombstone prevents cloud copy resurrection and queues cloud delete', () {
       final cloudStale = _exp(id: 50, createdAt: 1000, updatedAt: 1200, amount: 250);
       const tombstone = ExpenseDeleteTombstone(

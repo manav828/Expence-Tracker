@@ -60,8 +60,8 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
 
   Future<void> _shareInvite() async {
     final webUrl = kIsWeb
-        ? '${Uri.base.origin}/?code=${_group.inviteCode}'
-        : 'https://expensetracker.web.app/?code=${_group.inviteCode}';
+        ? '${Uri.base.origin}/app/?code=${_group.inviteCode}'
+        : 'https://expencircle.doneone.in/app/?code=${_group.inviteCode}';
     final shareText = 'Join our group "${_group.name}" on ExpenCircle!\n'
         'Invite Code: ${_group.inviteCode}\n'
         'Direct link: $webUrl';

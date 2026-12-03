@@ -12,20 +12,34 @@ class DataExportService {
   String generateCsv(List<Expense> expenses) {
     final buffer = StringBuffer();
     // CSV Header
-    buffer.writeln('ID,Type,Date,Time,Category,Amount (INR),Payment Method,Note / Payee,Created Timestamp');
+    buffer.writeln(
+      'ID,Type,Date,Time,Category,Amount (INR),Payment Method,Note / Payee,Created Timestamp',
+    );
 
     for (final e in expenses) {
       final dt = e.dateTime;
       final dateStr = DateFormat('yyyy-MM-dd').format(dt);
       final timeStr = DateFormat('hh:mm a').format(dt);
 
-      final typeStr = e.isExpense ? 'Expense' : 'Income';
-      final formattedAmount = '${e.isExpense ? '-' : '+'}${e.amount.toStringAsFixed(2)}';
+      final typeStr =
+          e.isTransfer
+              ? 'Transfer'
+              : e.isExpense
+              ? 'Expense'
+              : 'Income';
+      final formattedAmount =
+          '${e.isTransfer
+              ? ''
+              : e.isExpense
+              ? '-'
+              : '+'}${e.amount.toStringAsFixed(2)}';
       final escapedCategory = _escapeCsv(e.category);
       final escapedMethod = _escapeCsv(e.paymentMethod);
       final escapedComment = _escapeCsv(e.comment ?? '');
 
-      buffer.writeln('${e.id ?? ""},$typeStr,$dateStr,$timeStr,$escapedCategory,$formattedAmount,$escapedMethod,$escapedComment,${e.createdAt}');
+      buffer.writeln(
+        '${e.id ?? ""},$typeStr,$dateStr,$timeStr,$escapedCategory,$formattedAmount,$escapedMethod,$escapedComment,${e.createdAt}',
+      );
     }
 
     return buffer.toString();
@@ -33,23 +47,29 @@ class DataExportService {
 
   /// Converts the list of expenses into a formatted JSON string
   String generateJson(List<Expense> expenses) {
-    final list = expenses.map((e) {
-      final dt = e.dateTime;
-      return {
-        'id': e.id,
-        'type': e.isExpense ? 'expense' : 'income',
-        'isExpense': e.isExpense,
-        'amount': e.amount,
-        'category': e.category,
-        'paymentMethod': e.paymentMethod,
-        'comment': e.comment,
-        'date': DateFormat('yyyy-MM-dd').format(dt),
-        'time': DateFormat('hh:mm a').format(dt),
-        'expenseDateTimestamp': e.expenseDate,
-        'createdAtTimestamp': e.createdAt,
-        'updatedAtTimestamp': e.updatedAt,
-      };
-    }).toList();
+    final list =
+        expenses.map((e) {
+          final dt = e.dateTime;
+          return {
+            'id': e.id,
+            'type':
+                e.isTransfer
+                    ? 'transfer'
+                    : e.isExpense
+                    ? 'expense'
+                    : 'income',
+            'isExpense': e.isExpense,
+            'amount': e.amount,
+            'category': e.category,
+            'paymentMethod': e.paymentMethod,
+            'comment': e.comment,
+            'date': DateFormat('yyyy-MM-dd').format(dt),
+            'time': DateFormat('hh:mm a').format(dt),
+            'expenseDateTimestamp': e.expenseDate,
+            'createdAtTimestamp': e.createdAt,
+            'updatedAtTimestamp': e.updatedAt,
+          };
+        }).toList();
 
     const encoder = JsonEncoder.withIndent('  ');
     return encoder.convert(list);
@@ -99,7 +119,10 @@ class DataExportService {
       val = "'$val";
     }
 
-    if (val.contains(',') || val.contains('"') || val.contains('\n') || val.contains("'")) {
+    if (val.contains(',') ||
+        val.contains('"') ||
+        val.contains('\n') ||
+        val.contains("'")) {
       final replaced = val.replaceAll('"', '""');
       return '"$replaced"';
     }

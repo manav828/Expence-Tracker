@@ -37,7 +37,7 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
 
     setState(() => _isExporting = true);
     try {
-      await DataExportService.instance.exportCsvFile(provider.expenses);
+      await DataExportService.instance.exportCsvFile(await provider.expensesForExport());
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -67,7 +67,7 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
 
     setState(() => _isExporting = true);
     try {
-      await DataExportService.instance.exportJsonFile(provider.expenses);
+      await DataExportService.instance.exportJsonFile(await provider.expensesForExport());
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -94,7 +94,7 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
       _showEmptyNotice();
       return;
     }
-    final csv = DataExportService.instance.generateCsv(provider.expenses);
+    final csv = DataExportService.instance.generateCsv(await provider.expensesForExport());
     await DataExportService.instance.copyToClipboard(csv);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

@@ -12,7 +12,7 @@ if (customer) {
   document.body.classList.add("membership-page");
   $(".sidebar").insertBefore($("#account"), $("#logout"));
   const back = el("a", "Back to app", "membership-back");
-  back.href = "/";
+  back.href = "/app/";
   $(".sidebar").insertBefore(back, $("nav"));
 }
 let token = "",
@@ -254,7 +254,7 @@ async function signin() {
     $("#description").textContent = "";
     const box = el("section", null, "card login");
     const link = el("a", "Open ExpenCircle", "primary");
-    link.href = "/";
+    link.href = "/app/?login=1";
     box.append(
       el("h2", "Sign in to ExpenCircle"),
       el("p", "Sign in using the app, then open Membership in Settings."),

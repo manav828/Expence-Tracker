@@ -120,7 +120,12 @@ class ExpenseSyncReconciler {
       if (cloud == null) {
         toUploadToCloud.add(local);
         resolvedByKey[createdAt] = local;
-      } else if (local.updatedAt > cloud.updatedAt) {
+      } else if (local.updatedAt > cloud.updatedAt ||
+          (local.updatedAt == cloud.updatedAt &&
+              local.isIncome &&
+              cloud.isExpense)) {
+        // Older backups could drop the income type without changing the
+        // record's timestamp. Restore it from the matching local copy.
         final merged = local.copyWith(id: cloud.id ?? local.id);
         toUpdateInCloud.add(merged);
         resolvedByKey[createdAt] = merged;

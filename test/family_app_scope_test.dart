@@ -1,0 +1,241 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:expense_tracker/models/expense.dart';
+import 'package:expense_tracker/providers/expense_provider.dart';
+import 'package:expense_tracker/providers/budget_provider.dart';
+import 'package:expense_tracker/providers/reminder_provider.dart';
+import 'package:expense_tracker/providers/split_provider.dart';
+import 'package:expense_tracker/providers/trip_photo_provider.dart';
+import 'package:expense_tracker/providers/family_app_scope.dart';
+import 'package:expense_tracker/services/family_finance.dart';
+import 'package:expense_tracker/screens/main_screen.dart';
+import 'package:expense_tracker/screens/dashboard_screen.dart';
+import 'package:expense_tracker/widgets/add_expense_sheet.dart';
+
+class SampleScopeService extends ChangeNotifier implements FamilyFinance {
+  @override
+  String? selected = 'household';
+  @override
+  String get uid => 'owner';
+  @override
+  FamilyMap get home => {'id': 'household', 'joined': true, 'readOnly': true};
+  @override
+  List<FamilyMap> get homes => [home];
+  @override
+  bool get joined => true;
+  @override
+  bool get contributing => false;
+  @override
+  int get pending => 0;
+  @override
+  Future<void> discover() async {}
+  @override
+  Future<dynamic> rpc(
+    String action, {
+    FamilyMap p = const {},
+    String? household,
+  }) async {
+    final now = DateTime.now();
+    final day = FamilyFinance.date(DateTime(now.year, now.month, 2));
+    final month = FamilyFinance.date(DateTime(now.year, now.month));
+    final summary = {
+      'members': [
+        {'id': 'priya', 'name': 'Priya', 'active': true, 'managed': false},
+      ],
+      'me': 'owner',
+      'owner': true,
+      'manager': true,
+      'seats': 2,
+      'incomeMembers': 0,
+      'received': 0,
+      'sent': 0,
+      'spent': 380000,
+      'income': 0,
+      'updated': now.toUtc().toIso8601String(),
+      'budgets': [
+        {
+          'scope': 'category',
+          'target': 'Groceries',
+          'paise': 500000,
+          'used': 300000,
+        },
+      ],
+    };
+    if (action == 'summary') return summary;
+    if (action == 'groups' || action == 'bills') return <FamilyMap>[];
+    if (action == 'period')
+      return {
+        'summary': summary,
+        'daily': [
+          {
+            'day': day,
+            'kind': 'expense',
+            'category': 'Groceries',
+            'paise': 300000,
+            'quantity': 1,
+          },
+        ],
+        'private': [
+          {'month': month, 'kind': 'expense', 'paise': 80000},
+        ],
+        'ledger': [
+          {
+            'id': '1b3ba930-5472-4561-823a-13f2b178ce18',
+            'author': 'priya',
+            'member': 'priya',
+            'day': day,
+            'kind': 'expense',
+            'category': 'Groceries',
+            'paise': 300000,
+            'version': 1,
+            'source_split': false,
+          },
+        ],
+      };
+    return true;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(
+    () => SharedPreferences.setMockInitialValues({
+      'storage_mode_has_chosen_v1': true,
+    }),
+  );
+  test(
+    'private monthly spending is included only for complete months',
+    () async {
+      final scope = FamilyAppScope(service: SampleScopeService());
+      await scope.select(true);
+      final now = DateTime.now();
+      final all = scope.expenses.analysisForRange(
+        DateTime(now.year, now.month),
+        DateTime(
+          now.year,
+          now.month + 1,
+        ).subtract(const Duration(milliseconds: 1)),
+      );
+      expect(all.fold<double>(0, (n, e) => n + e.amount), 3800);
+      final partial = scope.expenses.analysisForRange(
+        DateTime(now.year, now.month, 2),
+        DateTime(now.year, now.month, 3),
+      );
+      expect(partial.fold<double>(0, (n, e) => n + e.amount), 3000);
+      expect(
+        scope.expenses.getDailyTotalsForMonth(now.year, now.month)[1],
+        isNull,
+      );
+      expect(scope.expenses.expenses.length, 1);
+      final transfer = FamilyEntry(
+        {
+          'id': '1b3ba930-5472-4561-823a-13f2b178ce19',
+          'author': 'owner',
+          'member': 'owner',
+          'recipient': 'priya',
+          'day': FamilyFinance.date(now),
+          'kind': 'transfer',
+          'paise': 1500000,
+          'version': 1,
+        },
+        {'priya': 'Priya'},
+        2,
+      );
+      expect(transfer.isExpense, isFalse);
+      expect(transfer.isIncome, isFalse);
+      expect(transfer.isTransfer, isTrue);
+      expect(scope.expenses.canEditExpense(transfer), isFalse);
+      expect(
+        scope.expenses.canEditExpense(scope.expenses.expenses.single),
+        isFalse,
+      );
+      scope.dispose();
+    },
+  );
+  testWidgets(
+    'Home switch changes every tab and entry sheets inherit the family scope',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final personal = ExpenseProvider(autoFetch: false)
+        ..setExpensesForTesting([
+          Expense(
+            id: 1,
+            amount: 100,
+            category: 'Groceries',
+            paymentMethod: 'Cash',
+            expenseDate: now,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ]);
+      final scope = FamilyAppScope(service: SampleScopeService());
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<ExpenseProvider>.value(value: personal),
+            ChangeNotifierProvider(
+              create: (_) => BudgetProvider(autoFetch: false),
+            ),
+            ChangeNotifierProvider(create: (_) => ReminderProvider()),
+            ChangeNotifierProvider(create: (_) => SplitProvider()),
+            ChangeNotifierProvider(create: (_) => TripPhotoProvider()),
+          ],
+          child: MaterialApp(home: MainScreen(familyScope: scope)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Family').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(
+        tester
+            .element(find.byType(DashboardScreen))
+            .read<ExpenseProvider>()
+            .isFamilyScope,
+        isTrue,
+      );
+      expect(find.textContaining('3,800'), findsWidgets);
+      unawaited(
+        AddExpenseSheet.showForNewEntry(
+          tester.element(find.byType(DashboardScreen)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .element(find.byType(AddExpenseSheet))
+            .read<ExpenseProvider>()
+            .isFamilyScope,
+        isTrue,
+      );
+      Navigator.of(tester.element(find.byType(AddExpenseSheet))).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Analytics').last);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('3,800'), findsWidgets);
+      await tester.tap(find.text('Plan').last);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Groceries'), findsWidgets);
+      await tester.tap(find.text('Home').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Personal').first);
+      await tester.pumpAndSettle();
+      expect(
+        tester.element(find.byType(DashboardScreen)).read<ExpenseProvider>(),
+        same(personal),
+      );
+      expect(personal.totalExpenses, 100);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+}

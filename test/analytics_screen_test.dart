@@ -4,8 +4,46 @@ import 'package:provider/provider.dart';
 import 'package:expense_tracker/providers/expense_provider.dart';
 import 'package:expense_tracker/models/expense.dart';
 import 'package:expense_tracker/screens/analytics_screen.dart';
+import 'package:expense_tracker/screens/dashboard_screen.dart';
+import 'package:expense_tracker/providers/budget_provider.dart';
+import 'package:fl_chart/fl_chart.dart';
 
 void main() {
+  testWidgets('Home spending total and category bar exclude income', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final expense = Expense(
+      id: 1,
+      amount: 100,
+      category: 'Travel',
+      paymentMethod: 'UPI',
+      expenseDate: now,
+      createdAt: now,
+      updatedAt: now,
+    );
+    final provider = ExpenseProvider(autoFetch: false)
+      ..setExpensesForTesting([
+        expense,
+        expense.copyWith(id: 2, amount: 900, type: TransactionType.income),
+      ]);
+    await tester.pumpWidget(MaterialApp(
+      home: MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: provider),
+          ChangeNotifierProvider(create: (_) => BudgetProvider(autoFetch: false)),
+        ],
+        child: const Scaffold(body: DashboardScreen()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('₹100.00'), findsNWidgets(2));
+    expect(find.text('₹900.00'), findsNothing);
+    expect(find.text('100%'), findsOneWidget);
+  });
+
   testWidgets('AnalyticsScreen renders custom date range selector, calendar, and ledger', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 1.0;
@@ -146,7 +184,7 @@ void main() {
       Expense(
         id: 3,
         amount: 45000.0,
-        category: 'Salary',
+        category: 'Food & Dining',
         paymentMethod: 'Bank',
         comment: 'Monthly Salary',
         type: TransactionType.income,
@@ -154,7 +192,7 @@ void main() {
         createdAt: now.millisecondsSinceEpoch,
         updatedAt: now.millisecondsSinceEpoch,
       ),
-    ], categories: ['Food & Dining', 'Transport'], incomeCategories: ['Salary']);
+    ], categories: ['Food & Dining', 'Transport'], incomeCategories: ['Food & Dining']);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -193,7 +231,15 @@ void main() {
     // Verify Expense Breakdown & Income Breakdown cards are separate
     expect(find.text('Expense Breakdown'), findsOneWidget);
     expect(find.text('Income Breakdown'), findsOneWidget);
-    expect(find.textContaining('Salary'), findsOneWidget);
+    expect(find.textContaining('45,000'), findsWidgets);
+    final charts = tester.widgetList<PieChart>(find.byType(PieChart)).toList();
+    expect(charts.first.data.sections.map((section) => section.value), [1200, 800]);
+
+    // Identically named expense categories and income sources are independent.
+    await tester.tap(find.text('Food & Dining').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Monthly Salary'), findsOneWidget);
+    expect(find.text('Dinner'), findsNothing);
 
     // 4. Switch to Calendar tab and verify day outflows
     await tester.tap(find.text('Calendar'));

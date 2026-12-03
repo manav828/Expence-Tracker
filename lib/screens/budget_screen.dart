@@ -14,6 +14,10 @@ class BudgetScreen extends StatelessWidget {
   const BudgetScreen({super.key});
 
   void _openSetBudgetSheet(BuildContext context, {Budget? budget, String? category, double? initialAmount}) {
+    if(!context.read<BudgetProvider>().canManageBudgets) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Only family managers can change budgets.')));
+      return;
+    }
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -126,7 +130,7 @@ class BudgetScreen extends StatelessWidget {
       );
     }
 
-    final List<Expense> expenses = expenseProvider.expenses;
+    final List<Expense> expenses = expenseProvider.budgetExpenses;
     final allProgress = budgetProvider.getAllBudgetProgress(expenses);
     final overspentList = budgetProvider.getOverspentBudgets(expenses);
     final totalBudget = budgetProvider.getTotalBudgetLimit();
@@ -285,7 +289,7 @@ class BudgetScreen extends StatelessWidget {
             ),
           ],
         ),
-        if (showAdd)
+        if (showAdd && context.read<BudgetProvider>().canManageBudgets)
           ElevatedButton.icon(
             onPressed: () => _openSetBudgetSheet(context),
             icon: const Icon(Icons.add, size: 16, color: Colors.white),

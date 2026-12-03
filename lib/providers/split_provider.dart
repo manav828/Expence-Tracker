@@ -119,6 +119,12 @@ class SplitProvider with ChangeNotifier {
   List<Settlement> getSettlementsForGroup(String groupId) => _settlements[groupId] ?? [];
   Map<String, double> getBalancesForGroup(String groupId) => _balances[groupId] ?? {};
 
+  @protected
+  void replaceScopeGroups(List<SplitGroup> groups) {
+    _groups=List.of(groups);
+    notifyListeners();
+  }
+
   @visibleForTesting
   void setGroupDetailForTesting({
     required String groupId,
@@ -145,8 +151,8 @@ class SplitProvider with ChangeNotifier {
   List<SplitExpenseGroup> getExpenseGroupsForGroup(String groupId) => _expenseGroups[groupId] ?? [];
   List<SplitSettlementGroup> getSettlementGroupsForGroup(String groupId) => _settlementGroups[groupId] ?? [];
 
-  SplitProvider() {
-    _init();
+  SplitProvider({bool autoFetch=true}) {
+    if(autoFetch)_init();
   }
 
   @override

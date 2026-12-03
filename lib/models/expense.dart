@@ -67,6 +67,12 @@ class Expense {
     this.type = TransactionType.expense,
   });
 
+  bool get isAggregate => false;
+  bool get isTransfer => false;
+  bool get hasExactTime => true;
+  bool get hasExactDate => true;
+  int get recordCount => 1;
+
   /// True if this transaction is an outflow/debit.
   bool get isExpense => type == TransactionType.expense;
 
@@ -96,12 +102,21 @@ class Expense {
   /// Deserializes a key-value Map safely into an [Expense] instance.
   factory Expense.fromMap(Map<String, dynamic> map) {
     final expDate = (map['expense_date'] as num).toInt();
-    final created = map['created_at'] != null ? (map['created_at'] as num).toInt() : expDate;
-    final updated = map['updated_at'] != null ? (map['updated_at'] as num).toInt() : created;
+    final created =
+        map['created_at'] != null
+            ? (map['created_at'] as num).toInt()
+            : expDate;
+    final updated =
+        map['updated_at'] != null
+            ? (map['updated_at'] as num).toInt()
+            : created;
     final txType = TransactionType.fromDbValue(map['type'] as String?);
 
     return Expense(
-      id: map['id'] is num ? (map['id'] as num).toInt() : (int.tryParse(map['id']?.toString() ?? '')),
+      id:
+          map['id'] is num
+              ? (map['id'] as num).toInt()
+              : (int.tryParse(map['id']?.toString() ?? '')),
       userId: map['user_id'] as String?,
       amount: (map['amount'] as num).toDouble(),
       category: map['category'] as String? ?? 'General',

@@ -15,7 +15,7 @@ class _RecordingExpenseProvider extends ExpenseProvider {
   bool _failed = false;
 
   @override
-  Future<void> addExpense(Expense expense) async {
+  Future<void> addExpense(Expense expense, {bool? familyHidden, String? splitPayment}) async {
     if (!_failed && expense.amount == failOnceOn) {
       _failed = true;
       throw StateError('Simulated storage failure');

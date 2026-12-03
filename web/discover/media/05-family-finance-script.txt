@@ -1,0 +1,19 @@
+Your household, familiar screens
+
+1. Choose the view on Home
+Use the switch on Home to choose Personal or Family. The same familiar screens now show the chosen scope. This demonstration uses sample household data in the actual app widgets; live multi-account household testing is still pending.
+
+2. Read the family ledger
+Analytics uses the Family scope too. The sample household has recorded eighteen thousand four hundred rupees of spending, with shared income separate. The ledger shows the shared purchases. Private spending contributes to totals while its details stay outside the shared list.
+
+3. Inspect the breakdown
+Choose Breakdown to compare the household categories. Groceries, home and transport describe shared spending. Private spending keeps the amount in the household picture without revealing each hidden transaction. Totals can still reveal that spending has changed.
+
+4. Plan as a household
+Open Plan while Family is active to review household budgeting in the familiar layout. The manager can organise household, category and member limits. A budget is a planning guide, not a block on a real bank payment.
+
+5. Open family management
+Return to Home and open Family management beside the switch. Review participating members and sharing preferences together. Coverage depends on the people and data included, so discuss what the shared totals represent.
+
+6. Keep transfers separate
+Money given from one household member to another is an internal transfer. It is sent for one person and received for the other, but it is not new household income or spending. Record the actual purchase separately when that money is spent.

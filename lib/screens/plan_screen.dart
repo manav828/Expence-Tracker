@@ -31,6 +31,9 @@ class _PlanScreenState extends State<PlanScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if(mounted)context.read<ExpenseProvider>().prepareHome();
+    });
     _activeSubTab = (widget.subTabNotifier?.value ?? widget.initialSubTab).clamp(0, 1);
     widget.subTabNotifier?.addListener(_onExternalTabChanged);
   }
@@ -63,7 +66,7 @@ class _PlanScreenState extends State<PlanScreen> {
 
     final urgentBillsCount = remProvider.notificationBadgeCount;
     final budgetAlertCount = budgetProvider
-        .getAllBudgetProgress(expenseProvider.expenses)
+        .getAllBudgetProgress(expenseProvider.budgetExpenses)
         .where((p) => p.isOverspent || p.isNearLimit)
         .length;
 

@@ -1,0 +1,10 @@
+Keep control of your data
+
+1. Choose personal storage
+Personal records are local-first. In Settings, choose Cloud if you want scheduled backup and sign in when prompted. Choose every change, weekly, every two weeks or monthly. The schedule is checked while the app runs or resumes. This preview shows the choices, not a completed cloud upload.
+
+2. Export a spreadsheet
+Open Export Ledger Data in Settings. The CSV option gives you a file for spreadsheet review. Download or share it with your device options. This is a file export; it does not automatically update Google Sheets.
+
+3. Keep structured records
+Choose the JSON tab for a structured copy of ledger fields. Download the file and check it before relying on it. A JSON export does not by itself promise an import or restore workflow. Keep the copy somewhere you can find it.

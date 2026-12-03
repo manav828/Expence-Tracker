@@ -1,3 +1,6 @@
+import '../providers/family_app_scope.dart';
+import '../widgets/family_scope_host.dart';
+import 'family_home.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -16,7 +19,6 @@ import '../providers/reminder_provider.dart';
 import '../services/announcement_service.dart';
 import '../services/membership_access.dart';
 import '../services/split_service.dart';
-import '../services/transaction_detection_service.dart';
 import '../widgets/add_expense_sheet.dart';
 import '../widgets/budget_alert_banner.dart';
 import 'notifications_screen.dart';
@@ -31,18 +33,27 @@ import 'split/join_group_screen.dart';
 import 'split/split_group_detail_screen.dart';
 import 'split/split_screen.dart';
 
-class MainScreen extends StatefulWidget {
+class MainScreen extends StatelessWidget {
+  const MainScreen({super.key, this.navigatorKey, this.familyScope});
   final GlobalKey<NavigatorState>? navigatorKey;
-
-  const MainScreen({super.key, this.navigatorKey});
-
+  final FamilyAppScope? familyScope;
   @override
-  State<MainScreen> createState() => _MainScreenState();
+  Widget build(BuildContext context) =>
+      FamilyScopeHost(scope: familyScope, child: const _MainScreenContent());
 }
 
-class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
+class _MainScreenContent extends StatefulWidget {
+  const _MainScreenContent();
+  @override
+  State<_MainScreenContent> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<_MainScreenContent>
+    with WidgetsBindingObserver {
   int _currentIndex = 0;
-  final ValueNotifier<String> _analyticsViewMode = ValueNotifier<String>('list');
+  final ValueNotifier<String> _analyticsViewMode = ValueNotifier<String>(
+    'list',
+  );
   final ValueNotifier<int> _planSubTab = ValueNotifier<int>(0);
   late final List<Widget> _screens;
   static String? _handledWebDeepLinkCode;
@@ -51,10 +62,12 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     _screens = [
-      DashboardScreen(
-        onOpenAnalytics: _openAnalyticsTab,
-        onOpenReminders: () => _openPlanTab(1),
-        onOpenBudgets: () => _openPlanTab(0),
+      FamilyHome(
+        personal: DashboardScreen(
+          onOpenAnalytics: _openAnalyticsTab,
+          onOpenReminders: () => _openPlanTab(1),
+          onOpenBudgets: () => _openPlanTab(0),
+        ),
       ),
       AnalyticsScreen(viewModeNotifier: _analyticsViewMode),
       const SplitScreen(),
@@ -63,14 +76,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     AnnouncementService.instance.refresh();
 
-    if (widget.navigatorKey != null) {
-      TransactionDetectionService.initialize(widget.navigatorKey!);
-    }
-
     if (kIsWeb) {
       final code = InviteCodeParser.extractInviteCode(Uri.base);
       if (code != null && code.trim().isNotEmpty) {
-        _currentIndex = 2; // Immediately switch to Split tab for invite deep link
+        _currentIndex =
+            2; // Immediately switch to Split tab for invite deep link
       }
     }
 
@@ -86,8 +96,15 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         final prefs = await SharedPreferences.getInstance();
-        String? cleanCode = kIsWeb ? InviteCodeParser.extractInviteCode(Uri.base)?.toUpperCase() : null;
-        cleanCode ??= prefs.getString(AppConstants.keyPendingInviteCode)?.trim().toUpperCase();
+        String? cleanCode =
+            kIsWeb
+                ? InviteCodeParser.extractInviteCode(Uri.base)?.toUpperCase()
+                : null;
+        cleanCode ??=
+            prefs
+                .getString(AppConstants.keyPendingInviteCode)
+                ?.trim()
+                .toUpperCase();
 
         if (cleanCode == null || cleanCode.isEmpty) return;
         if (_handledWebDeepLinkCode == cleanCode) return;
@@ -100,12 +117,15 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         }
 
         if (!mounted) return;
-        final navState = widget.navigatorKey?.currentState ?? Navigator.of(context);
+        final navState = Navigator.of(context);
         final currentUser = Supabase.instance.client.auth.currentUser;
         if (currentUser != null && mounted) {
-          final group = await SplitService.instance.getGroupByInviteCode(cleanCode);
+          final group = await SplitService.instance.getGroupByInviteCode(
+            cleanCode,
+          );
           if (group != null) {
-            final alreadyMember = await SplitService.instance.hasConfirmedMembership(group.id, currentUser.id);
+            final alreadyMember = await SplitService.instance
+                .hasConfirmedMembership(group.id, currentUser.id);
 
             if (alreadyMember && mounted) {
               try {
@@ -173,7 +193,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     final normalized = route.trim().toLowerCase();
     if (normalized == 'plan:1' || normalized == 'reminders') {
       _openPlanTab(1);
-    } else if (normalized == 'plan:0' || normalized == 'budgets' || normalized == 'plan') {
+    } else if (normalized == 'plan:0' ||
+        normalized == 'budgets' ||
+        normalized == 'plan') {
       _openPlanTab(0);
     } else if (normalized == 'analytics' || normalized == 'analytics:list') {
       _openAnalyticsTab('list');
@@ -182,9 +204,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     } else if (normalized == 'split') {
       setState(() => _currentIndex = 2);
     } else if (normalized == 'settings') {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const SettingsScreen()),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
     }
   }
 
@@ -206,7 +228,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         if (warning == null) return const SizedBox.shrink();
 
         final overspent = budgetProv.getOverspentBudgets(expenseProv.expenses);
-        final isStillOverspent = overspent.any((p) => warning.contains(p.category));
+        final isStillOverspent = overspent.any(
+          (p) => warning.contains(p.category),
+        );
         if (!isStillOverspent) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             budgetProv.clearRecentWarning();
@@ -274,23 +298,36 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   Widget _buildWebSidebar(BuildContext context, {required bool expanded}) {
     final sectionItems = const [
       (0, Icons.home_outlined, Icons.home_rounded, 'Home'),
-      (1, Icons.insert_chart_outlined_rounded, Icons.insert_chart_rounded, 'Analytics'),
+      (
+        1,
+        Icons.insert_chart_outlined_rounded,
+        Icons.insert_chart_rounded,
+        'Analytics',
+      ),
       (2, Icons.group_outlined, Icons.group_rounded, 'Split'),
-      (3, Icons.account_balance_wallet_outlined, Icons.account_balance_wallet_rounded, 'Plan'),
+      (
+        3,
+        Icons.account_balance_wallet_outlined,
+        Icons.account_balance_wallet_rounded,
+        'Plan',
+      ),
     ];
 
     return Container(
       width: expanded ? 236 : 82,
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(
-          right: BorderSide(color: Color(0xFFE2E8F0), width: 1),
-        ),
+        border: Border(right: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
       ),
       child: Column(
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(expanded ? 20 : 12, 18, expanded ? 20 : 12, 14),
+            padding: EdgeInsets.fromLTRB(
+              expanded ? 20 : 12,
+              18,
+              expanded ? 20 : 12,
+              14,
+            ),
             child: Row(
               mainAxisAlignment:
                   expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
@@ -324,46 +361,61 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: expanded ? 16 : 12, vertical: 6),
-            child: expanded
-                ? SizedBox(
-                    width: double.infinity,
-                    height: 44,
-                    child: ElevatedButton.icon(
-                      key: const ValueKey('main-add-transaction'),
-                      onPressed: () => _openAddExpenseSheet(context),
-                      icon: const Icon(Icons.add_rounded, size: 20, color: Colors.white),
-                      label: const Text(
-                        'New Transaction',
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+            padding: EdgeInsets.symmetric(
+              horizontal: expanded ? 16 : 12,
+              vertical: 6,
+            ),
+            child:
+                expanded
+                    ? SizedBox(
+                      width: double.infinity,
+                      height: 44,
+                      child: ElevatedButton.icon(
+                        key: const ValueKey('main-add-transaction'),
+                        onPressed: () => _openAddExpenseSheet(context),
+                        icon: const Icon(
+                          Icons.add_rounded,
+                          size: 20,
+                          color: Colors.white,
+                        ),
+                        label: const Text(
+                          'New Transaction',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
                       ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                    )
+                    : Tooltip(
+                      message: 'New Transaction',
+                      child: InkWell(
+                        key: const ValueKey('main-add-transaction'),
+                        onTap: () => _openAddExpenseSheet(context),
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          width: 48,
+                          height: 46,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Icon(
+                            Icons.add_rounded,
+                            color: Colors.white,
+                            size: 24,
+                          ),
                         ),
                       ),
                     ),
-                  )
-                : Tooltip(
-                    message: 'New Transaction',
-                    child: InkWell(
-                      key: const ValueKey('main-add-transaction'),
-                      onTap: () => _openAddExpenseSheet(context),
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        width: 48,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(Icons.add_rounded, color: Colors.white, size: 24),
-                      ),
-                    ),
-                  ),
           ),
           const SizedBox(height: 10),
           Expanded(
@@ -412,18 +464,22 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                   selected: false,
                   icon: Icons.search_rounded,
                   label: 'Search & Filter',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SearchScreen()),
-                  ),
+                  onTap:
+                      () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const SearchScreen()),
+                      ),
                 ),
                 _buildSidebarTile(
                   expanded: expanded,
                   selected: false,
                   icon: Icons.settings_outlined,
                   label: 'Settings',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SettingsScreen()),
-                  ),
+                  onTap:
+                      () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const SettingsScreen(),
+                        ),
+                      ),
                 ),
                 if (kIsWeb)
                   _buildSidebarTile(
@@ -439,12 +495,16 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           Padding(
             padding: EdgeInsets.all(expanded ? 14 : 10),
             child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SettingsScreen()),
-              ),
+              onTap:
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                  ),
               borderRadius: BorderRadius.circular(14),
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: expanded ? 10 : 6, vertical: 8),
+                padding: EdgeInsets.symmetric(
+                  horizontal: expanded ? 10 : 6,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(14),
@@ -452,7 +512,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                 ),
                 child: Row(
                   mainAxisAlignment:
-                      expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
+                      expanded
+                          ? MainAxisAlignment.start
+                          : MainAxisAlignment.center,
                   children: [
                     const UserProfileAvatar(size: 32),
                     if (expanded) ...[
@@ -469,7 +531,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                           ),
                         ),
                       ),
-                      const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: AppColors.textMuted,
+                      ),
                     ],
                   ],
                 ),
@@ -493,7 +559,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       borderRadius: BorderRadius.circular(12),
       child: Container(
         margin: const EdgeInsets.only(bottom: 4),
-        padding: EdgeInsets.symmetric(horizontal: expanded ? 12 : 0, vertical: 11),
+        padding: EdgeInsets.symmetric(
+          horizontal: expanded ? 12 : 0,
+          vertical: 11,
+        ),
         decoration: BoxDecoration(
           color: selected ? AppColors.primaryLight : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
@@ -517,7 +586,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                    color: selected ? AppColors.primaryDark : AppColors.textSecondary,
+                    color:
+                        selected
+                            ? AppColors.primaryDark
+                            : AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -547,7 +619,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         children: [
           Expanded(
             child: Text(
-              titles[_currentIndex],
+              '${titles[_currentIndex]}${context.watch<FamilyAppScope>().active ? ' · Family' : ''}',
               style: const TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
@@ -558,11 +630,15 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           ),
           IconButton(
             onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SearchScreen()),
-              );
+              Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const SearchScreen()));
             },
-            icon: const Icon(Icons.search_rounded, color: AppColors.textSecondary, size: 22),
+            icon: const Icon(
+              Icons.search_rounded,
+              color: AppColors.textSecondary,
+              size: 22,
+            ),
             tooltip: 'Search & Filter',
           ),
           _buildNotificationBell(context),
@@ -570,9 +646,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           UserProfileAvatar(
             size: 32,
             onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SettingsScreen()),
-              );
+              Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const SettingsScreen()));
             },
           ),
         ],
@@ -605,7 +681,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           icon: Stack(
             clipBehavior: Clip.none,
             children: [
-              const Icon(Icons.notifications_outlined, color: AppColors.textSecondary, size: 24),
+              const Icon(
+                Icons.notifications_outlined,
+                color: AppColors.textSecondary,
+                size: 24,
+              ),
               if (badgeCount > 0)
                 Positioned(
                   top: -2,
@@ -616,7 +696,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                       color: AppColors.error,
                       shape: BoxShape.circle,
                     ),
-                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                    constraints: const BoxConstraints(
+                      minWidth: 16,
+                      minHeight: 16,
+                    ),
                     child: Text(
                       badgeCount > 9 ? '9+' : '$badgeCount',
                       style: const TextStyle(
@@ -642,7 +725,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.92),
-        border: const Border(bottom: BorderSide(color: Color(0x0D000000), width: 1)),
+        border: const Border(
+          bottom: BorderSide(color: Color(0x0D000000), width: 1),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x08000000),
@@ -682,6 +767,18 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                         letterSpacing: -0.4,
                       ),
                     ),
+                    if (context.watch<FamilyAppScope>().active &&
+                        _currentIndex != 0) ...[
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Family',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
                     if (_currentIndex == 1) ...[
                       const SizedBox(width: 8),
                       Container(
@@ -748,7 +845,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                     MaterialPageRoute(builder: (_) => const SearchScreen()),
                   );
                 },
-                icon: const Icon(Icons.search_rounded, color: AppColors.textSecondary, size: 24),
+                icon: const Icon(
+                  Icons.search_rounded,
+                  color: AppColors.textSecondary,
+                  size: 24,
+                ),
                 tooltip: 'Search & Filter',
               ),
               ListenableBuilder(
@@ -775,7 +876,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                     icon: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        const Icon(Icons.notifications_outlined, color: AppColors.textSecondary, size: 24),
+                        const Icon(
+                          Icons.notifications_outlined,
+                          color: AppColors.textSecondary,
+                          size: 24,
+                        ),
                         if (badgeCount > 0)
                           Positioned(
                             top: -2,
@@ -786,7 +891,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                                 color: AppColors.error,
                                 shape: BoxShape.circle,
                               ),
-                              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                              constraints: const BoxConstraints(
+                                minWidth: 16,
+                                minHeight: 16,
+                              ),
                               child: Text(
                                 badgeCount > 9 ? '9+' : '$badgeCount',
                                 style: const TextStyle(
@@ -846,7 +954,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _buildNavItem(0, Icons.home_outlined, 'Home'),
-                _buildNavItem(1, Icons.insert_chart_outlined_rounded, 'Analytics'),
+                _buildNavItem(
+                  1,
+                  Icons.insert_chart_outlined_rounded,
+                  'Analytics',
+                ),
                 const SizedBox(width: 54),
                 _buildNavItem(2, Icons.group_outlined, 'Split'),
                 _buildNavItem(3, Icons.account_balance_wallet_outlined, 'Plan'),
@@ -872,7 +984,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                     ),
                   ],
                 ),
-                child: const Icon(Icons.add_rounded, color: Colors.white, size: 28),
+                child: const Icon(
+                  Icons.add_rounded,
+                  color: Colors.white,
+                  size: 28,
+                ),
               ),
             ),
           ),

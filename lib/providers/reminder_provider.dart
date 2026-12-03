@@ -206,6 +206,12 @@ class ReminderProvider extends ChangeNotifier {
     } catch (_) {}
   }
 
+  @protected
+  void replaceScopeReminders(List<PaymentReminder> rows) {
+    _reminders=List.of(rows);
+    notifyListeners();
+  }
+
   @visibleForTesting
   void setRemindersForTesting(List<PaymentReminder> list) {
     _reminders = List.from(list);

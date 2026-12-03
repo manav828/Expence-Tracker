@@ -1,0 +1,16 @@
+Plan the month
+
+1. Choose a spending limit
+Open Plan to see your category budgets. Each one compares the amount recorded this month with the limit you chose. The remaining amount helps you decide whether the next purchase fits.
+
+2. Set the amount
+When you add a budget, select the category and enter its monthly limit. In this example, food has a limit of two thousand five hundred rupees. Record food purchases in that category to keep the comparison useful.
+
+3. Remember what is due
+Switch to Bills and Reminders for upcoming payments. These reminders help you remember when money needs to be paid. The budget answers how much you have spent, and the bill list shows what is coming due.
+
+4. Repeat the right bill
+Add a bill name, an amount and its next due date. Choose monthly for a regular internet bill, or choose the frequency that fits your payment. Review the date before saving.
+
+5. Act from Home
+A due reminder also appears on Home. When you have actually paid, mark it paid. If you need more time, snooze it. You can check completed and paused reminders from Plan.

@@ -1,0 +1,1006 @@
+import '../services/split_service.dart';
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../models/expense.dart';
+import '../models/budget.dart';
+import '../models/payment_reminder.dart';
+import '../models/split_models.dart';
+import '../services/family_finance.dart';
+import 'expense_provider.dart';
+import 'budget_provider.dart';
+import 'reminder_provider.dart';
+import 'split_provider.dart';
+
+/// One selected household controls every tab. Personal providers remain outside
+/// this scope and are never populated with household rows.
+class FamilyAppScope extends ChangeNotifier {
+  FamilyAppScope({FamilyFinance? service})
+    : finance = service ?? FamilyFinance.instance {
+    expenses = FamilyExpenses(this);
+    budgets = FamilyBudgets(this);
+    reminders = FamilyReminders(this);
+    split = FamilySplits(this);
+    finance.addListener(_accessChanged);
+    unawaited(finance.discover());
+  }
+  final FamilyFinance finance;
+  ExpenseProvider? personalExpenses;
+  late final FamilyExpenses expenses;
+  late final FamilyBudgets budgets;
+  late final FamilyReminders reminders;
+  late final FamilySplits split;
+  bool active = false;
+  bool _disposed = false;
+  bool loading = false;
+  String? error;
+  int generation = 0;
+  String? _identity;
+  RealtimeChannel? _channel;
+  Timer? _refreshTimer;
+
+  bool get writable => finance.contributing;
+  void _accessChanged() {
+    final identity = '${finance.uid}/${finance.selected}';
+    if (_identity != identity || !finance.joined) {
+      generation++;
+      loading = false;
+      _identity = identity;
+      expenses.clearStateOnLogout();
+      budgets.clearStateOnLogout();
+      reminders.clearStateOnLogout();
+      if (!finance.joined) active = false;
+      _watch();
+    }
+    notifyListeners();
+    if (active) {
+      _refreshTimer?.cancel();
+      _refreshTimer = Timer(
+        const Duration(milliseconds: 250),
+        () => unawaited(refresh()),
+      );
+    }
+  }
+
+  Future<void> select(bool family) async {
+    if (family && !finance.joined) {
+      throw StateError('Choose family sharing preferences first');
+    }
+    active = family;
+    loading = false;
+    generation++;
+    error = null;
+    _watch();
+    notifyListeners();
+    if (family) await refresh();
+  }
+
+  void _watch() {
+    if (_channel != null) {
+      unawaited(Supabase.instance.client.removeChannel(_channel!));
+    }
+    _channel = null;
+    if (!active || !finance.contributing) return;
+    try {
+      _channel =
+          Supabase.instance.client
+              .channel('family-app-${finance.selected}')
+              .onPostgresChanges(
+                event: PostgresChangeEvent.update,
+                schema: 'public',
+                table: 'finance_households',
+                filter: PostgresChangeFilter(
+                  type: PostgresChangeFilterType.eq,
+                  column: 'id',
+                  value: finance.selected!,
+                ),
+                callback: (_) {
+                  _refreshTimer?.cancel();
+                  _refreshTimer = Timer(
+                    const Duration(milliseconds: 250),
+                    () => unawaited(refresh()),
+                  );
+                },
+              )
+              .subscribe();
+    } catch (_) {}
+  }
+
+  Future<void> refresh() async {
+    if (!active || loading) return;
+    final token = generation;
+    loading = true;
+    error = null;
+    notifyListeners();
+    try {
+      await Future.wait([
+        expenses.reload(),
+        reminders.loadReminders(),
+        split.loadGroups(),
+      ]);
+    } catch (_) {
+      if (token == generation) {
+        error = 'Could not refresh family data. Retry when connected.';
+      }
+    } finally {
+      if (token == generation) loading = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  Future<dynamic> call(String action, [FamilyMap p = const {}]) {
+    if (!active || !finance.joined) {
+      throw StateError('Family view is unavailable');
+    }
+    return finance.rpc(action, p: p);
+  }
+
+  void requireWrite() {
+    if (!active || !writable) throw StateError('Family history is read only');
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    active = false;
+    generation++;
+    finance.removeListener(_accessChanged);
+    _refreshTimer?.cancel();
+    if (_channel != null) {
+      unawaited(Supabase.instance.client.removeChannel(_channel!));
+    }
+    expenses.dispose();
+    budgets.dispose();
+    reminders.dispose();
+    split.dispose();
+    super.dispose();
+  }
+}
+
+class FamilyBucket extends Expense {
+  FamilyBucket({
+    required super.amount,
+    required super.category,
+    required DateTime day,
+    required super.type,
+    this.privateMonth = false,
+    this.quantity = 1,
+  }) : super(
+         paymentMethod: '',
+         comment:
+             privateMonth
+                 ? 'Monthly private amount · details hidden'
+                 : 'Daily category total · $quantity entries',
+         expenseDate: day.millisecondsSinceEpoch,
+         createdAt: day.millisecondsSinceEpoch,
+         updatedAt: day.millisecondsSinceEpoch,
+       );
+  final bool privateMonth;
+  final int quantity;
+  @override
+  bool get isAggregate => true;
+  @override
+  bool get hasExactDate => !privateMonth;
+  @override
+  bool get hasExactTime => false;
+  @override
+  int get recordCount => quantity;
+}
+
+class FamilyEntry extends Expense {
+  FamilyEntry(FamilyMap row, Map<String, String> names, int localId)
+    : memberId = row['member'],
+      memberName = names[row['member']] ?? 'Member',
+      fromSplit = row['source_split'] == true,
+      kind = row['kind'],
+      exactTime = row['occurred_at'] != null,
+      familyId = row['id'],
+      author = row['author'],
+      version = row['version'],
+      day = row['day'],
+      super(
+        id: localId,
+        createdAt:
+            DateTime.parse(
+              row['occurred_at'] ?? row['day'],
+            ).millisecondsSinceEpoch,
+        updatedAt:
+            DateTime.parse(
+              row['occurred_at'] ?? row['day'],
+            ).millisecondsSinceEpoch,
+        userId: row['author'],
+        amount:
+            (row['paise'] as num) / 100 * (row['kind'] == 'refund' ? -1 : 1),
+        category:
+            row['kind'] == 'transfer'
+                ? 'Family transfer'
+                : row['category'] ?? '',
+        paymentMethod: row['payment_method'] ?? '',
+        comment:
+            row['kind'] == 'transfer'
+                ? 'Transfer to ${names[row['recipient']] ?? 'member'}'
+                : row['note'] ?? row['category'],
+        receiptUrl: row['receipt_url'],
+        expenseDate:
+            DateTime.parse(
+              row['occurred_at'] ?? row['day'],
+            ).millisecondsSinceEpoch,
+        type:
+            row['kind'] == 'income'
+                ? TransactionType.income
+                : TransactionType.expense,
+      );
+  final String familyId;
+  final String? author;
+  final String kind;
+  final bool exactTime;
+  @override
+  bool get hasExactTime => exactTime;
+  @override
+  bool get isTransfer => kind == 'transfer';
+  @override
+  bool get isIncome => kind == 'income';
+  @override
+  bool get isExpense => kind == 'expense' || kind == 'refund';
+  final String memberName;
+  final String memberId;
+  final bool fromSplit;
+  final int version;
+  final String day;
+}
+
+class FamilyExpenses extends ExpenseProvider {
+  FamilyExpenses(this.scope) : super(autoFetch: false);
+  final FamilyAppScope scope;
+  List<Expense> _ledger = [];
+  final Map<String, int> _ids = {};
+  int _nextId = 0;
+  FamilyEntry _entry(FamilyMap row, Map<String, String> names) =>
+      FamilyEntry(row, names, _ids.putIfAbsent(row['id'], () => ++_nextId));
+  List<Expense> _analysis = [];
+  FamilyMap report = {};
+  DateTime start = DateTime(DateTime.now().year, DateTime.now().month - 1);
+  DateTime end = DateTime(
+    DateTime.now().year,
+    DateTime.now().month + 1,
+    0,
+    23,
+    59,
+    59,
+    999,
+  );
+  int _request = 0;
+  bool _more = false;
+  bool _busy = false;
+  @override
+  bool get isFamilyScope => true;
+  @override
+  List<Expense> get expenses => List.unmodifiable(_ledger);
+  @override
+  List<Expense> get analysisExpenses => List.unmodifiable(_analysis);
+  @override
+  List<String> get categories =>
+      {
+          ...super.categories,
+          ...?scope.personalExpenses?.categories,
+          ..._analysis.where((e) => e.isExpense).map((e) => e.category),
+        }.where((c) => c != 'Private spending').toList()
+        ..sort();
+
+  @override
+  bool get hasMoreLedger => _more;
+  @override
+  bool get isLoading => _busy;
+  @override
+  String? get scopeNotice =>
+      _dayFailed
+          ? 'Could not load day entries. Choose the day again to retry.'
+          : 'Family totals include private monthly amounts. The ledger and daily calendar show shared details. Partial-month ranges exclude private monthly amounts.';
+  @override
+  bool canEditExpense(Expense e) =>
+      scope.writable &&
+      e is FamilyEntry &&
+      e.author == scope.finance.uid &&
+      !e.fromSplit &&
+      (e.kind == 'expense' || e.kind == 'income');
+
+  @override
+  String? ownerLabel(Expense expense) =>
+      expense is FamilyEntry ? expense.memberName : null;
+  @override
+  List<Expense> getExpensesForCategory(
+    String category,
+    DateTime start,
+    DateTime end,
+  ) =>
+      analysisForRange(
+        start,
+        end,
+      ).where((e) => e.isExpense && e.category == category).toList();
+
+  @override
+  List<Expense> analysisForRange(DateTime from, DateTime until) =>
+      _analysis.where((e) {
+        if (e is FamilyBucket && e.privateMonth) {
+          final month = e.dateTime;
+          return !DateTime(month.year, month.month).isBefore(from) &&
+              !DateTime(
+                month.year,
+                month.month + 1,
+              ).subtract(const Duration(milliseconds: 1)).isAfter(until);
+        }
+        return !e.dateTime.isBefore(from) && !e.dateTime.isAfter(until);
+      }).toList();
+  @override
+  List<Expense> get budgetExpenses => analysisForRange(
+    DateTime(DateTime.now().year, DateTime.now().month),
+    DateTime(
+      DateTime.now().year,
+      DateTime.now().month + 1,
+    ).subtract(const Duration(milliseconds: 1)),
+  );
+  @override
+  Future<void> prepareHome() async {
+    final now = DateTime.now();
+    final from = DateTime(now.year, now.month - 1);
+    final until = DateTime(
+      now.year,
+      now.month + 1,
+    ).subtract(const Duration(milliseconds: 1));
+    if (start == from && end == until) return;
+    _analysis = [];
+    _ledger = [];
+    replaceScopeExpenses([]);
+    await loadAnalysisRange(from, until);
+  }
+
+  Future<void> reload() => loadAnalysisRange(start, end);
+  @override
+  Future<void> fetchExpenses({
+    bool showLoading = true,
+    bool forceCloudRefresh = false,
+  }) => reload();
+  @override
+  Future<void> refreshFromPull() => scope.refresh();
+  @override
+  Future<void> syncLocalOnResume() => scope.refresh();
+  @override
+  void clearStateOnLogout() {
+    _request++;
+    _days.clear();
+    _moreDays.clear();
+    _ids.clear();
+    _nextId = 0;
+    _ledger = [];
+    _analysis = [];
+    report = {};
+    _more = false;
+    _busy = false;
+    super.clearStateOnLogout();
+  }
+
+  @override
+  Future<void> loadAnalysisRange(DateTime from, DateTime until) async {
+    final request = ++_request;
+    final generation = scope.generation;
+    start = from;
+    end = until;
+    _busy = true;
+    notifyListeners();
+    try {
+      final result = FamilyMap.from(
+        await scope.call('period', {
+          'start': FamilyFinance.date(from),
+          'end': FamilyFinance.date(until),
+        }),
+      );
+      if (request != _request || generation != scope.generation) return;
+      report = FamilyMap.from(result['summary']);
+      _days.clear();
+      final names = {
+        for (final row in List<FamilyMap>.from(report['members'] ?? []))
+          row['id'] as String: row['name'] as String,
+      };
+      _ledger = [
+        for (final row in List<FamilyMap>.from(result['ledger']))
+          _entry(row, names),
+      ];
+      _more = _ledger.length == 25;
+      _analysis = [
+        for (final row in List<FamilyMap>.from(result['daily']))
+          FamilyBucket(
+            amount: (row['paise'] as num) / 100,
+            category: row['category'],
+            day: DateTime.parse(row['day']),
+            type:
+                row['kind'] == 'income'
+                    ? TransactionType.income
+                    : TransactionType.expense,
+            quantity: (row['quantity'] as num).toInt(),
+          ),
+        for (final row in List<FamilyMap>.from(result['private']))
+          FamilyBucket(
+            amount: (row['paise'] as num) / 100,
+            category:
+                row['kind'] == 'income' ? 'Private income' : 'Private spending',
+            day: DateTime.parse(row['month']),
+            privateMonth: true,
+            type:
+                row['kind'] == 'income'
+                    ? TransactionType.income
+                    : TransactionType.expense,
+            quantity: 0,
+          ),
+      ];
+      // Existing calculations keep using the same personal-screen components.
+      replaceScopeExpenses(_analysis);
+      scope.budgets.replaceFromReport(report);
+    } finally {
+      if (request == _request) {
+        _busy = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  @override
+  Future<void> loadMoreLedger() async {
+    if (!_more || _busy || _ledger.isEmpty) return;
+    final last = _ledger.last as FamilyEntry;
+    final generation = scope.generation;
+    final result = await scope.call('period', {
+      'start': FamilyFinance.date(start),
+      'end': FamilyFinance.date(end),
+      'ledger_only': true,
+      'cursor': last.familyId,
+      'cursor_day': last.day,
+    });
+    if (generation != scope.generation) return;
+    final names = {
+      for (final row in List<FamilyMap>.from(report['members'] ?? []))
+        row['id'] as String: row['name'] as String,
+    };
+    final rows = List<FamilyMap>.from(result['ledger']);
+    final known =
+        _ledger.whereType<FamilyEntry>().map((e) => e.familyId).toSet();
+    _ledger.addAll([
+      for (final row in rows)
+        if (known.add(row['id'])) _entry(row, names),
+    ]);
+    _more = rows.length == 25;
+    notifyListeners();
+  }
+
+  final Map<String, List<Expense>> _days = {};
+  final Map<String, bool> _moreDays = {};
+  bool _dayFailed = false;
+  @override
+  bool hasMoreForDate(DateTime date) =>
+      _moreDays[FamilyFinance.date(date)] ?? false;
+  @override
+  Future<void> loadMoreForDate(DateTime date) => _loadDay(date, append: true);
+  @override
+  Future<void> loadLedgerForDate(DateTime date) => _loadDay(date);
+  Future<void> _loadDay(DateTime date, {bool append = false}) async {
+    final key = FamilyFinance.date(date);
+    final generation = scope.generation;
+    final previous = _days[key] ?? [];
+    final last =
+        append && previous.isNotEmpty ? previous.last as FamilyEntry : null;
+    try {
+      final result = await scope.call('period', {
+        'start': key,
+        'end': key,
+        'ledger_only': true,
+        if (last != null) 'cursor': last.familyId,
+        if (last != null) 'cursor_day': last.day,
+      });
+      if (generation != scope.generation) return;
+      final names = {
+        for (final row in List<FamilyMap>.from(report['members'] ?? []))
+          row['id'] as String: row['name'] as String,
+      };
+      final rows = List<FamilyMap>.from(result['ledger']);
+      _days[key] = [
+        if (append) ...previous,
+        for (final row in rows) _entry(row, names),
+      ];
+      _moreDays[key] = rows.length == 25;
+      _dayFailed = false;
+    } catch (_) {
+      if (generation != scope.generation) return;
+      _dayFailed = true;
+    }
+    notifyListeners();
+  }
+
+  @override
+  Map<int, double> getCategoryDailyTotals(
+    String category,
+    int year,
+    int month,
+  ) {
+    final totals = <int, double>{};
+    for (final expense in _analysis.where(
+      (e) =>
+          e.isExpense &&
+          e.hasExactDate &&
+          e.category.toLowerCase() == category.toLowerCase() &&
+          e.dateTime.year == year &&
+          e.dateTime.month == month,
+    )) {
+      totals.update(
+        expense.dateTime.day,
+        (value) => value + expense.amount,
+        ifAbsent: () => expense.amount,
+      );
+    }
+    return totals;
+  }
+
+  @override
+  Map<int, double> getDailyTotalsForMonth(int year, int month) {
+    final values = <int, double>{};
+    for (final row in _analysis.where(
+      (e) =>
+          e.hasExactDate &&
+          e.isExpense &&
+          e.dateTime.year == year &&
+          e.dateTime.month == month,
+    )) {
+      values.update(
+        row.dateTime.day,
+        (v) => v + row.amount,
+        ifAbsent: () => row.amount,
+      );
+    }
+    return values;
+  }
+
+  @override
+  List<Expense> getExpensesForDate(DateTime date) =>
+      _days[FamilyFinance.date(date)] ??
+      _ledger
+          .where(
+            (e) =>
+                e.dateTime.year == date.year &&
+                e.dateTime.month == date.month &&
+                e.dateTime.day == date.day,
+          )
+          .toList();
+
+  @override
+  Future<void> clearAll() async {
+    throw StateError(
+      'Family entries are shared. Use the author controls on individual entries.',
+    );
+  }
+
+  @override
+  Future<int> syncAndReconcileCloud() async {
+    await scope.refresh();
+    return 0;
+  }
+
+  @override
+  Future<int> syncLocalToCloud() async {
+    await scope.refresh();
+    return 0;
+  }
+
+  @override
+  Future<int> syncCloudToLocal() async {
+    await scope.refresh();
+    return 0;
+  }
+
+  @override
+  Future<void> reloadForStorageMode() => scope.refresh();
+  @override
+  Future<List<Expense>> expensesForExport() async {
+    final result = <Expense>[];
+    final generation = scope.generation;
+    final names = {
+      for (final row in List<FamilyMap>.from(report['members'] ?? []))
+        row['id'] as String: row['name'] as String,
+    };
+    String? cursor;
+    String? cursorDay;
+    while (true) {
+      final response = await scope.call('period', {
+        'start': FamilyFinance.date(start),
+        'end': FamilyFinance.date(end),
+        'ledger_only': true,
+        if (cursor != null) 'cursor': cursor,
+        if (cursorDay != null) 'cursor_day': cursorDay,
+      });
+      if (generation != scope.generation) {
+        throw StateError('Family view changed during export');
+      }
+      final rows = List<FamilyMap>.from(response['ledger']);
+      result.addAll(rows.map((row) => _entry(row, names)));
+      if (rows.length < 25) break;
+      cursor = rows.last['id'];
+      cursorDay = rows.last['day'];
+    }
+    return result;
+  }
+
+  FamilyMap _payload(Expense e, {bool? hidden, FamilyEntry? old}) => {
+    'id': old?.familyId ?? scope.finance.source(e.createdAt),
+    'operation': scope.finance.uuid.v4(),
+    'version': old?.version ?? 0,
+    if (old != null) 'member': old.memberId,
+    'month': FamilyFinance.date(e.dateTime),
+    'day': FamilyFinance.date(e.dateTime),
+    'kind': e.type.name,
+    'paise': (e.amount * 100).round(),
+    'hidden': hidden ?? scope.finance.home?['hidden'] ?? false,
+    'category': e.category,
+    'note': e.comment,
+    'payment_method': e.paymentMethod,
+    'receipt_url': e.receiptUrl,
+    'occurred_at': e.dateTime.toUtc().toIso8601String(),
+  };
+  @override
+  Future<void> addExpense(
+    Expense expense, {
+    bool? familyHidden,
+    String? splitPayment,
+  }) async {
+    scope.requireWrite();
+    final personal = scope.personalExpenses;
+    if (personal == null) throw StateError('Personal ledger unavailable');
+    if (expense.isIncome && scope.finance.home?['income'] != true) {
+      throw StateError('Enable income sharing in Family preferences first');
+    }
+    await personal.addExpense(
+      expense,
+      familyHidden: familyHidden,
+      splitPayment: splitPayment,
+    );
+    await scope.finance.retry();
+    await reload();
+  }
+
+  @override
+  Future<void> updateExpense(
+    Expense expense, {
+    bool? familyHidden,
+    String? splitPayment,
+  }) async {
+    scope.requireWrite();
+    final old =
+        _ledger
+            .whereType<FamilyEntry>()
+            .where((e) => e.id == expense.id)
+            .firstOrNull;
+    if (old == null || !canEditExpense(old)) {
+      throw StateError('Only the author can edit this family entry');
+    }
+    final personal = scope.personalExpenses;
+    final original =
+        personal?.expenses
+            .where((e) => scope.finance.source(e.createdAt) == old.familyId)
+            .firstOrNull;
+    if (original != null) {
+      await scope.finance.rememberVersion(original.createdAt, old.version);
+      await personal!.updateExpense(
+        original.copyWith(
+          amount: expense.amount,
+          category: expense.category,
+          paymentMethod: expense.paymentMethod,
+          comment: expense.comment,
+          receiptUrl: expense.receiptUrl,
+          expenseDate: expense.expenseDate,
+          type: expense.type,
+          updatedAt: DateTime.now().millisecondsSinceEpoch,
+        ),
+        familyHidden: familyHidden,
+      );
+      await scope.finance.retry();
+    } else {
+      await scope.call(
+        'save',
+        _payload(expense, hidden: familyHidden, old: old),
+      );
+    }
+    await reload();
+  }
+
+  @override
+  Future<void> deleteExpense(int id, {int? createdAt}) async {
+    scope.requireWrite();
+    final old =
+        _ledger
+            .whereType<FamilyEntry>()
+            .where(
+              (e) =>
+                  e.id == id && (createdAt == null || e.createdAt == createdAt),
+            )
+            .firstOrNull;
+    if (old == null || !canEditExpense(old)) {
+      throw StateError('Only the author can delete this family entry');
+    }
+    final personal = scope.personalExpenses;
+    final original =
+        personal?.expenses
+            .where((e) => scope.finance.source(e.createdAt) == old.familyId)
+            .firstOrNull;
+    if (original?.id != null) {
+      await scope.finance.rememberVersion(original!.createdAt, old.version);
+      await personal!.deleteExpense(
+        original.id!,
+        createdAt: original.createdAt,
+      );
+      await scope.finance.retry();
+    } else {
+      await scope.call('delete', {
+        'id': old.familyId,
+        'operation': scope.finance.uuid.v4(),
+        'version': old.version,
+      });
+    }
+    await reload();
+  }
+}
+
+class FamilyBudget extends Budget {
+  FamilyBudget({
+    required super.id,
+    required super.category,
+    required super.monthlyLimit,
+    required super.createdAt,
+    required super.updatedAt,
+    required this.scope,
+    required this.target,
+    required this.used,
+  });
+  final String scope;
+  final String target;
+  final double used;
+}
+
+class FamilyBudgets extends BudgetProvider {
+  FamilyBudgets(this.scope) : super(autoFetch: false);
+  final FamilyAppScope scope;
+  @override
+  bool get canManageBudgets =>
+      scope.writable && scope.expenses.report['manager'] == true;
+  Map<String, ({String scope, String target})> get targets {
+    final report = scope.expenses.report;
+    return {
+      'Household': (scope: 'household', target: ''),
+      for (final member in List<FamilyMap>.from(report['members'] ?? []))
+        'Member · ${member['name']}${member['id'] == report['me'] ? '' : ' (shared)'}':
+            (scope: 'member', target: member['id']),
+      for (final category in scope.expenses.categories)
+        category: (scope: 'category', target: category),
+    };
+  }
+
+  void replaceFromReport(FamilyMap report) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final names = {
+      for (final member in List<FamilyMap>.from(report['members'] ?? []))
+        member['id']: member['name'],
+    };
+    final rows = List<FamilyMap>.from(report['budgets'] ?? []);
+    replaceScopeBudgets([
+      for (var i = 0; i < rows.length; i++)
+        FamilyBudget(
+          id: i,
+          scope: rows[i]['scope'],
+          target: rows[i]['target'],
+          category:
+              rows[i]['scope'] == 'household'
+                  ? 'Household'
+                  : rows[i]['scope'] == 'member'
+                  ? 'Member · ${names[rows[i]['target']] ?? 'Member'}${rows[i]['target'] == report['me'] ? '' : ' (shared)'}'
+                  : rows[i]['target'],
+          monthlyLimit: (rows[i]['paise'] as num) / 100,
+          used: (rows[i]['used'] as num) / 100,
+          createdAt: now,
+          updatedAt: now,
+        ),
+    ]);
+  }
+
+  @override
+  BudgetProgress getProgressForBudget(Budget budget, List<Expense> expenses) {
+    if (budget is! FamilyBudget) {
+      return super.getProgressForBudget(budget, expenses);
+    }
+    final percentage =
+        budget.monthlyLimit > 0 ? budget.used / budget.monthlyLimit * 100 : 0.0;
+    return BudgetProgress(
+      budget: budget,
+      spentThisMonth: budget.used,
+      remaining: budget.monthlyLimit - budget.used,
+      percentage: percentage,
+      isOverspent: budget.used > budget.monthlyLimit,
+      isNearLimit: percentage >= 80 && percentage <= 100,
+    );
+  }
+
+  Iterable<FamilyBudget> get _overall {
+    final rows = budgets.whereType<FamilyBudget>();
+    final household = rows.where((b) => b.scope == 'household');
+    if (household.isNotEmpty) return household;
+    final categories = rows.where((b) => b.scope == 'category');
+    return categories.isNotEmpty
+        ? categories
+        : rows.where((b) => b.scope == 'member');
+  }
+
+  @override
+  double getTotalBudgetLimit() =>
+      _overall.fold<double>(0, (n, b) => n + b.monthlyLimit);
+  @override
+  double getTotalBudgetSpent(List<Expense> expenses) =>
+      _overall.fold<double>(0, (n, b) => n + b.used);
+  @override
+  Future<void> fetchBudgets() => scope.expenses.reload();
+  @override
+  Future<void> setBudget(String category, double monthlyLimit) async {
+    scope.requireWrite();
+    final target = targets[category] ?? (scope: 'category', target: category);
+    await scope.call('budget', {
+      'scope': target.scope,
+      'target': target.target,
+      'paise': (monthlyLimit * 100).round(),
+      'month': FamilyFinance.date(DateTime.now()),
+    });
+    await scope.expenses.reload();
+  }
+
+  @override
+  Future<void> deleteBudgetByCategory(String category) async {
+    scope.requireWrite();
+    final target = targets[category] ?? (scope: 'category', target: category);
+    await scope.call('budget_delete', {
+      'scope': target.scope,
+      'target': target.target,
+      'month': FamilyFinance.date(DateTime.now()),
+    });
+    await scope.expenses.reload();
+  }
+
+  @override
+  Future<void> deleteBudget(int id) async {
+    final budget = budgets.where((b) => b.id == id).firstOrNull;
+    if (budget != null) await deleteBudgetByCategory(budget.category);
+  }
+}
+
+class FamilyReminders extends ReminderProvider {
+  FamilyReminders(this.scope);
+  final FamilyAppScope scope;
+  @override
+  Future<void> loadReminders() async {
+    if (!scope.active) return;
+    final generation = scope.generation;
+    final rows = List<FamilyMap>.from(await scope.call('bills'));
+    if (generation == scope.generation) {
+      replaceScopeReminders(
+        rows
+            .map(
+              (row) =>
+                  PaymentReminder.fromMap({...row, 'user_id': row['author']}),
+            )
+            .toList(),
+      );
+    }
+  }
+
+  Future<void> _save(PaymentReminder reminder) async {
+    scope.requireWrite();
+    final old = reminders.where((r) => r.id == reminder.id).firstOrNull;
+    await scope.call('bill_save', {
+      'id': reminder.id,
+      'version': old?.updatedAt.millisecondsSinceEpoch ?? 0,
+      'bill': reminder.toMap(),
+    });
+    await loadReminders();
+  }
+
+  @override
+  Future<void> addReminder(PaymentReminder reminder) => _save(reminder);
+  @override
+  Future<void> updateReminder(PaymentReminder reminder) => _save(reminder);
+  @override
+  Future<void> deleteReminder(String id) async {
+    scope.requireWrite();
+    final old = reminders.firstWhere((r) => r.id == id);
+    await scope.call('bill_delete', {
+      'id': id,
+      'version': old.updatedAt.millisecondsSinceEpoch,
+    });
+    await loadReminders();
+  }
+
+  @override
+  Future<void> toggleReminderActive(String id) async {
+    final old = reminders.firstWhere((r) => r.id == id);
+    await _save(
+      old.copyWith(isActive: !old.isActive, updatedAt: DateTime.now()),
+    );
+  }
+
+  @override
+  Future<PaymentReminder?> markAsPaid(
+    String reminderId, {
+    DateTime? paidDate,
+    String? paymentMethod,
+    ExpenseProvider? expenseProvider,
+  }) async {
+    scope.requireWrite();
+    final old = reminders.firstWhere((r) => r.id == reminderId);
+    final now = paidDate ?? DateTime.now();
+    final updated = old.copyWith(
+      lastPaidDate: now,
+      isCompleted: old.frequency == ReminderFrequency.oneTime,
+      nextDueDate: old.calculateNextCycleDate(),
+      updatedAt: DateTime.now(),
+    );
+    await scope.call('bill_pay', {
+      'id': old.id,
+      'version': old.updatedAt.millisecondsSinceEpoch,
+      'occurrence': old.nextDueDate.millisecondsSinceEpoch.toString(),
+      'day': FamilyFinance.date(now),
+      'payment_method': paymentMethod ?? old.paymentMethod,
+      'occurred_at': now.toUtc().toIso8601String(),
+      'bill': updated.toMap(),
+    });
+    await scope.refresh();
+    return updated;
+  }
+
+  @override
+  Future<List<PaymentReminder>> checkAndTriggerDueAlerts() async => [];
+}
+
+class FamilySplits extends SplitProvider {
+  FamilySplits(this.scope) : super(autoFetch: false);
+  final FamilyAppScope scope;
+  Set<String> _familyIds = {};
+  @override
+  List<SplitGroup> get groups =>
+      super.groups.where((g) => _familyIds.contains(g.id)).toList();
+  @override
+  Future<void> loadGroups({bool isBackgroundRefresh = false}) async {
+    if (!scope.active) return;
+    final generation = scope.generation;
+    final ids = Set<String>.from(await scope.call('groups'));
+    if (generation != scope.generation) return;
+    _familyIds = ids;
+    final groups = await SplitService.instance.getGroupsByIds(
+      _familyIds.toList(),
+    );
+    if (generation != scope.generation) return;
+    replaceScopeGroups(groups);
+    await Future.wait(groups.map((group) => super.loadGroupDetail(group.id)));
+  }
+
+  @override
+  Future<SplitGroup> createGroup({
+    required String name,
+    String? description,
+    String? imageUrl,
+    required String createdByName,
+    required List<String> memberNames,
+  }) async {
+    scope.requireWrite();
+    final group = await super.createGroup(
+      name: name,
+      description: description,
+      imageUrl: imageUrl,
+      createdByName: createdByName,
+      memberNames: memberNames,
+    );
+    await scope.call('group_link', {'group_id': group.id});
+    _familyIds.add(group.id);
+    notifyListeners();
+    return group;
+  }
+}

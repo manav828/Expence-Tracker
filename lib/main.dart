@@ -163,7 +163,10 @@ class _AppRootState extends State<AppRoot> {
       );
     }
 
-    if (!_hasSeenOnboarding) {
+    // The public website's Login link opens our existing sign-in screen.
+    // Existing sessions still open their dashboard without signing in again.
+    final requestedLogin = kIsWeb && Uri.base.queryParameters['login'] == '1';
+    if (!_hasSeenOnboarding && !_isAuthenticatedOrGuest && !requestedLogin) {
       return const OnboardingScreen();
     }
 

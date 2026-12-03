@@ -1,0 +1,4 @@
+Know what needs attention
+
+1. Open the bell
+The bell opens a dedicated notification screen. Review due bill reminders, categories near or over budget, and app updates. Open the relevant feature when you need detail, and mark a bill paid only after the actual payment. In-app alerts are separate from your phone notification permission.

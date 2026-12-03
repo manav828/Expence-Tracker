@@ -1,0 +1,272 @@
+[
+  [
+    "01-daily-money",
+    "Record your day",
+    [
+      [
+        "Start with a clear ledger",
+        "Daily expenses and income",
+        "Personal tracking",
+        "Your money story starts with what comes in and what goes out. ExpenCircle keeps those entries separate, so a salary payment never becomes part of your spending total."
+      ],
+      [
+        "Enter a purchase",
+        "Give the purchase a name",
+        "Expense log",
+        "Tap the plus button and enter your first purchase. Choose the category, payment method and date. A short note, such as morning chai, helps you recognise it when you look back."
+      ],
+      [
+        "Add the next entry",
+        "Catch up in one sitting",
+        "Multiple entries",
+        "Tap Add Another Entry for the next purchase. Each row keeps its own details. The combined total lets you check the whole batch before you save, so catching up on a busy day takes fewer repeated steps."
+      ],
+      [
+        "Keep the bill nearby",
+        "Attach the receipt",
+        "Receipts",
+        "The attachment area lets you add a bill or invoice while you record the purchase. Keep the receipt with the transaction, so you can find the supporting details when you need them."
+      ],
+      [
+        "Review a suggestion",
+        "Check before you save",
+        "Android SMS",
+        "On Android, supported bank messages can suggest a transaction after you grant permission. This sample suggestion already contains an amount and payment method. Review it, choose the right category, then save it. Message detection itself runs on the phone."
+      ]
+    ]
+  ],
+  [
+    "02-understand-spending",
+    "Understand your spending",
+    [
+      [
+        "Read the recorded total",
+        "See a month with real detail",
+        "Analytics",
+        "A useful spending screen needs transactions behind it. This example contains meals, shopping, transport and home purchases, together with a separate salary entry. Start by choosing the period you want to understand."
+      ],
+      [
+        "Find the purchase",
+        "Search the ledger",
+        "Ledger",
+        "The ledger lists individual purchases with their dates and notes. Use it when you remember a merchant or a meal but cannot remember the amount. Search narrows the list without changing your saved transactions."
+      ],
+      [
+        "See the busy days",
+        "Look at the calendar",
+        "Calendar",
+        "The calendar shows how spending is distributed across days. Pick a day to inspect its transactions. This helps you connect an unusually expensive day with the purchases that caused it."
+      ],
+      [
+        "Compare categories",
+        "Find what is adding up",
+        "Breakdown",
+        "Open Breakdown to compare the categories. A large total becomes easier to understand when you can see which part came from home costs, shopping, transport or food. These amounts describe the sample data on screen."
+      ],
+      [
+        "Make the next decision",
+        "Review, then plan",
+        "Spending insight",
+        "Income remains separate from expense analysis. After reviewing a category that needs attention, use its spending history to choose a monthly budget you can check before the next purchase."
+      ]
+    ]
+  ],
+  [
+    "03-budgets-and-bills",
+    "Plan the month",
+    [
+      [
+        "Choose a spending limit",
+        "Keep room in the budget",
+        "Budgets",
+        "Open Plan to see your category budgets. Each one compares the amount recorded this month with the limit you chose. The remaining amount helps you decide whether the next purchase fits."
+      ],
+      [
+        "Set the amount",
+        "Give a category a target",
+        "Monthly budget",
+        "When you add a budget, select the category and enter its monthly limit. In this example, food has a limit of two thousand five hundred rupees. Record food purchases in that category to keep the comparison useful."
+      ],
+      [
+        "Remember what is due",
+        "Keep bills in one place",
+        "Bills and reminders",
+        "Switch to Bills and Reminders for upcoming payments. These reminders help you remember when money needs to be paid. The budget answers how much you have spent, and the bill list shows what is coming due."
+      ],
+      [
+        "Repeat the right bill",
+        "Set the schedule once",
+        "Recurring reminders",
+        "Add a bill name, an amount and its next due date. Choose monthly for a regular internet bill, or choose the frequency that fits your payment. Review the date before saving."
+      ],
+      [
+        "Act from Home",
+        "Paid or snooze",
+        "Home reminder",
+        "A due reminder also appears on Home. When you have actually paid, mark it paid. If you need more time, snooze it. You can check completed and paused reminders from Plan."
+      ]
+    ]
+  ],
+  [
+    "04-shared-trips",
+    "Share a trip fairly",
+    [
+      [
+        "See the trip together",
+        "One place for the shared costs",
+        "Split groups",
+        "A Split group brings the trip expenses and balances together. In this sample trip, dinner costs twelve hundred rupees and the station cab costs eight hundred. Open the group to review the details."
+      ],
+      [
+        "Choose who joined",
+        "Include only the right people",
+        "Flexible splits",
+        "For each bill, select who paid and who shared it. All four travellers can share the cab while only three share dinner. Use equal amounts, individual amounts or percentages to match what really happened."
+      ],
+      [
+        "Bring friends in later",
+        "Keep earlier shares attached",
+        "Members",
+        "You can include a person by name before they join the app. When they accept the invitation, link their account to that member. Saved participant groups help you select the same couple or family again."
+      ],
+      [
+        "Understand the balance",
+        "See who needs to repay",
+        "Settlements",
+        "Open Settle to review the outstanding balances. Debt simplification can reduce repayment steps. Couples or families can also settle together when one person handles their payment. Record a settlement after the money is actually paid."
+      ],
+      [
+        "Keep the trip handy",
+        "Use Trip Mode",
+        "Trip Mode",
+        "Trip Mode keeps the active group close to your next expense entry. It helps when you are recording several shared costs throughout the day and want to return to the same trip quickly."
+      ],
+      [
+        "Keep the memories too",
+        "Share the group photos",
+        "Photo vault",
+        "The group photo vault lets travellers upload, view and save photos. Each upload has a forty eight hour sharing window, so download the pictures you want to keep before it ends. The creator's plan sets the allowance, and an eligible boost adds temporary room."
+      ]
+    ]
+  ],
+  [
+    "05-family-finance",
+    "Your household, familiar screens",
+    [
+      [
+        "Choose the view on Home",
+        "One app, two perspectives",
+        "Personal / Family",
+        "Use the switch on Home to choose Personal or Family. The same familiar screens now show the chosen scope. This demonstration uses sample household data in the actual app widgets; live multi-account household testing is still pending."
+      ],
+      [
+        "Read the family ledger",
+        "See the combined spending",
+        "Family Analytics",
+        "Analytics uses the Family scope too. The sample household has recorded eighteen thousand four hundred rupees of spending, with shared income separate. The ledger shows the shared purchases. Private spending contributes to totals while its details stay outside the shared list."
+      ],
+      [
+        "Inspect the breakdown",
+        "Know where the money went",
+        "Categories and privacy",
+        "Choose Breakdown to compare the household categories. Groceries, home and transport describe shared spending. Private spending keeps the amount in the household picture without revealing each hidden transaction. Totals can still reveal that spending has changed."
+      ],
+      [
+        "Plan as a household",
+        "Keep the same Plan screen",
+        "Household budgets",
+        "Open Plan while Family is active to review household budgeting in the familiar layout. The manager can organise household, category and member limits. A budget is a planning guide, not a block on a real bank payment."
+      ],
+      [
+        "Open family management",
+        "Agree on the shared picture",
+        "Members and preferences",
+        "Return to Home and open Family management beside the switch. Review participating members and sharing preferences together. Coverage depends on the people and data included, so discuss what the shared totals represent."
+      ],
+      [
+        "Keep transfers separate",
+        "Avoid counting money twice",
+        "Family transfers",
+        "Money given from one household member to another is an internal transfer. It is sent for one person and received for the other, but it is not new household income or spending. Record the actual purchase separately when that money is spent."
+      ]
+    ]
+  ],
+  [
+    "06-your-data",
+    "Keep control of your data",
+    [
+      [
+        "Choose personal storage",
+        "Back up on your terms",
+        "Local-first personal ledger",
+        "Personal records are local-first. In Settings, choose Cloud if you want scheduled backup and sign in when prompted. Choose every change, weekly, every two weeks or monthly. The schedule is checked while the app runs or resumes. This preview shows the choices, not a completed cloud upload."
+      ],
+      [
+        "Export a spreadsheet",
+        "Take your ledger with you",
+        "CSV export",
+        "Open Export Ledger Data in Settings. The CSV option gives you a file for spreadsheet review. Download or share it with your device options. This is a file export; it does not automatically update Google Sheets."
+      ],
+      [
+        "Keep structured records",
+        "Choose the format you need",
+        "JSON export",
+        "Choose the JSON tab for a structured copy of ledger fields. Download the file and check it before relying on it. A JSON export does not by itself promise an import or restore workflow. Keep the copy somewhere you can find it."
+      ]
+    ]
+  ],
+  [
+    "07-membership",
+    "Choose what helps your day",
+    [
+      [
+        "Compare the live plans",
+        "Start with what you use",
+        "Personal yearly",
+        "Free includes core expense tracking, budgets and splitting. Personal adds benefits such as the spending calendar, custom dates, recurring reminders and more group photo room. This isolated preview uses configured sample pricing; read your live price and renewal terms before paying."
+      ],
+      [
+        "Read the billing term",
+        "Monthly or yearly",
+        "Personal monthly",
+        "The configured monthly Personal price is fifty nine rupees. The launch yearly price is three hundred and ninety nine rupees. Compare the billing term with how long you expect to use the extra features, then review the actual checkout terms."
+      ],
+      [
+        "Invite family members",
+        "Individual benefits for each person",
+        "Yearly Family",
+        "Family is yearly. At the configured launch price, the base is three hundred and ninety nine rupees, plus three hundred and forty nine rupees per additional invited member. Each paid member has individual Personal-level benefits. Photo storage and included boosts are not pooled."
+      ]
+    ]
+  ],
+  [
+    "08-notifications",
+    "Know what needs attention",
+    [
+      [
+        "Open the bell",
+        "One place to check next",
+        "Notifications",
+        "The bell opens a dedicated notification screen. Review due bill reminders, categories near or over budget, and app updates. Open the relevant feature when you need detail, and mark a bill paid only after the actual payment. In-app alerts are separate from your phone notification permission."
+      ]
+    ]
+  ],
+  [
+    "09-photo-boosts",
+    "More room for the group",
+    [
+      [
+        "Review the vault allowance",
+        "Photo room when it helps",
+        "Boost your group",
+        "Open the group Photo Vault and check the storage allowance. An eligible paid member can use a remaining included boost for a group, including a group created by someone on Free. This is a local sample of the real vault controls."
+      ],
+      [
+        "Read the confirmation",
+        "Temporary space, clear limits",
+        "Included photo boost",
+        "Choose Boost your group to review the confirmation. One included boost adds five gigabytes for forty eight hours. Check your remaining allowance before using it. Extra space does not extend the lifetime of individual photos, so save the images you want to keep."
+      ]
+    ]
+  ]
+]

@@ -1,0 +1,16 @@
+Record your day
+
+1. Start with a clear ledger
+Your money story starts with what comes in and what goes out. ExpenCircle keeps those entries separate, so a salary payment never becomes part of your spending total.
+
+2. Enter a purchase
+Tap the plus button and enter your first purchase. Choose the category, payment method and date. A short note, such as morning chai, helps you recognise it when you look back.
+
+3. Add the next entry
+Tap Add Another Entry for the next purchase. Each row keeps its own details. The combined total lets you check the whole batch before you save, so catching up on a busy day takes fewer repeated steps.
+
+4. Keep the bill nearby
+The attachment area lets you add a bill or invoice while you record the purchase. Keep the receipt with the transaction, so you can find the supporting details when you need them.
+
+5. Review a suggestion
+On Android, supported bank messages can suggest a transaction after you grant permission. This sample suggestion already contains an amount and payment method. Review it, choose the right category, then save it. Message detection itself runs on the phone.

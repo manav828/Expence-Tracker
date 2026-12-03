@@ -1,0 +1,16 @@
+Understand your spending
+
+1. Read the recorded total
+A useful spending screen needs transactions behind it. This example contains meals, shopping, transport and home purchases, together with a separate salary entry. Start by choosing the period you want to understand.
+
+2. Find the purchase
+The ledger lists individual purchases with their dates and notes. Use it when you remember a merchant or a meal but cannot remember the amount. Search narrows the list without changing your saved transactions.
+
+3. See the busy days
+The calendar shows how spending is distributed across days. Pick a day to inspect its transactions. This helps you connect an unusually expensive day with the purchases that caused it.
+
+4. Compare categories
+Open Breakdown to compare the categories. A large total becomes easier to understand when you can see which part came from home costs, shopping, transport or food. These amounts describe the sample data on screen.
+
+5. Make the next decision
+Income remains separate from expense analysis. After reviewing a category that needs attention, use its spending history to choose a monthly budget you can check before the next purchase.

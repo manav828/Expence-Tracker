@@ -5,6 +5,22 @@
   },
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/discover/index"
+    },
+    {
+      "source": "/discover",
+      "destination": "/discover/index"
+    },
+    {
+      "source": "/discover/guides",
+      "destination": "/discover/guides/index"
+    },
+    {
+      "source": "/discover/guides/:slug",
+      "destination": "/discover/guides/:slug/index"
+    },
+    {
       "source": "/admin",
       "destination": "/console/index"
     },
@@ -13,8 +29,24 @@
       "destination": "/console/index"
     },
     {
-      "source": "/((?!console/).*)",
-      "destination": "/"
+      "source": "/app",
+      "destination": "/app/index"
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "/app/index"
+    },
+    {
+      "source": "/assets/:path*",
+      "destination": "/app/assets/:path*"
+    },
+    {
+      "source": "/manifest.json",
+      "destination": "/app/manifest.json"
+    },
+    {
+      "source": "/((?!console/|discover/|app/).*)",
+      "destination": "/app/index"
     }
   ],
   "headers": [
@@ -26,6 +58,37 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "/app/flutter_service_worker.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/login",
+      "destination": "/app/?login=1",
+      "permanent": false
+    },
+    {
+      "source": "/join/:code",
+      "destination": "/app/?code=:code",
+      "permanent": false
+    },
+    {
+      "source": "/split/:code",
+      "destination": "/app/?code=:code",
+      "permanent": false
+    },
+    {
+      "source": "/code/:code",
+      "destination": "/app/?code=:code",
+      "permanent": false
     }
   ]
 }

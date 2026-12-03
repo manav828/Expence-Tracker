@@ -1,3 +1,4 @@
+import '../services/family_finance.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -260,7 +261,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
         type: entry.type,
       );
       try {
-        await provider.addExpense(expense);
+        await provider.addExpense(expense, familyHidden: entry.familyHidden);
       } catch (error) {
         debugPrint('Could not save entry: $error');
         break;
@@ -729,6 +730,14 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                 ],
               ),
               const SizedBox(height: 6),
+              if (FamilyFinance.instance.contributing)
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Hide this transaction'),
+                  subtitle: const Text('Only you see the details. The amount counts in family totals.'),
+                  value: entry.familyHidden ?? (FamilyFinance.instance.home?['hidden'] == true),
+                  onChanged: (value) => setState(() => entry.familyHidden = value),
+                ),
               if (pairDateAndNote)
                 Row(
                   children: [
@@ -822,6 +831,7 @@ class _EntrySelector extends StatelessWidget {
 }
 
 class _EntryDraft {
+  bool? familyHidden;
   _EntryDraft({
     this.amount = '',
     this.note = '',
