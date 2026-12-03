@@ -15,6 +15,7 @@ with sync_playwright() as p:
         page.on('pageerror',lambda error:errors.append(str(error)))
         page.goto(URL+'/')
         assert page.locator('#opening-title').is_visible()
+        assert all(a.get_attribute('href').startswith('/#') for a in page.locator('#primary-links a').all() if a.get_attribute('href').startswith(('#','/#')))
         login=page.get_by_role('link',name='Login',exact=False)
         assert login.get_attribute('href')=='/app/?login=1'
         assert page.locator('link[rel=canonical]').get_attribute('href')=='https://expencircle.doneone.in/'

@@ -41,7 +41,7 @@ if (downloadUrl.startsWith("https://")) {
   document.querySelector("#platform").replaceChildren(webAlternative);
   for (const link of [
     launch,
-    ...document.querySelectorAll('a.btn[href="#get"], a[data-acquire]'),
+    ...document.querySelectorAll('a.btn[href="/#get"], a[data-acquire]'),
   ]) {
     link.href = downloadUrl;
     link.firstChild.textContent = "Download for Android ";
