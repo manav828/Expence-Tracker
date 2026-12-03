@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 import json, os, re
 from playwright.sync_api import sync_playwright
 from feature_guide_content import ARTICLES
+from guide_annotations import ANNOTATIONS
 
 ROOT=Path(__file__).resolve().parents[1]
 WEB=ROOT/'web'
@@ -37,7 +38,7 @@ for a in ARTICLES:
         if not path.startswith('/discover/'):continue
         target=WEB/path.lstrip('/')
         assert target.is_file() or (target/'index.html').is_file(),(a['slug'],link)
-    assert len(re.findall('class="screen-marker"',source))>=3
+    assert len(re.findall('class="screen-marker region-',source))==len(ANNOTATIONS[a['slug']])
     assert '<track ' in source and '<video ' in source
 print('Static checks passed for all 20 guides, structured data and local links.',flush=True)
 
@@ -53,6 +54,18 @@ with sync_playwright() as p:
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(a['slug'],width,'overflow')
             assert page.locator('h1').inner_text()==a['title']
             assert page.locator('img').evaluate_all('(images)=>images.every(i=>i.naturalWidth>0)'),a['slug']
+            # Detect old centre-positioned CSS or aspect-ratio rules changing
+            # a reviewed region when the screenshot scales on a phone.
+            geometry=page.locator('.annotated-screen').evaluate('''el=>{
+                const image=el.querySelector('img').getBoundingClientRect();
+                return [...el.querySelectorAll('.screen-marker')].map(marker=>{
+                  const box=marker.getBoundingClientRect();
+                  return {x:(box.x-image.x)/image.width*412,y:(box.y-image.y)/image.height*842,
+                    width:box.width/image.width*412,height:box.height/image.height*842};
+                });
+            }''')
+            for actual,expected in zip(geometry,ANNOTATIONS[a['slug']]):
+                assert all(abs(actual[key]-expected[key])<2 for key in ['x','y','width','height']),(a['slug'],actual,expected)
             if a['slug'] in ['multiple-entries','family-finance','membership-plans']:
                 page.locator('.control-note[data-marker="2"]').click()
                 assert page.locator('.is-highlighted').count()==2
@@ -85,4 +98,4 @@ with sync_playwright() as p:
         page.screenshot(path=str(REPORT/f'video-{slug}.png'))
     assert not errors,errors
     browser.close()
-print('Browser checks passed at 390px and 1440px; filters, circles and 4K playback passed.',flush=True)
+print('Browser checks passed at 390px and 1440px; filters, shaped highlights and 4K playback passed.',flush=True)

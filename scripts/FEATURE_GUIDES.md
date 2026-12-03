@@ -9,8 +9,8 @@ the quick answer, instructions, example, limitations, FAQs and narration.
 - Shared presentation: `web/discover/guides/guides.css` and `guides.js`.
 - Capture/narration/render sources: `output/feature-videos/source/`.
 - Published media: `web/discover/media/`, shared across articles.
-- Screenshots: actual app captures resized as WebP. Circular annotations are
-  accessible HTML controls positioned over the unchanged screenshots.
+- Screenshots: actual app captures resized as WebP. Control-shaped annotations are
+  accessible HTML controls positioned over the unchanged screenshots. The reviewed bounds and shapes live in `scripts/guide_annotations.py`.
 
 Regenerate the articles after changing editorial content:
 
@@ -31,7 +31,7 @@ python scripts/check_feature_guides.py
 
 The preview supports HTTP byte ranges, which are needed for reliable video
 chapter seeking. The checker validates all guides at 390px and 1440px, local
-assets, JSON-LD, unique metadata, filters, annotations and representative 4K
+assets, JSON-LD, unique metadata, filters, control bounds, annotations and representative 4K
 playback. Review screenshots are saved under `output/guide-review/`.
 
 Each article references a chapter of one shared, narrated 4K film. Video assets
