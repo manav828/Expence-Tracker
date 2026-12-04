@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'app_palette.dart';
 import 'package:flutter/material.dart';
 
 /// A shared, finite motion vocabulary. Data changes immediately; motion never
@@ -128,7 +129,7 @@ class AppGlass extends StatelessWidget {
     borderRadius: BorderRadius.circular(radius),
     child:
         MediaQuery.highContrastOf(context)
-            ? ColoredBox(color: Colors.white, child: child)
+            ? ColoredBox(color: AppPalette.of(context).surface, child: child)
             : BackdropFilter(
               filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
               child: child,

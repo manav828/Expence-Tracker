@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:provider/provider.dart';
 import '../providers/family_app_scope.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -449,12 +450,16 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
                           (states) =>
                               states.contains(WidgetState.selected)
                                   ? Theme.of(context).colorScheme.primary
-                                  : Colors.white,
+                                  : AppPalette.adapt(
+                                    context,
+                                    Colors.white,
+                                    AppColorRole.surface,
+                                  ),
                         ),
                         foregroundColor: WidgetStateProperty.resolveWith(
                           (states) =>
                               states.contains(WidgetState.selected)
-                                  ? Colors.white
+                                  ? Theme.of(context).colorScheme.onPrimary
                                   : Theme.of(context).colorScheme.primary,
                         ),
                       ),

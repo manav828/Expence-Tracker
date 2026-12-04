@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../providers/family_app_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -101,7 +102,11 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error saving budget: $e'),
-            backgroundColor: const Color(0xFFBA1A1A),
+            backgroundColor: AppPalette.adapt(
+              context,
+              const Color(0xFFBA1A1A),
+              AppColorRole.danger,
+            ),
           ),
         );
       }
@@ -115,32 +120,50 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
       context: context,
       builder:
           (ctx) => AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: AppPalette.adapt(
+              context,
+              Colors.white,
+              AppColorRole.surface,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
-            title: const Text(
+            title: Text(
               'Remove Limit',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF17211D),
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
               ),
             ),
             content: Text('Remove monthly budget for $_selectedCategory?'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
-                child: const Text(
+                child: Text(
                   'Cancel',
-                  style: TextStyle(color: Color(0xFF6D7A72)),
+                  style: TextStyle(
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF6D7A72),
+                      AppColorRole.muted,
+                    ),
+                  ),
                 ),
               ),
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(true),
-                child: const Text(
+                child: Text(
                   'Remove',
                   style: TextStyle(
-                    color: Color(0xFFBA1A1A),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFFBA1A1A),
+                      AppColorRole.danger,
+                    ),
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -192,8 +215,8 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
         top: 12,
         bottom: MediaQuery.of(context).viewInsets.bottom + 20,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
         boxShadow: [
           BoxShadow(
@@ -213,7 +236,11 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFFBCCAC0).withValues(alpha: 0.5),
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFBCCAC0),
+                  AppColorRole.outline,
+                ).withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -229,17 +256,28 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                 children: [
                   Text(
                     isEditing ? 'Edit Budget' : 'Add Budget',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF17211D),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
                       letterSpacing: -0.3,
                     ),
                   ),
                   const SizedBox(height: 2),
-                  const Text(
+                  Text(
                     'Monthly category spending limit',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF6D7A72)),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -249,14 +287,22 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                 child: Container(
                   width: 32,
                   height: 32,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF2F3FF),
+                  decoration: BoxDecoration(
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFFF2F3FF),
+                      AppColorRole.subtle,
+                    ),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.close,
                     size: 18,
-                    color: Color(0xFF6D7A72),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF6D7A72),
+                      AppColorRole.muted,
+                    ),
                   ),
                 ),
               ),
@@ -265,13 +311,17 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
           const SizedBox(height: 18),
 
           // Category Selector Label
-          const Text(
+          Text(
             'CATEGORY',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.7,
-              color: Color(0xFF6D7A72),
+              color: AppPalette.adapt(
+                context,
+                Color(0xFF6D7A72),
+                AppColorRole.muted,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -310,13 +360,25 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                     decoration: BoxDecoration(
                       color:
                           isSelected
-                              ? AppColors.primaryLight
-                              : AppColors.surfaceSubtle,
+                              ? AppPalette.adapt(
+                                context,
+                                AppColors.primaryLight,
+                                AppColorRole.accentFill,
+                              )
+                              : AppPalette.adapt(
+                                context,
+                                AppColors.surfaceSubtle,
+                                AppColorRole.subtle,
+                              ),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color:
                             isSelected
-                                ? AppColors.primaryBorder
+                                ? AppPalette.adapt(
+                                  context,
+                                  AppColors.primaryBorder,
+                                  AppColorRole.accentBorder,
+                                )
                                 : Colors.transparent,
                         width: 1,
                       ),
@@ -329,8 +391,16 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                           size: 15,
                           color:
                               isSelected
-                                  ? AppColors.primaryDark
-                                  : AppColors.textPrimary,
+                                  ? AppPalette.adapt(
+                                    context,
+                                    AppColors.primaryDark,
+                                    AppColorRole.accent,
+                                  )
+                                  : AppPalette.adapt(
+                                    context,
+                                    AppColors.textPrimary,
+                                    AppColorRole.text,
+                                  ),
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -341,8 +411,16 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                                 isSelected ? FontWeight.w700 : FontWeight.w600,
                             color:
                                 isSelected
-                                    ? AppColors.primaryDark
-                                    : AppColors.textPrimary,
+                                    ? AppPalette.adapt(
+                                      context,
+                                      AppColors.primaryDark,
+                                      AppColorRole.accent,
+                                    )
+                                    : AppPalette.adapt(
+                                      context,
+                                      AppColors.textPrimary,
+                                      AppColorRole.text,
+                                    ),
                           ),
                         ),
                       ],
@@ -358,13 +436,17 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'MONTHLY LIMIT',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.7,
-                  color: Color(0xFF6D7A72),
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF6D7A72),
+                    AppColorRole.muted,
+                  ),
                 ),
               ),
               InkWell(
@@ -372,12 +454,16 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                   _amountController.clear();
                   setState(() {});
                 },
-                child: const Text(
+                child: Text(
                   'Clear',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFFBA1A1A),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFFBA1A1A),
+                      AppColorRole.danger,
+                    ),
                   ),
                 ),
               ),
@@ -389,20 +475,32 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF2F3FF),
+              color: AppPalette.adapt(
+                context,
+                const Color(0xFFF2F3FF),
+                AppColorRole.subtle,
+              ),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: const Color(0xFFBCCAC0).withValues(alpha: 0.2),
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFBCCAC0),
+                  AppColorRole.outline,
+                ).withValues(alpha: 0.2),
               ),
             ),
             child: Row(
               children: [
-                const Text(
+                Text(
                   '₹',
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF17211D),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF17211D),
+                      AppColorRole.text,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -412,10 +510,14 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF17211D),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
                     ),
                     decoration: const InputDecoration(
                       hintText: '0',
@@ -487,17 +589,25 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
             Center(
               child: TextButton.icon(
                 onPressed: _deleteBudget,
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline,
                   size: 18,
-                  color: Color(0xFFBA1A1A),
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFFBA1A1A),
+                    AppColorRole.danger,
+                  ),
                 ),
-                label: const Text(
+                label: Text(
                   'Remove Limit',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFFBA1A1A),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFFBA1A1A),
+                      AppColorRole.danger,
+                    ),
                   ),
                 ),
               ),
@@ -516,19 +626,31 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: AppColors.primaryLight,
+            color: AppPalette.adapt(
+              context,
+              AppColors.primaryLight,
+              AppColorRole.accentFill,
+            ),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: AppColors.primaryBorder.withValues(alpha: 0.5),
+              color: AppPalette.adapt(
+                context,
+                AppColors.primaryBorder,
+                AppColorRole.accentBorder,
+              ).withValues(alpha: 0.5),
             ),
           ),
           child: Center(
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primaryDark,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.primaryDark,
+                  AppColorRole.accent,
+                ),
               ),
             ),
           ),

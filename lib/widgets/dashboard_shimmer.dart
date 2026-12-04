@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 
 /// High-end executive shimmer skeleton screen for Dashboard.
@@ -9,7 +10,8 @@ class DashboardShimmer extends StatefulWidget {
   State<DashboardShimmer> createState() => _DashboardShimmerState();
 }
 
-class _DashboardShimmerState extends State<DashboardShimmer> with SingleTickerProviderStateMixin {
+class _DashboardShimmerState extends State<DashboardShimmer>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override
@@ -69,10 +71,10 @@ class _DashboardShimmerState extends State<DashboardShimmer> with SingleTickerPr
     final gradient = LinearGradient(
       begin: Alignment(-2.0 + 4.0 * _controller.value, 0.0),
       end: Alignment(-1.0 + 4.0 * _controller.value, 0.0),
-      colors: const [
-        Color(0xFFEFF1F5),
-        Color(0xFFFAFAFC),
-        Color(0xFFEFF1F5),
+      colors: [
+        AppPalette.adapt(context, Color(0xFFEFF1F5), AppColorRole.subtle),
+        AppPalette.adapt(context, Color(0xFFFAFAFC), AppColorRole.subtle),
+        AppPalette.adapt(context, Color(0xFFEFF1F5), AppColorRole.subtle),
       ],
       stops: const [0.0, 0.5, 1.0],
     );
@@ -82,7 +84,10 @@ class _DashboardShimmerState extends State<DashboardShimmer> with SingleTickerPr
       height: height,
       decoration: BoxDecoration(
         shape: shape,
-        borderRadius: shape == BoxShape.rectangle ? BorderRadius.circular(borderRadius) : null,
+        borderRadius:
+            shape == BoxShape.rectangle
+                ? BorderRadius.circular(borderRadius)
+                : null,
         gradient: gradient,
       ),
     );
@@ -102,7 +107,7 @@ class _DashboardShimmerState extends State<DashboardShimmer> with SingleTickerPr
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: const Color(0x0A000000)),
         boxShadow: const [
@@ -144,7 +149,7 @@ class _DashboardShimmerState extends State<DashboardShimmer> with SingleTickerPr
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: const Color(0x0A000000)),
         boxShadow: const [
@@ -183,8 +188,12 @@ class _DashboardShimmerState extends State<DashboardShimmer> with SingleTickerPr
                   Container(
                     width: 90,
                     height: 90,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
+                    decoration: BoxDecoration(
+                      color: AppPalette.adapt(
+                        context,
+                        Colors.white,
+                        AppColorRole.surface,
+                      ),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -213,7 +222,7 @@ class _DashboardShimmerState extends State<DashboardShimmer> with SingleTickerPr
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: const Color(0x0A000000)),
         boxShadow: const [
@@ -253,41 +262,48 @@ class _DashboardShimmerState extends State<DashboardShimmer> with SingleTickerPr
           ],
         ),
         const SizedBox(height: 12),
-        ...List.generate(3, (i) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0x0A000000)),
-            ),
-            child: Row(
-              children: [
-                _shimmerBox(width: 42, height: 42, shape: BoxShape.circle),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        ...List.generate(
+          3,
+          (i) => Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppPalette.adapt(
+                  context,
+                  Colors.white,
+                  AppColorRole.surface,
+                ),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0x0A000000)),
+              ),
+              child: Row(
+                children: [
+                  _shimmerBox(width: 42, height: 42, shape: BoxShape.circle),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _shimmerBox(width: 110, height: 14, borderRadius: 4),
+                        const SizedBox(height: 6),
+                        _shimmerBox(width: 80, height: 10, borderRadius: 3),
+                      ],
+                    ),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      _shimmerBox(width: 110, height: 14, borderRadius: 4),
-                      const SizedBox(height: 6),
-                      _shimmerBox(width: 80, height: 10, borderRadius: 3),
+                      _shimmerBox(width: 60, height: 14, borderRadius: 4),
+                      const SizedBox(height: 4),
+                      _shimmerBox(width: 45, height: 12, borderRadius: 4),
                     ],
                   ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    _shimmerBox(width: 60, height: 14, borderRadius: 4),
-                    const SizedBox(height: 4),
-                    _shimmerBox(width: 45, height: 12, borderRadius: 4),
-                  ],
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        )),
+        ),
       ],
     );
   }

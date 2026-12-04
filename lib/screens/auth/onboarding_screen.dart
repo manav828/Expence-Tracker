@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
@@ -5,7 +6,6 @@ import 'login_screen.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../widgets/common/responsive_layout.dart';
-
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -45,9 +45,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Future<void> _handleFinish() async {
     await AuthService.instance.completeOnboarding();
     if (mounted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
     }
   }
 
@@ -69,7 +69,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final illusHeight = (screenHeight * 0.38).clamp(180.0, 290.0);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppPalette.adapt(
+        context,
+        AppColors.background,
+        AppColorRole.background,
+      ),
       body: SafeArea(
         child: ResponsiveCenter(
           maxWidth: 860,
@@ -82,24 +86,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     if (wide)
                       IconButton(
                         tooltip: 'Previous',
-                        onPressed: _currentPage > 0
-                            ? () => _pageController.previousPage(
+                        onPressed:
+                            _currentPage > 0
+                                ? () => _pageController.previousPage(
                                   duration: const Duration(milliseconds: 280),
                                   curve: Curves.easeInOut,
                                 )
-                            : null,
+                                : null,
                         icon: const Icon(Icons.chevron_left_rounded, size: 32),
                       ),
                     Expanded(
                       child: PageView.builder(
                         controller: _pageController,
                         itemCount: _pages.length,
-                        onPageChanged: (idx) => setState(() => _currentPage = idx),
+                        onPageChanged:
+                            (idx) => setState(() => _currentPage = idx),
                         itemBuilder: (context, index) {
                           final item = _pages[index];
-                          final subtitle = index == 1 && kIsWeb
-                              ? 'Auto-detect bank SMS entries on Android, or try sample SMS messages right from Settings on Web.'
-                              : item.subtitle;
+                          final subtitle =
+                              index == 1 && kIsWeb
+                                  ? 'Auto-detect bank SMS entries on Android, or try sample SMS messages right from Settings on Web.'
+                                  : item.subtitle;
                           return Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 24),
                             child: Column(
@@ -117,13 +124,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                           width: 220,
                                           height: 220,
                                           decoration: BoxDecoration(
-                                            color: AppColors.primary.withValues(alpha: 0.08),
+                                            color: AppColors.primary.withValues(
+                                              alpha: 0.08,
+                                            ),
                                             shape: BoxShape.circle,
                                           ),
-                                          child: const Icon(
+                                          child: Icon(
                                             Icons.savings_rounded,
                                             size: 80,
-                                            color: AppColors.primary,
+                                            color: AppPalette.adapt(
+                                              context,
+                                              AppColors.primary,
+                                              AppColorRole.accent,
+                                            ),
                                           ),
                                         );
                                       },
@@ -138,7 +151,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       fontFamily: 'Inter',
                                       fontSize: wide ? 34 : 32,
                                       fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF17211D),
+                                      color: AppPalette.adapt(
+                                        context,
+                                        const Color(0xFF17211D),
+                                        AppColorRole.text,
+                                      ),
                                       height: 1.15,
                                       letterSpacing: -0.5,
                                     ),
@@ -146,20 +163,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       TextSpan(text: item.titlePrefix),
                                       TextSpan(
                                         text: item.titleHighlight,
-                                        style: const TextStyle(color: AppColors.primary),
+                                        style: TextStyle(
+                                          color: AppPalette.adapt(
+                                            context,
+                                            AppColors.primary,
+                                            AppColorRole.accent,
+                                          ),
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ),
                                 const SizedBox(height: 14),
                                 ConstrainedBox(
-                                  constraints: const BoxConstraints(maxWidth: 460),
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 460,
+                                  ),
                                   child: Text(
                                     subtitle,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 14.5,
-                                      color: Color(0xFF6D7A72),
+                                      color: AppPalette.adapt(
+                                        context,
+                                        Color(0xFF6D7A72),
+                                        AppColorRole.muted,
+                                      ),
                                       fontWeight: FontWeight.w500,
                                       height: 1.45,
                                     ),
@@ -193,7 +222,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     width: isSelected ? 22 : 7,
                     height: 7,
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary : const Color(0xFFD9DDEB),
+                      color:
+                          isSelected
+                              ? AppColors.primary
+                              : AppPalette.adapt(
+                                context,
+                                const Color(0xFFD9DDEB),
+                                AppColorRole.outline,
+                              ),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   );
@@ -223,7 +259,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           onPressed: _handleNext,
                           child: Center(
                             child: Text(
-                              _currentPage == _pages.length - 1 ? 'Get Started' : 'Next',
+                              _currentPage == _pages.length - 1
+                                  ? 'Get Started'
+                                  : 'Next',
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 fontSize: 16,
@@ -237,12 +275,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       const SizedBox(height: 10),
                       TextButton(
                         onPressed: _handleFinish,
-                        child: const Text(
+                        child: Text(
                           'Skip',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF6D7A72),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF6D7A72),
+                              AppColorRole.muted,
+                            ),
                           ),
                         ),
                       ),

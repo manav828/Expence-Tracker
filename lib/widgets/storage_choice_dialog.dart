@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -5,7 +6,6 @@ import '../services/storage_preference_service.dart';
 import '../services/auth_service.dart';
 import '../providers/expense_provider.dart';
 import '../core/theme/app_colors.dart';
-
 
 class StorageChoiceDialog extends StatefulWidget {
   final bool isDismissible;
@@ -54,9 +54,10 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
     final mode = await StoragePreferenceService.getMode();
     final schedule = await StoragePreferenceService.getBackupSchedule();
     final uid = AuthService.instance.currentUser?.id;
-    final lastBackup = uid != null
-        ? await StoragePreferenceService.getLastBackupAt(uid)
-        : null;
+    final lastBackup =
+        uid != null
+            ? await StoragePreferenceService.getLastBackupAt(uid)
+            : null;
     if (mounted) {
       setState(() {
         _selectedMode = mode;
@@ -76,9 +77,10 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
       final provider = Provider.of<ExpenseProvider>(context, listen: false);
       final synced = await provider.syncAndReconcileCloud();
       final uid = AuthService.instance.currentUser?.id;
-      final updatedTime = uid != null
-          ? await StoragePreferenceService.getLastBackupAt(uid)
-          : DateTime.now();
+      final updatedTime =
+          uid != null
+              ? await StoragePreferenceService.getLastBackupAt(uid)
+              : DateTime.now();
       if (mounted) {
         setState(() {
           _lastBackupAt = updatedTime ?? DateTime.now();
@@ -107,14 +109,17 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
   Future<void> _handleConfirm() async {
     setState(() => _isLoading = true);
 
-    if (_selectedMode == StorageMode.cloud && !AuthService.instance.isAuthenticated) {
+    if (_selectedMode == StorageMode.cloud &&
+        !AuthService.instance.isAuthenticated) {
       await StoragePreferenceService.setMode(StorageMode.local);
       if (mounted) {
         setState(() => _isLoading = false);
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Cloud storage requires an account. Activated Local offline mode. Sign in to enable Cloud backup!'),
+            content: Text(
+              'Cloud storage requires an account. Activated Local offline mode. Sign in to enable Cloud backup!',
+            ),
             backgroundColor: Color(0xFFF59E0B),
             behavior: SnackBarBehavior.floating,
           ),
@@ -157,7 +162,11 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.adapt(
+        context,
+        Colors.white,
+        AppColorRole.surface,
+      ),
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(22),
@@ -173,10 +182,18 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                     color: AppColors.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.table_chart, color: AppColors.primary, size: 24),
+                  child: Icon(
+                    Icons.table_chart,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.primary,
+                      AppColorRole.accent,
+                    ),
+                    size: 24,
+                  ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -185,12 +202,23 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF17211D),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF17211D),
+                            AppColorRole.text,
+                          ),
                         ),
                       ),
                       Text(
                         'Where should your personal expenses live?',
-                        style: TextStyle(fontSize: 12, color: Color(0xFF6D7A72)),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF6D7A72),
+                            AppColorRole.muted,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -207,9 +235,14 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
             _buildOptionTile(
               mode: StorageMode.cloud,
               title: 'Cloud Storage',
-              subtitle: 'Stored locally for speed with automatic cloud backup on your chosen schedule.',
+              subtitle:
+                  'Stored locally for speed with automatic cloud backup on your chosen schedule.',
               icon: Icons.cloud_upload_outlined,
-              iconColor: AppColors.primary,
+              iconColor: AppPalette.adapt(
+                context,
+                AppColors.primary,
+                AppColorRole.accent,
+              ),
               badge: 'RECOMMENDED',
             ),
             if (_selectedMode == StorageMode.cloud) ...[
@@ -219,46 +252,78 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Backup Frequency',
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF3D4A42),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF3D4A42),
+                          AppColorRole.secondaryText,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 6),
                     Wrap(
                       spacing: 6,
                       runSpacing: 6,
-                      children: CloudBackupSchedule.values.map((sched) {
-                        final selected = _selectedSchedule == sched;
-                        return ChoiceChip(
-                          label: Text(
-                            sched.shortLabel,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: selected ? Colors.white : const Color(0xFF3D4A42),
-                            ),
-                          ),
-                          selected: selected,
-                          selectedColor: AppColors.primary,
-                          backgroundColor: const Color(0xFFF2F4F7),
-                          side: BorderSide.none,
-                          showCheckmark: false,
-                          onSelected: (_) => setState(() => _selectedSchedule = sched),
-                        );
-                      }).toList(),
+                      children:
+                          CloudBackupSchedule.values.map((sched) {
+                            final selected = _selectedSchedule == sched;
+                            return ChoiceChip(
+                              label: Text(
+                                sched.shortLabel,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color:
+                                      selected
+                                          ? Colors.white
+                                          : AppPalette.adapt(
+                                            context,
+                                            const Color(0xFF3D4A42),
+                                            AppColorRole.secondaryText,
+                                          ),
+                                ),
+                              ),
+                              selected: selected,
+                              selectedColor: AppColors.primary,
+                              backgroundColor: AppPalette.adapt(
+                                context,
+                                const Color(0xFFF2F4F7),
+                                AppColorRole.subtle,
+                              ),
+                              side: BorderSide.none,
+                              showCheckmark: false,
+                              onSelected:
+                                  (_) =>
+                                      setState(() => _selectedSchedule = sched),
+                            );
+                          }).toList(),
                     ),
-                    if (widget.isDismissible && AuthService.instance.isAuthenticated) ...[
+                    if (widget.isDismissible &&
+                        AuthService.instance.isAuthenticated) ...[
                       const SizedBox(height: 10),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
+                          color: AppPalette.adapt(
+                            context,
+                            const Color(0xFFF8FAFC),
+                            AppColorRole.subtle,
+                          ),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          border: Border.all(
+                            color: AppPalette.adapt(
+                              context,
+                              const Color(0xFFE2E8F0),
+                              AppColorRole.subtle,
+                            ),
+                          ),
                         ),
                         child: Row(
                           children: [
@@ -267,33 +332,59 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                                 _lastBackupAt != null
                                     ? 'Last backup: ${DateFormat('MMM d, h:mm a').format(_lastBackupAt!)}'
                                     : 'Not backed up yet',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF475569),
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFF475569),
+                                    AppColorRole.secondaryText,
+                                  ),
                                 ),
                               ),
                             ),
                             TextButton.icon(
-                              onPressed: _isBackingUpNow || _isLoading ? null : _handleBackupNow,
+                              onPressed:
+                                  _isBackingUpNow || _isLoading
+                                      ? null
+                                      : _handleBackupNow,
                               style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
                                 minimumSize: Size.zero,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
-                              icon: _isBackingUpNow
-                                  ? const SizedBox(
-                                      width: 12,
-                                      height: 12,
-                                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
-                                    )
-                                  : const Icon(Icons.sync_rounded, size: 15, color: AppColors.primary),
-                              label: const Text(
+                              icon:
+                                  _isBackingUpNow
+                                      ? const SizedBox(
+                                        width: 12,
+                                        height: 12,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: AppColors.primary,
+                                        ),
+                                      )
+                                      : Icon(
+                                        Icons.sync_rounded,
+                                        size: 15,
+                                        color: AppPalette.adapt(
+                                          context,
+                                          AppColors.primary,
+                                          AppColorRole.accent,
+                                        ),
+                                      ),
+                              label: Text(
                                 'Back Up Now',
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    AppColors.primary,
+                                    AppColorRole.accent,
+                                  ),
                                 ),
                               ),
                             ),
@@ -310,7 +401,8 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
             _buildOptionTile(
               mode: StorageMode.local,
               title: 'Local Storage',
-              subtitle: 'Stored offline on this phone. 100% private, never leaves your device.',
+              subtitle:
+                  'Stored offline on this phone. 100% private, never leaves your device.',
               icon: Icons.phone_android,
               iconColor: const Color(0xFF4B41E1),
               badge: 'OFFLINE',
@@ -319,17 +411,37 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFFF2F3FF),
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFF2F3FF),
+                  AppColorRole.subtle,
+                ),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.info_outline, size: 14, color: Color(0xFF4B41E1)),
+                  Icon(
+                    Icons.info_outline,
+                    size: 14,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF4B41E1),
+                      AppColorRole.secondary,
+                    ),
+                  ),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Applies to personal expenses only. You can change storage & schedule anytime in Settings.',
-                      style: TextStyle(fontSize: 11, color: Color(0xFF3D4A42), fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF3D4A42),
+                          AppColorRole.secondaryText,
+                        ),
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],
@@ -343,16 +455,29 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                   elevation: 0,
                 ),
                 onPressed: _isLoading ? null : _handleConfirm,
-                child: _isLoading
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text(
-                        'Continue',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                      ),
+                child:
+                    _isLoading
+                        ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                        : const Text(
+                          'Continue',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
               ),
             ),
           ],
@@ -378,10 +503,28 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFF2F3FF).withValues(alpha: 0.6) : Colors.white,
+          color:
+              isSelected
+                  ? AppPalette.adapt(
+                    context,
+                    const Color(0xFFF2F3FF),
+                    AppColorRole.subtle,
+                  ).withValues(alpha: 0.6)
+                  : AppPalette.adapt(
+                    context,
+                    Colors.white,
+                    AppColorRole.surface,
+                  ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? AppColors.primary : const Color(0xFFE5E7EB),
+            color:
+                isSelected
+                    ? AppColors.primary
+                    : AppPalette.adapt(
+                      context,
+                      const Color(0xFFE5E7EB),
+                      AppColorRole.subtle,
+                    ),
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -410,19 +553,31 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                         title,
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w700,
-                          color: const Color(0xFF17211D),
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w700,
+                          color: AppPalette.adapt(
+                            context,
+                            const Color(0xFF17211D),
+                            AppColorRole.text,
+                          ),
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: iconColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           badge,
-                          style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, color: iconColor),
+                          style: TextStyle(
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.w700,
+                            color: iconColor,
+                          ),
                         ),
                       ),
                     ],
@@ -430,7 +585,15 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: const TextStyle(fontSize: 11, color: Color(0xFF6D7A72), height: 1.3),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
+                      height: 1.3,
+                    ),
                   ),
                 ],
               ),
@@ -439,7 +602,11 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
             Radio<StorageMode>(
               value: mode,
               groupValue: _selectedMode,
-              activeColor: AppColors.primary,
+              activeColor: AppPalette.adapt(
+                context,
+                AppColors.primary,
+                AppColorRole.accent,
+              ),
               onChanged: (val) {
                 if (val != null) setState(() => _selectedMode = val);
               },

@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -25,13 +26,27 @@ class ReminderCarouselBanner extends StatelessWidget {
     return Container(
       margin: margin ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppPalette.adapt(
+          context,
+          AppColors.surface,
+          AppColorRole.surface,
+        ),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.borderSubtle),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            AppColors.borderSubtle,
+            AppColorRole.border,
+          ),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
-        color: AppColors.surface,
+        color: AppPalette.adapt(
+          context,
+          AppColors.surface,
+          AppColorRole.surface,
+        ),
         child:
             reminders.length == 1
                 ? _ReminderCard(
@@ -149,7 +164,14 @@ class _ReminderSliderState extends State<_ReminderSlider> {
             ),
           ),
         ),
-        const Divider(height: 1, color: AppColors.borderSubtle),
+        Divider(
+          height: 1,
+          color: AppPalette.adapt(
+            context,
+            AppColors.borderSubtle,
+            AppColorRole.border,
+          ),
+        ),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -191,9 +213,6 @@ class _ReminderCard extends StatelessWidget {
   final PaymentReminder reminder;
   final ReminderProvider provider;
   final VoidCallback? onTapBanner;
-
-  static bool stackActions(BuildContext context, double width) =>
-      width < 270 || MediaQuery.textScalerOf(context).scale(14) > 19;
 
   void _dismiss(BuildContext context, {bool snooze = false}) {
     final messenger = ScaffoldMessenger.of(context);
@@ -246,39 +265,68 @@ class _ReminderCard extends StatelessWidget {
     final urgent = reminder.isDueToday || reminder.isDueTomorrow;
     final dueBackground =
         reminder.isOverdue
-            ? AppColors.errorContainer
+            ? AppPalette.adapt(
+              context,
+              AppColors.errorContainer,
+              AppColorRole.dangerFill,
+            )
             : urgent
-            ? AppColors.warningLight
-            : AppColors.primaryLight;
+            ? AppPalette.adapt(
+              context,
+              AppColors.warningLight,
+              AppColorRole.warningFill,
+            )
+            : AppPalette.adapt(
+              context,
+              AppColors.primaryLight,
+              AppColorRole.accentFill,
+            );
     final dueColor =
         reminder.isOverdue
-            ? AppColors.error
+            ? AppPalette.adapt(context, AppColors.error, AppColorRole.danger)
             : urgent
-            ? const Color(0xFF92400E)
-            : AppColors.primaryDark;
+            ? AppPalette.adapt(
+              context,
+              const Color(0xFF92400E),
+              AppColorRole.warning,
+            )
+            : AppPalette.adapt(
+              context,
+              AppColors.primaryDark,
+              AppColorRole.accent,
+            );
 
     final paid = FilledButton.icon(
       onPressed: () => _markPaid(context, amount),
-      icon: const Icon(Icons.check_rounded, size: 18),
+      icon: const Icon(Icons.check_rounded, size: 16),
       label: const Text('Mark Paid'),
       style: FilledButton.styleFrom(
-        minimumSize: const Size(0, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        minimumSize: const Size(0, 34),
+        textStyle: const TextStyle(
+          fontFamily: 'Inter',
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       ),
     );
     final snooze = OutlinedButton.icon(
       onPressed: () => _dismiss(context, snooze: true),
-      icon: const Icon(Icons.schedule_rounded, size: 18),
+      icon: const Icon(Icons.schedule_rounded, size: 16),
       label: const Text('Snooze'),
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        minimumSize: const Size(0, 34),
+        textStyle: const TextStyle(
+          fontFamily: 'Inter',
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       ),
     );
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final stacked = stackActions(context, constraints.maxWidth);
         return Padding(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
           child: Column(
@@ -310,10 +358,18 @@ class _ReminderCard extends StatelessWidget {
                           children: [
                             CircleAvatar(
                               radius: 18,
-                              backgroundColor: AppColors.primaryLight,
+                              backgroundColor: AppPalette.adapt(
+                                context,
+                                AppColors.primaryLight,
+                                AppColorRole.accentFill,
+                              ),
                               child: Icon(
                                 CategoryIcons.get(reminder.category),
-                                color: AppColors.primary,
+                                color: AppPalette.adapt(
+                                  context,
+                                  AppColors.primary,
+                                  AppColorRole.accent,
+                                ),
                                 size: 19,
                               ),
                             ),
@@ -326,10 +382,14 @@ class _ReminderCard extends StatelessWidget {
                                     reminder.title,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: AppColors.textPrimary,
+                                    style: TextStyle(
+                                      color: AppPalette.adapt(
+                                        context,
+                                        AppColors.textPrimary,
+                                        AppColorRole.text,
+                                      ),
                                       fontSize: 15,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
@@ -343,10 +403,14 @@ class _ReminderCard extends StatelessWidget {
                                         amount,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: AppColors.textPrimary,
+                                        style: TextStyle(
+                                          color: AppPalette.adapt(
+                                            context,
+                                            AppColors.textPrimary,
+                                            AppColorRole.text,
+                                          ),
                                           fontSize: 17,
-                                          fontWeight: FontWeight.w700,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                       Container(
@@ -365,7 +429,7 @@ class _ReminderCard extends StatelessWidget {
                                           style: TextStyle(
                                             color: dueColor,
                                             fontSize: 11,
-                                            fontWeight: FontWeight.w700,
+                                            fontWeight: FontWeight.w600,
                                           ),
                                         ),
                                       ),
@@ -382,27 +446,20 @@ class _ReminderCard extends StatelessWidget {
                   IconButton(
                     tooltip: 'Hide reminder from Home',
                     onPressed: () => _dismiss(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close_rounded,
                       size: 20,
-                      color: AppColors.textMuted,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.textMuted,
+                        AppColorRole.muted,
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
-              if (stacked) ...[
-                paid,
-                const SizedBox(height: 6),
-                snooze,
-              ] else
-                Row(
-                  children: [
-                    Expanded(child: paid),
-                    const SizedBox(width: 8),
-                    Expanded(child: snooze),
-                  ],
-                ),
+              Wrap(spacing: 8, runSpacing: 0, children: [paid, snooze]),
             ],
           ),
         );

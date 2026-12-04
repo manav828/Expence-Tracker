@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 
@@ -28,9 +29,20 @@ class AppCard extends StatelessWidget {
       padding: padding,
       margin: margin,
       decoration: BoxDecoration(
-        color: color ?? AppColors.surface,
+        color:
+            color ??
+            AppPalette.adapt(context, AppColors.surface, AppColorRole.surface),
         borderRadius: BorderRadius.circular(borderRadius),
-        border: border ?? Border.all(color: AppColors.borderSubtle, width: 1),
+        border:
+            border ??
+            Border.all(
+              color: AppPalette.adapt(
+                context,
+                AppColors.borderSubtle,
+                AppColorRole.border,
+              ),
+              width: 1,
+            ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x06000000),

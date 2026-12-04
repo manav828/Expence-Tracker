@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
 import '../services/family_finance.dart';
 import 'dart:math' as math;
@@ -32,8 +33,18 @@ class _AddAnotherEntryButton extends StatelessWidget {
         label: const Text('Add Another Entry'),
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 48),
-          foregroundColor: AppColors.primary,
-          side: const BorderSide(color: AppColors.outlineVariant),
+          foregroundColor: AppPalette.adapt(
+            context,
+            AppColors.primary,
+            AppColorRole.accent,
+          ),
+          side: BorderSide(
+            color: AppPalette.adapt(
+              context,
+              AppColors.outlineVariant,
+              AppColorRole.outline,
+            ),
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -318,9 +329,19 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppColors.surfaceSubtle,
+        color: AppPalette.adapt(
+          context,
+          AppColors.surfaceSubtle,
+          AppColorRole.subtle,
+        ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.borderSubtle),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            AppColors.borderSubtle,
+            AppColorRole.border,
+          ),
+        ),
       ),
       child: Row(
         children: [
@@ -332,14 +353,30 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   backgroundColor:
                       entry.type == type
-                          ? AppColors.surface
+                          ? AppPalette.adapt(
+                            context,
+                            AppColors.surface,
+                            AppColorRole.surface,
+                          )
                           : Colors.transparent,
                   foregroundColor:
                       entry.type != type
-                          ? AppColors.textMuted
+                          ? AppPalette.adapt(
+                            context,
+                            AppColors.textMuted,
+                            AppColorRole.muted,
+                          )
                           : type == TransactionType.expense
-                          ? AppColors.error
-                          : AppColors.primary,
+                          ? AppPalette.adapt(
+                            context,
+                            AppColors.error,
+                            AppColorRole.danger,
+                          )
+                          : AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -384,7 +421,11 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                 maxHeight: math.max(0.0, media.size.height * .92 - keyboard),
               ),
               child: Material(
-                color: AppColors.surface,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.surface,
+                  AppColorRole.surface,
+                ),
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(24),
                 ),
@@ -421,10 +462,14 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                                             TransactionType.income
                                         ? 'Add Income'
                                         : 'Add Spend',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 22,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.textPrimary,
+                                      color: AppPalette.adapt(
+                                        context,
+                                        AppColors.textPrimary,
+                                        AppColorRole.text,
+                                      ),
                                       letterSpacing: -.4,
                                     ),
                                   ),
@@ -435,9 +480,13 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                                             TransactionType.income
                                         ? 'Record an inflow into your personal ledger'
                                         : 'Record an outflow into your personal ledger',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
-                                      color: AppColors.textMuted,
+                                      color: AppPalette.adapt(
+                                        context,
+                                        AppColors.textMuted,
+                                        AppColorRole.muted,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -449,13 +498,21 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                                   _saving
                                       ? null
                                       : () => Navigator.of(context).pop(),
-                              icon: const CircleAvatar(
+                              icon: CircleAvatar(
                                 radius: 12,
-                                backgroundColor: AppColors.surfaceSubtle,
+                                backgroundColor: AppPalette.adapt(
+                                  context,
+                                  AppColors.surfaceSubtle,
+                                  AppColorRole.subtle,
+                                ),
                                 child: Icon(
                                   Icons.close,
                                   size: 18,
-                                  color: AppColors.textPrimary,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    AppColors.textPrimary,
+                                    AppColorRole.text,
+                                  ),
                                 ),
                               ),
                             ),
@@ -469,7 +526,11 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryLight,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primaryLight,
+                            AppColorRole.accentFill,
+                          ),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Wrap(
@@ -480,8 +541,12 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                           children: [
                             Text(
                               'Entries (${_entries.length})',
-                              style: const TextStyle(
-                                color: AppColors.primaryDark,
+                              style: TextStyle(
+                                color: AppPalette.adapt(
+                                  context,
+                                  AppColors.primaryDark,
+                                  AppColorRole.accent,
+                                ),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -489,8 +554,12 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                               label: 'Entry total',
                               child: Text(
                                 _currency.format(total),
-                                style: const TextStyle(
-                                  color: AppColors.primaryDark,
+                                style: TextStyle(
+                                  color: AppPalette.adapt(
+                                    context,
+                                    AppColors.primaryDark,
+                                    AppColorRole.accent,
+                                  ),
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -546,7 +615,14 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                           ),
                         ),
                       ),
-                      const Divider(height: 1, color: AppColors.borderSubtle),
+                      Divider(
+                        height: 1,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.borderSubtle,
+                          AppColorRole.border,
+                        ),
+                      ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                         child: Column(
@@ -559,8 +635,12 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                                   liveRegion: true,
                                   child: Text(
                                     _saveError!,
-                                    style: const TextStyle(
-                                      color: AppColors.error,
+                                    style: TextStyle(
+                                      color: AppPalette.adapt(
+                                        context,
+                                        AppColors.error,
+                                        AppColorRole.danger,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -641,8 +721,18 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
       key: ObjectKey(entry),
       padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.borderSubtle),
+        color: AppPalette.adapt(
+          context,
+          AppColors.surface,
+          AppColorRole.surface,
+        ),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            AppColors.borderSubtle,
+            AppColorRole.border,
+          ),
+        ),
         borderRadius: BorderRadius.circular(14),
       ),
       child: LayoutBuilder(
@@ -659,8 +749,16 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                   children: [
                     CircleAvatar(
                       radius: 12,
-                      backgroundColor: AppColors.primaryLight,
-                      foregroundColor: AppColors.primaryDark,
+                      backgroundColor: AppPalette.adapt(
+                        context,
+                        AppColors.primaryLight,
+                        AppColorRole.accentFill,
+                      ),
+                      foregroundColor: AppPalette.adapt(
+                        context,
+                        AppColors.primaryDark,
+                        AppColorRole.accent,
+                      ),
                       child: Text(
                         '${index + 1}',
                         style: const TextStyle(fontSize: 12),
@@ -697,10 +795,14 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.expand_more,
                               size: 16,
-                              color: AppColors.primary,
+                              color: AppPalette.adapt(
+                                context,
+                                AppColors.primary,
+                                AppColorRole.accent,
+                              ),
                             ),
                           ],
                         ),
@@ -780,20 +882,40 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
       constraints: const BoxConstraints(minHeight: 48),
       prefixText: prefixText,
       prefixIcon:
-          icon == null ? null : Icon(icon, size: 17, color: AppColors.primary),
+          icon == null
+              ? null
+              : Icon(
+                icon,
+                size: 17,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
+                ),
+              ),
       prefixIconConstraints: const BoxConstraints(minWidth: 34),
       contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       filled: true,
-      fillColor: AppColors.surfaceSubtle,
-      border: _fieldBorder,
-      enabledBorder: _fieldBorder,
+      fillColor: AppPalette.adapt(
+        context,
+        AppColors.surfaceSubtle,
+        AppColorRole.subtle,
+      ),
+      border: _fieldBorder(context),
+      enabledBorder: _fieldBorder(context),
     );
   }
 }
 
-const _fieldBorder = OutlineInputBorder(
+OutlineInputBorder _fieldBorder(BuildContext context) => OutlineInputBorder(
   borderRadius: BorderRadius.all(Radius.circular(10)),
-  borderSide: BorderSide(color: AppColors.borderSubtle),
+  borderSide: BorderSide(
+    color: AppPalette.adapt(
+      context,
+      AppColors.borderSubtle,
+      AppColorRole.border,
+    ),
+  ),
 );
 
 class _EntrySelector extends StatelessWidget {
@@ -818,21 +940,51 @@ class _EntrySelector extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           minimumSize: const Size(0, 48),
-          backgroundColor: AppColors.surfaceSubtle,
-          foregroundColor: AppColors.textPrimary,
-          side: const BorderSide(color: AppColors.borderSubtle),
+          backgroundColor: AppPalette.adapt(
+            context,
+            AppColors.surfaceSubtle,
+            AppColorRole.subtle,
+          ),
+          foregroundColor: AppPalette.adapt(
+            context,
+            AppColors.textPrimary,
+            AppColorRole.text,
+          ),
+          side: BorderSide(
+            color: AppPalette.adapt(
+              context,
+              AppColors.borderSubtle,
+              AppColorRole.border,
+            ),
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
         ),
         child: Row(
           children: [
-            Icon(icon, size: 16, color: AppColors.primary),
+            Icon(
+              icon,
+              size: 16,
+              color: AppPalette.adapt(
+                context,
+                AppColors.primary,
+                AppColorRole.accent,
+              ),
+            ),
             const SizedBox(width: 5),
             Expanded(
               child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
-            const Icon(Icons.expand_more, size: 15, color: AppColors.textMuted),
+            Icon(
+              Icons.expand_more,
+              size: 15,
+              color: AppPalette.adapt(
+                context,
+                AppColors.textMuted,
+                AppColorRole.muted,
+              ),
+            ),
           ],
         ),
       ),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:expense_tracker/providers/family_app_scope.dart';
 import 'package:flutter/material.dart';
+import 'package:expense_tracker/core/theme/appearance_controller.dart';
 import 'package:flutter/semantics.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -274,6 +275,16 @@ class SampleFamily extends ChangeNotifier implements FamilyFinance {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppearanceController.instance.load();
+  final appearance = Uri.base.queryParameters['appearance'];
+  if (appearance != null) {
+    await AppearanceController.instance.setMode(
+      ThemeMode.values.firstWhere(
+        (m) => m.name == appearance,
+        orElse: () => ThemeMode.system,
+      ),
+    );
+  }
   SemanticsBinding.instance.ensureSemantics();
   await CategoryIcons.init();
   await Supabase.initialize(
@@ -406,34 +417,53 @@ Future<void> main() async {
   // A synthetic session for the isolated .invalid preview only. It never
   // authenticates to the live project or submits a checkout request.
   if (view == 'membership') {
-    String encode(Object value) => base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
-    final expiry = DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch ~/ 1000;
-    final token = '${encode({'alg': 'HS256', 'typ': 'JWT'})}.${encode({'sub': 'preview-member', 'exp': expiry})}.preview';
-    await Supabase.instance.client.auth.recoverSession(jsonEncode({
-      'access_token': token, 'refresh_token': 'local-preview-only',
-      'token_type': 'bearer', 'expires_in': 3600, 'expires_at': expiry,
-      'user': {'id': 'preview-member', 'aud': 'authenticated',
-        'email': 'preview@example.invalid', 'created_at': now.toUtc().toIso8601String(),
-        'app_metadata': {}, 'user_metadata': {}},
-    }));
+    String encode(Object value) =>
+        base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
+    final expiry =
+        DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch ~/
+        1000;
+    final token =
+        '${encode({'alg': 'HS256', 'typ': 'JWT'})}.${encode({'sub': 'preview-member', 'exp': expiry})}.preview';
+    await Supabase.instance.client.auth.recoverSession(
+      jsonEncode({
+        'access_token': token,
+        'refresh_token': 'local-preview-only',
+        'token_type': 'bearer',
+        'expires_in': 3600,
+        'expires_at': expiry,
+        'user': {
+          'id': 'preview-member',
+          'aud': 'authenticated',
+          'email': 'preview@example.invalid',
+          'created_at': now.toUtc().toIso8601String(),
+          'app_metadata': {},
+          'user_metadata': {},
+        },
+      }),
+    );
   }
   Widget screen = const MainScreen();
   if (view == 'membership') screen = const MembershipScreen();
   if (view == 'notifications') screen = const NotificationsScreen();
   if (view == 'settings') screen = const SettingsScreen();
   if (view == 'backup' || view == 'export') {
-    screen = Builder(builder: (context) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (view == 'backup') {
-          StorageChoiceDialog.showForChange(context);
-        } else {
-          showModalBottomSheet(context: context, isScrollControlled: true,
-            backgroundColor: Colors.transparent,
-            builder: (_) => const ExportDataSheet());
-        }
-      });
-      return const SettingsScreen();
-    });
+    screen = Builder(
+      builder: (context) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (view == 'backup') {
+            StorageChoiceDialog.showForChange(context);
+          } else {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (_) => const ExportDataSheet(),
+            );
+          }
+        });
+        return const SettingsScreen();
+      },
+    );
   }
   if (view == 'split') screen = SplitGroupDetailScreen(group: group);
   if (view == 'family')
@@ -469,10 +499,16 @@ Future<void> main() async {
         ChangeNotifierProvider<SplitProvider>.value(value: split),
         ChangeNotifierProvider(create: (_) => TripPhotoProvider()),
       ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        home: screen,
+      child: ListenableBuilder(
+        listenable: AppearanceController.instance,
+        builder:
+            (context, _) => MaterialApp(
+              darkTheme: AppTheme.darkTheme,
+              themeMode: AppearanceController.instance.mode,
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.lightTheme,
+              home: screen,
+            ),
       ),
     ),
   );

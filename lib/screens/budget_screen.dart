@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../core/utils/responsive.dart';
 import '../widgets/common/responsive_layout.dart';
@@ -13,24 +14,34 @@ import '../widgets/set_budget_sheet.dart';
 class BudgetScreen extends StatelessWidget {
   const BudgetScreen({super.key});
 
-  void _openSetBudgetSheet(BuildContext context, {Budget? budget, String? category, double? initialAmount}) {
-    if(!context.read<BudgetProvider>().canManageBudgets) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Only family managers can change budgets.')));
+  void _openSetBudgetSheet(
+    BuildContext context, {
+    Budget? budget,
+    String? category,
+    double? initialAmount,
+  }) {
+    if (!context.read<BudgetProvider>().canManageBudgets) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Only family managers can change budgets.'),
+        ),
+      );
       return;
     }
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => SetBudgetSheet(
-        budgetToEdit: budget,
-        initialCategory: category,
-        initialAmount: initialAmount,
-      ),
+      builder:
+          (_) => SetBudgetSheet(
+            budgetToEdit: budget,
+            initialCategory: category,
+            initialAmount: initialAmount,
+          ),
     );
   }
 
-  Color _getCategoryBaseColor(String category) {
+  Color _getCategoryBaseColor(BuildContext context, String category) {
     switch (category.toLowerCase()) {
       case 'housing':
       case 'housing & utilities':
@@ -41,7 +52,11 @@ class BudgetScreen extends StatelessWidget {
       case 'dining':
       case 'dining & restaurants':
       case 'food & dining':
-        return const Color(0xFFBA1A1A);
+        return AppPalette.adapt(
+          context,
+          const Color(0xFFBA1A1A),
+          AppColorRole.danger,
+        );
       case 'health':
       case 'health & wellness':
       case 'wellness':
@@ -90,7 +105,9 @@ class BudgetScreen extends StatelessWidget {
     final expenseProvider = context.watch<ExpenseProvider>();
 
     if (budgetProvider.isLoading) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
     }
 
     final budgets = budgetProvider.budgets;
@@ -100,14 +117,35 @@ class BudgetScreen extends StatelessWidget {
     final daysRemaining = (lastDayOfMonth - now.day).clamp(0, 31);
 
     // Month display string (e.g. Sep 2026)
-    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthNames = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     final currentMonthStr = '${monthNames[now.month - 1]} ${now.year}';
 
     if (budgets.isEmpty) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppPalette.adapt(
+          context,
+          AppColors.background,
+          AppColorRole.background,
+        ),
         body: ListView(
-          padding: Responsive.pagePadding(context, bottomMobile: 110, bottomWeb: 32),
+          padding: Responsive.pagePadding(
+            context,
+            bottomMobile: 110,
+            bottomWeb: 32,
+          ),
           children: [
             ResponsiveCenter(
               maxWidth: 1120,
@@ -115,7 +153,12 @@ class BudgetScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _buildCycleHeader(context, currentMonthStr, daysRemaining, showAdd: false),
+                  _buildCycleHeader(
+                    context,
+                    currentMonthStr,
+                    daysRemaining,
+                    showAdd: false,
+                  ),
                   const SizedBox(height: 16),
                   ResponsiveCenter(
                     maxWidth: 580,
@@ -135,7 +178,8 @@ class BudgetScreen extends StatelessWidget {
     final overspentList = budgetProvider.getOverspentBudgets(expenses);
     final totalBudget = budgetProvider.getTotalBudgetLimit();
     final totalSpent = budgetProvider.getTotalBudgetSpent(expenses);
-    final overallPercentage = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0.0;
+    final overallPercentage =
+        totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0.0;
 
     // Sort active budget progress by risk: overspent first, then near limit, then safe
     final sortedProgress = List<BudgetProgress>.from(allProgress)..sort((a, b) {
@@ -147,9 +191,17 @@ class BudgetScreen extends StatelessWidget {
     });
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6F8),
+      backgroundColor: AppPalette.adapt(
+        context,
+        const Color(0xFFF5F6F8),
+        AppColorRole.background,
+      ),
       body: ListView(
-        padding: Responsive.pagePadding(context, bottomMobile: 110, bottomWeb: 32),
+        padding: Responsive.pagePadding(
+          context,
+          bottomMobile: 110,
+          bottomWeb: 32,
+        ),
         children: [
           ResponsiveCenter(
             maxWidth: 1120,
@@ -163,6 +215,7 @@ class BudgetScreen extends StatelessWidget {
 
                 // 2. Hero Visual Donut Breakdown Card
                 _buildHeroDonutCard(
+                  context,
                   totalBudget: totalBudget,
                   totalSpent: totalSpent,
                   overallPercentage: overallPercentage,
@@ -182,39 +235,58 @@ class BudgetScreen extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Text(
+                        Text(
                           'Active Categories',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF17211D),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF17211D),
+                              AppColorRole.text,
+                            ),
                             letterSpacing: -0.3,
                           ),
                         ),
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEAEDFF),
+                            color: AppPalette.adapt(
+                              context,
+                              const Color(0xFFEAEDFF),
+                              AppColorRole.subtle,
+                            ),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
                             '${budgets.length} ${budgets.length == 1 ? 'Budget' : 'Budgets'}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF3D4A42),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF3D4A42),
+                                AppColorRole.secondaryText,
+                              ),
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const Text(
+                    Text(
                       'Sorted by risk',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF6D7A72),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF6D7A72),
+                          AppColorRole.muted,
+                        ),
                       ),
                     ),
                   ],
@@ -253,38 +325,76 @@ class BudgetScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppPalette.adapt(
+                  context,
+                  Colors.white,
+                  AppColorRole.surface,
+                ),
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: const Color(0xFFBCCAC0).withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFBCCAC0),
+                    AppColorRole.outline,
+                  ).withValues(alpha: 0.3),
+                ),
                 boxShadow: const [
-                  BoxShadow(color: Color(0x06131B2E), blurRadius: 4, offset: Offset(0, 1)),
+                  BoxShadow(
+                    color: Color(0x06131B2E),
+                    blurRadius: 4,
+                    offset: Offset(0, 1),
+                  ),
                 ],
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.calendar_month, size: 15, color: AppColors.primary),
+                  Icon(
+                    Icons.calendar_month,
+                    size: 15,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.primary,
+                      AppColorRole.accent,
+                    ),
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     currentMonthStr,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF17211D),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(Icons.expand_more, size: 15, color: Color(0xFF6D7A72)),
+                  Icon(
+                    Icons.expand_more,
+                    size: 15,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF6D7A72),
+                      AppColorRole.muted,
+                    ),
+                  ),
                 ],
               ),
             ),
             const SizedBox(width: 10),
             Text(
               '$daysRemaining days left',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF6D7A72),
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF6D7A72),
+                  AppColorRole.muted,
+                ),
               ),
             ),
           ],
@@ -295,7 +405,11 @@ class BudgetScreen extends StatelessWidget {
             icon: const Icon(Icons.add, size: 16, color: Colors.white),
             label: const Text(
               'Add Budget',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
             ),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
@@ -310,7 +424,8 @@ class BudgetScreen extends StatelessWidget {
   }
 
   // 2. Hero Visual Donut Breakdown Card
-  Widget _buildHeroDonutCard({
+  Widget _buildHeroDonutCard(
+    BuildContext context, {
     required double totalBudget,
     required double totalSpent,
     required double overallPercentage,
@@ -325,20 +440,44 @@ class BudgetScreen extends StatelessWidget {
 
     if (totalBudget <= 0) {
       healthLabel = 'No Budgets';
-      healthBadgeBg = const Color(0xFFF1F5F9);
-      healthBadgeText = const Color(0xFF64748B);
+      healthBadgeBg = AppPalette.adapt(
+        context,
+        const Color(0xFFF1F5F9),
+        AppColorRole.subtle,
+      );
+      healthBadgeText = AppPalette.adapt(
+        context,
+        const Color(0xFF64748B),
+        AppColorRole.muted,
+      );
     } else if (isExceeded) {
       healthLabel = 'Over Budget';
-      healthBadgeBg = const Color(0xFFFFDAD6);
-      healthBadgeText = const Color(0xFFBA1A1A);
+      healthBadgeBg = AppPalette.adapt(
+        context,
+        const Color(0xFFFFDAD6),
+        AppColorRole.dangerFill,
+      );
+      healthBadgeText = AppPalette.adapt(
+        context,
+        const Color(0xFFBA1A1A),
+        AppColorRole.danger,
+      );
     } else if (overallPercentage >= 80) {
       healthLabel = 'Near Limit';
-      healthBadgeBg = const Color(0xFFFEF3C7);
-      healthBadgeText = const Color(0xFFB45309);
+      healthBadgeBg = AppPalette.adapt(
+        context,
+        const Color(0xFFFEF3C7),
+        AppColorRole.warningFill,
+      );
+      healthBadgeText = AppPalette.of(context).warning;
     } else {
       healthLabel = 'On Track';
-      healthBadgeBg = AppColors.primaryLight;
-      healthBadgeText = AppColors.primaryDark;
+      healthBadgeBg = AppPalette.adapt(
+        context,
+        AppColors.primaryLight,
+        AppColorRole.accentFill,
+      );
+      healthBadgeText = AppPalette.of(context).accent;
     }
 
     // Top categories for donut legend
@@ -347,9 +486,15 @@ class BudgetScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFBCCAC0).withValues(alpha: 0.2)),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFBCCAC0),
+            AppColorRole.outline,
+          ).withValues(alpha: 0.2),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A131B2E),
@@ -368,13 +513,17 @@ class BudgetScreen extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'OVERALL HEALTH',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.8,
-                      color: Color(0xFF6D7A72),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -382,15 +531,22 @@ class BudgetScreen extends StatelessWidget {
                     totalBudget > 0
                         ? '${overallPercentage.toStringAsFixed(1)}% of monthly ceiling deployed'
                         : 'No category budgets active',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF6D7A72),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
                     ),
                   ),
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: healthBadgeBg,
                   borderRadius: BorderRadius.circular(20),
@@ -431,11 +587,15 @@ class BudgetScreen extends StatelessWidget {
                       children: [
                         Text(
                           isExceeded ? 'EXCEEDED' : 'REMAINING',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.6,
-                            color: Color(0xFF6D7A72),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF6D7A72),
+                              AppColorRole.muted,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 1),
@@ -447,15 +607,30 @@ class BudgetScreen extends StatelessWidget {
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.5,
-                            color: isExceeded ? const Color(0xFFBA1A1A) : const Color(0xFF17211D),
+                            color:
+                                isExceeded
+                                    ? AppPalette.adapt(
+                                      context,
+                                      const Color(0xFFBA1A1A),
+                                      AppColorRole.danger,
+                                    )
+                                    : AppPalette.adapt(
+                                      context,
+                                      const Color(0xFF17211D),
+                                      AppColorRole.text,
+                                    ),
                           ),
                         ),
                         Text(
                           'of ${_formatCompactAmount(totalBudget)} cap',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF6D7A72),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF6D7A72),
+                              AppColorRole.muted,
+                            ),
                           ),
                         ),
                       ],
@@ -469,64 +644,96 @@ class BudgetScreen extends StatelessWidget {
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  children: legendItems.isEmpty
-                      ? [
-                          const Text(
-                            'Create category limits to visualize your monthly ceiling',
-                            style: TextStyle(fontSize: 11, color: Color(0xFF6D7A72)),
-                          )
-                        ]
-                      : legendItems.map((item) {
-                          final color = item.isOverspent
-                              ? const Color(0xFFBA1A1A)
-                              : _getCategoryBaseColor(item.category);
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4.0),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 8,
-                                        height: 8,
-                                        decoration: BoxDecoration(
-                                          color: color,
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          item.category,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                            color: Color(0xFF17211D),
+                  children:
+                      legendItems.isEmpty
+                          ? [
+                            Text(
+                              'Create category limits to visualize your monthly ceiling',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF6D7A72),
+                                  AppColorRole.muted,
+                                ),
+                              ),
+                            ),
+                          ]
+                          : legendItems.map((item) {
+                            final color =
+                                item.isOverspent
+                                    ? AppPalette.adapt(
+                                      context,
+                                      const Color(0xFFBA1A1A),
+                                      AppColorRole.danger,
+                                    )
+                                    : _getCategoryBaseColor(
+                                      context,
+                                      item.category,
+                                    );
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 4.0,
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(
+                                            color: color,
+                                            shape: BoxShape.circle,
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            item.category,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppPalette.adapt(
+                                                context,
+                                                Color(0xFF17211D),
+                                                AppColorRole.text,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  _formatCompactAmount(item.spentThisMonth),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: item.isOverspent
-                                        ? const Color(0xFFBA1A1A)
-                                        : const Color(0xFF17211D),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    _formatCompactAmount(item.spentThisMonth),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color:
+                                          item.isOverspent
+                                              ? AppPalette.adapt(
+                                                context,
+                                                const Color(0xFFBA1A1A),
+                                                AppColorRole.danger,
+                                              )
+                                              : AppPalette.adapt(
+                                                context,
+                                                const Color(0xFF17211D),
+                                                AppColorRole.text,
+                                              ),
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
+                                ],
+                              ),
+                            );
+                          }).toList(),
                 ),
               ),
             ],
@@ -537,18 +744,35 @@ class BudgetScreen extends StatelessWidget {
   }
 
   // 3. Overspent Alert Banner
-  Widget _buildOverspendAlertBanner(BuildContext context, List<BudgetProgress> overspent) {
+  Widget _buildOverspendAlertBanner(
+    BuildContext context,
+    List<BudgetProgress> overspent,
+  ) {
     final topOverspent = overspent.first;
     final excess = topOverspent.spentThisMonth - topOverspent.limit;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFDAD6).withValues(alpha: 0.35),
+        color: AppPalette.adapt(
+          context,
+          const Color(0xFFFFDAD6),
+          AppColorRole.dangerFill,
+        ).withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFBA1A1A).withValues(alpha: 0.25)),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFBA1A1A),
+            AppColorRole.danger,
+          ).withValues(alpha: 0.25),
+        ),
         boxShadow: const [
-          BoxShadow(color: Color(0x06BA1A1A), blurRadius: 4, offset: Offset(0, 1)),
+          BoxShadow(
+            color: Color(0x06BA1A1A),
+            blurRadius: 4,
+            offset: Offset(0, 1),
+          ),
         ],
       ),
       child: Row(
@@ -560,7 +784,15 @@ class BudgetScreen extends StatelessWidget {
               color: Color(0x20BA1A1A),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.error, color: Color(0xFFBA1A1A), size: 17),
+            child: Icon(
+              Icons.error,
+              color: AppPalette.adapt(
+                context,
+                Color(0xFFBA1A1A),
+                AppColorRole.danger,
+              ),
+              size: 17,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -568,7 +800,14 @@ class BudgetScreen extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               text: TextSpan(
-                style: const TextStyle(fontSize: 12, color: Color(0xFF17211D)),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF17211D),
+                    AppColorRole.text,
+                  ),
+                ),
                 children: [
                   TextSpan(
                     text: topOverspent.category,
@@ -577,7 +816,14 @@ class BudgetScreen extends StatelessWidget {
                   const TextSpan(text: ' exceeds cap by '),
                   TextSpan(
                     text: '₹${excess.toStringAsFixed(0)}',
-                    style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFBA1A1A)),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFFBA1A1A),
+                        AppColorRole.danger,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -585,20 +831,29 @@ class BudgetScreen extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           InkWell(
-            onTap: () => _openSetBudgetSheet(context, budget: topOverspent.budget),
+            onTap:
+                () => _openSetBudgetSheet(context, budget: topOverspent.budget),
             borderRadius: BorderRadius.circular(20),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFDAD6).withValues(alpha: 0.8),
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFFFDAD6),
+                  AppColorRole.dangerFill,
+                ).withValues(alpha: 0.8),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Text(
+              child: Text(
                 'Adjust',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFFBA1A1A),
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFFBA1A1A),
+                    AppColorRole.danger,
+                  ),
                 ),
               ),
             ),
@@ -609,7 +864,11 @@ class BudgetScreen extends StatelessWidget {
   }
 
   // 4b. Category Envelope Card (Pill Envelope Architecture)
-  Widget _buildEnvelopeCard(BuildContext context, BudgetProgress progress, int daysRemaining) {
+  Widget _buildEnvelopeCard(
+    BuildContext context,
+    BudgetProgress progress,
+    int daysRemaining,
+  ) {
     final percent = progress.percentage;
     final isOver = progress.isOverspent;
     final isNear = progress.isNearLimit;
@@ -629,49 +888,121 @@ class BudgetScreen extends StatelessWidget {
 
     if (isOver) {
       final excess = progress.spentThisMonth - progress.limit;
-      cardBorder = const Color(0xFFBA1A1A).withValues(alpha: 0.25);
-      iconBg = const Color(0xFFFFDAD6).withValues(alpha: 0.6);
-      iconColor = const Color(0xFFBA1A1A);
-      badgeBg = const Color(0xFFFFDAD6).withValues(alpha: 0.7);
-      badgeText = const Color(0xFFBA1A1A);
+      cardBorder = AppPalette.adapt(
+        context,
+        const Color(0xFFBA1A1A),
+        AppColorRole.danger,
+      ).withValues(alpha: 0.25);
+      iconBg = AppPalette.adapt(
+        context,
+        const Color(0xFFFFDAD6),
+        AppColorRole.dangerFill,
+      ).withValues(alpha: 0.6);
+      iconColor = AppPalette.adapt(
+        context,
+        const Color(0xFFBA1A1A),
+        AppColorRole.danger,
+      );
+      badgeBg = AppPalette.adapt(
+        context,
+        const Color(0xFFFFDAD6),
+        AppColorRole.dangerFill,
+      ).withValues(alpha: 0.7);
+      badgeText = AppPalette.adapt(
+        context,
+        const Color(0xFFBA1A1A),
+        AppColorRole.danger,
+      );
       badgeLabel = 'Over Budget (${_formatPercent(percent)}%)';
-      meterFill = const Color(0xFFBA1A1A);
+      meterFill = AppPalette.adapt(
+        context,
+        const Color(0xFFBA1A1A),
+        AppColorRole.danger,
+      );
       footerLeftText = 'Exceeded by ₹${excess.toStringAsFixed(0)}';
-      footerLeftColor = const Color(0xFFBA1A1A);
+      footerLeftColor = AppPalette.adapt(
+        context,
+        const Color(0xFFBA1A1A),
+        AppColorRole.danger,
+      );
       footerRightText = 'Tap to edit';
     } else if (isNear) {
       final left = progress.limit - progress.spentThisMonth;
       cardBorder = const Color(0xFFF59E0B).withValues(alpha: 0.3);
-      iconBg = const Color(0xFFFEF3C7);
-      iconColor = const Color(0xFFB45309);
-      badgeBg = const Color(0xFFFEF3C7);
-      badgeText = const Color(0xFFB45309);
+      iconBg = AppPalette.adapt(
+        context,
+        const Color(0xFFFEF3C7),
+        AppColorRole.warningFill,
+      );
+      iconColor = AppPalette.adapt(
+        context,
+        const Color(0xFFB45309),
+        AppColorRole.warning,
+      );
+      badgeBg = AppPalette.adapt(
+        context,
+        const Color(0xFFFEF3C7),
+        AppColorRole.warningFill,
+      );
+      badgeText = AppPalette.adapt(
+        context,
+        const Color(0xFFB45309),
+        AppColorRole.warning,
+      );
       badgeLabel = '${_formatPercent(percent)}% used';
       meterFill = const Color(0xFFF59E0B);
       footerLeftText = '₹${left.toStringAsFixed(0)} left to spend';
-      footerLeftColor = const Color(0xFFB45309);
+      footerLeftColor = AppPalette.adapt(
+        context,
+        const Color(0xFFB45309),
+        AppColorRole.warning,
+      );
       footerRightText = 'Near Limit • ${daysRemaining}d left';
     } else {
       final left = progress.limit - progress.spentThisMonth;
-      cardBorder = AppColors.primaryBorder;
-      iconBg = AppColors.primaryLight;
+      cardBorder = AppPalette.adapt(
+        context,
+        AppColors.primaryBorder,
+        AppColorRole.accentBorder,
+      );
+      iconBg = AppPalette.adapt(
+        context,
+        AppColors.primaryLight,
+        AppColorRole.accentFill,
+      );
       iconColor = AppColors.primary;
-      badgeBg = AppColors.primaryLight;
-      badgeText = AppColors.primaryDark;
+      badgeBg = AppPalette.adapt(
+        context,
+        AppColors.primaryLight,
+        AppColorRole.accentFill,
+      );
+      badgeText = AppPalette.adapt(
+        context,
+        AppColors.primaryDark,
+        AppColorRole.accent,
+      );
       badgeLabel = 'On Track (${_formatPercent(percent)}%)';
       meterFill = AppColors.primary;
       footerLeftText = '₹${left.toStringAsFixed(0)} left';
-      footerLeftColor = AppColors.primaryDark;
+      footerLeftColor = AppPalette.adapt(
+        context,
+        AppColors.primaryDark,
+        AppColorRole.accent,
+      );
       footerRightText = '$daysRemaining days left';
     }
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: cardBorder, width: isOver ? 1.4 : 1.0),
         boxShadow: const [
-          BoxShadow(color: Color(0x06131B2E), blurRadius: 6, offset: Offset(0, 1)),
+          BoxShadow(
+            color: Color(0x06131B2E),
+            blurRadius: 6,
+            offset: Offset(0, 1),
+          ),
         ],
       ),
       child: Material(
@@ -703,27 +1034,38 @@ class BudgetScreen extends StatelessWidget {
                         children: [
                           Text(
                             progress.category,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF17211D),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF17211D),
+                                AppColorRole.text,
+                              ),
                               letterSpacing: -0.2,
                             ),
                           ),
                           const SizedBox(height: 1),
                           Text(
                             '₹${progress.spentThisMonth.toStringAsFixed(0)} spent of ₹${progress.limit.toStringAsFixed(0)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
-                              color: Color(0xFF6D7A72),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF6D7A72),
+                                AppColorRole.muted,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: badgeBg,
                         borderRadius: BorderRadius.circular(20),
@@ -746,7 +1088,11 @@ class BudgetScreen extends StatelessWidget {
                   height: 8,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEAEDFF),
+                    color: AppPalette.adapt(
+                      context,
+                      const Color(0xFFEAEDFF),
+                      AppColorRole.subtle,
+                    ),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: FractionallySizedBox(
@@ -776,10 +1122,14 @@ class BudgetScreen extends StatelessWidget {
                     ),
                     Text(
                       footerRightText,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF6D7A72),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF6D7A72),
+                          AppColorRole.muted,
+                        ),
                       ),
                     ),
                   ],
@@ -796,11 +1146,21 @@ class BudgetScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFBCCAC0).withValues(alpha: 0.2)),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFBCCAC0),
+            AppColorRole.outline,
+          ).withValues(alpha: 0.2),
+        ),
         boxShadow: const [
-          BoxShadow(color: Color(0x04131B2E), blurRadius: 6, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Color(0x04131B2E),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Column(
@@ -812,16 +1172,31 @@ class BudgetScreen extends StatelessWidget {
             excludeFromSemantics: true,
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'No Category Budgets Set',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppPalette.adapt(
+                context,
+                Color(0xFF17211D),
+                AppColorRole.text,
+              ),
+            ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Set a monthly spending limit for a category you want to keep an eye on.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: Color(0xFF6D7A72)),
+            style: TextStyle(
+              fontSize: 12,
+              color: AppPalette.adapt(
+                context,
+                Color(0xFF6D7A72),
+                AppColorRole.muted,
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           FilledButton.icon(
@@ -853,10 +1228,11 @@ class BudgetDonutPainter extends CustomPainter {
     final radius = (size.width - strokeWidth) / 2;
 
     // Background track ring
-    final bgPaint = Paint()
-      ..color = const Color(0xFFEAEDFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth;
+    final bgPaint =
+        Paint()
+          ..color = const Color(0xFFEAEDFF)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeWidth;
     canvas.drawCircle(center, radius, bgPaint);
 
     if (items.isEmpty || totalBudget <= 0) return;
@@ -867,7 +1243,9 @@ class BudgetDonutPainter extends CustomPainter {
     for (var item in items) {
       if (item.spentThisMonth <= 0) continue;
 
-      final sweepAngle = (item.spentThisMonth / totalBudget).clamp(0.0, 1.0) * (2 * 3.141592653589793);
+      final sweepAngle =
+          (item.spentThisMonth / totalBudget).clamp(0.0, 1.0) *
+          (2 * 3.141592653589793);
       if (sweepAngle <= 0.02) continue;
 
       Color segmentColor;
@@ -877,11 +1255,12 @@ class BudgetDonutPainter extends CustomPainter {
         segmentColor = _getSegmentColor(item.category);
       }
 
-      final segmentPaint = Paint()
-        ..color = segmentColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = strokeWidth
-        ..strokeCap = StrokeCap.round;
+      final segmentPaint =
+          Paint()
+            ..color = segmentColor
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = strokeWidth
+            ..strokeCap = StrokeCap.round;
 
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),

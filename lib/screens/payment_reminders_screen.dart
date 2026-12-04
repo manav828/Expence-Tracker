@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../core/utils/responsive.dart';
 import '../widgets/common/responsive_layout.dart';
@@ -51,13 +52,17 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
     List<PaymentReminder> pausedReminders,
   ) {
     return Container(
-      color: Colors.white,
+      color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
       child: TabBar(
         controller: _tabController,
         indicatorColor: AppColors.primary,
         indicatorWeight: 3,
         labelColor: AppColors.primary,
-        unselectedLabelColor: AppColors.textMuted,
+        unselectedLabelColor: AppPalette.adapt(
+          context,
+          AppColors.textMuted,
+          AppColorRole.muted,
+        ),
         labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
         tabs: [
           Tab(text: 'Upcoming (${activeReminders.length})'),
@@ -133,18 +138,37 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
         );
 
         if (widget.embedded) {
-          return Container(color: AppColors.background, child: bodyContent);
+          return Container(
+            color: AppPalette.adapt(
+              context,
+              AppColors.background,
+              AppColorRole.background,
+            ),
+            child: bodyContent,
+          );
         }
 
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: AppPalette.adapt(
+            context,
+            AppColors.background,
+            AppColorRole.background,
+          ),
           appBar: AppBar(
             title: const Text(
               'Payment Reminders',
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
             ),
-            backgroundColor: Colors.white,
-            foregroundColor: AppColors.textPrimary,
+            backgroundColor: AppPalette.adapt(
+              context,
+              Colors.white,
+              AppColorRole.surface,
+            ),
+            foregroundColor: AppPalette.adapt(
+              context,
+              AppColors.textPrimary,
+              AppColorRole.text,
+            ),
             elevation: 0,
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(48),
@@ -181,21 +205,39 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppPalette.adapt(
+          context,
+          AppColors.surface,
+          AppColorRole.surface,
+        ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primaryBorder),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            AppColors.primaryBorder,
+            AppColorRole.accentBorder,
+          ),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 18,
-                backgroundColor: AppColors.primaryLight,
+                backgroundColor: AppPalette.adapt(
+                  context,
+                  AppColors.primaryLight,
+                  AppColorRole.accentFill,
+                ),
                 child: Icon(
                   Icons.calendar_month_outlined,
-                  color: AppColors.primary,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primary,
+                    AppColorRole.accent,
+                  ),
                   size: 19,
                 ),
               ),
@@ -227,8 +269,12 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
             children: [
               Text(
                 '$recurringCount recurring ${recurringCount == 1 ? 'bill' : 'bills'} active',
-                style: const TextStyle(
-                  color: AppColors.textMuted,
+                style: TextStyle(
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.textMuted,
+                    AppColorRole.muted,
+                  ),
                   fontSize: 13,
                 ),
               ),
@@ -244,9 +290,16 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
             ],
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Includes recurring bills and one-time bills due this month.',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+            style: TextStyle(
+              color: AppPalette.adapt(
+                context,
+                AppColors.textMuted,
+                AppColorRole.muted,
+              ),
+              fontSize: 12,
+            ),
           ),
         ],
       ),
@@ -287,7 +340,11 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                       ? Icons.pause_circle_outline_rounded
                       : Icons.notifications_off_outlined,
                   size: 54,
-                  color: AppColors.textMuted.withValues(alpha: 0.5),
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.textMuted,
+                    AppColorRole.muted,
+                  ).withValues(alpha: 0.5),
                 ),
               const SizedBox(height: 14),
               Text(
@@ -299,10 +356,14 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                     ? 'Add your first bill reminder'
                     : 'No upcoming bills',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textSecondary,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.textSecondary,
+                    AppColorRole.secondaryText,
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
@@ -313,9 +374,13 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                     ? 'Reminders you pause will appear here.'
                     : 'Set a reminder for rent, internet, or another upcoming bill.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: AppColors.textMuted,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.textMuted,
+                    AppColorRole.muted,
+                  ),
                 ),
               ),
             ],
@@ -373,24 +438,44 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
       tagColor = AppColors.success;
       tagBg = AppColors.accentMint.withValues(alpha: 0.2);
     } else if (isOverdue) {
-      tagColor = AppColors.error;
-      tagBg = AppColors.errorContainer;
+      tagColor = AppPalette.adapt(
+        context,
+        AppColors.error,
+        AppColorRole.danger,
+      );
+      tagBg = AppPalette.adapt(
+        context,
+        AppColors.errorContainer,
+        AppColorRole.dangerFill,
+      );
     } else if (isDueToday) {
       tagColor = const Color(0xFFD97706);
-      tagBg = const Color(0xFFFEF3C7);
+      tagBg = AppPalette.adapt(
+        context,
+        const Color(0xFFFEF3C7),
+        AppColorRole.warningFill,
+      );
     } else {
       tagColor = AppColors.secondary;
-      tagBg = const Color(0xFFEDE9FE);
+      tagBg = AppPalette.adapt(
+        context,
+        const Color(0xFFEDE9FE),
+        AppColorRole.subtle,
+      );
     }
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color:
               isOverdue
-                  ? AppColors.error.withValues(alpha: 0.3)
+                  ? AppPalette.adapt(
+                    context,
+                    AppColors.error,
+                    AppColorRole.danger,
+                  ).withValues(alpha: 0.3)
                   : const Color(0x0F000000),
           width: isOverdue ? 1.5 : 1,
         ),
@@ -420,13 +505,21 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceSubtle,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.surfaceSubtle,
+                          AppColorRole.subtle,
+                        ),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Center(
                         child: Icon(
                           CategoryIcons.get(reminder.category),
-                          color: AppColors.primary,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
                           size: 24,
                         ),
                       ),
@@ -439,10 +532,14 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                         children: [
                           Text(
                             reminder.title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: AppPalette.adapt(
+                                context,
+                                AppColors.textPrimary,
+                                AppColorRole.text,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -453,19 +550,27 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                             children: [
                               Text(
                                 reminder.frequency.label,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.textMuted,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    AppColors.textMuted,
+                                    AppColorRole.muted,
+                                  ),
                                 ),
                               ),
                               if (reminder.splitGroupId != null)
-                                const Row(
+                                Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(
                                       Icons.group_rounded,
                                       size: 14,
-                                      color: AppColors.secondary,
+                                      color: AppPalette.adapt(
+                                        context,
+                                        AppColors.secondary,
+                                        AppColorRole.secondary,
+                                      ),
                                     ),
                                     SizedBox(width: 2),
                                     Text(
@@ -473,7 +578,11 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.secondary,
+                                        color: AppPalette.adapt(
+                                          context,
+                                          AppColors.secondary,
+                                          AppColorRole.secondary,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -489,10 +598,14 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                       children: [
                         Text(
                           _currencyFmt.format(reminder.amount),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.textPrimary,
+                              AppColorRole.text,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -519,9 +632,13 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                     ),
 
                     PopupMenuButton<String>(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.more_vert_rounded,
-                        color: AppColors.textMuted,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.textMuted,
+                          AppColorRole.muted,
+                        ),
                         size: 20,
                       ),
                       onSelected: (action) async {
@@ -595,7 +712,18 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                     Icon(
                       Icons.schedule_rounded,
                       size: 15,
-                      color: isOverdue ? AppColors.error : AppColors.textMuted,
+                      color:
+                          isOverdue
+                              ? AppPalette.adapt(
+                                context,
+                                AppColors.error,
+                                AppColorRole.danger,
+                              )
+                              : AppPalette.adapt(
+                                context,
+                                AppColors.textMuted,
+                                AppColorRole.muted,
+                              ),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -606,7 +734,17 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                         style: TextStyle(
                           fontSize: 12,
                           color:
-                              isOverdue ? AppColors.error : AppColors.textMuted,
+                              isOverdue
+                                  ? AppPalette.adapt(
+                                    context,
+                                    AppColors.error,
+                                    AppColorRole.danger,
+                                  )
+                                  : AppPalette.adapt(
+                                    context,
+                                    AppColors.textMuted,
+                                    AppColorRole.muted,
+                                  ),
                           fontWeight:
                               isOverdue ? FontWeight.w700 : FontWeight.w500,
                         ),

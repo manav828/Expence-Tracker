@@ -1,8 +1,8 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../core/theme/app_colors.dart';
-
 
 class UserProfileAvatar extends StatelessWidget {
   final double size;
@@ -32,7 +32,10 @@ class UserProfileAvatar extends StatelessWidget {
             if (avatarUrl != null && avatarUrl.startsWith('data:image')) {
               try {
                 final commaIdx = avatarUrl.indexOf(',');
-                final rawB64 = commaIdx != -1 ? avatarUrl.substring(commaIdx + 1) : avatarUrl;
+                final rawB64 =
+                    commaIdx != -1
+                        ? avatarUrl.substring(commaIdx + 1)
+                        : avatarUrl;
                 final bytes = base64Decode(rawB64);
                 avatarContent = ClipOval(
                   child: Image.memory(
@@ -69,9 +72,17 @@ class UserProfileAvatar extends StatelessWidget {
               height: size,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: showBorder
-                    ? Border.all(color: AppColors.primaryBorder, width: 2)
-                    : null,
+                border:
+                    showBorder
+                        ? Border.all(
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primaryBorder,
+                            AppColorRole.accentBorder,
+                          ),
+                          width: 2,
+                        )
+                        : null,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.08),

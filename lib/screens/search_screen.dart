@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../widgets/common/responsive_layout.dart';
 import 'package:provider/provider.dart';
@@ -9,7 +10,6 @@ import '../widgets/add_expense_sheet.dart';
 import '../widgets/receipt_attachment_sheet.dart';
 import '../utils/category_icons.dart';
 import '../core/theme/app_colors.dart';
-
 
 class SearchScreen extends StatefulWidget {
   final String? initialCategory;
@@ -61,17 +61,28 @@ class _SearchScreenState extends State<SearchScreen> {
         context: context,
         firstDate: DateTime(2020),
         lastDate: DateTime(now.year + 2),
-        initialDateRange: _filter.customStartDate != null && _filter.customEndDate != null
-            ? DateTimeRange(start: _filter.customStartDate!, end: _filter.customEndDate!)
-            : DateTimeRange(start: now.subtract(const Duration(days: 7)), end: now),
+        initialDateRange:
+            _filter.customStartDate != null && _filter.customEndDate != null
+                ? DateTimeRange(
+                  start: _filter.customStartDate!,
+                  end: _filter.customEndDate!,
+                )
+                : DateTimeRange(
+                  start: now.subtract(const Duration(days: 7)),
+                  end: now,
+                ),
         builder: (context, child) {
           return Theme(
             data: Theme.of(context).copyWith(
-              colorScheme: const ColorScheme.light(
+              colorScheme: ColorScheme.light(
                 primary: AppColors.primary,
                 onPrimary: Colors.white,
                 surface: Colors.white,
-                onSurface: Color(0xFF17211D),
+                onSurface: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
               ),
             ),
             child: child!,
@@ -90,10 +101,7 @@ class _SearchScreenState extends State<SearchScreen> {
       }
     } else {
       setState(() {
-        _filter = _filter.copyWith(
-          datePreset: preset,
-          clearCustomDates: true,
-        );
+        _filter = _filter.copyWith(datePreset: preset, clearCustomDates: true);
       });
     }
   }
@@ -103,14 +111,15 @@ class _SearchScreenState extends State<SearchScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => _FilterBottomSheet(
-        initialFilter: _filter,
-        onApply: (updated) {
-          setState(() {
-            _filter = updated;
-          });
-        },
-      ),
+      builder:
+          (ctx) => _FilterBottomSheet(
+            initialFilter: _filter,
+            onApply: (updated) {
+              setState(() {
+                _filter = updated;
+              });
+            },
+          ),
     );
   }
 
@@ -129,11 +138,18 @@ class _SearchScreenState extends State<SearchScreen> {
     final results = provider.searchExpenses(_filter);
     final expenseItems = results.where((item) => item.isExpense).toList();
     final incomeItems = results.where((item) => item.isIncome).toList();
-    final expenseTotal = expenseItems.fold(0.0, (sum, item) => sum + item.amount);
+    final expenseTotal = expenseItems.fold(
+      0.0,
+      (sum, item) => sum + item.amount,
+    );
     final incomeTotal = incomeItems.fold(0.0, (sum, item) => sum + item.amount);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6F8),
+      backgroundColor: AppPalette.adapt(
+        context,
+        const Color(0xFFF5F6F8),
+        AppColorRole.background,
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -153,12 +169,25 @@ class _SearchScreenState extends State<SearchScreen> {
                       hasExpenses: expenseItems.isNotEmpty,
                       hasIncome: incomeItems.isNotEmpty,
                     ),
-                    if(provider.isFamilyScope)ListTile(dense:true,title:const Text('Search within loaded shared family entries'),
-                      trailing:provider.hasMoreLedger?TextButton(onPressed:provider.loadMoreLedger,child:const Text('Load more')):null),
+                    if (provider.isFamilyScope)
+                      ListTile(
+                        dense: true,
+                        title: const Text(
+                          'Search within loaded shared family entries',
+                        ),
+                        trailing:
+                            provider.hasMoreLedger
+                                ? TextButton(
+                                  onPressed: provider.loadMoreLedger,
+                                  child: const Text('Load more'),
+                                )
+                                : null,
+                      ),
                     Expanded(
-                      child: results.isEmpty
-                          ? _buildEmptyState()
-                          : _buildResultsList(context, results, provider),
+                      child:
+                          results.isEmpty
+                              ? _buildEmptyState()
+                              : _buildResultsList(context, results, provider),
                     ),
                   ],
                 ),
@@ -176,8 +205,17 @@ class _SearchScreenState extends State<SearchScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 16, 10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(bottom: BorderSide(color: Color(0x0D000000), width: 1)),
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
+        border: Border(
+          bottom: BorderSide(
+            color: AppPalette.adapt(
+              context,
+              Color(0x0D000000),
+              AppColorRole.border,
+            ),
+            width: 1,
+          ),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x06000000),
@@ -191,94 +229,156 @@ class _SearchScreenState extends State<SearchScreen> {
         padding: EdgeInsets.zero,
         child: Row(
           children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF17211D)),
-            onPressed: () => Navigator.of(context).pop(),
-            tooltip: 'Back',
-          ),
-          Expanded(
-            child: Container(
-              height: 46,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF2F4F7),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: _searchFocusNode.hasFocus ? AppColors.primary : Colors.transparent,
-                  width: 1.5,
+            IconButton(
+              icon: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 20,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
                 ),
               ),
-              child: TextField(
-                controller: _searchController,
-                focusNode: _searchFocusNode,
-                onChanged: _onQueryChanged,
-                textInputAction: TextInputAction.search,
-                style: const TextStyle(fontSize: 14, color: Color(0xFF17211D), fontWeight: FontWeight.w500),
-                decoration: InputDecoration(
-                  hintText: 'Search remarks, categories, payment...',
-                  hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF8C9BA2)),
-                  prefixIcon: const Icon(Icons.search, color: AppColors.primary, size: 20),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear, size: 18, color: Color(0xFF6D7A72)),
-                          onPressed: _clearSearch,
-                        )
-                      : null,
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-              ),
+              onPressed: () => Navigator.of(context).pop(),
+              tooltip: 'Back',
             ),
-          ),
-          const SizedBox(width: 8),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Material(
-                color: _filter.hasActiveFilters
-                    ? AppColors.primary.withValues(alpha: 0.12)
-                    : const Color(0xFFF2F4F7),
-                borderRadius: BorderRadius.circular(14),
-                child: InkWell(
-                  onTap: _openFilterSheet,
+            Expanded(
+              child: Container(
+                height: 46,
+                decoration: BoxDecoration(
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFF2F4F7),
+                    AppColorRole.subtle,
+                  ),
                   borderRadius: BorderRadius.circular(14),
-                  child: Container(
-                    height: 46,
-                    width: 46,
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.tune_rounded,
-                      size: 20,
-                      color: _filter.hasActiveFilters ? AppColors.primary : const Color(0xFF3D4A42),
+                  border: Border.all(
+                    color:
+                        _searchFocusNode.hasFocus
+                            ? AppColors.primary
+                            : Colors.transparent,
+                    width: 1.5,
+                  ),
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  focusNode: _searchFocusNode,
+                  onChanged: _onQueryChanged,
+                  textInputAction: TextInputAction.search,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF17211D),
+                      AppColorRole.text,
                     ),
+                    fontWeight: FontWeight.w500,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Search remarks, categories, payment...',
+                    hintStyle: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF8C9BA2),
+                    ),
+                    prefixIcon: Icon(
+                      Icons.search,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      ),
+                      size: 20,
+                    ),
+                    suffixIcon:
+                        _searchController.text.isNotEmpty
+                            ? IconButton(
+                              icon: Icon(
+                                Icons.clear,
+                                size: 18,
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF6D7A72),
+                                  AppColorRole.muted,
+                                ),
+                              ),
+                              onPressed: _clearSearch,
+                            )
+                            : null,
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                 ),
               ),
-              if (activeCount > 0)
-                Positioned(
-                  top: -3,
-                  right: -3,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                    child: Text(
-                      '$activeCount',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
+            ),
+            const SizedBox(width: 8),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Material(
+                  color:
+                      _filter.hasActiveFilters
+                          ? AppColors.primary.withValues(alpha: 0.12)
+                          : AppPalette.adapt(
+                            context,
+                            const Color(0xFFF2F4F7),
+                            AppColorRole.subtle,
+                          ),
+                  borderRadius: BorderRadius.circular(14),
+                  child: InkWell(
+                    onTap: _openFilterSheet,
+                    borderRadius: BorderRadius.circular(14),
+                    child: Container(
+                      height: 46,
+                      width: 46,
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.tune_rounded,
+                        size: 20,
+                        color:
+                            _filter.hasActiveFilters
+                                ? AppPalette.adapt(
+                                  context,
+                                  AppColors.primary,
+                                  AppColorRole.accent,
+                                )
+                                : AppPalette.adapt(
+                                  context,
+                                  const Color(0xFF3D4A42),
+                                  AppColorRole.secondaryText,
+                                ),
                       ),
                     ),
                   ),
                 ),
-            ],
-          ),
-        ],
-      ),
+                if (activeCount > 0)
+                  Positioned(
+                    top: -3,
+                    right: -3,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      constraints: const BoxConstraints(
+                        minWidth: 18,
+                        minHeight: 18,
+                      ),
+                      child: Text(
+                        '$activeCount',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -301,7 +401,8 @@ class _SearchScreenState extends State<SearchScreen> {
               _filter.customStartDate != null &&
               _filter.customEndDate != null) {
             final f = DateFormat('d MMM');
-            label = '${f.format(_filter.customStartDate!)} - ${f.format(_filter.customEndDate!)}';
+            label =
+                '${f.format(_filter.customStartDate!)} - ${f.format(_filter.customEndDate!)}';
           }
 
           return ActionChip(
@@ -309,13 +410,36 @@ class _SearchScreenState extends State<SearchScreen> {
             labelStyle: TextStyle(
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              color: isSelected ? Colors.white : const Color(0xFF3D4A42),
+              color:
+                  isSelected
+                      ? Colors.white
+                      : AppPalette.adapt(
+                        context,
+                        const Color(0xFF3D4A42),
+                        AppColorRole.secondaryText,
+                      ),
             ),
-            backgroundColor: isSelected ? AppColors.primary : Colors.white,
+            backgroundColor:
+                isSelected
+                    ? AppColors.primary
+                    : AppPalette.adapt(
+                      context,
+                      Colors.white,
+                      AppColorRole.surface,
+                    ),
             side: BorderSide(
-              color: isSelected ? AppColors.primary : const Color(0x1F000000),
+              color:
+                  isSelected
+                      ? AppColors.primary
+                      : AppPalette.adapt(
+                        context,
+                        const Color(0x1F000000),
+                        AppColorRole.border,
+                      ),
             ),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             onPressed: () => _setDatePreset(preset),
           );
@@ -333,12 +457,40 @@ class _SearchScreenState extends State<SearchScreen> {
           children: [
             // Clear all chip
             ActionChip(
-              avatar: const Icon(Icons.close, size: 14, color: Color(0xFFBA1A1A)),
+              avatar: Icon(
+                Icons.close,
+                size: 14,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFFBA1A1A),
+                  AppColorRole.danger,
+                ),
+              ),
               label: const Text('Clear Filters'),
-              labelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFFBA1A1A)),
-              backgroundColor: const Color(0xFFFFEBEE),
-              side: const BorderSide(color: Color(0xFFFFCDD2)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              labelStyle: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFFBA1A1A),
+                  AppColorRole.danger,
+                ),
+              ),
+              backgroundColor: AppPalette.adapt(
+                context,
+                const Color(0xFFFFEBEE),
+                AppColorRole.subtle,
+              ),
+              side: BorderSide(
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFFFFCDD2),
+                  AppColorRole.dangerFill,
+                ),
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
               onPressed: () {
                 _searchController.clear();
                 setState(() {
@@ -352,12 +504,21 @@ class _SearchScreenState extends State<SearchScreen> {
             for (var cat in _filter.categories) ...[
               InputChip(
                 label: Text(cat),
-                labelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primary),
+                labelStyle: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primary,
+                    AppColorRole.accent,
+                  ),
+                ),
                 backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                 side: BorderSide.none,
                 deleteIconColor: AppColors.primary,
                 onDeleted: () {
-                  final newCats = Set<String>.from(_filter.categories)..remove(cat);
+                  final newCats = Set<String>.from(_filter.categories)
+                    ..remove(cat);
                   setState(() {
                     _filter = _filter.copyWith(categories: newCats);
                   });
@@ -370,12 +531,21 @@ class _SearchScreenState extends State<SearchScreen> {
             for (var pm in _filter.paymentMethods) ...[
               InputChip(
                 label: Text(pm),
-                labelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF4B41E1)),
+                labelStyle: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF4B41E1),
+                    AppColorRole.secondary,
+                  ),
+                ),
                 backgroundColor: const Color(0xFF4B41E1).withValues(alpha: 0.1),
                 side: BorderSide.none,
                 deleteIconColor: const Color(0xFF4B41E1),
                 onDeleted: () {
-                  final newPms = Set<String>.from(_filter.paymentMethods)..remove(pm);
+                  final newPms = Set<String>.from(_filter.paymentMethods)
+                    ..remove(pm);
                   setState(() {
                     _filter = _filter.copyWith(paymentMethods: newPms);
                   });
@@ -390,13 +560,20 @@ class _SearchScreenState extends State<SearchScreen> {
                 label: Text(
                   '₹${_filter.minAmount?.toStringAsFixed(0) ?? '0'} - ₹${_filter.maxAmount?.toStringAsFixed(0) ?? '∞'}',
                 ),
-                labelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF008096)),
+                labelStyle: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF008096),
+                ),
                 backgroundColor: const Color(0xFF008096).withValues(alpha: 0.1),
                 side: BorderSide.none,
                 deleteIconColor: const Color(0xFF008096),
                 onDeleted: () {
                   setState(() {
-                    _filter = _filter.copyWith(clearMinAmount: true, clearMaxAmount: true);
+                    _filter = _filter.copyWith(
+                      clearMinAmount: true,
+                      clearMaxAmount: true,
+                    );
                   });
                 },
               ),
@@ -407,13 +584,31 @@ class _SearchScreenState extends State<SearchScreen> {
             if (_filter.sortBy != ExpenseSortOption.dateDesc) ...[
               InputChip(
                 label: Text(_filter.sortBy.label),
-                labelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF3D4A42)),
-                backgroundColor: const Color(0xFFF2F4F7),
+                labelStyle: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF3D4A42),
+                    AppColorRole.secondaryText,
+                  ),
+                ),
+                backgroundColor: AppPalette.adapt(
+                  context,
+                  const Color(0xFFF2F4F7),
+                  AppColorRole.subtle,
+                ),
                 side: BorderSide.none,
-                deleteIconColor: const Color(0xFF3D4A42),
+                deleteIconColor: AppPalette.adapt(
+                  context,
+                  const Color(0xFF3D4A42),
+                  AppColorRole.secondaryText,
+                ),
                 onDeleted: () {
                   setState(() {
-                    _filter = _filter.copyWith(sortBy: ExpenseSortOption.dateDesc);
+                    _filter = _filter.copyWith(
+                      sortBy: ExpenseSortOption.dateDesc,
+                    );
                   });
                 },
               ),
@@ -431,7 +626,11 @@ class _SearchScreenState extends State<SearchScreen> {
     required bool hasExpenses,
     required bool hasIncome,
   }) {
-    final inrFmt = NumberFormat.currency(symbol: '₹', decimalDigits: 2, locale: 'en_IN');
+    final inrFmt = NumberFormat.currency(
+      symbol: '₹',
+      decimalDigits: 2,
+      locale: 'en_IN',
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -446,20 +645,28 @@ class _SearchScreenState extends State<SearchScreen> {
               children: [
                 Text(
                   '$count ${count == 1 ? 'result' : 'results'} found',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF17211D),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF17211D),
+                      AppColorRole.text,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 3),
                 if (count == 0)
-                  const Text(
+                  Text(
                     'Total: ₹0.00',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF6D7A72),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
                     ),
                   )
                 else if (hasExpenses && hasIncome)
@@ -469,18 +676,26 @@ class _SearchScreenState extends State<SearchScreen> {
                     children: [
                       Text(
                         'Spent: ${inrFmt.format(expenseTotal)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFFE11D48),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFFE11D48),
+                            AppColorRole.danger,
+                          ),
                         ),
                       ),
                       Text(
                         'Income: +${inrFmt.format(incomeTotal)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
                         ),
                       ),
                     ],
@@ -488,19 +703,27 @@ class _SearchScreenState extends State<SearchScreen> {
                 else if (hasIncome)
                   Text(
                     'Income: +${inrFmt.format(incomeTotal)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      ),
                     ),
                   )
                 else
                   Text(
                     'Spent: ${inrFmt.format(expenseTotal)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      ),
                     ),
                   ),
               ],
@@ -518,36 +741,69 @@ class _SearchScreenState extends State<SearchScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppPalette.adapt(
+                  context,
+                  Colors.white,
+                  AppColorRole.surface,
+                ),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: const Color(0x14000000)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.sort_rounded, size: 14, color: AppColors.primary),
+                  Icon(
+                    Icons.sort_rounded,
+                    size: 14,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.primary,
+                      AppColorRole.accent,
+                    ),
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     _getShortSortLabel(_filter.sortBy),
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-            itemBuilder: (context) => ExpenseSortOption.values.map((opt) {
-              return PopupMenuItem<ExpenseSortOption>(
-                value: opt,
-                child: Row(
-                  children: [
-                    if (_filter.sortBy == opt)
-                      const Icon(Icons.check, size: 16, color: AppColors.primary)
-                    else
-                      const SizedBox(width: 16),
-                    const SizedBox(width: 8),
-                    Text(opt.label, style: const TextStyle(fontSize: 12)),
-                  ],
-                ),
-              );
-            }).toList(),
+            itemBuilder:
+                (context) =>
+                    ExpenseSortOption.values.map((opt) {
+                      return PopupMenuItem<ExpenseSortOption>(
+                        value: opt,
+                        child: Row(
+                          children: [
+                            if (_filter.sortBy == opt)
+                              Icon(
+                                Icons.check,
+                                size: 16,
+                                color: AppPalette.adapt(
+                                  context,
+                                  AppColors.primary,
+                                  AppColorRole.accent,
+                                ),
+                              )
+                            else
+                              const SizedBox(width: 16),
+                            const SizedBox(width: 8),
+                            Text(
+                              opt.label,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
           ),
         ],
       ),
@@ -567,13 +823,19 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
-  Widget _buildResultsList(BuildContext context, List<Expense> results, ExpenseProvider provider) {
+  Widget _buildResultsList(
+    BuildContext context,
+    List<Expense> results,
+    ExpenseProvider provider,
+  ) {
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
       itemCount: results.length,
       itemBuilder: (context, index) {
         final expense = results[index];
-        final dateStr = DateFormat('EEE, d MMM yyyy • hh:mm a').format(expense.dateTime);
+        final dateStr = DateFormat(
+          'EEE, d MMM yyyy • hh:mm a',
+        ).format(expense.dateTime);
 
         return Dismissible(
           key: Key('search_${expense.id}'),
@@ -581,7 +843,11 @@ class _SearchScreenState extends State<SearchScreen> {
             margin: const EdgeInsets.only(bottom: 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              color: const Color(0xFFBA1A1A),
+              color: AppPalette.adapt(
+                context,
+                const Color(0xFFBA1A1A),
+                AppColorRole.danger,
+              ),
             ),
             alignment: Alignment.centerRight,
             padding: const EdgeInsets.only(right: 20),
@@ -590,7 +856,10 @@ class _SearchScreenState extends State<SearchScreen> {
               children: [
                 Text(
                   'Delete',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 SizedBox(width: 8),
                 Icon(Icons.delete_outline, color: Colors.white, size: 24),
@@ -601,22 +870,60 @@ class _SearchScreenState extends State<SearchScreen> {
           confirmDismiss: (direction) async {
             return await showDialog<bool>(
               context: context,
-              builder: (ctx) => AlertDialog(
-                backgroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                title: const Text('Delete Expense', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF17211D))),
-                content: const Text('Are you sure you want to delete this recorded transaction?'),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(ctx).pop(false),
-                    child: const Text('Cancel', style: TextStyle(color: Color(0xFF6D7A72))),
+              builder:
+                  (ctx) => AlertDialog(
+                    backgroundColor: AppPalette.adapt(
+                      context,
+                      Colors.white,
+                      AppColorRole.surface,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    title: Text(
+                      'Delete Expense',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF17211D),
+                          AppColorRole.text,
+                        ),
+                      ),
+                    ),
+                    content: const Text(
+                      'Are you sure you want to delete this recorded transaction?',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(false),
+                        child: Text(
+                          'Cancel',
+                          style: TextStyle(
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF6D7A72),
+                              AppColorRole.muted,
+                            ),
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(true),
+                        child: Text(
+                          'Delete',
+                          style: TextStyle(
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFFBA1A1A),
+                              AppColorRole.danger,
+                            ),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  TextButton(
-                    onPressed: () => Navigator.of(ctx).pop(true),
-                    child: const Text('Delete', style: TextStyle(color: Color(0xFFBA1A1A), fontWeight: FontWeight.bold)),
-                  ),
-                ],
-              ),
             );
           },
           onDismissed: (direction) {
@@ -626,14 +933,20 @@ class _SearchScreenState extends State<SearchScreen> {
                 content: const Text('Transaction removed from ledger'),
                 backgroundColor: AppColors.primary,
                 behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             );
           },
           child: Container(
             margin: const EdgeInsets.only(bottom: 10),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppPalette.adapt(
+                context,
+                Colors.white,
+                AppColorRole.surface,
+              ),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: const Color(0x0A000000), width: 1),
               boxShadow: const [
@@ -657,14 +970,19 @@ class _SearchScreenState extends State<SearchScreen> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: expense.isIncome
-                              ? AppColors.primary.withValues(alpha: 0.12)
-                              : AppColors.primary.withValues(alpha: 0.08),
+                          color:
+                              expense.isIncome
+                                  ? AppColors.primary.withValues(alpha: 0.12)
+                                  : AppColors.primary.withValues(alpha: 0.08),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           CategoryIcons.get(expense.category),
-                          color: AppColors.primary,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
                           size: 22,
                         ),
                       ),
@@ -677,60 +995,118 @@ class _SearchScreenState extends State<SearchScreen> {
                               children: [
                                 Text(
                                   expense.category,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF17211D),
+                                    color: AppPalette.adapt(
+                                      context,
+                                      Color(0xFF17211D),
+                                      AppColorRole.text,
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 6),
-                                const Icon(Icons.edit_outlined, size: 14, color: AppColors.primary),
+                                Icon(
+                                  Icons.edit_outlined,
+                                  size: 14,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    AppColors.primary,
+                                    AppColorRole.accent,
+                                  ),
+                                ),
                               ],
                             ),
                             const SizedBox(height: 3),
                             Text(
                               dateStr,
-                              style: const TextStyle(fontSize: 10, color: Color(0xFF6D7A72)),
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF6D7A72),
+                                  AppColorRole.muted,
+                                ),
+                              ),
                             ),
-                            if (expense.comment != null && expense.comment!.isNotEmpty) ...[
+                            if (expense.comment != null &&
+                                expense.comment!.isNotEmpty) ...[
                               const SizedBox(height: 2),
                               Text(
                                 expense.comment!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 10, color: Color(0xFF3D4A42)),
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFF3D4A42),
+                                    AppColorRole.secondaryText,
+                                  ),
+                                ),
                               ),
                             ],
-                            if (expense.receiptUrl != null && expense.receiptUrl!.isNotEmpty) ...[
+                            if (expense.receiptUrl != null &&
+                                expense.receiptUrl!.isNotEmpty) ...[
                               const SizedBox(height: 4),
                               GestureDetector(
-                                onTap: () => FullScreenReceiptViewer.show(
-                                  context,
-                                  imageUrl: expense.receiptUrl!,
-                                  title: '${expense.category} Receipt',
-                                ),
+                                onTap:
+                                    () => FullScreenReceiptViewer.show(
+                                      context,
+                                      imageUrl: expense.receiptUrl!,
+                                      title: '${expense.category} Receipt',
+                                    ),
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primary.withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 2.5,
                                   ),
-                                  child: const Row(
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.1,
+                                    ),
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                      color: AppColors.primary.withValues(
+                                        alpha: 0.25,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.receipt_long, size: 12, color: AppColors.primary),
+                                      Icon(
+                                        Icons.receipt_long,
+                                        size: 12,
+                                        color: AppPalette.adapt(
+                                          context,
+                                          AppColors.primary,
+                                          AppColorRole.accent,
+                                        ),
+                                      ),
                                       SizedBox(width: 4),
                                       Text(
                                         'Bill Attached',
                                         style: TextStyle(
                                           fontSize: 10.5,
                                           fontWeight: FontWeight.w700,
-                                          color: AppColors.primary,
+                                          color: AppPalette.adapt(
+                                            context,
+                                            AppColors.primary,
+                                            AppColorRole.accent,
+                                          ),
                                         ),
                                       ),
                                       SizedBox(width: 2),
-                                      Icon(Icons.zoom_in, size: 12, color: AppColors.primary),
+                                      Icon(
+                                        Icons.zoom_in,
+                                        size: 12,
+                                        color: AppPalette.adapt(
+                                          context,
+                                          AppColors.primary,
+                                          AppColorRole.accent,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -749,16 +1125,39 @@ class _SearchScreenState extends State<SearchScreen> {
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: expense.isIncome ? AppColors.primary : const Color(0xFF17211D),
+                              color:
+                                  expense.isIncome
+                                      ? AppPalette.adapt(
+                                        context,
+                                        AppColors.primary,
+                                        AppColorRole.accent,
+                                      )
+                                      : AppPalette.adapt(
+                                        context,
+                                        const Color(0xFF17211D),
+                                        AppColorRole.text,
+                                      ),
                             ),
                           ),
                           const SizedBox(height: 3),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1,
+                            ),
                             decoration: BoxDecoration(
-                              color: expense.isIncome
-                                  ? AppColors.primaryLight
-                                  : const Color(0xFFF2F3FF),
+                              color:
+                                  expense.isIncome
+                                      ? AppPalette.adapt(
+                                        context,
+                                        AppColors.primaryLight,
+                                        AppColorRole.accentFill,
+                                      )
+                                      : AppPalette.adapt(
+                                        context,
+                                        const Color(0xFFF2F3FF),
+                                        AppColorRole.subtle,
+                                      ),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -766,7 +1165,18 @@ class _SearchScreenState extends State<SearchScreen> {
                               style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.w600,
-                                color: expense.isIncome ? AppColors.primaryDark : const Color(0xFF3D4A42),
+                                color:
+                                    expense.isIncome
+                                        ? AppPalette.adapt(
+                                          context,
+                                          AppColors.primaryDark,
+                                          AppColorRole.accent,
+                                        )
+                                        : AppPalette.adapt(
+                                          context,
+                                          const Color(0xFF3D4A42),
+                                          AppColorRole.secondaryText,
+                                        ),
                               ),
                             ),
                           ),
@@ -797,18 +1207,41 @@ class _SearchScreenState extends State<SearchScreen> {
                 color: AppColors.primary.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.search_off_rounded, size: 40, color: AppColors.primary),
+              child: Icon(
+                Icons.search_off_rounded,
+                size: 40,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
+                ),
+              ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'No Transactions Match',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF17211D)),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
+              ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Try changing your search keyword or clearing some filters.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: Color(0xFF6D7A72)),
+              style: TextStyle(
+                fontSize: 13,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF6D7A72),
+                  AppColorRole.muted,
+                ),
+              ),
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(
@@ -823,8 +1256,13 @@ class _SearchScreenState extends State<SearchScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
               ),
             ),
           ],
@@ -862,10 +1300,12 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
     _selectedSort = widget.initialFilter.sortBy;
 
     if (widget.initialFilter.minAmount != null) {
-      _minAmountController.text = widget.initialFilter.minAmount!.toStringAsFixed(0);
+      _minAmountController.text = widget.initialFilter.minAmount!
+          .toStringAsFixed(0);
     }
     if (widget.initialFilter.maxAmount != null) {
-      _maxAmountController.text = widget.initialFilter.maxAmount!.toStringAsFixed(0);
+      _maxAmountController.text = widget.initialFilter.maxAmount!
+          .toStringAsFixed(0);
     }
   }
 
@@ -917,11 +1357,13 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
         top: 16,
         bottom: MediaQuery.of(context).viewInsets.bottom + 20,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.85,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -943,14 +1385,40 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Filter Transactions',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF17211D)),
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF17211D),
+                    AppColorRole.text,
+                  ),
+                ),
               ),
               TextButton.icon(
                 onPressed: _reset,
-                icon: const Icon(Icons.refresh, size: 16, color: Color(0xFFBA1A1A)),
-                label: const Text('Reset', style: TextStyle(color: Color(0xFFBA1A1A), fontWeight: FontWeight.bold)),
+                icon: Icon(
+                  Icons.refresh,
+                  size: 16,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFFBA1A1A),
+                    AppColorRole.danger,
+                  ),
+                ),
+                label: Text(
+                  'Reset',
+                  style: TextStyle(
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFFBA1A1A),
+                      AppColorRole.danger,
+                    ),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -962,87 +1430,165 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Categories section
-                  const Text(
+                  Text(
                     'Categories',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: categories.map((cat) {
-                      final isSelected = _selectedCategories.contains(cat);
-                      return FilterChip(
-                        label: Text(cat),
-                        selected: isSelected,
-                        selectedColor: AppColors.primary.withValues(alpha: 0.15),
-                        checkmarkColor: AppColors.primary,
-                        labelStyle: TextStyle(
-                          fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? AppColors.primary : const Color(0xFF3D4A42),
-                        ),
-                        side: BorderSide(
-                          color: isSelected ? AppColors.primary : const Color(0x1F000000),
-                        ),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                        onSelected: (selected) {
-                          setState(() {
-                            if (selected) {
-                              _selectedCategories.add(cat);
-                            } else {
-                              _selectedCategories.remove(cat);
-                            }
-                          });
-                        },
-                      );
-                    }).toList(),
+                    children:
+                        categories.map((cat) {
+                          final isSelected = _selectedCategories.contains(cat);
+                          return FilterChip(
+                            label: Text(cat),
+                            selected: isSelected,
+                            selectedColor: AppColors.primary.withValues(
+                              alpha: 0.15,
+                            ),
+                            checkmarkColor: AppColors.primary,
+                            labelStyle: TextStyle(
+                              fontSize: 12,
+                              fontWeight:
+                                  isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                              color:
+                                  isSelected
+                                      ? AppPalette.adapt(
+                                        context,
+                                        AppColors.primary,
+                                        AppColorRole.accent,
+                                      )
+                                      : AppPalette.adapt(
+                                        context,
+                                        const Color(0xFF3D4A42),
+                                        AppColorRole.secondaryText,
+                                      ),
+                            ),
+                            side: BorderSide(
+                              color:
+                                  isSelected
+                                      ? AppColors.primary
+                                      : AppPalette.adapt(
+                                        context,
+                                        const Color(0x1F000000),
+                                        AppColorRole.border,
+                                      ),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            onSelected: (selected) {
+                              setState(() {
+                                if (selected) {
+                                  _selectedCategories.add(cat);
+                                } else {
+                                  _selectedCategories.remove(cat);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
                   ),
                   const SizedBox(height: 20),
 
                   // Payment methods section
-                  const Text(
+                  Text(
                     'Payment Methods',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: paymentMethods.map((pm) {
-                      final isSelected = _selectedPaymentMethods.contains(pm);
-                      return FilterChip(
-                        label: Text(pm),
-                        selected: isSelected,
-                        selectedColor: const Color(0xFF4B41E1).withValues(alpha: 0.15),
-                        checkmarkColor: const Color(0xFF4B41E1),
-                        labelStyle: TextStyle(
-                          fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? const Color(0xFF4B41E1) : const Color(0xFF3D4A42),
-                        ),
-                        side: BorderSide(
-                          color: isSelected ? const Color(0xFF4B41E1) : const Color(0x1F000000),
-                        ),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                        onSelected: (selected) {
-                          setState(() {
-                            if (selected) {
-                              _selectedPaymentMethods.add(pm);
-                            } else {
-                              _selectedPaymentMethods.remove(pm);
-                            }
-                          });
-                        },
-                      );
-                    }).toList(),
+                    children:
+                        paymentMethods.map((pm) {
+                          final isSelected = _selectedPaymentMethods.contains(
+                            pm,
+                          );
+                          return FilterChip(
+                            label: Text(pm),
+                            selected: isSelected,
+                            selectedColor: const Color(
+                              0xFF4B41E1,
+                            ).withValues(alpha: 0.15),
+                            checkmarkColor: const Color(0xFF4B41E1),
+                            labelStyle: TextStyle(
+                              fontSize: 12,
+                              fontWeight:
+                                  isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                              color:
+                                  isSelected
+                                      ? AppPalette.adapt(
+                                        context,
+                                        const Color(0xFF4B41E1),
+                                        AppColorRole.secondary,
+                                      )
+                                      : AppPalette.adapt(
+                                        context,
+                                        const Color(0xFF3D4A42),
+                                        AppColorRole.secondaryText,
+                                      ),
+                            ),
+                            side: BorderSide(
+                              color:
+                                  isSelected
+                                      ? const Color(0xFF4B41E1)
+                                      : AppPalette.adapt(
+                                        context,
+                                        const Color(0x1F000000),
+                                        AppColorRole.border,
+                                      ),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            onSelected: (selected) {
+                              setState(() {
+                                if (selected) {
+                                  _selectedPaymentMethods.add(pm);
+                                } else {
+                                  _selectedPaymentMethods.remove(pm);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
                   ),
                   const SizedBox(height: 20),
 
                   // Amount Range section
-                  const Text(
+                  Text(
                     'Amount Range (₹)',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -1053,16 +1599,38 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
                             labelText: 'Min ₹',
-                            labelStyle: const TextStyle(fontSize: 12, color: Color(0xFF6D7A72)),
+                            labelStyle: TextStyle(
+                              fontSize: 12,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF6D7A72),
+                                AppColorRole.muted,
+                              ),
+                            ),
                             prefixText: '₹ ',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                           ),
                         ),
                       ),
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.symmetric(horizontal: 10),
-                        child: Text('to', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF6D7A72))),
+                        child: Text(
+                          'to',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF6D7A72),
+                              AppColorRole.muted,
+                            ),
+                          ),
+                        ),
                       ),
                       Expanded(
                         child: TextField(
@@ -1070,10 +1638,22 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
                             labelText: 'Max ₹',
-                            labelStyle: const TextStyle(fontSize: 12, color: Color(0xFF6D7A72)),
+                            labelStyle: TextStyle(
+                              fontSize: 12,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF6D7A72),
+                                AppColorRole.muted,
+                              ),
+                            ),
                             prefixText: '₹ ',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                           ),
                         ),
                       ),
@@ -1082,38 +1662,72 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                   const SizedBox(height: 20),
 
                   // Sort section
-                  const Text(
+                  Text(
                     'Sort Order',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: ExpenseSortOption.values.map((sort) {
-                      final isSelected = _selectedSort == sort;
-                      return ChoiceChip(
-                        label: Text(sort.label),
-                        selected: isSelected,
-                        selectedColor: AppColors.primary.withValues(alpha: 0.15),
-                        labelStyle: TextStyle(
-                          fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? AppColors.primary : const Color(0xFF3D4A42),
-                        ),
-                        side: BorderSide(
-                          color: isSelected ? AppColors.primary : const Color(0x1F000000),
-                        ),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                        onSelected: (selected) {
-                          if (selected) {
-                            setState(() {
-                              _selectedSort = sort;
-                            });
-                          }
-                        },
-                      );
-                    }).toList(),
+                    children:
+                        ExpenseSortOption.values.map((sort) {
+                          final isSelected = _selectedSort == sort;
+                          return ChoiceChip(
+                            label: Text(sort.label),
+                            selected: isSelected,
+                            selectedColor: AppColors.primary.withValues(
+                              alpha: 0.15,
+                            ),
+                            labelStyle: TextStyle(
+                              fontSize: 12,
+                              fontWeight:
+                                  isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                              color:
+                                  isSelected
+                                      ? AppPalette.adapt(
+                                        context,
+                                        AppColors.primary,
+                                        AppColorRole.accent,
+                                      )
+                                      : AppPalette.adapt(
+                                        context,
+                                        const Color(0xFF3D4A42),
+                                        AppColorRole.secondaryText,
+                                      ),
+                            ),
+                            side: BorderSide(
+                              color:
+                                  isSelected
+                                      ? AppColors.primary
+                                      : AppPalette.adapt(
+                                        context,
+                                        const Color(0x1F000000),
+                                        AppColorRole.border,
+                                      ),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            onSelected: (selected) {
+                              if (selected) {
+                                setState(() {
+                                  _selectedSort = sort;
+                                });
+                              }
+                            },
+                          );
+                        }).toList(),
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -1131,7 +1745,9 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
                 elevation: 0,
               ),
               child: const Text(

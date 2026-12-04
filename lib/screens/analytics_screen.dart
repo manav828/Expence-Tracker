@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -34,7 +35,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   late String _viewMode;
 
   // --- Date Range State ---
-  String _activePreset = 'This Month';
   late DateTimeRange _dateRange;
 
   // Specific Day Filter (if user picks a single date via picker)
@@ -173,13 +173,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     if (notify) {
       setState(() {
-        _activePreset = preset;
         _dateRange = DateTimeRange(start: start, end: end);
         _selectedSpecificDate = null;
         _selectedCalendarDay = newDay;
       });
     } else {
-      _activePreset = preset;
       _dateRange = DateTimeRange(start: start, end: end);
       _selectedSpecificDate = null;
       _selectedCalendarDay = newDay;
@@ -198,10 +196,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
+            colorScheme: ColorScheme.light(
               primary: AppColors.primary,
               onPrimary: Colors.white,
-              onSurface: Color(0xFF17211D),
+              onSurface: AppPalette.adapt(
+                context,
+                Color(0xFF17211D),
+                AppColorRole.text,
+              ),
             ),
           ),
           child: child!,
@@ -221,7 +223,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           999,
         );
         _dateRange = DateTimeRange(start: start, end: end);
-        _activePreset = DateFormat('MMMM yyyy').format(start);
         _selectedSpecificDate = null;
         _selectedCalendarDay =
             (start.year == now.year && start.month == now.month) ? now.day : 1;
@@ -254,7 +255,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.adapt(
+        context,
+        Colors.white,
+        AppColorRole.surface,
+      ),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -273,7 +278,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         width: 38,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE2E8F0),
+                          color: AppPalette.adapt(
+                            context,
+                            const Color(0xFFE2E8F0),
+                            AppColorRole.subtle,
+                          ),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -282,12 +291,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Filter & Sort Ledger',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF17211D),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF17211D),
+                              AppColorRole.text,
+                            ),
                           ),
                         ),
                         TextButton(
@@ -298,10 +311,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             });
                             Navigator.pop(ctx);
                           },
-                          child: const Text(
+                          child: Text(
                             'Reset',
                             style: TextStyle(
-                              color: AppColors.primary,
+                              color: AppPalette.adapt(
+                                context,
+                                AppColors.primary,
+                                AppColorRole.accent,
+                              ),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -309,12 +326,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    const Text(
+                    Text(
                       'PAYMENT METHOD',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF64748B),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF64748B),
+                          AppColorRole.muted,
+                        ),
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -336,7 +357,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               label: Text(method),
                               selected: isSel,
                               selectedColor: AppColors.primary,
-                              backgroundColor: const Color(0xFFF1F5F9),
+                              backgroundColor: AppPalette.adapt(
+                                context,
+                                const Color(0xFFF1F5F9),
+                                AppColorRole.subtle,
+                              ),
                               labelStyle: TextStyle(
                                 fontSize: 12,
                                 fontWeight:
@@ -344,7 +369,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 color:
                                     isSel
                                         ? Colors.white
-                                        : const Color(0xFF334155),
+                                        : AppPalette.adapt(
+                                          context,
+                                          const Color(0xFF334155),
+                                          AppColorRole.secondaryText,
+                                        ),
                               ),
                               onSelected: (_) {
                                 setState(() {
@@ -357,12 +386,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           }).toList(),
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'SORT BY',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF64748B),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF64748B),
+                          AppColorRole.muted,
+                        ),
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -381,7 +414,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               label: Text(item['label']!),
                               selected: isSel,
                               selectedColor: AppColors.primary,
-                              backgroundColor: const Color(0xFFF1F5F9),
+                              backgroundColor: AppPalette.adapt(
+                                context,
+                                const Color(0xFFF1F5F9),
+                                AppColorRole.subtle,
+                              ),
                               labelStyle: TextStyle(
                                 fontSize: 12,
                                 fontWeight:
@@ -389,7 +426,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 color:
                                     isSel
                                         ? Colors.white
-                                        : const Color(0xFF334155),
+                                        : AppPalette.adapt(
+                                          context,
+                                          const Color(0xFF334155),
+                                          AppColorRole.secondaryText,
+                                        ),
                               ),
                               onSelected: (_) {
                                 setState(() {
@@ -428,7 +469,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         999,
       );
       _dateRange = DateTimeRange(start: newMonth, end: newEnd);
-      _activePreset = DateFormat('MMMM yyyy').format(newMonth);
       _selectedSpecificDate = null;
 
       final now = DateTime.now();
@@ -448,7 +488,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     final choice = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.adapt(
+        context,
+        Colors.white,
+        AppColorRole.surface,
+      ),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -468,19 +512,27 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     'Filter Expenses by Date',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF17211D),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
                   ListTile(
-                    leading: const Icon(
+                    leading: Icon(
                       Icons.calendar_today,
-                      color: AppColors.primary,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      ),
                     ),
                     title: const Text(
                       'Pick a Specific Day',
@@ -492,9 +544,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     onTap: () => Navigator.pop(ctx, 'single'),
                   ),
                   ListTile(
-                    leading: const Icon(
+                    leading: Icon(
                       Icons.calendar_month,
-                      color: Color(0xFF4B41E1),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF4B41E1),
+                        AppColorRole.secondary,
+                      ),
                     ),
                     title: const Text(
                       'Pick a Custom Date Range',
@@ -518,10 +574,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         builder: (context, child) {
           return Theme(
             data: Theme.of(context).copyWith(
-              colorScheme: const ColorScheme.light(
+              colorScheme: ColorScheme.light(
                 primary: AppColors.primary,
                 onPrimary: Colors.white,
-                onSurface: Color(0xFF17211D),
+                onSurface: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
               ),
             ),
             child: child!,
@@ -545,7 +605,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               999,
             ),
           );
-          _activePreset = 'Custom Day';
         });
       }
     } else if (choice == 'range' && context.mounted) {
@@ -558,10 +617,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         builder: (context, child) {
           return Theme(
             data: Theme.of(context).copyWith(
-              colorScheme: const ColorScheme.light(
+              colorScheme: ColorScheme.light(
                 primary: AppColors.primary,
                 onPrimary: Colors.white,
-                onSurface: Color(0xFF17211D),
+                onSurface: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
               ),
             ),
             child: child!,
@@ -583,7 +646,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               999,
             ),
           );
-          _activePreset = 'Custom Range';
           _selectedSpecificDate = null;
         });
       }
@@ -796,7 +858,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         }
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F9FD),
+          backgroundColor: AppPalette.adapt(
+            context,
+            const Color(0xFFF8F9FD),
+            AppColorRole.subtle,
+          ),
           body: Column(
             children: [
               // 1. Sleek Sticky Header (Date navigation, month dropdown, select date pill, presets)
@@ -937,7 +1003,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             : '${DateFormat('d MMM').format(_dateRange.start)} – ${DateFormat('d MMM yyyy').format(_dateRange.end)}';
 
     return Container(
-      color: Colors.white,
+      color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
       padding:
           Responsive.useWebRail(context)
               ? const EdgeInsets.fromLTRB(24, 10, 24, 12)
@@ -956,10 +1022,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   children: [
                     IconButton(
                       onPressed: () => _shiftMonth(-1),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.chevron_left,
                         size: 24,
-                        color: Color(0xFF17211D),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF17211D),
+                          AppColorRole.text,
+                        ),
                       ),
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
@@ -980,18 +1050,26 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           children: [
                             Text(
                               monthTitle,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF17211D),
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF17211D),
+                                  AppColorRole.text,
+                                ),
                                 letterSpacing: -0.3,
                               ),
                             ),
                             const SizedBox(width: 4),
-                            const Icon(
+                            Icon(
                               Icons.keyboard_arrow_down_rounded,
                               size: 20,
-                              color: Color(0xFF64748B),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF64748B),
+                                AppColorRole.muted,
+                              ),
                             ),
                           ],
                         ),
@@ -1000,10 +1078,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     const SizedBox(width: 8),
                     IconButton(
                       onPressed: () => _shiftMonth(1),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.chevron_right,
                         size: 24,
-                        color: Color(0xFF17211D),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF17211D),
+                          AppColorRole.text,
+                        ),
                       ),
                       visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
@@ -1022,17 +1104,31 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: AppPalette.adapt(
+                        context,
+                        const Color(0xFFF1F5F9),
+                        AppColorRole.subtle,
+                      ),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(
+                        color: AppPalette.adapt(
+                          context,
+                          const Color(0xFFE2E8F0),
+                          AppColorRole.subtle,
+                        ),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.calendar_month_outlined,
                           size: 15,
-                          color: Color(0xFF475569),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF475569),
+                            AppColorRole.secondaryText,
+                          ),
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -1041,10 +1137,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 'd MMM',
                               ).format(_selectedSpecificDate!)
                               : 'Select Date',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF475569),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF475569),
+                              AppColorRole.secondaryText,
+                            ),
                           ),
                         ),
                       ],
@@ -1054,67 +1154,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ],
             ),
             const SizedBox(height: 10),
-            // Horizontal Preset Pills
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children:
-                    [
-                      'This Month',
-                      'Last Month',
-                      'Last 30 Days',
-                      'This Year',
-                      'Custom',
-                    ].map((preset) {
-                      final isSelected =
-                          (_activePreset == preset &&
-                              _selectedSpecificDate == null) ||
-                          (preset == 'Custom' &&
-                              (_activePreset == 'Custom Range' ||
-                                  _selectedSpecificDate != null));
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: InkWell(
-                          onTap: () => _setDateRangePreset(preset),
-                          borderRadius: BorderRadius.circular(20),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  isSelected
-                                      ? AppColors.primary
-                                      : const Color(0xFFF1F5F9),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color:
-                                    isSelected
-                                        ? AppColors.primary
-                                        : const Color(0xFFE2E8F0),
-                              ),
-                            ),
-                            child: Text(
-                              preset,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight:
-                                    isSelected
-                                        ? FontWeight.w700
-                                        : FontWeight.w600,
-                                color:
-                                    isSelected
-                                        ? Colors.white
-                                        : const Color(0xFF475569),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-              ),
-            ),
           ],
         ),
       ),
@@ -1139,8 +1178,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.borderSubtle),
+        color: AppPalette.adapt(
+          context,
+          AppColors.surface,
+          AppColorRole.surface,
+        ),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            AppColors.borderSubtle,
+            AppColorRole.border,
+          ),
+        ),
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
@@ -1167,11 +1216,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         isShowingFiltered
                             ? 'FILTERED EXPENSES'
                             : 'TOTAL EXPENSES',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.9,
-                          color: AppColors.textMuted,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.textMuted,
+                            AppColorRole.muted,
+                          ),
                         ),
                       ),
                       Container(
@@ -1180,27 +1233,45 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryLight,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primaryLight,
+                            AppColorRole.accentFill,
+                          ),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppColors.borderSubtle),
+                          border: Border.all(
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.borderSubtle,
+                              AppColorRole.border,
+                            ),
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.receipt_long,
                               size: 13,
-                              color: AppColors.textPrimary,
+                              color: AppPalette.adapt(
+                                context,
+                                AppColors.textPrimary,
+                                AppColorRole.text,
+                              ),
                             ),
                             const SizedBox(width: 4),
                             Text(
                               isShowingFiltered
                                   ? '$filteredCount of $totalCount items'
                                   : '$totalCount transactions',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textPrimary,
+                                color: AppPalette.adapt(
+                                  context,
+                                  AppColors.textPrimary,
+                                  AppColorRole.text,
+                                ),
                               ),
                             ),
                           ],
@@ -1225,10 +1296,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 '₹\u00A0${NumberFormat('#,##,##0.00', 'en_IN').format(displayAmount)}',
                                 maxLines: 1,
                                 softWrap: false,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 30,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    AppColors.textPrimary,
+                                    AppColorRole.text,
+                                  ),
                                   letterSpacing: -0.6,
                                 ),
                               ),
@@ -1271,8 +1346,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                       size: 13,
                                       color:
                                           vsLastMonthPercent > 0
-                                              ? AppColors.error
-                                              : AppColors.primary,
+                                              ? AppPalette.adapt(
+                                                context,
+                                                AppColors.error,
+                                                AppColorRole.danger,
+                                              )
+                                              : AppPalette.adapt(
+                                                context,
+                                                AppColors.primary,
+                                                AppColorRole.accent,
+                                              ),
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
@@ -1282,8 +1365,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                         fontWeight: FontWeight.w700,
                                         color:
                                             vsLastMonthPercent > 0
-                                                ? AppColors.error
-                                                : AppColors.primary,
+                                                ? AppPalette.adapt(
+                                                  context,
+                                                  AppColors.error,
+                                                  AppColorRole.danger,
+                                                )
+                                                : AppPalette.adapt(
+                                                  context,
+                                                  AppColors.primary,
+                                                  AppColorRole.accent,
+                                                ),
                                       ),
                                     ),
                                   ],
@@ -1297,7 +1388,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w500,
-                                  color: AppColors.textMuted,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    AppColors.textMuted,
+                                    AppColorRole.muted,
+                                  ),
                                 ),
                               ),
                           ],
@@ -1368,7 +1463,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     ? AppColors.accentMint
                     : Colors.white.withValues(alpha: 0.22);
           } else {
-            barColor = hasSpend ? AppColors.primary : const Color(0xFFE2E8F0);
+            barColor =
+                hasSpend
+                    ? AppColors.primary
+                    : AppPalette.adapt(
+                      context,
+                      const Color(0xFFE2E8F0),
+                      AppColorRole.subtle,
+                    );
           }
 
           return Container(
@@ -1390,7 +1492,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: AppPalette.adapt(
+          context,
+          const Color(0xFFF1F5F9),
+          AppColorRole.subtle,
+        ),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -1435,7 +1541,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             Icon(
               icon,
               size: 15,
-              color: isSelected ? Colors.white : const Color(0xFF64748B),
+              color:
+                  isSelected
+                      ? Colors.white
+                      : AppPalette.adapt(
+                        context,
+                        const Color(0xFF64748B),
+                        AppColorRole.muted,
+                      ),
             ),
             const SizedBox(width: 5),
             Text(
@@ -1443,7 +1556,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                color: isSelected ? Colors.white : const Color(0xFF64748B),
+                color:
+                    isSelected
+                        ? Colors.white
+                        : AppPalette.adapt(
+                          context,
+                          const Color(0xFF64748B),
+                          AppColorRole.muted,
+                        ),
               ),
             ),
           ],
@@ -1464,36 +1584,62 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           child: Container(
             height: 44,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppPalette.adapt(
+                context,
+                Colors.white,
+                AppColorRole.surface,
+              ),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFE2E8F0),
+                  AppColorRole.subtle,
+                ),
+              ),
             ),
             child: TextField(
               controller: _searchController,
               onChanged: (val) => setState(() => _searchQuery = val.trim()),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: Color(0xFF17211D),
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
                 fontWeight: FontWeight.w600,
               ),
               decoration: InputDecoration(
                 hintText: 'Search transactions, notes, merchant...',
-                hintStyle: const TextStyle(
+                hintStyle: TextStyle(
                   fontSize: 12.5,
-                  color: Color(0xFF94A3B8),
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF94A3B8),
+                    AppColorRole.muted,
+                  ),
                 ),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search,
                   size: 18,
-                  color: Color(0xFF64748B),
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF64748B),
+                    AppColorRole.muted,
+                  ),
                 ),
                 suffixIcon:
                     _searchQuery.isNotEmpty
                         ? IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.clear,
                             size: 16,
-                            color: Color(0xFF64748B),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF64748B),
+                              AppColorRole.muted,
+                            ),
                           ),
                           onPressed: () {
                             _searchController.clear();
@@ -1516,13 +1662,28 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             height: 44,
             width: 44,
             decoration: BoxDecoration(
-              color: hasFilterActive ? AppColors.primaryLight : Colors.white,
+              color:
+                  hasFilterActive
+                      ? AppPalette.adapt(
+                        context,
+                        AppColors.primaryLight,
+                        AppColorRole.accentFill,
+                      )
+                      : AppPalette.adapt(
+                        context,
+                        Colors.white,
+                        AppColorRole.surface,
+                      ),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color:
                     hasFilterActive
                         ? AppColors.primary
-                        : const Color(0xFFE2E8F0),
+                        : AppPalette.adapt(
+                          context,
+                          const Color(0xFFE2E8F0),
+                          AppColorRole.subtle,
+                        ),
               ),
             ),
             child: Stack(
@@ -1533,8 +1694,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   size: 20,
                   color:
                       hasFilterActive
-                          ? AppColors.primaryDark
-                          : const Color(0xFF64748B),
+                          ? AppPalette.adapt(
+                            context,
+                            AppColors.primaryDark,
+                            AppColorRole.accent,
+                          )
+                          : AppPalette.adapt(
+                            context,
+                            const Color(0xFF64748B),
+                            AppColorRole.muted,
+                          ),
                 ),
                 if (hasFilterActive)
                   Positioned(
@@ -1586,7 +1755,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     _selectedCategoryType = null;
                   }),
               selectedColor: AppColors.primary,
-              backgroundColor: Colors.white,
+              backgroundColor: AppPalette.adapt(
+                context,
+                Colors.white,
+                AppColorRole.surface,
+              ),
               labelStyle: TextStyle(
                 fontSize: 12,
                 fontWeight:
@@ -1596,13 +1769,21 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 color:
                     _selectedCategoryFilter == null
                         ? Colors.white
-                        : const Color(0xFF334155),
+                        : AppPalette.adapt(
+                          context,
+                          const Color(0xFF334155),
+                          AppColorRole.secondaryText,
+                        ),
               ),
               side: BorderSide(
                 color:
                     _selectedCategoryFilter == null
                         ? AppColors.primary
-                        : const Color(0xFFE2E8F0),
+                        : AppPalette.adapt(
+                          context,
+                          const Color(0xFFE2E8F0),
+                          AppColorRole.subtle,
+                        ),
               ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
@@ -1638,15 +1819,32 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   });
                 },
                 selectedColor: AppColors.primary,
-                backgroundColor: Colors.white,
+                backgroundColor: AppPalette.adapt(
+                  context,
+                  Colors.white,
+                  AppColorRole.surface,
+                ),
                 labelStyle: TextStyle(
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                  color: isSelected ? Colors.white : const Color(0xFF334155),
+                  color:
+                      isSelected
+                          ? Colors.white
+                          : AppPalette.adapt(
+                            context,
+                            const Color(0xFF334155),
+                            AppColorRole.secondaryText,
+                          ),
                 ),
                 side: BorderSide(
                   color:
-                      isSelected ? AppColors.primary : const Color(0xFFE2E8F0),
+                      isSelected
+                          ? AppColors.primary
+                          : AppPalette.adapt(
+                            context,
+                            const Color(0xFFE2E8F0),
+                            AppColorRole.subtle,
+                          ),
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
@@ -1666,16 +1864,30 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.primaryLight,
+        color: AppPalette.adapt(
+          context,
+          AppColors.primaryLight,
+          AppColorRole.accentFill,
+        ),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.primaryBorder),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            AppColors.primaryBorder,
+            AppColorRole.accentBorder,
+          ),
+        ),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.tune_rounded,
             size: 14,
-            color: AppColors.primaryDark,
+            color: AppPalette.adapt(
+              context,
+              AppColors.primaryDark,
+              AppColorRole.accent,
+            ),
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -1734,28 +1946,42 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppColors.primaryBorder),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            AppColors.primaryBorder,
+            AppColorRole.accentBorder,
+          ),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: AppColors.primaryDark,
+              color: AppPalette.adapt(
+                context,
+                AppColors.primaryDark,
+                AppColorRole.accent,
+              ),
             ),
           ),
           const SizedBox(width: 3),
           GestureDetector(
             onTap: onRemove,
-            child: const Icon(
+            child: Icon(
               Icons.close,
               size: 12,
-              color: AppColors.primaryDark,
+              color: AppPalette.adapt(
+                context,
+                AppColors.primaryDark,
+                AppColorRole.accent,
+              ),
             ),
           ),
         ],
@@ -1776,36 +2002,59 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           children: [
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                color: Color(0xFFF1F5F9),
+              decoration: BoxDecoration(
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFFF1F5F9),
+                  AppColorRole.subtle,
+                ),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.receipt_long,
                 size: 36,
-                color: Color(0xFF94A3B8),
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF94A3B8),
+                  AppColorRole.muted,
+                ),
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'No expenses found',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF17211D),
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Try adjusting your search, filters, or selected date',
-              style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+              style: TextStyle(
+                fontSize: 12,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF64748B),
+                  AppColorRole.muted,
+                ),
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 14),
             OutlinedButton(
               onPressed: _clearAllFilters,
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
+                foregroundColor: AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
+                ),
                 side: const BorderSide(color: AppColors.primary),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -1877,19 +2126,27 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             if (dayIncomeTotal > 0 && dayExpenseTotal == 0) {
               dayAmountBadge = Text(
                 '+ ${currencyFmt.format(dayIncomeTotal)}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primary,
+                    AppColorRole.accent,
+                  ),
                 ),
               );
             } else if (dayExpenseTotal > 0 && dayIncomeTotal == 0) {
               dayAmountBadge = Text(
                 '- ${currencyFmt.format(dayExpenseTotal)}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF17211D),
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF17211D),
+                    AppColorRole.text,
+                  ),
                 ),
               );
             } else {
@@ -1898,19 +2155,27 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 children: [
                   Text(
                     '+${currencyFmt.format(dayIncomeTotal)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),
                   Text(
                     '-${currencyFmt.format(dayExpenseTotal)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF17211D),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
                     ),
                   ),
                 ],
@@ -1920,9 +2185,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             return Container(
               margin: const EdgeInsets.only(bottom: 14),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppPalette.adapt(
+                  context,
+                  Colors.white,
+                  AppColorRole.surface,
+                ),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFE2E8F0),
+                    AppColorRole.subtle,
+                  ),
+                ),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x040F172A),
@@ -1941,13 +2216,23 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       horizontal: 14,
                       vertical: 10,
                     ),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFF8FAFC),
+                    decoration: BoxDecoration(
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFFF8FAFC),
+                        AppColorRole.subtle,
+                      ),
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(15),
                       ),
                       border: Border(
-                        bottom: BorderSide(color: Color(0xFFF1F5F9)),
+                        bottom: BorderSide(
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFFF1F5F9),
+                            AppColorRole.border,
+                          ),
+                        ),
                       ),
                     ),
                     child: Row(
@@ -1955,10 +2240,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       children: [
                         Text(
                           dayTitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF334155),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF334155),
+                              AppColorRole.secondaryText,
+                            ),
                           ),
                         ),
                         dayAmountBadge,
@@ -2078,10 +2367,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         children: [
                           Text(
                             title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF17211D),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF17211D),
+                                AppColorRole.text,
+                              ),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -2089,9 +2382,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           const SizedBox(height: 2),
                           Text(
                             '${expense.category} · ${expense.paymentMethod}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF64748B),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF64748B),
+                                AppColorRole.muted,
+                              ),
                               fontWeight: FontWeight.w500,
                             ),
                             maxLines: 1,
@@ -2105,28 +2402,44 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF1F5F9),
+                                color: AppPalette.adapt(
+                                  context,
+                                  const Color(0xFFF1F5F9),
+                                  AppColorRole.subtle,
+                                ),
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
-                                  color: const Color(0xFFE2E8F0),
+                                  color: AppPalette.adapt(
+                                    context,
+                                    const Color(0xFFE2E8F0),
+                                    AppColorRole.subtle,
+                                  ),
                                 ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.description_outlined,
                                     size: 10.5,
-                                    color: Color(0xFF64748B),
+                                    color: AppPalette.adapt(
+                                      context,
+                                      Color(0xFF64748B),
+                                      AppColorRole.muted,
+                                    ),
                                   ),
                                   const SizedBox(width: 3),
                                   Flexible(
                                     child: Text(
                                       noteTag,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w600,
-                                        color: Color(0xFF475569),
+                                        color: AppPalette.adapt(
+                                          context,
+                                          Color(0xFF475569),
+                                          AppColorRole.secondaryText,
+                                        ),
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -2148,10 +2461,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       children: [
                         Text(
                           timeStr,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF64748B),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF64748B),
+                              AppColorRole.muted,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -2166,8 +2483,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             fontWeight: FontWeight.w700,
                             color:
                                 expense.isIncome
-                                    ? AppColors.primary
-                                    : const Color(0xFF17211D),
+                                    ? AppPalette.adapt(
+                                      context,
+                                      AppColors.primary,
+                                      AppColorRole.accent,
+                                    )
+                                    : AppPalette.adapt(
+                                      context,
+                                      const Color(0xFF17211D),
+                                      AppColorRole.text,
+                                    ),
                           ),
                         ),
                       ],
@@ -2192,8 +2517,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       return Container(
         width: 38,
         height: 38,
-        decoration: const BoxDecoration(
-          color: Color(0xFF1E293B),
+        decoration: BoxDecoration(
+          color: AppPalette.adapt(
+            context,
+            Color(0xFF1E293B),
+            AppColorRole.text,
+          ),
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
@@ -2254,7 +2583,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           color:
               comment.contains('ola')
                   ? const Color(0xFF84CC16)
-                  : const Color(0xFF0F172A),
+                  : AppPalette.adapt(
+                    context,
+                    const Color(0xFF0F172A),
+                    AppColorRole.text,
+                  ),
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
@@ -2379,7 +2712,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final calendarCard = Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: const Color(0x0D000000), width: 1),
         boxShadow: const [
@@ -2408,24 +2741,36 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     child: Container(
                       width: 32,
                       height: 32,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF2F3FF),
+                      decoration: BoxDecoration(
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFFF2F3FF),
+                          AppColorRole.subtle,
+                        ),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.chevron_left,
                         size: 18,
-                        color: Color(0xFF3D4A42),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF3D4A42),
+                          AppColorRole.secondaryText,
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     monthStr,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF17211D),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -2434,14 +2779,22 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     child: Container(
                       width: 32,
                       height: 32,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF2F3FF),
+                      decoration: BoxDecoration(
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFFF2F3FF),
+                          AppColorRole.subtle,
+                        ),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.chevron_right,
                         size: 18,
-                        color: Color(0xFF3D4A42),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF3D4A42),
+                          AppColorRole.secondaryText,
+                        ),
                       ),
                     ),
                   ),
@@ -2461,11 +2814,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Text(
+                      Text(
                         '<₹2000',
                         style: TextStyle(
                           fontSize: 10,
-                          color: Color(0xFF3D4A42),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF3D4A42),
+                            AppColorRole.secondaryText,
+                          ),
                         ),
                       ),
                     ],
@@ -2482,11 +2839,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Text(
+                      Text(
                         '>₹2000',
                         style: TextStyle(
                           fontSize: 10,
-                          color: Color(0xFF3D4A42),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF3D4A42),
+                            AppColorRole.secondaryText,
+                          ),
                         ),
                       ),
                     ],
@@ -2500,7 +2861,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFFF2F3FF).withValues(alpha: 0.5),
+              color: AppPalette.adapt(
+                context,
+                const Color(0xFFF2F3FF),
+                AppColorRole.subtle,
+              ).withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
@@ -2518,8 +2883,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             fontWeight: FontWeight.w700,
                             color:
                                 isWeekend
-                                    ? const Color(0xFF4B41E1)
-                                    : const Color(0xFF3D4A42),
+                                    ? AppPalette.adapt(
+                                      context,
+                                      const Color(0xFF4B41E1),
+                                      AppColorRole.secondary,
+                                    )
+                                    : AppPalette.adapt(
+                                      context,
+                                      const Color(0xFF3D4A42),
+                                      AppColorRole.secondaryText,
+                                    ),
                           ),
                         ),
                       ),
@@ -2555,7 +2928,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFFF2F3FF),
+              color: AppPalette.adapt(
+                context,
+                const Color(0xFFF2F3FF),
+                AppColorRole.subtle,
+              ),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -2563,34 +2940,53 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.event_available,
                       size: 18,
-                      color: AppColors.primary,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       '${DateFormat('MMM').format(monthStart)} $activeDay, ${monthStart.year}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF17211D),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF17211D),
+                          AppColorRole.text,
+                        ),
                       ),
                     ),
                   ],
                 ),
                 Row(
                   children: [
-                    const Text(
+                    Text(
                       'Day Spend: ',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF3D4A42)),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF3D4A42),
+                          AppColorRole.secondaryText,
+                        ),
+                      ),
                     ),
                     Text(
                       '₹${daySelectedSpend.toStringAsFixed(2)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.primary,
+                          AppColorRole.accent,
+                        ),
                       ),
                     ),
                   ],
@@ -2632,12 +3028,28 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final hasSpend = spend != null && spend > 0;
     final isHigh = hasSpend && spend > 2000;
 
-    String badgeText = hasSpend ? '₹${spend.toInt()}' : 'Rest';
+    final badgeText = '₹${(spend ?? 0).toInt()}';
 
-    Color cellBg = const Color(0xFFF2F3FF);
-    Color textColor = const Color(0xFF17211D);
-    Color badgeBg = const Color(0xFFEAEDFF);
-    Color badgeColor = const Color(0xFF17211D);
+    Color cellBg = AppPalette.adapt(
+      context,
+      const Color(0xFFF2F3FF),
+      AppColorRole.subtle,
+    );
+    Color textColor = AppPalette.adapt(
+      context,
+      const Color(0xFF17211D),
+      AppColorRole.text,
+    );
+    Color badgeBg = AppPalette.adapt(
+      context,
+      const Color(0xFFEAEDFF),
+      AppColorRole.subtle,
+    );
+    Color badgeColor = AppPalette.adapt(
+      context,
+      const Color(0xFF17211D),
+      AppColorRole.text,
+    );
 
     if (isSelected) {
       cellBg = AppColors.primary;
@@ -2646,14 +3058,22 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       badgeColor = AppColors.primary;
     } else if (isHigh) {
       cellBg = const Color(0xFF645EFB).withValues(alpha: 0.15);
-      textColor = const Color(0xFF4B41E1);
+      textColor = AppPalette.of(context).secondary;
       badgeBg = const Color(0xFF4B41E1);
       badgeColor = Colors.white;
     } else if (hasSpend) {
-      cellBg = AppColors.primaryLight;
-      textColor = AppColors.primaryDark;
-      badgeBg = AppColors.primaryLight;
-      badgeColor = AppColors.primaryDark;
+      cellBg = AppPalette.adapt(
+        context,
+        AppColors.primaryLight,
+        AppColorRole.accentFill,
+      );
+      textColor = AppPalette.of(context).accent;
+      badgeBg = AppPalette.adapt(
+        context,
+        AppColors.primaryLight,
+        AppColorRole.accentFill,
+      );
+      badgeColor = AppPalette.of(context).accent;
     }
 
     return GestureDetector(
@@ -2678,22 +3098,26 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 color: textColor,
               ),
             ),
-            const SizedBox(height: 2),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-              decoration: BoxDecoration(
-                color: badgeBg,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                badgeText,
-                style: TextStyle(
-                  fontSize: 8,
-                  fontWeight: FontWeight.w700,
-                  color: badgeColor,
+            if (hasSpend) const SizedBox(height: 2),
+            if (hasSpend)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                decoration: BoxDecoration(
+                  color: badgeBg,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    badgeText,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: badgeColor,
+                    ),
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -2721,7 +3145,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: const Color(0x0D000000), width: 1),
         boxShadow: const [
@@ -2745,10 +3169,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               children: [
                 Text(
                   'Transactions for $dayStr',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF17211D),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF17211D),
+                      AppColorRole.text,
+                    ),
                   ),
                 ),
                 Builder(
@@ -2768,10 +3196,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     }
                     return Text(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.primary,
+                          AppColorRole.accent,
+                        ),
                       ),
                     );
                   },
@@ -2790,14 +3222,25 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
               decoration: BoxDecoration(
-                color: const Color(0xFFF2F3FF),
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFF2F3FF),
+                  AppColorRole.subtle,
+                ),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Column(
                 children: [
-                  const Text(
+                  Text(
                     'No transactions recorded on this date.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF6D7A72)),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 10),
                   ElevatedButton.icon(
@@ -2854,7 +3297,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF2F3FF).withValues(alpha: 0.6),
+                    color: AppPalette.adapt(
+                      context,
+                      const Color(0xFFF2F3FF),
+                      AppColorRole.subtle,
+                    ).withValues(alpha: 0.6),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Row(
@@ -2865,7 +3312,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         decoration: BoxDecoration(
                           color:
                               expense.isIncome
-                                  ? AppColors.primaryLight
+                                  ? AppPalette.adapt(
+                                    context,
+                                    AppColors.primaryLight,
+                                    AppColorRole.accentFill,
+                                  )
                                   : const Color(
                                     0xFF4B41E1,
                                   ).withValues(alpha: 0.12),
@@ -2875,8 +3326,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           CategoryIcons.get(expense.category),
                           color:
                               expense.isIncome
-                                  ? AppColors.primary
-                                  : const Color(0xFF4B41E1),
+                                  ? AppPalette.adapt(
+                                    context,
+                                    AppColors.primary,
+                                    AppColorRole.accent,
+                                  )
+                                  : AppPalette.adapt(
+                                    context,
+                                    const Color(0xFF4B41E1),
+                                    AppColorRole.secondary,
+                                  ),
                           size: 18,
                         ),
                       ),
@@ -2889,17 +3348,25 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF17211D),
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF17211D),
+                                  AppColorRole.text,
+                                ),
                               ),
                             ),
                             Text(
                               '$timeStr • ${expense.category} (${expense.paymentMethod})',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10,
-                                color: Color(0xFF6D7A72),
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF6D7A72),
+                                  AppColorRole.muted,
+                                ),
                               ),
                             ),
                           ],
@@ -2914,8 +3381,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           fontWeight: FontWeight.w700,
                           color:
                               expense.isIncome
-                                  ? AppColors.primary
-                                  : const Color(0xFF17211D),
+                                  ? AppPalette.adapt(
+                                    context,
+                                    AppColors.primary,
+                                    AppColorRole.accent,
+                                  )
+                                  : AppPalette.adapt(
+                                    context,
+                                    const Color(0xFF17211D),
+                                    AppColorRole.text,
+                                  ),
                         ),
                       ),
                     ],
@@ -2957,9 +3432,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     );
                   }
                 },
-                child: const Text(
+                child: Text(
                   'Delete',
-                  style: TextStyle(color: Color(0xFFBA1A1A)),
+                  style: TextStyle(
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFFBA1A1A),
+                      AppColorRole.danger,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -2988,9 +3469,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final expenseCard = Container(
       margin: EdgeInsets.only(bottom: isDesktop ? 0 : 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFE2E8F0),
+            AppColorRole.subtle,
+          ),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x060F172A),
@@ -3021,39 +3508,59 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFEF2F2),
+                          color: AppPalette.adapt(
+                            context,
+                            const Color(0xFFFEF2F2),
+                            AppColorRole.subtle,
+                          ),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: const Color(0xFFFECACA),
+                            color: AppPalette.adapt(
+                              context,
+                              const Color(0xFFFECACA),
+                              AppColorRole.dangerFill,
+                            ),
                             width: 1.2,
                           ),
                         ),
                         alignment: Alignment.center,
-                        child: const Icon(
+                        child: Icon(
                           Icons.arrow_upward_rounded,
                           size: 18,
-                          color: Color(0xFFDC2626),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFFDC2626),
+                            AppColorRole.danger,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Expense Breakdown',
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF17211D),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF17211D),
+                                AppColorRole.text,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             '${currencyFmt.format(totalSpent)} • ${categorySpendMap.length} ${categorySpendMap.length == 1 ? "category" : "categories"}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF64748B),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF64748B),
+                                AppColorRole.muted,
+                              ),
                             ),
                           ),
                         ],
@@ -3063,10 +3570,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   AnimatedRotation(
                     turns: _isExpenseBreakdownExpanded ? 0.5 : 0.0,
                     duration: const Duration(milliseconds: 200),
-                    child: const Icon(
+                    child: Icon(
                       Icons.keyboard_arrow_down_rounded,
                       size: 22,
-                      color: Color(0xFF64748B),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF64748B),
+                        AppColorRole.muted,
+                      ),
                     ),
                   ),
                 ],
@@ -3076,14 +3587,28 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
           // Expanded Content
           if (_isExpenseBreakdownExpanded) ...[
-            const Divider(height: 1, color: Color(0xFFF1F5F9)),
+            Divider(
+              height: 1,
+              color: AppPalette.adapt(
+                context,
+                Color(0xFFF1F5F9),
+                AppColorRole.subtle,
+              ),
+            ),
             if (categorySpendMap.isEmpty)
               Container(
                 padding: const EdgeInsets.all(28),
                 alignment: Alignment.center,
-                child: const Text(
+                child: Text(
                   'No expense data available for this range',
-                  style: TextStyle(color: Color(0xFF64748B), fontSize: 12.5),
+                  style: TextStyle(
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF64748B),
+                      AppColorRole.muted,
+                    ),
+                    fontSize: 12.5,
+                  ),
                 ),
               )
             else
@@ -3103,9 +3628,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final incomeCard = Container(
       margin: EdgeInsets.only(bottom: isDesktop ? 0 : 24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFE2E8F0),
+            AppColorRole.subtle,
+          ),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x060F172A),
@@ -3135,39 +3666,59 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(
-                          color: AppColors.primaryLight,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primaryLight,
+                            AppColorRole.accentFill,
+                          ),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: AppColors.primaryBorder,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.primaryBorder,
+                              AppColorRole.accentBorder,
+                            ),
                             width: 1.2,
                           ),
                         ),
                         alignment: Alignment.center,
-                        child: const Icon(
+                        child: Icon(
                           Icons.arrow_downward_rounded,
                           size: 18,
-                          color: AppColors.primaryDark,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primaryDark,
+                            AppColorRole.accent,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Income Breakdown',
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF17211D),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF17211D),
+                                AppColorRole.text,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             '${currencyFmt.format(totalIncome)} • ${categoryIncomeMap.length} ${categoryIncomeMap.length == 1 ? "category" : "categories"}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.primaryDark,
+                              color: AppPalette.adapt(
+                                context,
+                                AppColors.primaryDark,
+                                AppColorRole.accent,
+                              ),
                             ),
                           ),
                         ],
@@ -3177,10 +3728,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   AnimatedRotation(
                     turns: _isIncomeBreakdownExpanded ? 0.5 : 0.0,
                     duration: const Duration(milliseconds: 200),
-                    child: const Icon(
+                    child: Icon(
                       Icons.keyboard_arrow_down_rounded,
                       size: 22,
-                      color: Color(0xFF64748B),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF64748B),
+                        AppColorRole.muted,
+                      ),
                     ),
                   ),
                 ],
@@ -3190,14 +3745,28 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
           // Expanded Content
           if (_isIncomeBreakdownExpanded) ...[
-            const Divider(height: 1, color: Color(0xFFF1F5F9)),
+            Divider(
+              height: 1,
+              color: AppPalette.adapt(
+                context,
+                Color(0xFFF1F5F9),
+                AppColorRole.subtle,
+              ),
+            ),
             if (categoryIncomeMap.isEmpty)
               Container(
                 padding: const EdgeInsets.all(28),
                 alignment: Alignment.center,
-                child: const Text(
+                child: Text(
                   'No income recorded for this period',
-                  style: TextStyle(color: Color(0xFF64748B), fontSize: 12.5),
+                  style: TextStyle(
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF64748B),
+                      AppColorRole.muted,
+                    ),
+                    fontSize: 12.5,
+                  ),
                 ),
               )
             else
@@ -3298,18 +3867,26 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   children: [
                     Text(
                       '${sortedCategories.length}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF17211D),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF17211D),
+                          AppColorRole.text,
+                        ),
                       ),
                     ),
                     Text(
                       isIncome ? 'Sources' : 'Categories',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF64748B),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF64748B),
+                          AppColorRole.muted,
+                        ),
                       ),
                     ),
                   ],
@@ -3322,11 +3899,25 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             isIncome
                 ? 'Tap any income source below to filter transactions in Ledger'
                 : 'Tap any category below to filter transactions in Ledger',
-            style: const TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8)),
+            style: TextStyle(
+              fontSize: 10.5,
+              color: AppPalette.adapt(
+                context,
+                Color(0xFF94A3B8),
+                AppColorRole.muted,
+              ),
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 14),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          Divider(
+            height: 1,
+            color: AppPalette.adapt(
+              context,
+              Color(0xFFF1F5F9),
+              AppColorRole.subtle,
+            ),
+          ),
           const SizedBox(height: 8),
 
           // Ranked Category List
@@ -3368,17 +3959,25 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             children: [
                               Text(
                                 entry.key,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF17211D),
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFF17211D),
+                                    AppColorRole.text,
+                                  ),
                                 ),
                               ),
                               Text(
                                 '$txCount transaction${txCount == 1 ? '' : 's'}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
-                                  color: Color(0xFF64748B),
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFF64748B),
+                                    AppColorRole.muted,
+                                  ),
                                 ),
                               ),
                             ],
@@ -3396,8 +3995,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 fontWeight: FontWeight.w700,
                                 color:
                                     isIncome
-                                        ? AppColors.primary
-                                        : const Color(0xFF17211D),
+                                        ? AppPalette.adapt(
+                                          context,
+                                          AppColors.primary,
+                                          AppColorRole.accent,
+                                        )
+                                        : AppPalette.adapt(
+                                          context,
+                                          const Color(0xFF17211D),
+                                          AppColorRole.text,
+                                        ),
                               ),
                             ),
                             Text(
@@ -3407,17 +4014,29 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 fontWeight: FontWeight.w700,
                                 color:
                                     isIncome
-                                        ? AppColors.primary
-                                        : const Color(0xFF64748B),
+                                        ? AppPalette.adapt(
+                                          context,
+                                          AppColors.primary,
+                                          AppColorRole.accent,
+                                        )
+                                        : AppPalette.adapt(
+                                          context,
+                                          const Color(0xFF64748B),
+                                          AppColorRole.muted,
+                                        ),
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(width: 4),
-                        const Icon(
+                        Icon(
                           Icons.chevron_right,
                           size: 18,
-                          color: Color(0xFFCBD5E1),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFFCBD5E1),
+                            AppColorRole.muted,
+                          ),
                         ),
                       ],
                     ),
@@ -3426,7 +4045,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       borderRadius: BorderRadius.circular(4),
                       child: LinearProgressIndicator(
                         value: pct,
-                        backgroundColor: const Color(0xFFF1F5F9),
+                        backgroundColor: AppPalette.adapt(
+                          context,
+                          const Color(0xFFF1F5F9),
+                          AppColorRole.subtle,
+                        ),
                         valueColor: AlwaysStoppedAnimation<Color>(catColor),
                         minHeight: 5,
                       ),

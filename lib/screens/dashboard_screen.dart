@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../widgets/common/animated_progress.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -52,8 +53,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             (_) => Scaffold(
               appBar: AppBar(
                 title: Text(mode == 'chart' ? 'Breakdown' : 'Ledger'),
-                backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF17211D),
+                backgroundColor: AppPalette.adapt(
+                  context,
+                  Colors.white,
+                  AppColorRole.surface,
+                ),
+                foregroundColor: AppPalette.adapt(
+                  context,
+                  const Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
                 elevation: 0,
               ),
               body: AnalyticsScreen(initialViewMode: mode),
@@ -106,7 +115,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         action: SnackBarAction(
           label: 'Undo',
-          textColor: AppColors.primaryLight,
+          textColor: AppPalette.adapt(
+            context,
+            AppColors.primaryLight,
+            AppColorRole.accentFill,
+          ),
           onPressed: () => _setSafeguardsDismissed(false),
         ),
         behavior: SnackBarBehavior.floating,
@@ -311,10 +324,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ],
                       ),
                       const SizedBox(height: 2),
-                      const Text(
+                      Text(
                         'New expenses route to this split group • Tap to view',
                         style: TextStyle(
-                          color: Color(0xFFD1FAE5),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFFD1FAE5),
+                            AppColorRole.muted,
+                          ),
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,
                         ),
@@ -331,13 +348,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppPalette.adapt(
+                      context,
+                      Colors.white,
+                      AppColorRole.surface,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Open',
                     style: TextStyle(
-                      color: AppColors.primary,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      ),
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -379,7 +404,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: TextStyle(
               fontSize: isWide ? 28 : 24,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF17211D),
+              color: AppPalette.adapt(
+                context,
+                const Color(0xFF17211D),
+                AppColorRole.text,
+              ),
               letterSpacing: -0.5,
             ),
             maxLines: 1,
@@ -390,7 +419,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: const Color(0xFFF2F3FF),
+            color: AppPalette.adapt(
+              context,
+              const Color(0xFFF2F3FF),
+              AppColorRole.subtle,
+            ),
             borderRadius: BorderRadius.circular(20),
             boxShadow: const [
               BoxShadow(
@@ -411,10 +444,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(width: 6),
               Text(
                 dateRangeStr,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF3D4A42),
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF3D4A42),
+                    AppColorRole.secondaryText,
+                  ),
                 ),
               ),
             ],
@@ -448,12 +485,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
             color:
                 overspent.isNotEmpty
-                    ? const Color(0xFFFFCDD2)
+                    ? AppPalette.adapt(
+                      context,
+                      const Color(0xFFFFCDD2),
+                      AppColorRole.dangerFill,
+                    )
                     : const Color(0x0A000000),
             width: overspent.isNotEmpty ? 1.5 : 1,
           ),
@@ -480,19 +521,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         color: AppColors.primary.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.account_balance_wallet_outlined,
-                        color: AppColors.primary,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.primary,
+                          AppColorRole.accent,
+                        ),
                         size: 18,
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'Budget Safeguards',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF17211D),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF17211D),
+                          AppColorRole.text,
+                        ),
                       ),
                     ),
                   ],
@@ -512,7 +561,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         }
                       },
                       borderRadius: BorderRadius.circular(8),
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.symmetric(
                           horizontal: 6,
                           vertical: 4,
@@ -524,13 +573,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.primary,
+                                color: AppPalette.adapt(
+                                  context,
+                                  AppColors.primary,
+                                  AppColorRole.accent,
+                                ),
                               ),
                             ),
                             Icon(
                               Icons.chevron_right,
                               size: 16,
-                              color: AppColors.primary,
+                              color: AppPalette.adapt(
+                                context,
+                                AppColors.primary,
+                                AppColorRole.accent,
+                              ),
                             ),
                           ],
                         ),
@@ -546,14 +603,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           width: 26,
                           height: 26,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF2F4F7),
+                            color: AppPalette.adapt(
+                              context,
+                              const Color(0xFFF2F4F7),
+                              AppColorRole.subtle,
+                            ),
                             shape: BoxShape.circle,
                             border: Border.all(color: const Color(0x10000000)),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.close,
                             size: 15,
-                            color: Color(0xFF6D7A72),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF6D7A72),
+                              AppColorRole.muted,
+                            ),
                           ),
                         ),
                       ),
@@ -575,10 +640,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       children: [
                         Text(
                           p.category,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF17211D),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF17211D),
+                              AppColorRole.text,
+                            ),
                           ),
                         ),
                         Text(
@@ -588,10 +657,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             fontWeight: FontWeight.w700,
                             color:
                                 p.isOverspent
-                                    ? const Color(0xFFBA1A1A)
+                                    ? AppPalette.adapt(
+                                      context,
+                                      const Color(0xFFBA1A1A),
+                                      AppColorRole.danger,
+                                    )
                                     : p.isNearLimit
-                                    ? const Color(0xFFE65100)
-                                    : AppColors.primary,
+                                    ? AppPalette.adapt(
+                                      context,
+                                      const Color(0xFFE65100),
+                                      AppColorRole.warning,
+                                    )
+                                    : AppPalette.adapt(
+                                      context,
+                                      AppColors.primary,
+                                      AppColorRole.accent,
+                                    ),
                           ),
                         ),
                       ],
@@ -603,13 +684,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         height: 6,
                         child: AnimatedProgress(
                           value: (p.percentage / 100).clamp(0.0, 1.0),
-                          backgroundColor: const Color(0xFFF2F4F7),
+                          backgroundColor: AppPalette.adapt(
+                            context,
+                            const Color(0xFFF2F4F7),
+                            AppColorRole.subtle,
+                          ),
                           valueColor: AlwaysStoppedAnimation<Color>(
                             p.isOverspent
-                                ? const Color(0xFFBA1A1A)
+                                ? AppPalette.adapt(
+                                  context,
+                                  const Color(0xFFBA1A1A),
+                                  AppColorRole.danger,
+                                )
                                 : p.isNearLimit
-                                ? const Color(0xFFE65100)
-                                : const Color(0xFF00855D),
+                                ? AppPalette.adapt(
+                                  context,
+                                  const Color(0xFFE65100),
+                                  AppColorRole.warning,
+                                )
+                                : AppPalette.adapt(
+                                  context,
+                                  const Color(0xFF00855D),
+                                  AppColorRole.accent,
+                                ),
                           ),
                         ),
                       ),
@@ -631,7 +728,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     Color(0xFFF59E0B), // Warm Amber
     Color(0xFF8B5CF6), // Violet
   ];
-  static const Color _othersSegmentColor = Color(0xFFE2E8F0);
 
   // --- 2. Top Spend Summary & Trend Graph Hero Card ---
   Widget _buildTopSpendHeroCard(
@@ -686,22 +782,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
+        Text(
           "THIS MONTH'S SPEND",
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.7,
-            color: AppColors.textMuted,
+            color: AppPalette.adapt(
+              context,
+              AppColors.textMuted,
+              AppColorRole.muted,
+            ),
           ),
         ),
         const SizedBox(height: 5),
         Text(
           currency.format(thisMonthSpend),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 36,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: AppPalette.adapt(
+              context,
+              AppColors.textPrimary,
+              AppColorRole.text,
+            ),
             letterSpacing: -0.6,
           ),
         ),
@@ -709,21 +813,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: AppColors.primaryLight,
+            color: AppPalette.adapt(
+              context,
+              AppColors.primaryLight,
+              AppColorRole.accentFill,
+            ),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(comparisonIcon, size: 14, color: AppColors.primaryDeep),
+              Icon(
+                comparisonIcon,
+                size: 14,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.primaryDeep,
+                  AppColorRole.accent,
+                ),
+              ),
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
                   comparisonText,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryDeep,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.primaryDeep,
+                      AppColorRole.accent,
+                    ),
                   ),
                 ),
               ),
@@ -736,8 +856,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.borderSubtle),
+        color: AppPalette.adapt(
+          context,
+          AppColors.surface,
+          AppColorRole.surface,
+        ),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            AppColors.borderSubtle,
+            AppColorRole.border,
+          ),
+        ),
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
@@ -785,7 +915,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             _CategorySpendSegment(
               label: 'Others',
               amount: othersAmount,
-              color: _othersSegmentColor,
+              color: AppPalette.adapt(
+                context,
+                Color(0xFFE2E8F0),
+                AppColorRole.subtle,
+              ),
               isOthers: true,
             ),
           );
@@ -802,7 +936,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: const Color(0x0D000000), width: 1),
         boxShadow: const [
@@ -833,14 +967,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     height: 16,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: AppPalette.adapt(
+                        context,
+                        const Color(0xFFF1F5F9),
+                        AppColorRole.subtle,
+                      ),
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     'No expenses recorded this month. Tap + to add one.',
-                    style: TextStyle(fontSize: 11.5, color: Color(0xFF6D7A72)),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
+                    ),
                   ),
                 ],
               )
@@ -910,10 +1055,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     segments[i].label,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF3D4A42),
+                                      color: AppPalette.adapt(
+                                        context,
+                                        Color(0xFF3D4A42),
+                                        AppColorRole.secondaryText,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -922,10 +1071,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             const SizedBox(height: 3),
                             Text(
                               '${((segments[i].amount / totalOutflow) * 100).round()}%',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w500,
-                                color: Color(0xFF6D7A72),
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF6D7A72),
+                                  AppColorRole.muted,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -934,10 +1087,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               alignment: Alignment.centerLeft,
                               child: Text(
                                 inrFmt.format(segments[i].amount),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF17211D),
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFF17211D),
+                                    AppColorRole.text,
+                                  ),
                                 ),
                               ),
                             ),
@@ -963,15 +1120,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
   ) {
     return Row(
       children: [
-        Icon(icon, size: 19, color: AppColors.primary),
+        Icon(
+          icon,
+          size: 19,
+          color: AppPalette.adapt(
+            context,
+            AppColors.primary,
+            AppColorRole.accent,
+          ),
+        ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: AppPalette.adapt(
+                context,
+                AppColors.textPrimary,
+                AppColorRole.text,
+              ),
             ),
           ),
         ),
@@ -983,9 +1152,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFE2E8F0),
+                  AppColorRole.subtle,
+                ),
+              ),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
@@ -993,14 +1168,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.textSecondary,
+                      AppColorRole.secondaryText,
+                    ),
                   ),
                 ),
                 SizedBox(width: 2),
                 Icon(
                   Icons.chevron_right_rounded,
                   size: 15,
-                  color: AppColors.textSecondary,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.textSecondary,
+                    AppColorRole.secondaryText,
+                  ),
                 ),
               ],
             ),
@@ -1015,9 +1198,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppPalette.adapt(
+          context,
+          AppColors.surface,
+          AppColorRole.surface,
+        ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.borderSubtle),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            AppColors.borderSubtle,
+            AppColorRole.border,
+          ),
+        ),
       ),
       child: Column(
         children: [
@@ -1038,7 +1231,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             'Start with something simple, like a coffee, a bill, or your salary.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: AppColors.textSecondary,
+              color: AppPalette.adapt(
+                context,
+                AppColors.textSecondary,
+                AppColorRole.secondaryText,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -1062,7 +1259,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: const Color(0x0D000000), width: 1),
         boxShadow: const [
@@ -1090,10 +1287,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const Text('No shared transaction details for this period.'),
             for (int i = 0; i < recentItems.length; i++) ...[
               if (i > 0)
-                const Divider(
+                Divider(
                   height: 16,
                   thickness: 0.7,
-                  color: Color(0xFFF1F5F9),
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFFF1F5F9),
+                    AppColorRole.subtle,
+                  ),
                 ),
               _buildTransactionRow(context, recentItems[i]),
             ],
@@ -1161,10 +1362,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF17211D),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -1172,9 +1377,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     '$dateStr • ${expense.paymentMethod}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
-                      color: Color(0xFF6D7A72),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
                     ),
                   ),
                   if (expense.receiptUrl != null &&
@@ -1189,11 +1398,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
-                        children: const [
+                        children: [
                           Icon(
                             Icons.receipt_long,
                             size: 12,
-                            color: AppColors.primary,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            ),
                           ),
                           SizedBox(width: 3),
                           Text(
@@ -1201,7 +1414,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
+                              color: AppPalette.adapt(
+                                context,
+                                AppColors.primary,
+                                AppColorRole.accent,
+                              ),
                             ),
                           ),
                         ],
@@ -1217,7 +1434,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
               style: TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w700,
-                color: isInc ? AppColors.primary : const Color(0xFF17211D),
+                color:
+                    isInc
+                        ? AppPalette.adapt(
+                          context,
+                          AppColors.primary,
+                          AppColorRole.accent,
+                        )
+                        : AppPalette.adapt(
+                          context,
+                          const Color(0xFF17211D),
+                          AppColorRole.text,
+                        ),
               ),
             ),
           ],

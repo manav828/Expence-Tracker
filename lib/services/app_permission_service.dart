@@ -1,8 +1,8 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../core/theme/app_colors.dart';
-
 
 /// Centralized service to manage user permissions with:
 /// 1. In-app rationale disclosures (App Store & Play Store compliant).
@@ -12,8 +12,6 @@ class AppPermissionService {
   AppPermissionService._();
 
   static const Color _primaryColor = AppColors.primary;
-  static const Color _textColor = Color(0xFF1E293B);
-  static const Color _subtextColor = Color(0xFF64748B);
 
   /// Requests Photo/Gallery access with an in-app rationale modal.
   /// Complies with Apple App Store Guideline 5.1.1 and Google Play Photo & Video policy.
@@ -222,8 +220,7 @@ class AppPermissionService {
         return await _showPermanentlyDeniedDialog(
           context,
           title: 'Notifications Disabled',
-          description:
-              'Please enable notifications in Settings to $reason.',
+          description: 'Please enable notifications in Settings to $reason.',
         );
       }
 
@@ -268,8 +265,12 @@ class AppPermissionService {
       backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: AppPalette.adapt(
+              context,
+              Colors.white,
+              AppColorRole.surface,
+            ),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           padding: EdgeInsets.only(
@@ -288,7 +289,11 @@ class AppPermissionService {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
+                    color: AppPalette.adapt(
+                      context,
+                      const Color(0xFFCBD5E1),
+                      AppColorRole.outline,
+                    ),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -305,7 +310,15 @@ class AppPermissionService {
                       color: _primaryColor.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(icon, color: _primaryColor, size: 26),
+                    child: Icon(
+                      icon,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      ),
+                      size: 26,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -314,19 +327,27 @@ class AppPermissionService {
                       children: [
                         Text(
                           title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: _textColor,
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF1E293B),
+                              AppColorRole.text,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           headline,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: _subtextColor,
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF64748B),
+                              AppColorRole.muted,
+                            ),
                           ),
                         ),
                       ],
@@ -339,39 +360,58 @@ class AppPermissionService {
               // Points
               Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFF8FAFC),
+                    AppColorRole.subtle,
+                  ),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(
+                    color: AppPalette.adapt(
+                      context,
+                      const Color(0xFFE2E8F0),
+                      AppColorRole.subtle,
+                    ),
+                  ),
                 ),
                 padding: const EdgeInsets.all(16),
                 child: Column(
-                  children: points.map((p) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.check_circle_rounded,
-                            color: _primaryColor,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              p,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                height: 1.35,
-                                color: Color(0xFF334155),
-                                fontWeight: FontWeight.w500,
+                  children:
+                      points.map((p) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.check_circle_rounded,
+                                color: AppPalette.adapt(
+                                  context,
+                                  AppColors.primary,
+                                  AppColorRole.accent,
+                                ),
+                                size: 18,
                               ),
-                            ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  p,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    height: 1.35,
+                                    color: AppPalette.adapt(
+                                      context,
+                                      Color(0xFF334155),
+                                      AppColorRole.secondaryText,
+                                    ),
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
+                        );
+                      }).toList(),
                 ),
               ),
               const SizedBox(height: 22),
@@ -405,10 +445,14 @@ class AppPermissionService {
                   onPressed: () => Navigator.of(ctx).pop(false),
                   child: Text(
                     cancelText,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: _subtextColor,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF64748B),
+                        AppColorRole.muted,
+                      ),
                     ),
                   ),
                 ),
@@ -437,19 +481,27 @@ class AppPermissionService {
           ),
           title: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.settings_suggest_rounded,
-                color: _primaryColor,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
+                ),
                 size: 26,
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: _textColor,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF1E293B),
+                      AppColorRole.text,
+                    ),
                   ),
                 ),
               ),
@@ -457,19 +509,27 @@ class AppPermissionService {
           ),
           content: Text(
             description,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               height: 1.4,
-              color: Color(0xFF475569),
+              color: AppPalette.adapt(
+                context,
+                Color(0xFF475569),
+                AppColorRole.secondaryText,
+              ),
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text(
+              child: Text(
                 'Cancel',
                 style: TextStyle(
-                  color: _subtextColor,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF64748B),
+                    AppColorRole.muted,
+                  ),
                   fontWeight: FontWeight.w600,
                 ),
               ),

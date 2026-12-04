@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'widgets/split_group_cover.dart';
 import 'package:flutter/material.dart';
 import '../../core/utils/responsive.dart';
@@ -12,7 +13,6 @@ import 'create_group_screen.dart';
 import 'join_group_screen.dart';
 import 'split_illustrations.dart';
 import '../../core/theme/app_colors.dart';
-
 
 class SplitScreen extends StatefulWidget {
   const SplitScreen({super.key});
@@ -57,7 +57,7 @@ class _SplitScreenState extends State<SplitScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bgColor,
+      backgroundColor: AppPalette.adapt(context, Color(0xFFF5F6F8), AppColorRole.background),
       body: Consumer<SplitProvider>(
         builder: (context, sp, _) {
           if (sp.isLoading && sp.groups.isEmpty) {
@@ -72,12 +72,22 @@ class _SplitScreenState extends State<SplitScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                    const Icon(
+                      Icons.error_outline,
+                      size: 48,
+                      color: Colors.red,
+                    ),
                     const SizedBox(height: 12),
                     Text(
                       sp.error!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Color(0xFF64748B)),
+                      style: TextStyle(
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF64748B),
+                          AppColorRole.muted,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     ElevatedButton(
@@ -85,7 +95,9 @@ class _SplitScreenState extends State<SplitScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _primaryColor,
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       child: const Text('Retry'),
                     ),
@@ -121,160 +133,214 @@ class _SplitScreenState extends State<SplitScreen> {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: constraints.maxHeight,
-              ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 540),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // 3D Empty State Illustration (properly bounded to eliminate top dead-space)
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxHeight: 220,
-                        maxWidth: 340,
-                      ),
-                      child: const AspectRatio(
-                        aspectRatio: 1.5,
-                        child: SplitIllustration.emptyState(
-                          fit: BoxFit.contain,
-                        ),
-                      ),
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 540),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 24,
                     ),
-                    const SizedBox(height: 18),
-
-                    // Heading
-                    const Text(
-                      'No Split Groups Yet',
-                      style: TextStyle(
-                        fontSize: 23,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF17211D),
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-
-                    // Subtitle
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        'Create a group to split bills with friends & family.\nMembers can join via a link — no app needed!',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF64748B),
-                          height: 1.45,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-
-                    // Action Buttons Row (Clear separation from floating bottom navigation button)
-                    Row(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () async {
-                              final group = await Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => const CreateGroupScreen()),
-                              );
-                              if (!context.mounted) return;
-                              if (group is SplitGroup) {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => SplitGroupDetailScreen(group: group)),
-                                );
-                              }
-                            },
-                            icon: const Icon(Icons.add_circle_outline, size: 18, color: Colors.white),
-                            label: const Text('Create Group'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: _primaryColor,
-                              foregroundColor: Colors.white,
-                              elevation: 2,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                              textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+                        // 3D Empty State Illustration (properly bounded to eliminate top dead-space)
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxHeight: 220,
+                            maxWidth: 340,
+                          ),
+                          child: const AspectRatio(
+                            aspectRatio: 1.5,
+                            child: SplitIllustration.emptyState(
+                              fit: BoxFit.contain,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () => Navigator.push(
+                        const SizedBox(height: 18),
+
+                        // Heading
+                        Text(
+                          'No Split Groups Yet',
+                          style: TextStyle(
+                            fontSize: 23,
+                            fontWeight: FontWeight.w700,
+                            color: AppPalette.adapt(
                               context,
-                              MaterialPageRoute(builder: (_) => const JoinGroupScreen()),
+                              Color(0xFF17211D),
+                              AppColorRole.text,
                             ),
-                            icon: const Icon(Icons.link, size: 18, color: Colors.white),
-                            label: const Text('Join Group'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: _secondaryColor,
-                              foregroundColor: Colors.white,
-                              elevation: 2,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                              textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+
+                        // Subtitle
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            'Create a group to split bills with friends & family.\nMembers can join via a link — no app needed!',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w500,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF64748B),
+                                AppColorRole.muted,
+                              ),
+                              height: 1.45,
                             ),
                           ),
+                        ),
+                        const SizedBox(height: 24),
+
+                        // Action Buttons Row (Clear separation from floating bottom navigation button)
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                onPressed: () async {
+                                  final group = await Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const CreateGroupScreen(),
+                                    ),
+                                  );
+                                  if (!context.mounted) return;
+                                  if (group is SplitGroup) {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder:
+                                            (_) => SplitGroupDetailScreen(
+                                              group: group,
+                                            ),
+                                      ),
+                                    );
+                                  }
+                                },
+                                icon: const Icon(
+                                  Icons.add_circle_outline,
+                                  size: 18,
+                                  color: Colors.white,
+                                ),
+                                label: const Text('Create Group'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: _primaryColor,
+                                  foregroundColor: Colors.white,
+                                  elevation: 2,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  textStyle: const TextStyle(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                onPressed:
+                                    () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => const JoinGroupScreen(),
+                                      ),
+                                    ),
+                                icon: const Icon(
+                                  Icons.link,
+                                  size: 18,
+                                  color: Colors.white,
+                                ),
+                                label: const Text('Join Group'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: _secondaryColor,
+                                  foregroundColor: Colors.white,
+                                  elevation: 2,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  textStyle: const TextStyle(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
               ),
             ),
           ),
-        ),
-      );
-    },
-  );
-}
+        );
+      },
+    );
+  }
 
   // ─── 2. Populated State (Matching split_home_details.png Pixel-Perfect) ────
   Widget _buildGroupList(BuildContext context, SplitProvider sp) {
     // Filter by search query
-    var filtered = sp.groups.where((g) {
-      if (_searchQuery.isEmpty) return true;
-      final query = _searchQuery.toLowerCase();
-      final nameMatches = g.name.toLowerCase().contains(query);
-      final descMatches = g.description?.toLowerCase().contains(query) ?? false;
-      return nameMatches || descMatches;
-    }).toList();
+    var filtered =
+        sp.groups.where((g) {
+          if (_searchQuery.isEmpty) return true;
+          final query = _searchQuery.toLowerCase();
+          final nameMatches = g.name.toLowerCase().contains(query);
+          final descMatches =
+              g.description?.toLowerCase().contains(query) ?? false;
+          return nameMatches || descMatches;
+        }).toList();
 
     // Sort
     if (_sortBy == 'highest') {
       filtered.sort((a, b) {
-        final expA = sp.getExpensesForGroup(a.id).fold(0.0, (s, e) => s + e.totalAmount);
-        final expB = sp.getExpensesForGroup(b.id).fold(0.0, (s, e) => s + e.totalAmount);
+        final expA = sp
+            .getExpensesForGroup(a.id)
+            .fold(0.0, (s, e) => s + e.totalAmount);
+        final expB = sp
+            .getExpensesForGroup(b.id)
+            .fold(0.0, (s, e) => s + e.totalAmount);
         return expB.compareTo(expA);
       });
     } else if (_sortBy == 'name') {
-      filtered.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      filtered.sort(
+        (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+      );
     } else {
       // Recent (default)
       filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     }
 
     final isWebRail = Responsive.useWebRail(context);
-    final gridColumns = Responsive.isDesktop(context)
-        ? 3
-        : (Responsive.width(context) >= 680 ? 2 : 1);
+    final gridColumns =
+        Responsive.isDesktop(context)
+            ? 3
+            : (Responsive.width(context) >= 680 ? 2 : 1);
 
     return RefreshIndicator(
       onRefresh: sp.loadGroups,
       color: _primaryColor,
       child: ListView(
-        padding: Responsive.pagePadding(context, bottomMobile: 200, bottomWeb: 40),
+        padding: Responsive.pagePadding(
+          context,
+          bottomMobile: 200,
+          bottomWeb: 40,
+        ),
         children: [
           ResponsiveCenter(
             maxWidth: 1140,
@@ -286,54 +352,90 @@ class _SplitScreenState extends State<SplitScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Your Split Groups',
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF17211D),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF17211D),
+                            AppColorRole.text,
+                          ),
                           letterSpacing: -0.4,
                         ),
                       ),
                       Row(
                         children: [
                           OutlinedButton.icon(
-                            onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (_) => const JoinGroupScreen()),
-                            ),
+                            onPressed:
+                                () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const JoinGroupScreen(),
+                                  ),
+                                ),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: _secondaryColor,
-                              side: const BorderSide(color: Color(0xFFCBD5E1)),
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              foregroundColor: AppPalette.adapt(context, Color(0xFF4B41E1), AppColorRole.secondary),
+                              side: BorderSide(
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFFCBD5E1),
+                                  AppColorRole.border,
+                                ),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                             icon: const Icon(Icons.link, size: 18),
-                            label: const Text('Join Group', style: TextStyle(fontWeight: FontWeight.w700)),
+                            label: const Text(
+                              'Join Group',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
                           ),
                           const SizedBox(width: 10),
                           FilledButton.icon(
                             onPressed: () async {
                               final group = await Navigator.push(
                                 context,
-                                MaterialPageRoute(builder: (_) => const CreateGroupScreen()),
+                                MaterialPageRoute(
+                                  builder: (_) => const CreateGroupScreen(),
+                                ),
                               );
                               if (!context.mounted) return;
                               if (group is SplitGroup) {
                                 Navigator.push(
                                   context,
-                                  MaterialPageRoute(builder: (_) => SplitGroupDetailScreen(group: group)),
+                                  MaterialPageRoute(
+                                    builder:
+                                        (_) => SplitGroupDetailScreen(
+                                          group: group,
+                                        ),
+                                  ),
                                 );
                               }
                             },
                             style: FilledButton.styleFrom(
                               backgroundColor: _primaryColor,
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                             ),
                             icon: const Icon(Icons.add, size: 18),
-                            label: const Text('Create Group', style: TextStyle(fontWeight: FontWeight.w700)),
+                            label: const Text(
+                              'Create Group',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
                           ),
                         ],
                       ),
@@ -347,30 +449,61 @@ class _SplitScreenState extends State<SplitScreen> {
 
                 if (sp.hasPendingSync) ...[
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEFF6FF),
+                      color: AppPalette.adapt(
+                        context,
+                        const Color(0xFFEFF6FF),
+                        AppColorRole.subtle,
+                      ),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFBFDBFE)),
+                      border: Border.all(
+                        color: AppPalette.adapt(
+                          context,
+                          const Color(0xFFBFDBFE),
+                          AppColorRole.secondaryFill,
+                        ),
+                      ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.cloud_sync_outlined, size: 18, color: Color(0xFF2563EB)),
+                        const Icon(
+                          Icons.cloud_sync_outlined,
+                          size: 18,
+                          color: Color(0xFF2563EB),
+                        ),
                         const SizedBox(width: 10),
                         const Expanded(
                           child: Text(
                             'Offline changes saved locally. Will sync when online.',
-                            style: TextStyle(fontSize: 12, color: Color(0xFF1E40AF), fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF1E40AF),
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         TextButton(
                           onPressed: () => sp.syncAll(),
                           style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
                             minimumSize: Size.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
-                          child: const Text('Sync Now', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF2563EB))),
+                          child: const Text(
+                            'Sync Now',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF2563EB),
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -389,11 +522,26 @@ class _SplitScreenState extends State<SplitScreen> {
                     alignment: Alignment.center,
                     child: Column(
                       children: [
-                        const Icon(Icons.search_off_rounded, size: 40, color: Color(0xFF94A3B8)),
+                        Icon(
+                          Icons.search_off_rounded,
+                          size: 40,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF94A3B8),
+                            AppColorRole.muted,
+                          ),
+                        ),
                         const SizedBox(height: 8),
                         Text(
                           'No groups found matching "$_searchQuery"',
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF17211D),
+                              AppColorRole.text,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -404,7 +552,8 @@ class _SplitScreenState extends State<SplitScreen> {
                     spacing: 14,
                     runSpacing: 2,
                     children: [
-                      for (final group in filtered) _buildGroupCard(context, group, sp),
+                      for (final group in filtered)
+                        _buildGroupCard(context, group, sp),
                     ],
                   ),
               ],
@@ -421,22 +570,35 @@ class _SplitScreenState extends State<SplitScreen> {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 18, 14, 18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFE8FBF5), Color(0xFFE0F4FB)],
+        gradient: LinearGradient(
+          colors: [
+            AppPalette.adapt(context, Color(0xFFE8FBF5), AppColorRole.subtle),
+            AppPalette.adapt(context, Color(0xFFE0F4FB), AppColorRole.subtle),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFCEECE3)),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFCEECE3),
+            AppColorRole.outline,
+          ),
+        ),
         boxShadow: const [
-          BoxShadow(color: Color(0x060F172A), blurRadius: 10, offset: Offset(0, 3)),
+          BoxShadow(
+            color: Color(0x060F172A),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
         ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Left text block
-          const Expanded(
+          Expanded(
             flex: 6,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -447,7 +609,11 @@ class _SplitScreenState extends State<SplitScreen> {
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
-                    color: AppColors.primary,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.primary,
+                      AppColorRole.accent,
+                    ),
                   ),
                 ),
                 SizedBox(height: 6),
@@ -456,7 +622,11 @@ class _SplitScreenState extends State<SplitScreen> {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF17211D),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF17211D),
+                      AppColorRole.text,
+                    ),
                     height: 1.2,
                     letterSpacing: -0.4,
                   ),
@@ -467,7 +637,11 @@ class _SplitScreenState extends State<SplitScreen> {
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF64748B),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF64748B),
+                      AppColorRole.muted,
+                    ),
                     height: 1.35,
                   ),
                 ),
@@ -482,9 +656,7 @@ class _SplitScreenState extends State<SplitScreen> {
               alignment: Alignment.centerRight,
               child: SizedBox(
                 height: 115,
-                child: SplitIllustration.banner(
-                  fit: BoxFit.contain,
-                ),
+                child: SplitIllustration.banner(fit: BoxFit.contain),
               ),
             ),
           ),
@@ -502,27 +674,69 @@ class _SplitScreenState extends State<SplitScreen> {
           child: Container(
             height: 44,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppPalette.adapt(
+                context,
+                Colors.white,
+                AppColorRole.surface,
+              ),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFE2E8F0),
+                  AppColorRole.subtle,
+                ),
+              ),
             ),
             child: TextField(
               controller: _searchController,
               onChanged: (val) => setState(() => _searchQuery = val.trim()),
-              style: const TextStyle(fontSize: 13, color: Color(0xFF17211D), fontWeight: FontWeight.w600),
+              style: TextStyle(
+                fontSize: 13,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
+                fontWeight: FontWeight.w600,
+              ),
               decoration: InputDecoration(
                 hintText: 'Search groups...',
-                hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
-                prefixIcon: const Icon(Icons.search, size: 18, color: Color(0xFF64748B)),
-                suffixIcon: _searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear, size: 16, color: Color(0xFF64748B)),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _searchQuery = '');
-                        },
-                      )
-                    : null,
+                hintStyle: TextStyle(
+                  fontSize: 13,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF94A3B8),
+                    AppColorRole.muted,
+                  ),
+                ),
+                prefixIcon: Icon(
+                  Icons.search,
+                  size: 18,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF64748B),
+                    AppColorRole.muted,
+                  ),
+                ),
+                suffixIcon:
+                    _searchQuery.isNotEmpty
+                        ? IconButton(
+                          icon: Icon(
+                            Icons.clear,
+                            size: 16,
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF64748B),
+                              AppColorRole.muted,
+                            ),
+                          ),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                        )
+                        : null,
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
@@ -534,31 +748,76 @@ class _SplitScreenState extends State<SplitScreen> {
         PopupMenuButton<String>(
           initialValue: _sortBy,
           onSelected: (val) => setState(() => _sortBy = val),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          itemBuilder: (ctx) => [
-            const PopupMenuItem(value: 'recent', child: Text('Recent', style: TextStyle(fontWeight: FontWeight.w600))),
-            const PopupMenuItem(value: 'highest', child: Text('Highest Expense', style: TextStyle(fontWeight: FontWeight.w600))),
-            const PopupMenuItem(value: 'name', child: Text('Alphabetical', style: TextStyle(fontWeight: FontWeight.w600))),
-          ],
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          itemBuilder:
+              (ctx) => [
+                const PopupMenuItem(
+                  value: 'recent',
+                  child: Text(
+                    'Recent',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'highest',
+                  child: Text(
+                    'Highest Expense',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'name',
+                  child: Text(
+                    'Alphabetical',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
           child: Container(
             height: 44,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppPalette.adapt(
+                context,
+                Colors.white,
+                AppColorRole.surface,
+              ),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFE2E8F0),
+                  AppColorRole.subtle,
+                ),
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.swap_vert, size: 16, color: Color(0xFF17211D)),
+                Icon(
+                  Icons.swap_vert,
+                  size: 16,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF17211D),
+                    AppColorRole.text,
+                  ),
+                ),
                 const SizedBox(width: 4),
                 Text(
-                  _sortBy == 'recent' ? 'Recent' : (_sortBy == 'highest' ? 'Highest' : 'Name'),
-                  style: const TextStyle(
+                  _sortBy == 'recent'
+                      ? 'Recent'
+                      : (_sortBy == 'highest' ? 'Highest' : 'Name'),
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF17211D),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF17211D),
+                      AppColorRole.text,
+                    ),
                   ),
                 ),
               ],
@@ -570,7 +829,11 @@ class _SplitScreenState extends State<SplitScreen> {
   }
 
   // ─── Group Card ────────────────────────────────────────────────────────────
-  Widget _buildGroupCard(BuildContext context, SplitGroup group, SplitProvider sp) {
+  Widget _buildGroupCard(
+    BuildContext context,
+    SplitGroup group,
+    SplitProvider sp,
+  ) {
     final members = sp.getMembersForGroup(group.id);
     final expenses = sp.getExpensesForGroup(group.id);
     final totalExpense = expenses.fold(0.0, (s, e) => s + e.totalAmount);
@@ -590,7 +853,8 @@ class _SplitScreenState extends State<SplitScreen> {
     // Latest activity info
     String lastActivityStr = 'No expenses yet';
     if (expenses.isNotEmpty) {
-      final sortedExp = List<SplitExpense>.from(expenses)..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      final sortedExp = List<SplitExpense>.from(expenses)
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
       final latest = sortedExp.first;
       final timeAgo = _formatTimeAgo(latest.createdAt);
       lastActivityStr = 'Last activity • $timeAgo • ${latest.title}';
@@ -600,7 +864,9 @@ class _SplitScreenState extends State<SplitScreen> {
       onTap: () async {
         await Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => SplitGroupDetailScreen(group: group)),
+          MaterialPageRoute(
+            builder: (_) => SplitGroupDetailScreen(group: group),
+          ),
         );
         sp.loadGroups();
       },
@@ -609,11 +875,21 @@ class _SplitScreenState extends State<SplitScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(
+            color: AppPalette.adapt(
+              context,
+              const Color(0xFFE2E8F0),
+              AppColorRole.subtle,
+            ),
+          ),
           boxShadow: const [
-            BoxShadow(color: Color(0x050F172A), blurRadius: 10, offset: Offset(0, 3)),
+            BoxShadow(
+              color: Color(0x050F172A),
+              blurRadius: 10,
+              offset: Offset(0, 3),
+            ),
           ],
         ),
         child: Row(
@@ -630,10 +906,14 @@ class _SplitScreenState extends State<SplitScreen> {
                 children: [
                   Text(
                     group.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF17211D),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -641,10 +921,14 @@ class _SplitScreenState extends State<SplitScreen> {
                   const SizedBox(height: 2),
                   Text(
                     '${members.length} members',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFF64748B),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF64748B),
+                        AppColorRole.muted,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -654,15 +938,27 @@ class _SplitScreenState extends State<SplitScreen> {
                   // Last Activity
                   Row(
                     children: [
-                      const Icon(Icons.calendar_today, size: 10.5, color: Color(0xFF94A3B8)),
+                      Icon(
+                        Icons.calendar_today,
+                        size: 10.5,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF94A3B8),
+                          AppColorRole.muted,
+                        ),
+                      ),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           lastActivityStr,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF64748B),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF64748B),
+                              AppColorRole.muted,
+                            ),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -680,21 +976,29 @@ class _SplitScreenState extends State<SplitScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                Text(
                   'Total Expenses',
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF64748B),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF64748B),
+                      AppColorRole.muted,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '₹${NumberFormat('#,##,##0', 'en_IN').format(totalExpense.round())}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF17211D),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF17211D),
+                      AppColorRole.text,
+                    ),
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -704,7 +1008,15 @@ class _SplitScreenState extends State<SplitScreen> {
               ],
             ),
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_right, size: 18, color: Color(0xFFCBD5E1)),
+            Icon(
+              Icons.chevron_right,
+              size: 18,
+              color: AppPalette.adapt(
+                context,
+                Color(0xFFCBD5E1),
+                AppColorRole.muted,
+              ),
+            ),
           ],
         ),
       ),
@@ -718,33 +1030,53 @@ class _SplitScreenState extends State<SplitScreen> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: const Color(0xFFE8F8F2),
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFE8F8F2),
+            AppColorRole.subtle,
+          ),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.download, size: 13, color: AppColors.primaryDark),
+            Icon(
+              Icons.download,
+              size: 13,
+              color: AppPalette.adapt(
+                context,
+                AppColors.primaryDark,
+                AppColorRole.accent,
+              ),
+            ),
             const SizedBox(width: 4),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                Text(
                   'You are owed',
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryDark,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.primaryDark,
+                      AppColorRole.accent,
+                    ),
                   ),
                 ),
                 Text(
                   '₹${NumberFormat('#,##,##0', 'en_IN').format(balance.round())}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.primaryDark,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.primaryDark,
+                      AppColorRole.accent,
+                    ),
                     height: 1.1,
                   ),
                 ),
@@ -758,33 +1090,59 @@ class _SplitScreenState extends State<SplitScreen> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: const Color(0xFFFEECEC),
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFFEECEC),
+            AppColorRole.subtle,
+          ),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFDC2626).withValues(alpha: 0.15)),
+          border: Border.all(
+            color: AppPalette.adapt(
+              context,
+              const Color(0xFFDC2626),
+              AppColorRole.danger,
+            ).withValues(alpha: 0.15),
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.upload, size: 13, color: Color(0xFFDC2626)),
+            Icon(
+              Icons.upload,
+              size: 13,
+              color: AppPalette.adapt(
+                context,
+                Color(0xFFDC2626),
+                AppColorRole.danger,
+              ),
+            ),
             const SizedBox(width: 4),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                Text(
                   'You owe',
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFFDC2626),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFFDC2626),
+                      AppColorRole.danger,
+                    ),
                   ),
                 ),
                 Text(
                   '₹${NumberFormat('#,##,##0', 'en_IN').format(balance.abs().round())}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFFDC2626),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFFDC2626),
+                      AppColorRole.danger,
+                    ),
                     height: 1.1,
                   ),
                 ),
@@ -798,15 +1156,23 @@ class _SplitScreenState extends State<SplitScreen> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: const Color(0xFFF1F5F9),
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFF1F5F9),
+            AppColorRole.subtle,
+          ),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: const Text(
+        child: Text(
           'Settled up',
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF64748B),
+            color: AppPalette.adapt(
+              context,
+              Color(0xFF64748B),
+              AppColorRole.muted,
+            ),
           ),
         ),
       );
@@ -870,15 +1236,23 @@ class _SplitScreenState extends State<SplitScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
+              color: AppPalette.adapt(
+                context,
+                const Color(0xFFF1F5F9),
+                AppColorRole.subtle,
+              ),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
               '+$extraCount',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 9.5,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF475569),
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF475569),
+                  AppColorRole.secondaryText,
+                ),
               ),
             ),
           ),
@@ -900,11 +1274,15 @@ class _SplitScreenState extends State<SplitScreen> {
         children: [
           FloatingActionButton.extended(
             heroTag: 'join_group_fab',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const JoinGroupScreen()),
+            onPressed:
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const JoinGroupScreen()),
+                ),
+            label: const Text(
+              'Join Group',
+              style: TextStyle(fontWeight: FontWeight.w700),
             ),
-            label: const Text('Join Group', style: TextStyle(fontWeight: FontWeight.w700)),
             icon: const Icon(Icons.link, size: 18),
             backgroundColor: _secondaryColor,
             foregroundColor: Colors.white,
@@ -922,11 +1300,16 @@ class _SplitScreenState extends State<SplitScreen> {
               if (group is SplitGroup) {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => SplitGroupDetailScreen(group: group)),
+                  MaterialPageRoute(
+                    builder: (_) => SplitGroupDetailScreen(group: group),
+                  ),
                 );
               }
             },
-            label: const Text('Create Group', style: TextStyle(fontWeight: FontWeight.w700)),
+            label: const Text(
+              'Create Group',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
             icon: const Icon(Icons.add, size: 20),
             backgroundColor: _primaryColor,
             foregroundColor: Colors.white,

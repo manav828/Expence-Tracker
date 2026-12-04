@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 
 /// Scope to share a single [AnimationController] across all shimmer boxes
@@ -126,8 +127,26 @@ class _ShimmerBoxState extends State<ShimmerBox>
     final animation = scope?.animation ?? _fallbackController;
     final isDark = widget.isDark ?? scope?.isDark ?? false;
 
-    final baseColor = isDark ? const Color(0xFF1E2430) : const Color(0xFFE2E8F0);
-    final highlightColor = isDark ? const Color(0xFF334155) : const Color(0xFFF8FAFC);
+    final baseColor =
+        isDark
+            ? const Color(0xFF1E2430)
+            : AppPalette.adapt(
+              context,
+              const Color(0xFFE2E8F0),
+              AppColorRole.subtle,
+            );
+    final highlightColor =
+        isDark
+            ? AppPalette.adapt(
+              context,
+              const Color(0xFF334155),
+              AppColorRole.secondaryText,
+            )
+            : AppPalette.adapt(
+              context,
+              const Color(0xFFF8FAFC),
+              AppColorRole.subtle,
+            );
 
     Widget buildBox(double progress) {
       return Container(
@@ -135,9 +154,10 @@ class _ShimmerBoxState extends State<ShimmerBox>
         height: widget.height,
         decoration: BoxDecoration(
           shape: widget.shape,
-          borderRadius: widget.shape == BoxShape.rectangle
-              ? BorderRadius.circular(widget.borderRadius)
-              : null,
+          borderRadius:
+              widget.shape == BoxShape.rectangle
+                  ? BorderRadius.circular(widget.borderRadius)
+                  : null,
           gradient: LinearGradient(
             begin: Alignment(-2.0 + 4.0 * progress, -0.2),
             end: Alignment(-0.5 + 4.0 * progress, 0.2),
@@ -187,17 +207,21 @@ class PhotoShimmerPlaceholder extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             Positioned.fill(
-              child: ShimmerBox(
-                borderRadius: borderRadius,
-                isDark: isDark,
-              ),
+              child: ShimmerBox(borderRadius: borderRadius, isDark: isDark),
             ),
             if (showIcon)
               Center(
                 child: Icon(
                   Icons.image_outlined,
                   size: 20,
-                  color: isDark ? Colors.white12 : Colors.black12,
+                  color:
+                      isDark
+                          ? Colors.white12
+                          : AppPalette.adapt(
+                            context,
+                            Colors.black12,
+                            AppColorRole.text,
+                          ),
                 ),
               ),
           ],
@@ -211,15 +235,14 @@ class PhotoShimmerPlaceholder extends StatelessWidget {
 class VaultGallerySkeleton extends StatelessWidget {
   final int crossAxisCount;
 
-  const VaultGallerySkeleton({
-    super.key,
-    this.crossAxisCount = 4,
-  });
+  const VaultGallerySkeleton({super.key, this.crossAxisCount = 4});
 
   @override
   Widget build(BuildContext context) {
-    final double spacing = crossAxisCount == 7 ? 2.0 : (crossAxisCount == 4 ? 4.0 : 6.0);
-    final double radius = crossAxisCount == 7 ? 3.0 : (crossAxisCount == 4 ? 6.0 : 10.0);
+    final double spacing =
+        crossAxisCount == 7 ? 2.0 : (crossAxisCount == 4 ? 4.0 : 6.0);
+    final double radius =
+        crossAxisCount == 7 ? 3.0 : (crossAxisCount == 4 ? 6.0 : 10.0);
     final double horizontalPadding = crossAxisCount == 7 ? 8.0 : 14.0;
 
     return ShimmerLoading(
@@ -233,9 +256,19 @@ class VaultGallerySkeleton extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFF8FAFC),
+                  AppColorRole.subtle,
+                ),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFE2E8F0),
+                    AppColorRole.subtle,
+                  ),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,7 +284,11 @@ class VaultGallerySkeleton extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const ShimmerBox(width: double.infinity, height: 4, borderRadius: 2),
+                  const ShimmerBox(
+                    width: double.infinity,
+                    height: 4,
+                    borderRadius: 2,
+                  ),
                 ],
               ),
             ),
@@ -275,11 +312,17 @@ class VaultGallerySkeleton extends StatelessWidget {
 
           // 3. Grid Tiles Skeleton (16 cells)
           Padding(
-            padding: EdgeInsets.fromLTRB(horizontalPadding, 0, horizontalPadding, 80),
+            padding: EdgeInsets.fromLTRB(
+              horizontalPadding,
+              0,
+              horizontalPadding,
+              80,
+            ),
             child: GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: crossAxisCount == 7 ? 28 : (crossAxisCount == 4 ? 16 : 9),
+              itemCount:
+                  crossAxisCount == 7 ? 28 : (crossAxisCount == 4 ? 16 : 9),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: crossAxisCount,
                 mainAxisSpacing: spacing,

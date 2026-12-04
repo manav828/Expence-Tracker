@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../widgets/common/responsive_layout.dart';
@@ -12,7 +13,6 @@ import '../widgets/dashed_border_painter.dart';
 import '../widgets/settlement_celebration_modal.dart';
 import '../widgets/slide_to_pay_track.dart';
 import '../../../core/theme/app_colors.dart';
-
 
 /// Screen 2: CheQ Wallet & Balances / Settle Screen
 /// Pixel-accurate implementation matching `screen\split\settlement_screen\settilement_screen.html`.
@@ -63,85 +63,155 @@ class _SplitSettleViewState extends State<SplitSettleView> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      backgroundColor: Colors.white,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      backgroundColor: AppPalette.adapt(
+        context,
+        Colors.white,
+        AppColorRole.surface,
+      ),
+      builder:
+          (ctx) => Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: _mintBg,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(Icons.sync_alt_rounded, color: Color(0xFF008A4B), size: 24),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppPalette.adapt(context, Color(0xFFE6F8F0), AppColorRole.subtle),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        Icons.sync_alt_rounded,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF008A4B),
+                          AppColorRole.accent,
+                        ),
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Debt Simplification',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF0F172A),
+                                AppColorRole.text,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            'How it works in ExpenCircle',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF64748B),
+                                AppColorRole.muted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 14),
-                const Expanded(
+                const SizedBox(height: 16),
+                Text(
+                  'Debt simplification automatically re-routes payments between group members to minimize total transactions without changing anyone\'s net balance.',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF334155),
+                      AppColorRole.secondaryText,
+                    ),
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppPalette.adapt(
+                      context,
+                      const Color(0xFFF8FAFC),
+                      AppColorRole.subtle,
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: AppPalette.adapt(
+                        context,
+                        const Color(0xFFE2E8F0),
+                        AppColorRole.subtle,
+                      ),
+                    ),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Debt Simplification',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                        'Example:',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF0F172A),
+                            AppColorRole.text,
+                          ),
+                        ),
                       ),
+                      SizedBox(height: 6),
                       Text(
-                        'How it works in ExpenCircle',
-                        style: TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
+                        '• A owes B ₹500\n• B owes C ₹500\n→ Simplified: A pays C ₹500 directly (1 payment instead of 2).',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF475569),
+                            AppColorRole.secondaryText,
+                          ),
+                          height: 1.5,
+                        ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _primaryGreen,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    onPressed: () => Navigator.pop(ctx),
+                    child: const Text(
+                      'Got It',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 16),
-            const Text(
-              'Debt simplification automatically re-routes payments between group members to minimize total transactions without changing anyone\'s net balance.',
-              style: TextStyle(fontSize: 13.5, color: Color(0xFF334155), height: 1.5),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Example:',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF0F172A)),
-                  ),
-                  SizedBox(height: 6),
-                  Text(
-                    '• A owes B ₹500\n• B owes C ₹500\n→ Simplified: A pays C ₹500 directly (1 payment instead of 2).',
-                    style: TextStyle(fontSize: 12.5, color: Color(0xFF475569), height: 1.5),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _primaryGreen,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Got It', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
     );
   }
 
@@ -169,18 +239,20 @@ class _SplitSettleViewState extends State<SplitSettleView> {
         break;
       case SettlementReminderStatus.noLinkedAccount:
         message = '$fromName has not joined with an app account yet.';
-        bgColor = _brandDark;
+        bgColor = AppPalette.adapt(context, Color(0xFF13353B), AppColorRole.text);
         break;
       case SettlementReminderStatus.noDeviceTokens:
-        message = '$fromName has not enabled notifications on their device yet.';
-        bgColor = _brandDark;
+        message =
+            '$fromName has not enabled notifications on their device yet.';
+        bgColor = AppPalette.adapt(context, Color(0xFF13353B), AppColorRole.text);
         break;
       case SettlementReminderStatus.notConfigured:
         message = 'Push notifications are not configured on the backend yet.';
-        bgColor = _brandDark;
+        bgColor = AppPalette.adapt(context, Color(0xFF13353B), AppColorRole.text);
         break;
       case SettlementReminderStatus.failed:
-        message = 'Could not send push notification to $fromName. Try again later.';
+        message =
+            'Could not send push notification to $fromName. Try again later.';
         bgColor = Colors.red.shade700;
         break;
     }
@@ -201,33 +273,53 @@ class _SplitSettleViewState extends State<SplitSettleView> {
         final members = sp.getMembersForGroup(widget.group.id);
         final balances = sp.getBalancesForGroup(widget.group.id);
         final isSimplified = sp.isSimplifyDebtsEnabled(widget.group.id);
-        final directDebts = sp.getDebtsForGroup(widget.group.id, forceSimplify: false);
-        final simplifiedDebts = sp.getDebtsForGroup(widget.group.id, forceSimplify: true);
+        final directDebts = sp.getDebtsForGroup(
+          widget.group.id,
+          forceSimplify: false,
+        );
+        final simplifiedDebts = sp.getDebtsForGroup(
+          widget.group.id,
+          forceSimplify: true,
+        );
         final debts = isSimplified ? simplifiedDebts : directDebts;
         final savingsCount = directDebts.length - simplifiedDebts.length;
         final memberMap = {for (final m in members) m.id: m.name};
         final expenses = sp.getExpensesForGroup(widget.group.id);
         final settlements = sp.getSettlementsForGroup(widget.group.id);
-        final hasUnsettled = debts.isNotEmpty || balances.values.any((b) => b.abs() >= 0.01);
-        final settlementGroups = sp.getSettlementGroupsForGroup(widget.group.id);
+        final hasUnsettled =
+            debts.isNotEmpty || balances.values.any((b) => b.abs() >= 0.01);
+        final settlementGroups = sp.getSettlementGroupsForGroup(
+          widget.group.id,
+        );
         final combinedResult = sp.getCombinedBalancesResult(widget.group.id);
 
-        final currentMember = sp.getCurrentMemberForGroup(widget.group.id) ?? members.firstOrNull ??
-            SplitMember(id: '', groupId: widget.group.id, name: 'You', joinedAt: DateTime.now());
+        final currentMember =
+            sp.getCurrentMemberForGroup(widget.group.id) ??
+            members.firstOrNull ??
+            SplitMember(
+              id: '',
+              groupId: widget.group.id,
+              name: 'You',
+              joinedAt: DateTime.now(),
+            );
 
         final household = combinedResult.memberToGroupMap[currentMember.id];
-        final netBalance = combinedResult.getSettlementBalanceForMember(currentMember.id);
+        final netBalance = combinedResult.getSettlementBalanceForMember(
+          currentMember.id,
+        );
         final fmt = NumberFormat('#,##,##0.00');
 
         double userOwed = 0.0;
         double userOwes = 0.0;
         for (final d in debts) {
-          final receives = household == null
-              ? d.toMemberId == currentMember.id
-              : d.toSettlementGroupId == household.id;
-          final pays = household == null
-              ? d.fromMemberId == currentMember.id
-              : d.fromSettlementGroupId == household.id;
+          final receives =
+              household == null
+                  ? d.toMemberId == currentMember.id
+                  : d.toSettlementGroupId == household.id;
+          final pays =
+              household == null
+                  ? d.fromMemberId == currentMember.id
+                  : d.fromSettlementGroupId == household.id;
           if (receives) {
             userOwed += d.amount;
           } else if (pays) {
@@ -236,12 +328,25 @@ class _SplitSettleViewState extends State<SplitSettleView> {
         }
 
         // Categorize debts:
-        final incomingDebts = debts.where((d) => d.toMemberId == currentMember.id).toList();
-        final outgoingDebts = debts.where((d) => d.fromMemberId == currentMember.id).toList();
-        final otherDebts = debts.where((d) => d.toMemberId != currentMember.id && d.fromMemberId != currentMember.id).toList();
+        final incomingDebts =
+            debts.where((d) => d.toMemberId == currentMember.id).toList();
+        final outgoingDebts =
+            debts.where((d) => d.fromMemberId == currentMember.id).toList();
+        final otherDebts =
+            debts
+                .where(
+                  (d) =>
+                      d.toMemberId != currentMember.id &&
+                      d.fromMemberId != currentMember.id,
+                )
+                .toList();
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF5F8F7),
+          backgroundColor: AppPalette.adapt(
+            context,
+            const Color(0xFFF5F8F7),
+            AppColorRole.subtle,
+          ),
           body: ResponsiveCenter(
             maxWidth: 1080,
             padding: EdgeInsets.zero,
@@ -251,224 +356,264 @@ class _SplitSettleViewState extends State<SplitSettleView> {
               },
               color: _primaryGreen,
               child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                // Top Dark Forest Teal Hero Section with CheQ Wallet Hero Card
-                SliverToBoxAdapter(
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      color: _brandDark,
-                      borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-                    ),
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Top App Bar
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            IconButton(
-                              onPressed: widget.onBackTap,
-                              icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 22),
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
-                            ),
-                            Row(
-                              children: [
-                                IconButton(
-                                  onPressed: widget.onSettingsTap,
-                                  icon: const Icon(Icons.settings_outlined, color: Colors.white70, size: 22),
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
-                                ),
-                                const SizedBox(width: 14),
-                                IconButton(
-                                  onPressed: () => _showSimplifyInfoModal(context),
-                                  icon: const Icon(Icons.help_outline_rounded, color: Colors.white70, size: 22),
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
-                                ),
-                              ],
-                            ),
-                          ],
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  // Top Dark Forest Teal Hero Section with CheQ Wallet Hero Card
+                  SliverToBoxAdapter(
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        color: _brandDark,
+                        borderRadius: BorderRadius.vertical(
+                          bottom: Radius.circular(28),
                         ),
-                        const SizedBox(height: 10),
-
-                        // Title & Group Issuer Pill
-                        Row(
-                          children: [
-                            const Text(
-                              'ExpenCircle',
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                                letterSpacing: -0.5,
+                      ),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Top App Bar
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              IconButton(
+                                onPressed: widget.onBackTap,
+                                icon: const Icon(
+                                  Icons.arrow_back_rounded,
+                                  color: Colors.white,
+                                  size: 22,
+                                ),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.3),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
+                              Row(
                                 children: [
-                                  Text(
-                                    'GROUP',
-                                    style: TextStyle(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white.withValues(alpha: 0.6),
-                                      letterSpacing: 0.5,
+                                  IconButton(
+                                    onPressed: widget.onSettingsTap,
+                                    icon: const Icon(
+                                      Icons.settings_outlined,
+                                      color: Colors.white70,
+                                      size: 22,
                                     ),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
                                   ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    widget.group.name.toLowerCase(),
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                      color: _mintBadge,
+                                  const SizedBox(width: 14),
+                                  IconButton(
+                                    onPressed:
+                                        () => _showSimplifyInfoModal(context),
+                                    icon: const Icon(
+                                      Icons.help_outline_rounded,
+                                      color: Colors.white70,
+                                      size: 22,
                                     ),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
                                   ),
                                 ],
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
 
-                        // CHEQ WALLET HERO CARD
-                        _buildWalletHeroCard(
-                          context,
-                          netBalance: netBalance,
-                          userOwed: userOwed,
-                          userOwes: userOwes,
-                          isHousehold: household != null,
-                          isSimplified: isSimplified,
-                          fmt: fmt,
-                        ),
-                      ],
+                          // Title & Group Issuer Pill
+                          Row(
+                            children: [
+                              const Text(
+                                'ExpenCircle',
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.3),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.12),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'GROUP',
+                                      style: TextStyle(
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white.withValues(
+                                          alpha: 0.6,
+                                        ),
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      widget.group.name.toLowerCase(),
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: _mintBadge,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+
+                          // CHEQ WALLET HERO CARD
+                          _buildWalletHeroCard(
+                            context,
+                            netBalance: netBalance,
+                            userOwed: userOwed,
+                            userOwes: userOwes,
+                            isHousehold: household != null,
+                            isSimplified: isSimplified,
+                            fmt: fmt,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
 
-                // Main Scrollable Content Area
-                SliverPadding(
-                  padding: Responsive.pagePadding(context, bottomMobile: 100, bottomWeb: 32),
-                  sliver: SliverList(
-                    delegate: SliverChildListDelegate([
-                      // 1. Debt Simplification Toggle Section
-                      if (hasUnsettled && members.length > 1 && directDebts.isNotEmpty) ...[
-                        _buildDebtSimplificationCard(
-                          isSimplified: isSimplified,
-                          directCount: directDebts.length,
-                          simplifiedCount: simplifiedDebts.length,
-                          savingsCount: savingsCount > 0 ? savingsCount : 0,
-                          onToggle: (val) => sp.setSimplifyDebts(widget.group.id, val),
-                          onInfoTap: () => _showSimplifyInfoModal(context),
-                        ),
-                        const SizedBox(height: 14),
-                      ],
-
-                      // 2. Unsettled Empty State vs Active Settlements
-                      if (!hasUnsettled) ...[
-                        _buildAllSettledUpState(expenses.isEmpty),
-                      ] else ...[
-                        // SECTION A: "Your Action Required" (Incoming Debts)
-                        if (incomingDebts.isNotEmpty) ...[
-                          _buildSectionHeader(
-                            title: 'Your Action Required',
-                            badge: '${incomingDebts.length} Pending',
-                            badgeColor: const Color(0xFFDCFCE7),
-                            badgeTextColor: const Color(0xFF166534),
-                          ),
-                          const SizedBox(height: 8),
-                          ...incomingDebts.map((debt) {
-                            final fromName = memberMap[debt.fromMemberId] ?? 'Member';
-                            return _buildIncomingDebtCard(
-                              context,
-                              debt: debt,
-                              fromName: fromName,
-                              memberMap: memberMap,
-                              sp: sp,
-                              fmt: fmt,
-                            );
-                          }),
-                          const SizedBox(height: 16),
-                        ],
-
-                        // SECTION B: "Pending Dues to Pay" (Outgoing Debts with Slide to Pay)
-                        if (outgoingDebts.isNotEmpty) ...[
-                          _buildSectionHeader(
-                            title: 'Pending Dues to Pay',
-                            badge: '${outgoingDebts.length} Due',
-                            badgeColor: const Color(0xFFFEF3C7),
-                            badgeTextColor: const Color(0xFF92400E),
-                          ),
-                          const SizedBox(height: 8),
-                          ...outgoingDebts.map((debt) {
-                            final toName = memberMap[debt.toMemberId] ?? 'Member';
-                            return _buildOutgoingDebtCard(
-                              context,
-                              debt: debt,
-                              toName: toName,
-                              memberMap: memberMap,
-                              sp: sp,
-                              fmt: fmt,
-                            );
-                          }),
-                          const SizedBox(height: 16),
-                        ],
-
-                        // SECTION C: "Group Settlements" (Only debts between OTHER members, never duplicate "You")
-                        if (otherDebts.isNotEmpty) ...[
-                          _buildGroupSettlementsSection(
-                            context,
-                            debts: otherDebts,
-                            memberMap: memberMap,
+                  // Main Scrollable Content Area
+                  SliverPadding(
+                    padding: Responsive.pagePadding(
+                      context,
+                      bottomMobile: 100,
+                      bottomWeb: 32,
+                    ),
+                    sliver: SliverList(
+                      delegate: SliverChildListDelegate([
+                        // 1. Debt Simplification Toggle Section
+                        if (hasUnsettled &&
+                            members.length > 1 &&
+                            directDebts.isNotEmpty) ...[
+                          _buildDebtSimplificationCard(
                             isSimplified: isSimplified,
-                            sp: sp,
+                            directCount: directDebts.length,
+                            simplifiedCount: simplifiedDebts.length,
+                            savingsCount: savingsCount > 0 ? savingsCount : 0,
+                            onToggle:
+                                (val) =>
+                                    sp.setSimplifyDebts(widget.group.id, val),
+                            onInfoTap: () => _showSimplifyInfoModal(context),
+                          ),
+                          const SizedBox(height: 14),
+                        ],
+
+                        // 2. Unsettled Empty State vs Active Settlements
+                        if (!hasUnsettled) ...[
+                          _buildAllSettledUpState(expenses.isEmpty),
+                        ] else ...[
+                          // SECTION A: "Your Action Required" (Incoming Debts)
+                          if (incomingDebts.isNotEmpty) ...[
+                            _buildSectionHeader(
+                              title: 'Your Action Required',
+                              badge: '${incomingDebts.length} Pending',
+                              badgeColor: AppPalette.adapt(
+                                context,
+                                const Color(0xFFDCFCE7),
+                                AppColorRole.accentFill,
+                              ),
+                              badgeTextColor: const Color(0xFF166534),
+                            ),
+                            const SizedBox(height: 8),
+                            ...incomingDebts.map((debt) {
+                              final fromName =
+                                  memberMap[debt.fromMemberId] ?? 'Member';
+                              return _buildIncomingDebtCard(
+                                context,
+                                debt: debt,
+                                fromName: fromName,
+                                memberMap: memberMap,
+                                sp: sp,
+                                fmt: fmt,
+                              );
+                            }),
+                            const SizedBox(height: 16),
+                          ],
+
+                          // SECTION B: "Pending Dues to Pay" (Outgoing Debts with Slide to Pay)
+                          if (outgoingDebts.isNotEmpty) ...[
+                            _buildSectionHeader(
+                              title: 'Pending Dues to Pay',
+                              badge: '${outgoingDebts.length} Due',
+                              badgeColor: AppPalette.adapt(
+                                context,
+                                const Color(0xFFFEF3C7),
+                                AppColorRole.warningFill,
+                              ),
+                              badgeTextColor: const Color(0xFF92400E),
+                            ),
+                            const SizedBox(height: 8),
+                            ...outgoingDebts.map((debt) {
+                              final toName =
+                                  memberMap[debt.toMemberId] ?? 'Member';
+                              return _buildOutgoingDebtCard(
+                                context,
+                                debt: debt,
+                                toName: toName,
+                                memberMap: memberMap,
+                                sp: sp,
+                                fmt: fmt,
+                              );
+                            }),
+                            const SizedBox(height: 16),
+                          ],
+
+                          // SECTION C: "Group Settlements" (Only debts between OTHER members, never duplicate "You")
+                          if (otherDebts.isNotEmpty) ...[
+                            _buildGroupSettlementsSection(
+                              context,
+                              debts: otherDebts,
+                              memberMap: memberMap,
+                              isSimplified: isSimplified,
+                              sp: sp,
+                              fmt: fmt,
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+
+                          // SECTION D: "NET BALANCES" (Unified List: Family/Group Units & Individual Members)
+                          _buildNetBalancesSection(
+                            context,
+                            members: members,
+                            balances: balances,
+                            currentMember: currentMember,
+                            settlementGroups: settlementGroups,
+                            combinedResult: combinedResult,
                             fmt: fmt,
                           ),
                           const SizedBox(height: 16),
                         ],
 
-                        // SECTION D: "NET BALANCES" (Unified List: Family/Group Units & Individual Members)
-                        _buildNetBalancesSection(
-                          context,
-                          members: members,
-                          balances: balances,
-                          currentMember: currentMember,
-                          settlementGroups: settlementGroups,
-                          combinedResult: combinedResult,
-                          fmt: fmt,
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-
-                      // 3. Settlement History Section
-                      if (settlements.isNotEmpty) ...[
-                        _buildSettlementHistorySection(
-                          context,
-                          settlements: settlements,
-                          memberMap: memberMap,
-                          currentMember: currentMember,
-                          sp: sp,
-                          fmt: fmt,
-                        ),
-                      ],
-                    ]),
+                        // 3. Settlement History Section
+                        if (settlements.isNotEmpty) ...[
+                          _buildSettlementHistorySection(
+                            context,
+                            settlements: settlements,
+                            memberMap: memberMap,
+                            currentMember: currentMember,
+                            sp: sp,
+                            fmt: fmt,
+                          ),
+                        ],
+                      ]),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           ),
         );
       },
@@ -491,11 +636,14 @@ class _SplitSettleViewState extends State<SplitSettleView> {
     final isNegative = netBalance <= -0.01;
     final sign = isPositive ? '+' : (isNegative ? '-' : '');
     final status = switch ((isPositive, isNegative)) {
-      (true, _) => isHousehold ? 'Your household receives overall' : 'You receive overall',
-      (_, true) => isHousehold ? 'Your household owes overall' : 'You owe overall',
-      _ when userOwed > 0 || userOwes > 0 => isHousehold
-          ? 'Your household has pending settlements'
-          : 'You have pending settlements',
+      (true, _) =>
+        isHousehold ? 'Your household receives overall' : 'You receive overall',
+      (_, true) =>
+        isHousehold ? 'Your household owes overall' : 'You owe overall',
+      _ when userOwed > 0 || userOwes > 0 =>
+        isHousehold
+            ? 'Your household has pending settlements'
+            : 'You have pending settlements',
       _ => isHousehold ? 'Your household is settled' : 'You are all settled up',
     };
 
@@ -553,22 +701,33 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         Row(
                           children: [
                             Text(
-                              isHousehold ? 'HOUSEHOLD NET BALANCE' : 'YOUR NET BALANCE',
-                              style: const TextStyle(
+                              isHousehold
+                                  ? 'HOUSEHOLD NET BALANCE'
+                                  : 'YOUR NET BALANCE',
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFFD1FAE5),
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFFD1FAE5),
+                                  AppColorRole.muted,
+                                ),
                                 letterSpacing: 1.1,
                               ),
                             ),
                             const SizedBox(width: 8),
                             if (isSimplified)
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.white.withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.2),
+                                  ),
                                 ),
                                 child: const Text(
                                   'Optimized',
@@ -589,7 +748,9 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.25),
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.15),
+                            ),
                           ),
                           alignment: Alignment.center,
                           child: Container(
@@ -600,7 +761,9 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF4CE088).withValues(alpha: 0.8),
+                                  color: const Color(
+                                    0xFF4CE088,
+                                  ).withValues(alpha: 0.8),
                                   blurRadius: 8,
                                   spreadRadius: 1,
                                 ),
@@ -635,7 +798,9 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF4CE088).withValues(alpha: 0.8),
+                                color: const Color(
+                                  0xFF4CE088,
+                                ).withValues(alpha: 0.8),
                                 blurRadius: 4,
                               ),
                             ],
@@ -644,10 +809,14 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         const SizedBox(width: 6),
                         Text(
                           status,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFFD1FAE5),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFFD1FAE5),
+                              AppColorRole.muted,
+                            ),
                           ),
                         ),
                       ],
@@ -660,17 +829,26 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         // Left Card: You are owed
                         Expanded(
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF10433D).withValues(alpha: 0.75),
+                              color: const Color(
+                                0xFF10433D,
+                              ).withValues(alpha: 0.75),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.1),
+                              ),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  isHousehold ? 'Household is owed' : 'You are owed',
+                                  isHousehold
+                                      ? 'Household is owed'
+                                      : 'You are owed',
                                   style: const TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,
@@ -696,17 +874,26 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         // Right Card: You owe others
                         Expanded(
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF10433D).withValues(alpha: 0.75),
+                              color: const Color(
+                                0xFF10433D,
+                              ).withValues(alpha: 0.75),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.1),
+                              ),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  isHousehold ? 'Household owes' : 'You owe others',
+                                  isHousehold
+                                      ? 'Household owes'
+                                      : 'You owe others',
                                   style: const TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,
@@ -753,12 +940,22 @@ class _SplitSettleViewState extends State<SplitSettleView> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFE2E8F0),
+            AppColorRole.subtle,
+          ),
+        ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF13353B).withValues(alpha: 0.04),
+            color: AppPalette.adapt(
+              context,
+              const Color(0xFF13353B),
+              AppColorRole.text,
+            ).withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -770,12 +967,26 @@ class _SplitSettleViewState extends State<SplitSettleView> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: _mintBg,
+              color: AppPalette.adapt(context, Color(0xFFE6F8F0), AppColorRole.subtle),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFD1FAE5)),
+              border: Border.all(
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFD1FAE5),
+                  AppColorRole.outline,
+                ),
+              ),
             ),
             alignment: Alignment.center,
-            child: const Icon(Icons.sync_alt_rounded, color: Color(0xFF059669), size: 20),
+            child: Icon(
+              Icons.sync_alt_rounded,
+              color: AppPalette.adapt(
+                context,
+                Color(0xFF059669),
+                AppColorRole.accent,
+              ),
+              size: 20,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -784,22 +995,47 @@ class _SplitSettleViewState extends State<SplitSettleView> {
               children: [
                 Row(
                   children: [
-                    const Text(
+                    Text(
                       'Debt Simplification',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF1E293B),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF1E293B),
+                          AppColorRole.text,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 1.5,
+                      ),
                       decoration: BoxDecoration(
-                        color: isSimplified ? const Color(0xFFECFDF5) : const Color(0xFFF1F5F9),
+                        color:
+                            isSimplified
+                                ? AppPalette.adapt(
+                                  context,
+                                  const Color(0xFFECFDF5),
+                                  AppColorRole.subtle,
+                                )
+                                : AppPalette.adapt(
+                                  context,
+                                  const Color(0xFFF1F5F9),
+                                  AppColorRole.subtle,
+                                ),
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(
-                          color: isSimplified ? const Color(0xFFA7F3D0) : const Color(0xFFCBD5E1),
+                          color:
+                              isSimplified
+                                  ? const Color(0xFFA7F3D0)
+                                  : AppPalette.adapt(
+                                    context,
+                                    const Color(0xFFCBD5E1),
+                                    AppColorRole.outline,
+                                  ),
                         ),
                       ),
                       child: Text(
@@ -807,7 +1043,18 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         style: TextStyle(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w700,
-                          color: isSimplified ? const Color(0xFF047857) : const Color(0xFF64748B),
+                          color:
+                              isSimplified
+                                  ? AppPalette.adapt(
+                                    context,
+                                    const Color(0xFF047857),
+                                    AppColorRole.accent,
+                                  )
+                                  : AppPalette.adapt(
+                                    context,
+                                    const Color(0xFF64748B),
+                                    AppColorRole.muted,
+                                  ),
                         ),
                       ),
                     ),
@@ -820,10 +1067,14 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                       : (isSimplified
                           ? 'Optimized to minimum direct payments'
                           : 'Showing all $directCount direct payments'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF64748B),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF64748B),
+                      AppColorRole.muted,
+                    ),
                   ),
                 ),
               ],
@@ -832,10 +1083,18 @@ class _SplitSettleViewState extends State<SplitSettleView> {
           Switch(
             value: isSimplified,
             onChanged: onToggle,
-            activeColor: _primaryGreen,
+            activeColor: AppPalette.adapt(
+              context,
+              AppColors.primary,
+              AppColorRole.accent,
+            ),
             activeTrackColor: const Color(0xFFA7F3D0),
             inactiveThumbColor: Colors.white,
-            inactiveTrackColor: const Color(0xFFCBD5E1),
+            inactiveTrackColor: AppPalette.adapt(
+              context,
+              const Color(0xFFCBD5E1),
+              AppColorRole.outline,
+            ),
           ),
         ],
       ),
@@ -849,33 +1108,49 @@ class _SplitSettleViewState extends State<SplitSettleView> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFE2E8F0),
+            AppColorRole.subtle,
+          ),
+        ),
       ),
       child: Column(
         children: [
           Container(
             width: 56,
             height: 56,
-            decoration: const BoxDecoration(
-              color: _mintBg,
+            decoration:  BoxDecoration(
+              color: AppPalette.adapt(context, Color(0xFFE6F8F0), AppColorRole.subtle),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
             child: Icon(
-              hasNoExpenses ? Icons.receipt_long_outlined : Icons.check_circle_rounded,
-              color: _primaryGreen,
+              hasNoExpenses
+                  ? Icons.receipt_long_outlined
+                  : Icons.check_circle_rounded,
+              color: AppPalette.adapt(
+                context,
+                AppColors.primary,
+                AppColorRole.accent,
+              ),
               size: 32,
             ),
           ),
           const SizedBox(height: 14),
           Text(
             hasNoExpenses ? 'No expenses yet' : 'All settled up! 🎉',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1E293B),
+              color: AppPalette.adapt(
+                context,
+                Color(0xFF1E293B),
+                AppColorRole.text,
+              ),
             ),
           ),
           const SizedBox(height: 6),
@@ -884,10 +1159,14 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                 ? 'Add expenses to start splitting with the group.'
                 : 'No outstanding balances. Everyone is square!',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF64748B),
+              color: AppPalette.adapt(
+                context,
+                Color(0xFF64748B),
+                AppColorRole.muted,
+              ),
             ),
           ),
         ],
@@ -912,10 +1191,14 @@ class _SplitSettleViewState extends State<SplitSettleView> {
           children: [
             Text(
               title.toUpperCase(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF334155),
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF334155),
+                  AppColorRole.secondaryText,
+                ),
                 letterSpacing: 0.8,
               ),
             ),
@@ -953,18 +1236,23 @@ class _SplitSettleViewState extends State<SplitSettleView> {
     required SplitProvider sp,
     required NumberFormat fmt,
   }) {
-    final initial = fromName.trim().isNotEmpty ? fromName.trim()[0].toUpperCase() : '?';
+    final initial =
+        fromName.trim().isNotEmpty ? fromName.trim()[0].toUpperCase() : '?';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF13353B).withValues(alpha: 0.04),
+            color: AppPalette.adapt(
+              context,
+              const Color(0xFF13353B),
+              AppColorRole.text,
+            ).withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -982,7 +1270,11 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     backgroundColor: _brandDark,
                     child: Text(
                       initial,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -990,22 +1282,34 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     children: [
                       Text(
                         fromName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1E293B),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF1E293B),
+                            AppColorRole.text,
+                          ),
                         ),
                       ),
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.symmetric(horizontal: 6),
-                        child: Icon(Icons.arrow_forward_rounded, size: 14, color: _primaryGreen),
+                        child: Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 14,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
+                        ),
                       ),
-                      const Text(
+                       Text(
                         'You',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: _walletTeal,
+                          color: AppPalette.adapt(context, Color(0xFF1C6961), AppColorRole.accent),
                         ),
                       ),
                     ],
@@ -1014,10 +1318,14 @@ class _SplitSettleViewState extends State<SplitSettleView> {
               ),
               Text(
                 '₹${fmt.format(debt.amount)}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF047857),
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF047857),
+                    AppColorRole.accent,
+                  ),
                   letterSpacing: -0.3,
                 ),
               ),
@@ -1038,16 +1346,23 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     iconColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 9),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  onPressed: () => _sendReminder(
-                    context,
-                    sp: sp,
-                    debt: debt,
-                    fromName: fromName,
-                    toName: 'You',
+                  onPressed:
+                      () => _sendReminder(
+                        context,
+                        sp: sp,
+                        debt: debt,
+                        fromName: fromName,
+                        toName: 'You',
+                      ),
+                  icon: const Icon(
+                    Icons.notifications_none_rounded,
+                    size: 16,
+                    color: Colors.white,
                   ),
-                  icon: const Icon(Icons.notifications_none_rounded, size: 16, color: Colors.white),
                   label: const Text(
                     'Remind',
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
@@ -1061,27 +1376,47 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                 flex: 2,
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: const Color(0xFFF1F5F9),
-                    foregroundColor: const Color(0xFF334155),
-                    side: const BorderSide(color: Color(0xFFCBD5E1)),
+                    backgroundColor: AppPalette.adapt(
+                      context,
+                      const Color(0xFFF1F5F9),
+                      AppColorRole.subtle,
+                    ),
+                    foregroundColor: AppPalette.adapt(
+                      context,
+                      const Color(0xFF334155),
+                      AppColorRole.secondaryText,
+                    ),
+                    side: BorderSide(
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFFCBD5E1),
+                        AppColorRole.border,
+                      ),
+                    ),
                     padding: const EdgeInsets.symmetric(vertical: 9),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   onPressed: () async {
                     await showModalBottomSheet<double>(
                       context: context,
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
-                      builder: (_) => SettleUpScreen(
-                        debt: debt,
-                        memberMap: memberMap,
-                        groupId: widget.group.id,
-                      ),
+                      builder:
+                          (_) => SettleUpScreen(
+                            debt: debt,
+                            memberMap: memberMap,
+                            groupId: widget.group.id,
+                          ),
                     );
                   },
                   child: const Text(
                     'Mark Received',
-                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -1107,12 +1442,22 @@ class _SplitSettleViewState extends State<SplitSettleView> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFE2E8F0),
+            AppColorRole.subtle,
+          ),
+        ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF13353B).withValues(alpha: 0.04),
+            color: AppPalette.adapt(
+              context,
+              const Color(0xFF13353B),
+              AppColorRole.text,
+            ).withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -1131,7 +1476,11 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     backgroundColor: _walletTeal,
                     child: const Text(
                       'Y',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -1140,32 +1489,52 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     children: [
                       Row(
                         children: [
-                          const Text(
+                          Text(
                             'You',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF1E293B),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF1E293B),
+                                AppColorRole.text,
+                              ),
                             ),
                           ),
-                          const Padding(
+                           Padding(
                             padding: EdgeInsets.symmetric(horizontal: 6),
-                            child: Icon(Icons.arrow_forward_rounded, size: 14, color: _walletTeal),
+                            child: Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 14,
+                              color: AppPalette.adapt(context, Color(0xFF1C6961), AppColorRole.accent),
+                            ),
                           ),
                           Text(
                             toName,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF1E293B),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF1E293B),
+                                AppColorRole.text,
+                              ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 2),
-                      const Text(
+                      Text(
                         'Direct settlement due',
-                        style: TextStyle(fontSize: 10.5, color: Color(0xFF94A3B8), fontWeight: FontWeight.w500),
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF94A3B8),
+                            AppColorRole.muted,
+                          ),
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ],
                   ),
@@ -1176,20 +1545,28 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                 children: [
                   Text(
                     '₹${fmt.format(debt.amount)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF1E293B),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF1E293B),
+                        AppColorRole.text,
+                      ),
                       letterSpacing: -0.3,
                     ),
                   ),
                   const SizedBox(height: 2),
-                  const Text(
+                  Text(
                     'Pending Pay',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFFD97706),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFFD97706),
+                        AppColorRole.warning,
+                      ),
                     ),
                   ),
                 ],
@@ -1231,20 +1608,39 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                   visualDensity: VisualDensity.compact,
                 ),
                 onPressed: () {
-                  final upiText = 'upi://pay?pn=${Uri.encodeComponent(toName)}&am=${debt.amount.toStringAsFixed(2)}&tn=${Uri.encodeComponent("Settlement for ${widget.group.name}")}';
+                  final upiText =
+                      'upi://pay?pn=${Uri.encodeComponent(toName)}&am=${debt.amount.toStringAsFixed(2)}&tn=${Uri.encodeComponent("Settlement for ${widget.group.name}")}';
                   Clipboard.setData(ClipboardData(text: upiText));
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('UPI payment string copied to clipboard! Open your UPI app to pay.'),
+                      content: Text(
+                        'UPI payment string copied to clipboard! Open your UPI app to pay.',
+                      ),
                       backgroundColor: _brandDark,
                       behavior: SnackBarBehavior.floating,
                     ),
                   );
                 },
-                icon: const Icon(Icons.account_balance_wallet_outlined, size: 14, color: _primaryGreen),
-                label: const Text(
+                icon: Icon(
+                  Icons.account_balance_wallet_outlined,
+                  size: 14,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primary,
+                    AppColorRole.accent,
+                  ),
+                ),
+                label: Text(
                   'Copy UPI pay link',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: _primaryGreen),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.primary,
+                      AppColorRole.accent,
+                    ),
+                  ),
                 ),
               ),
               TextButton(
@@ -1257,16 +1653,25 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     context: context,
                     isScrollControlled: true,
                     backgroundColor: Colors.transparent,
-                    builder: (_) => SettleUpScreen(
-                      debt: debt,
-                      memberMap: memberMap,
-                      groupId: widget.group.id,
-                    ),
+                    builder:
+                        (_) => SettleUpScreen(
+                          debt: debt,
+                          memberMap: memberMap,
+                          groupId: widget.group.id,
+                        ),
                   );
                 },
-                child: const Text(
+                child: Text(
                   'Custom Amount',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF64748B),
+                      AppColorRole.muted,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -1295,39 +1700,60 @@ class _SplitSettleViewState extends State<SplitSettleView> {
           children: [
             Row(
               children: [
-                const Text(
+                Text(
                   'GROUP SETTLEMENTS',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF334155),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF334155),
+                      AppColorRole.secondaryText,
+                    ),
                     letterSpacing: 0.8,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
+                    color: AppPalette.adapt(
+                      context,
+                      const Color(0xFFF1F5F9),
+                      AppColorRole.subtle,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     '${debts.length} ${debts.length == 1 ? "Direct" : "Direct"}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 9.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF475569),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF475569),
+                        AppColorRole.secondaryText,
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
             Text(
-              isSimplified ? 'Who Owes Whom (Simplified)' : 'Who Owes Whom (Direct)',
-              style: const TextStyle(
+              isSimplified
+                  ? 'Who Owes Whom (Simplified)'
+                  : 'Who Owes Whom (Direct)',
+              style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF64748B),
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF64748B),
+                  AppColorRole.muted,
+                ),
               ),
             ),
           ],
@@ -1336,19 +1762,37 @@ class _SplitSettleViewState extends State<SplitSettleView> {
         ...debts.map((debt) {
           final fromName = memberMap[debt.fromMemberId] ?? 'Member';
           final toName = memberMap[debt.toMemberId] ?? 'Member';
-          final fromInitial = fromName.trim().isNotEmpty ? fromName.trim()[0].toUpperCase() : '?';
-          final toInitial = toName.trim().isNotEmpty ? toName.trim()[0].toUpperCase() : '?';
+          final fromInitial =
+              fromName.trim().isNotEmpty
+                  ? fromName.trim()[0].toUpperCase()
+                  : '?';
+          final toInitial =
+              toName.trim().isNotEmpty ? toName.trim()[0].toUpperCase() : '?';
 
           return Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppPalette.adapt(
+                context,
+                Colors.white,
+                AppColorRole.surface,
+              ),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFE2E8F0),
+                  AppColorRole.subtle,
+                ),
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF13353B).withValues(alpha: 0.04),
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFF13353B),
+                    AppColorRole.text,
+                  ).withValues(alpha: 0.04),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -1368,10 +1812,18 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                             children: [
                               CircleAvatar(
                                 radius: 16,
-                                backgroundColor: const Color(0xFF475569),
+                                backgroundColor: AppPalette.adapt(
+                                  context,
+                                  const Color(0xFF475569),
+                                  AppColorRole.secondaryText,
+                                ),
                                 child: Text(
                                   fromInitial,
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 3),
@@ -1382,10 +1834,14 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                   textAlign: TextAlign.center,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF1E293B),
+                                    color: AppPalette.adapt(
+                                      context,
+                                      Color(0xFF1E293B),
+                                      AppColorRole.text,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1395,23 +1851,40 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                           // Direct transfer connector
                           Expanded(
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                              ),
                               child: Column(
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
+                                      color: AppPalette.adapt(
+                                        context,
+                                        Colors.white,
+                                        AppColorRole.surface,
+                                      ),
                                       borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                                      border: Border.all(
+                                        color: AppPalette.adapt(
+                                          context,
+                                          const Color(0xFFE2E8F0),
+                                          AppColorRole.subtle,
+                                        ),
+                                      ),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: Colors.black.withValues(alpha: 0.03),
+                                          color: Colors.black.withValues(
+                                            alpha: 0.03,
+                                          ),
                                           blurRadius: 4,
                                         ),
                                       ],
                                     ),
-                                    child: const Row(
+                                    child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Text(
@@ -1419,18 +1892,38 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                           style: TextStyle(
                                             fontSize: 9.5,
                                             fontWeight: FontWeight.w600,
-                                            color: Color(0xFF64748B),
+                                            color: AppPalette.adapt(
+                                              context,
+                                              Color(0xFF64748B),
+                                              AppColorRole.muted,
+                                            ),
                                           ),
                                         ),
                                         SizedBox(width: 3),
-                                        Icon(Icons.arrow_forward_rounded, size: 12, color: _primaryGreen),
+                                        Icon(
+                                          Icons.arrow_forward_rounded,
+                                          size: 12,
+                                          color: AppPalette.adapt(
+                                            context,
+                                            AppColors.primary,
+                                            AppColorRole.accent,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
                                   const SizedBox(height: 2),
-                                  const Text(
+                                  Text(
                                     'Direct transfer',
-                                    style: TextStyle(fontSize: 8.5, color: Color(0xFF94A3B8), fontWeight: FontWeight.w500),
+                                    style: TextStyle(
+                                      fontSize: 8.5,
+                                      color: AppPalette.adapt(
+                                        context,
+                                        Color(0xFF94A3B8),
+                                        AppColorRole.muted,
+                                      ),
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -1445,7 +1938,11 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                 backgroundColor: _brandDark,
                                 child: Text(
                                   toInitial,
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 3),
@@ -1456,10 +1953,14 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                   textAlign: TextAlign.center,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF1E293B),
+                                    color: AppPalette.adapt(
+                                      context,
+                                      Color(0xFF1E293B),
+                                      AppColorRole.text,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1476,26 +1977,41 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                       children: [
                         Text(
                           '₹${fmt.format(debt.amount)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF1E293B),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF1E293B),
+                              AppColorRole.text,
+                            ),
                             letterSpacing: -0.3,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 1.5,
+                          ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7),
+                            color: AppPalette.adapt(
+                              context,
+                              const Color(0xFFFEF3C7),
+                              AppColorRole.warningFill,
+                            ),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Text(
+                          child: Text(
                             'Pending',
                             style: TextStyle(
                               fontSize: 9,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF92400E),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF92400E),
+                                AppColorRole.warning,
+                              ),
                             ),
                           ),
                         ),
@@ -1504,7 +2020,14 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                Divider(
+                  height: 1,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFFF1F5F9),
+                    AppColorRole.subtle,
+                  ),
+                ),
                 const SizedBox(height: 10),
 
                 // Remind & Settle Buttons
@@ -1513,23 +2036,32 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: _mintBg,
+                          backgroundColor: AppPalette.adapt(context, Color(0xFFE6F8F0), AppColorRole.subtle),
                           foregroundColor: const Color(0xFF047857),
                           side: const BorderSide(color: Color(0xFFA7F3D0)),
                           padding: const EdgeInsets.symmetric(vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
-                        onPressed: () => _sendReminder(
-                          context,
-                          sp: sp,
-                          debt: debt,
-                          fromName: fromName,
-                          toName: toName,
+                        onPressed:
+                            () => _sendReminder(
+                              context,
+                              sp: sp,
+                              debt: debt,
+                              fromName: fromName,
+                              toName: toName,
+                            ),
+                        icon: const Icon(
+                          Icons.notifications_none_rounded,
+                          size: 14,
                         ),
-                        icon: const Icon(Icons.notifications_none_rounded, size: 14),
                         label: const Text(
                           'Remind',
-                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
@@ -1542,24 +2074,34 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                           iconColor: Colors.white,
                           elevation: 0,
                           padding: const EdgeInsets.symmetric(vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                         onPressed: () async {
                           await showModalBottomSheet<double>(
                             context: context,
                             isScrollControlled: true,
                             backgroundColor: Colors.transparent,
-                            builder: (_) => SettleUpScreen(
-                              debt: debt,
-                              memberMap: memberMap,
-                              groupId: widget.group.id,
-                            ),
+                            builder:
+                                (_) => SettleUpScreen(
+                                  debt: debt,
+                                  memberMap: memberMap,
+                                  groupId: widget.group.id,
+                                ),
                           );
                         },
-                        icon: const Icon(Icons.check, size: 14, color: Colors.white),
+                        icon: const Icon(
+                          Icons.check,
+                          size: 14,
+                          color: Colors.white,
+                        ),
                         label: const Text(
                           'Settle',
-                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
@@ -1606,8 +2148,10 @@ class _SplitSettleViewState extends State<SplitSettleView> {
       }
     }
 
-    final isUserInGroup = claimedMemberIds.contains(currentMember.id) ||
-        (currentMember.userId != null && claimedMemberIds.contains(currentMember.userId)) ||
+    final isUserInGroup =
+        claimedMemberIds.contains(currentMember.id) ||
+        (currentMember.userId != null &&
+            claimedMemberIds.contains(currentMember.userId)) ||
         claimedMemberNames.contains(currentMember.name.trim().toLowerCase());
     final userBal = balances[currentMember.id] ?? 0.0;
     final isUserPositive = userBal >= 0.01;
@@ -1615,13 +2159,16 @@ class _SplitSettleViewState extends State<SplitSettleView> {
     final userSign = isUserPositive ? '+' : (isUserNegative ? '-' : '');
 
     // Truly ungrouped members (never include anyone who belongs to a settlement group)
-    final ungroupedMembers = members.where((m) {
-      if (m.id == currentMember.id) return false;
-      if (claimedMemberIds.contains(m.id)) return false;
-      if (m.userId != null && claimedMemberIds.contains(m.userId)) return false;
-      if (claimedMemberNames.contains(m.name.trim().toLowerCase())) return false;
-      return true;
-    }).toList();
+    final ungroupedMembers =
+        members.where((m) {
+          if (m.id == currentMember.id) return false;
+          if (claimedMemberIds.contains(m.id)) return false;
+          if (m.userId != null && claimedMemberIds.contains(m.userId))
+            return false;
+          if (claimedMemberNames.contains(m.name.trim().toLowerCase()))
+            return false;
+          return true;
+        }).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1629,12 +2176,16 @@ class _SplitSettleViewState extends State<SplitSettleView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'NET BALANCES',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF334155),
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF334155),
+                  AppColorRole.secondaryText,
+                ),
                 letterSpacing: 0.8,
               ),
             ),
@@ -1642,12 +2193,16 @@ class _SplitSettleViewState extends State<SplitSettleView> {
               onTap: () {
                 _showLedgerSheet(context, members, balances, fmt);
               },
-              child: const Text(
+              child: Text(
                 'View Ledger',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: _primaryGreen,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primary,
+                    AppColorRole.accent,
+                  ),
                 ),
               ),
             ),
@@ -1656,12 +2211,26 @@ class _SplitSettleViewState extends State<SplitSettleView> {
         const SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppPalette.adapt(
+              context,
+              Colors.white,
+              AppColorRole.surface,
+            ),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(
+              color: AppPalette.adapt(
+                context,
+                const Color(0xFFE2E8F0),
+                AppColorRole.subtle,
+              ),
+            ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF13353B).withValues(alpha: 0.03),
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFF13353B),
+                  AppColorRole.text,
+                ).withValues(alpha: 0.03),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -1673,7 +2242,10 @@ class _SplitSettleViewState extends State<SplitSettleView> {
               // 1. You (Current Member) - pinned at top if not claimed by a group
               if (!isUserInGroup) ...[
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -1685,7 +2257,10 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                             decoration: BoxDecoration(
                               color: _walletTeal,
                               shape: BoxShape.circle,
-                              border: Border.all(color: const Color(0xFF6EE7B7), width: 1.5),
+                              border: Border.all(
+                                color: const Color(0xFF6EE7B7),
+                                width: 1.5,
+                              ),
                             ),
                             alignment: Alignment.center,
                             child: Text(
@@ -1705,23 +2280,44 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                             children: [
                               Text(
                                 'You (${currentMember.name})',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF1E293B),
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFF1E293B),
+                                    AppColorRole.text,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 1.5),
                               Text(
                                 isUserPositive
                                     ? 'Gets back'
-                                    : (isUserNegative ? 'Owes in total' : 'Settled even'),
+                                    : (isUserNegative
+                                        ? 'Owes in total'
+                                        : 'Settled even'),
                                 style: TextStyle(
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.w600,
-                                  color: isUserPositive
-                                      ? const Color(0xFF059669)
-                                      : (isUserNegative ? const Color(0xFFE11D48) : const Color(0xFF94A3B8)),
+                                  color:
+                                      isUserPositive
+                                          ? AppPalette.adapt(
+                                            context,
+                                            const Color(0xFF059669),
+                                            AppColorRole.accent,
+                                          )
+                                          : (isUserNegative
+                                              ? AppPalette.adapt(
+                                                context,
+                                                const Color(0xFFE11D48),
+                                                AppColorRole.danger,
+                                              )
+                                              : AppPalette.adapt(
+                                                context,
+                                                const Color(0xFF94A3B8),
+                                                AppColorRole.muted,
+                                              )),
                                 ),
                               ),
                             ],
@@ -1733,351 +2329,609 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isUserPositive
-                              ? const Color(0xFF059669)
-                              : (isUserNegative ? const Color(0xFFE11D48) : const Color(0xFF64748B)),
+                          color:
+                              isUserPositive
+                                  ? AppPalette.adapt(
+                                    context,
+                                    const Color(0xFF059669),
+                                    AppColorRole.accent,
+                                  )
+                                  : (isUserNegative
+                                      ? AppPalette.adapt(
+                                        context,
+                                        const Color(0xFFE11D48),
+                                        AppColorRole.danger,
+                                      )
+                                      : AppPalette.adapt(
+                                        context,
+                                        const Color(0xFF64748B),
+                                        AppColorRole.muted,
+                                      )),
                         ),
                       ),
                     ],
                   ),
                 ),
                 if (settlementGroups.isNotEmpty || ungroupedMembers.isNotEmpty)
-                  const Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFFF1F5F9),
+                      AppColorRole.subtle,
+                    ),
+                  ),
               ],
 
               // 2. Combined Settlement Groups (e.g. Dinesh sir Family • 4 members)
               for (int gi = 0; gi < settlementGroups.length; gi++) ...[
-                Builder(builder: (ctx) {
-                  final sg = settlementGroups[gi];
-                  final isExpanded = _expandedGroupIds.contains(sg.id);
-                  final groupBal = combinedResult.getGroupBalance(sg.id);
-                  final isPositive = groupBal >= 0.01;
-                  final isNegative = groupBal <= -0.01;
-                  final sign = isPositive ? '+' : (isNegative ? '-' : '');
-                  final groupMembers = members.where((m) =>
-                      sg.memberIds.contains(m.id) ||
-                      sg.memberIds.map((x) => x.trim().toLowerCase()).contains(m.name.trim().toLowerCase()) ||
-                      (m.userId != null && sg.memberIds.contains(m.userId))).toList();
-                  final groupInitial = sg.name.trim().isNotEmpty ? sg.name.trim()[0].toUpperCase() : 'G';
-                  final isFamily = sg.name.toLowerCase().contains('family') ||
-                      sg.name.toLowerCase().contains('sir') ||
-                      sg.name.toLowerCase().contains('couple');
-                  final groupLabel = isFamily ? 'Family' : 'Group';
+                Builder(
+                  builder: (ctx) {
+                    final sg = settlementGroups[gi];
+                    final isExpanded = _expandedGroupIds.contains(sg.id);
+                    final groupBal = combinedResult.getGroupBalance(sg.id);
+                    final isPositive = groupBal >= 0.01;
+                    final isNegative = groupBal <= -0.01;
+                    final sign = isPositive ? '+' : (isNegative ? '-' : '');
+                    final groupMembers =
+                        members
+                            .where(
+                              (m) =>
+                                  sg.memberIds.contains(m.id) ||
+                                  sg.memberIds
+                                      .map((x) => x.trim().toLowerCase())
+                                      .contains(m.name.trim().toLowerCase()) ||
+                                  (m.userId != null &&
+                                      sg.memberIds.contains(m.userId)),
+                            )
+                            .toList();
+                    final groupInitial =
+                        sg.name.trim().isNotEmpty
+                            ? sg.name.trim()[0].toUpperCase()
+                            : 'G';
+                    final isFamily =
+                        sg.name.toLowerCase().contains('family') ||
+                        sg.name.toLowerCase().contains('sir') ||
+                        sg.name.toLowerCase().contains('couple');
+                    final groupLabel = isFamily ? 'Family' : 'Group';
 
-                  return Column(
-                    children: [
-                      InkWell(
-                        onTap: () {
-                          setState(() {
-                            if (isExpanded) {
-                              _expandedGroupIds.remove(sg.id);
-                            } else {
-                              _expandedGroupIds.add(sg.id);
-                            }
-                          });
-                        },
-                        child: Container(
-                          color: isExpanded ? const Color(0xFFF8FAFC) : Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Stack(
-                                    clipBehavior: Clip.none,
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 15,
-                                        backgroundColor: _brandDark,
-                                        child: Text(
-                                          groupInitial,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      ),
-                                      Positioned(
-                                        bottom: -2,
-                                        right: -2,
-                                        child: Container(
-                                          width: 14,
-                                          height: 14,
-                                          decoration: BoxDecoration(
-                                            color: _primaryGreen,
-                                            shape: BoxShape.circle,
-                                            border: Border.all(color: Colors.white, width: 1.5),
-                                          ),
-                                          alignment: Alignment.center,
-                                          child: Text(
-                                            '${sg.memberIds.length}',
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: 8,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Text(
-                                            sg.name,
-                                            style: const TextStyle(
-                                              fontSize: 12.5,
-                                              fontWeight: FontWeight.w700,
-                                              color: Color(0xFF1E293B),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFFECFDF5),
-                                              borderRadius: BorderRadius.circular(10),
-                                              border: Border.all(color: const Color(0xFFA7F3D0)),
-                                            ),
-                                            child: Text(
-                                              '$groupLabel • ${sg.memberIds.length} members',
-                                              style: const TextStyle(
-                                                fontSize: 8.5,
-                                                fontWeight: FontWeight.w700,
-                                                color: Color(0xFF047857),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 1.5),
-                                      Text(
-                                        isPositive
-                                            ? '$groupLabel net gets back'
-                                            : (isNegative ? '$groupLabel net owes' : '$groupLabel settled even'),
-                                        style: TextStyle(
-                                          fontSize: 9.5,
-                                          fontWeight: FontWeight.w600,
-                                          color: isPositive
-                                              ? const Color(0xFF059669)
-                                              : (isNegative ? const Color(0xFFE11D48) : const Color(0xFF94A3B8)),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                              Row(
-                                children: [
-                                  Text(
-                                    '$sign₹${fmt.format(groupBal.abs())}',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: isPositive
-                                          ? const Color(0xFF059669)
-                                          : (isNegative ? const Color(0xFFE11D48) : const Color(0xFF64748B)),
+                    return Column(
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            setState(() {
+                              if (isExpanded) {
+                                _expandedGroupIds.remove(sg.id);
+                              } else {
+                                _expandedGroupIds.add(sg.id);
+                              }
+                            });
+                          },
+                          child: Container(
+                            color:
+                                isExpanded
+                                    ? AppPalette.adapt(
+                                      context,
+                                      const Color(0xFFF8FAFC),
+                                      AppColorRole.subtle,
+                                    )
+                                    : AppPalette.adapt(
+                                      context,
+                                      Colors.white,
+                                      AppColorRole.surface,
                                     ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  AnimatedRotation(
-                                    turns: isExpanded ? 0.5 : 0.0,
-                                    duration: const Duration(milliseconds: 200),
-                                    child: const Icon(
-                                      Icons.keyboard_arrow_down_rounded,
-                                      size: 18,
-                                      color: Color(0xFF94A3B8),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      // Expanded Member Tree Breakdown
-                      if (isExpanded)
-                        Container(
-                          width: double.infinity,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFF8FAF9),
-                            border: Border(
-                              top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
-                              bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 11,
                             ),
-                          ),
-                          padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              for (int mi = 0; mi < groupMembers.length; mi++) ...[
-                                Builder(builder: (ctx) {
-                                  final m = groupMembers[mi];
-                                  final mBal = balances[m.id] ?? 0.0;
-                                  final mPositive = mBal >= 0.01;
-                                  final mNegative = mBal <= -0.01;
-                                  final mSign = mPositive ? '+' : (mNegative ? '-' : '');
-                                  final isLast = mi == groupMembers.length - 1;
-                                  final isHead = mi == 0;
-                                  final mInitial = m.name.trim().isNotEmpty ? m.name.trim()[0].toUpperCase() : '?';
-
-                                  return SizedBox(
-                                    height: 38,
-                                    child: Row(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Stack(
+                                      clipBehavior: Clip.none,
                                       children: [
-                                        SizedBox(
-                                          width: 22,
-                                          height: 38,
-                                          child: CustomPaint(
-                                            painter: TreeBranchPainter(isLast: isLast),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
                                         CircleAvatar(
-                                          radius: 10,
-                                          backgroundColor: isHead ? _brandDark : const Color(0xFF475569),
+                                          radius: 15,
+                                          backgroundColor: _brandDark,
                                           child: Text(
-                                            mInitial,
+                                            groupInitial,
                                             style: const TextStyle(
                                               color: Colors.white,
-                                              fontSize: 9,
                                               fontWeight: FontWeight.w700,
+                                              fontSize: 12,
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              Text(
-                                                m.id == currentMember.id ? 'You (${m.name})' : m.name,
-                                                style: const TextStyle(
-                                                  fontSize: 11.5,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: Color(0xFF1E293B),
-                                                ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
+                                        Positioned(
+                                          bottom: -2,
+                                          right: -2,
+                                          child: Container(
+                                            width: 14,
+                                            height: 14,
+                                            decoration: BoxDecoration(
+                                              color: _primaryGreen,
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: Colors.white,
+                                                width: 1.5,
                                               ),
-                                              Text(
-                                                '${isHead ? "Head • " : ""}${mPositive ? "Gets back" : (mNegative ? "Owes" : "Settled")}',
-                                                style: const TextStyle(
-                                                  fontSize: 9,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: Color(0xFF94A3B8),
-                                                ),
+                                            ),
+                                            alignment: Alignment.center,
+                                            child: Text(
+                                              '${sg.memberIds.length}',
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 8,
                                               ),
-                                            ],
-                                          ),
-                                        ),
-                                        Text(
-                                          '$mSign₹${fmt.format(mBal.abs())}',
-                                          style: TextStyle(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: mPositive
-                                                ? const Color(0xFF059669)
-                                                : (mNegative ? const Color(0xFFE11D48) : const Color(0xFF64748B)),
+                                            ),
                                           ),
                                         ),
                                       ],
                                     ),
-                                  );
-                                }),
+                                    const SizedBox(width: 10),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Text(
+                                              sg.name,
+                                              style: TextStyle(
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: AppPalette.adapt(
+                                                  context,
+                                                  Color(0xFF1E293B),
+                                                  AppColorRole.text,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 6,
+                                                    vertical: 1.5,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: AppPalette.adapt(
+                                                  context,
+                                                  const Color(0xFFECFDF5),
+                                                  AppColorRole.subtle,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                border: Border.all(
+                                                  color: const Color(
+                                                    0xFFA7F3D0,
+                                                  ),
+                                                ),
+                                              ),
+                                              child: Text(
+                                                '$groupLabel • ${sg.memberIds.length} members',
+                                                style: TextStyle(
+                                                  fontSize: 8.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: AppPalette.adapt(
+                                                    context,
+                                                    Color(0xFF047857),
+                                                    AppColorRole.accent,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 1.5),
+                                        Text(
+                                          isPositive
+                                              ? '$groupLabel net gets back'
+                                              : (isNegative
+                                                  ? '$groupLabel net owes'
+                                                  : '$groupLabel settled even'),
+                                          style: TextStyle(
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w600,
+                                            color:
+                                                isPositive
+                                                    ? AppPalette.adapt(
+                                                      context,
+                                                      const Color(0xFF059669),
+                                                      AppColorRole.accent,
+                                                    )
+                                                    : (isNegative
+                                                        ? AppPalette.adapt(
+                                                          context,
+                                                          const Color(
+                                                            0xFFE11D48,
+                                                          ),
+                                                          AppColorRole.danger,
+                                                        )
+                                                        : AppPalette.adapt(
+                                                          context,
+                                                          const Color(
+                                                            0xFF94A3B8,
+                                                          ),
+                                                          AppColorRole.muted,
+                                                        )),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '$sign₹${fmt.format(groupBal.abs())}',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color:
+                                            isPositive
+                                                ? AppPalette.adapt(
+                                                  context,
+                                                  const Color(0xFF059669),
+                                                  AppColorRole.accent,
+                                                )
+                                                : (isNegative
+                                                    ? AppPalette.adapt(
+                                                      context,
+                                                      const Color(0xFFE11D48),
+                                                      AppColorRole.danger,
+                                                    )
+                                                    : AppPalette.adapt(
+                                                      context,
+                                                      const Color(0xFF64748B),
+                                                      AppColorRole.muted,
+                                                    )),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    AnimatedRotation(
+                                      turns: isExpanded ? 0.5 : 0.0,
+                                      duration: const Duration(
+                                        milliseconds: 200,
+                                      ),
+                                      child: Icon(
+                                        Icons.keyboard_arrow_down_rounded,
+                                        size: 18,
+                                        color: AppPalette.adapt(
+                                          context,
+                                          Color(0xFF94A3B8),
+                                          AppColorRole.muted,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ],
-                            ],
+                            ),
                           ),
                         ),
-                    ],
-                  );
-                }),
-                if (gi < settlementGroups.length - 1 || ungroupedMembers.isNotEmpty)
-                  const Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
+
+                        // Expanded Member Tree Breakdown
+                        if (isExpanded)
+                          Container(
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFFF8FAF9),
+                                AppColorRole.subtle,
+                              ),
+                              border: Border(
+                                top: BorderSide(
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFFE2E8F0),
+                                    AppColorRole.border,
+                                  ),
+                                  width: 1,
+                                ),
+                                bottom: BorderSide(
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFFE2E8F0),
+                                    AppColorRole.border,
+                                  ),
+                                  width: 1,
+                                ),
+                              ),
+                            ),
+                            padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (
+                                  int mi = 0;
+                                  mi < groupMembers.length;
+                                  mi++
+                                ) ...[
+                                  Builder(
+                                    builder: (ctx) {
+                                      final m = groupMembers[mi];
+                                      final mBal = balances[m.id] ?? 0.0;
+                                      final mPositive = mBal >= 0.01;
+                                      final mNegative = mBal <= -0.01;
+                                      final mSign =
+                                          mPositive
+                                              ? '+'
+                                              : (mNegative ? '-' : '');
+                                      final isLast =
+                                          mi == groupMembers.length - 1;
+                                      final isHead = mi == 0;
+                                      final mInitial =
+                                          m.name.trim().isNotEmpty
+                                              ? m.name.trim()[0].toUpperCase()
+                                              : '?';
+
+                                      return SizedBox(
+                                        height: 38,
+                                        child: Row(
+                                          children: [
+                                            SizedBox(
+                                              width: 22,
+                                              height: 38,
+                                              child: CustomPaint(
+                                                painter: TreeBranchPainter(
+                                                  isLast: isLast,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            CircleAvatar(
+                                              radius: 10,
+                                              backgroundColor:
+                                                  isHead
+                                                      ? _brandDark
+                                                      : AppPalette.adapt(
+                                                        context,
+                                                        const Color(0xFF475569),
+                                                        AppColorRole
+                                                            .secondaryText,
+                                                      ),
+                                              child: Text(
+                                                mInitial,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 9,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Text(
+                                                    m.id == currentMember.id
+                                                        ? 'You (${m.name})'
+                                                        : m.name,
+                                                    style: TextStyle(
+                                                      fontSize: 11.5,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color: AppPalette.adapt(
+                                                        context,
+                                                        Color(0xFF1E293B),
+                                                        AppColorRole.text,
+                                                      ),
+                                                    ),
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                  Text(
+                                                    '${isHead ? "Head • " : ""}${mPositive ? "Gets back" : (mNegative ? "Owes" : "Settled")}',
+                                                    style: TextStyle(
+                                                      fontSize: 9,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      color: AppPalette.adapt(
+                                                        context,
+                                                        Color(0xFF94A3B8),
+                                                        AppColorRole.muted,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            Text(
+                                              '$mSign₹${fmt.format(mBal.abs())}',
+                                              style: TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.w700,
+                                                color:
+                                                    mPositive
+                                                        ? AppPalette.adapt(
+                                                          context,
+                                                          const Color(
+                                                            0xFF059669,
+                                                          ),
+                                                          AppColorRole.accent,
+                                                        )
+                                                        : (mNegative
+                                                            ? AppPalette.adapt(
+                                                              context,
+                                                              const Color(
+                                                                0xFFE11D48,
+                                                              ),
+                                                              AppColorRole
+                                                                  .danger,
+                                                            )
+                                                            : AppPalette.adapt(
+                                                              context,
+                                                              const Color(
+                                                                0xFF64748B,
+                                                              ),
+                                                              AppColorRole
+                                                                  .muted,
+                                                            )),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+                if (gi < settlementGroups.length - 1 ||
+                    ungroupedMembers.isNotEmpty)
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFFF1F5F9),
+                      AppColorRole.subtle,
+                    ),
+                  ),
               ],
 
               // 3. Ungrouped Individual Members
               for (int ui = 0; ui < ungroupedMembers.length; ui++) ...[
-                Builder(builder: (ctx) {
-                  final m = ungroupedMembers[ui];
-                  final bal = balances[m.id] ?? 0.0;
-                  final isPositive = bal >= 0.01;
-                  final isNegative = bal <= -0.01;
-                  final sign = isPositive ? '+' : (isNegative ? '-' : '');
-                  final initial = m.name.trim().isNotEmpty ? m.name.trim()[0].toUpperCase() : '?';
+                Builder(
+                  builder: (ctx) {
+                    final m = ungroupedMembers[ui];
+                    final bal = balances[m.id] ?? 0.0;
+                    final isPositive = bal >= 0.01;
+                    final isNegative = bal <= -0.01;
+                    final sign = isPositive ? '+' : (isNegative ? '-' : '');
+                    final initial =
+                        m.name.trim().isNotEmpty
+                            ? m.name.trim()[0].toUpperCase()
+                            : '?';
 
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 15,
-                              backgroundColor: _getAvatarColor(ui),
-                              child: Text(
-                                initial,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 11.5,
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 15,
+                                backgroundColor: _getAvatarColor(ui),
+                                child: Text(
+                                  initial,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 11.5,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  m.name,
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF1E293B),
+                              const SizedBox(width: 10),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    m.name,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppPalette.adapt(
+                                        context,
+                                        Color(0xFF1E293B),
+                                        AppColorRole.text,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 1.5),
-                                Text(
-                                  isPositive
-                                      ? 'Gets back'
-                                      : (isNegative ? 'Owes in total' : 'Settled even'),
-                                  style: TextStyle(
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: isPositive
-                                        ? const Color(0xFF059669)
-                                        : (isNegative ? const Color(0xFFE11D48) : const Color(0xFF94A3B8)),
+                                  const SizedBox(height: 1.5),
+                                  Text(
+                                    isPositive
+                                        ? 'Gets back'
+                                        : (isNegative
+                                            ? 'Owes in total'
+                                            : 'Settled even'),
+                                    style: TextStyle(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w600,
+                                      color:
+                                          isPositive
+                                              ? AppPalette.adapt(
+                                                context,
+                                                const Color(0xFF059669),
+                                                AppColorRole.accent,
+                                              )
+                                              : (isNegative
+                                                  ? AppPalette.adapt(
+                                                    context,
+                                                    const Color(0xFFE11D48),
+                                                    AppColorRole.danger,
+                                                  )
+                                                  : AppPalette.adapt(
+                                                    context,
+                                                    const Color(0xFF94A3B8),
+                                                    AppColorRole.muted,
+                                                  )),
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        Text(
-                          '$sign₹${fmt.format(bal.abs())}',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: isPositive
-                                ? const Color(0xFF059669)
-                                : (isNegative ? const Color(0xFFE11D48) : const Color(0xFF64748B)),
+                                ],
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
+                          Text(
+                            '$sign₹${fmt.format(bal.abs())}',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color:
+                                  isPositive
+                                      ? AppPalette.adapt(
+                                        context,
+                                        const Color(0xFF059669),
+                                        AppColorRole.accent,
+                                      )
+                                      : (isNegative
+                                          ? AppPalette.adapt(
+                                            context,
+                                            const Color(0xFFE11D48),
+                                            AppColorRole.danger,
+                                          )
+                                          : AppPalette.adapt(
+                                            context,
+                                            const Color(0xFF64748B),
+                                            AppColorRole.muted,
+                                          )),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
                 if (ui < ungroupedMembers.length - 1)
-                  const Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFFF1F5F9),
+                      AppColorRole.subtle,
+                    ),
+                  ),
               ],
             ],
           ),
@@ -2098,72 +2952,118 @@ class _SplitSettleViewState extends State<SplitSettleView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.adapt(
+        context,
+        Colors.white,
+        AppColorRole.surface,
+      ),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      builder:
+          (ctx) => Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Group Ledger Summary',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  icon: const Icon(Icons.close_rounded, size: 20),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ...members.map((m) {
-              final bal = balances[m.id] ?? 0.0;
-              final isPositive = bal >= 0.01;
-              final isNegative = bal <= -0.01;
-              final sign = isPositive ? '+' : (isNegative ? '-' : '');
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      m.name,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF1E293B)),
-                    ),
-                    Text(
-                      '$sign₹${fmt.format(bal.abs())}',
+                      'Group Ledger Summary',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: isPositive ? const Color(0xFF059669) : (isNegative ? const Color(0xFFE11D48) : const Color(0xFF64748B)),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF0F172A),
+                          AppColorRole.text,
+                        ),
                       ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      icon: const Icon(Icons.close_rounded, size: 20),
                     ),
                   ],
                 ),
-              );
-            }),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _brandDark,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                const SizedBox(height: 12),
+                ...members.map((m) {
+                  final bal = balances[m.id] ?? 0.0;
+                  final isPositive = bal >= 0.01;
+                  final isNegative = bal <= -0.01;
+                  final sign = isPositive ? '+' : (isNegative ? '-' : '');
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          m.name,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF1E293B),
+                              AppColorRole.text,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '$sign₹${fmt.format(bal.abs())}',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color:
+                                isPositive
+                                    ? AppPalette.adapt(
+                                      context,
+                                      const Color(0xFF059669),
+                                      AppColorRole.accent,
+                                    )
+                                    : (isNegative
+                                        ? AppPalette.adapt(
+                                          context,
+                                          const Color(0xFFE11D48),
+                                          AppColorRole.danger,
+                                        )
+                                        : AppPalette.adapt(
+                                          context,
+                                          const Color(0xFF64748B),
+                                          AppColorRole.muted,
+                                        )),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _brandDark,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    onPressed: () => Navigator.pop(ctx),
+                    child: const Text(
+                      'Close Ledger',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 ),
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Close Ledger', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-              ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
     );
   }
 
@@ -2186,28 +3086,43 @@ class _SplitSettleViewState extends State<SplitSettleView> {
           children: [
             Row(
               children: [
-                const Text(
+                Text(
                   'SETTLEMENT HISTORY',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF334155),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF334155),
+                      AppColorRole.secondaryText,
+                    ),
                     letterSpacing: 0.8,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE6F4EA),
+                    color: AppPalette.adapt(
+                      context,
+                      const Color(0xFFE6F4EA),
+                      AppColorRole.subtle,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     '${settlements.length} Settled',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 9.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF047857),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF047857),
+                        AppColorRole.accent,
+                      ),
                     ),
                   ),
                 ),
@@ -2215,14 +3130,25 @@ class _SplitSettleViewState extends State<SplitSettleView> {
             ),
             InkWell(
               onTap: () {
-                _showAllSettlementsModal(context, settlements, memberMap, currentMember, fmt, sp);
+                _showAllSettlementsModal(
+                  context,
+                  settlements,
+                  memberMap,
+                  currentMember,
+                  fmt,
+                  sp,
+                );
               },
-              child: const Text(
+              child: Text(
                 'View All',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: _primaryGreen,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primary,
+                    AppColorRole.accent,
+                  ),
                 ),
               ),
             ),
@@ -2231,12 +3157,26 @@ class _SplitSettleViewState extends State<SplitSettleView> {
         const SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppPalette.adapt(
+              context,
+              Colors.white,
+              AppColorRole.surface,
+            ),
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(
+              color: AppPalette.adapt(
+                context,
+                const Color(0xFFE2E8F0),
+                AppColorRole.subtle,
+              ),
+            ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF13353B).withValues(alpha: 0.03),
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFF13353B),
+                  AppColorRole.text,
+                ).withValues(alpha: 0.03),
                 blurRadius: 10,
                 offset: const Offset(0, 2),
               ),
@@ -2246,204 +3186,285 @@ class _SplitSettleViewState extends State<SplitSettleView> {
           child: Column(
             children: [
               for (int i = 0; i < settlements.length; i++) ...[
-                Builder(builder: (ctx) {
-                  final s = settlements[i];
-                  final fromName = memberMap[s.fromMemberId] ?? 'Member';
-                  final toName = memberMap[s.toMemberId] ?? 'Member';
-                  final isFromCurrent = s.fromMemberId == currentMember.id;
-                  final isToCurrent = s.toMemberId == currentMember.id;
-                  final displayFrom = isFromCurrent ? 'You ($fromName)' : fromName;
-                  final displayTo = isToCurrent ? 'You ($toName)' : toName;
-                  final fromInitial = fromName.trim().isNotEmpty ? fromName.trim()[0].toUpperCase() : '?';
+                Builder(
+                  builder: (ctx) {
+                    final s = settlements[i];
+                    final fromName = memberMap[s.fromMemberId] ?? 'Member';
+                    final toName = memberMap[s.toMemberId] ?? 'Member';
+                    final isFromCurrent = s.fromMemberId == currentMember.id;
+                    final isToCurrent = s.toMemberId == currentMember.id;
+                    final displayFrom =
+                        isFromCurrent ? 'You ($fromName)' : fromName;
+                    final displayTo = isToCurrent ? 'You ($toName)' : toName;
+                    final fromInitial =
+                        fromName.trim().isNotEmpty
+                            ? fromName.trim()[0].toUpperCase()
+                            : '?';
 
-                  // Derive tag and subtitle
-                  String methodTag = 'Settled via UPI';
-                  String receiptSubtitle = 'Receipt #${(s.id.hashCode.abs() % 900) + 100}';
+                    // Derive tag and subtitle
+                    String methodTag = 'Settled via UPI';
+                    String receiptSubtitle =
+                        'Receipt #${(s.id.hashCode.abs() % 900) + 100}';
 
-                  if (s.note != null && s.note!.trim().isNotEmpty) {
-                    final noteLower = s.note!.toLowerCase();
-                    if (noteLower.contains('cash')) {
-                      methodTag = 'Settled • Cash';
-                      receiptSubtitle = (noteLower == 'cash' || noteLower.contains('cash payment') || noteLower.contains('settled'))
-                          ? 'Direct Cash'
-                          : s.note!;
-                    } else if (noteLower.contains('upi') || noteLower.contains('slide to pay')) {
-                      methodTag = 'Settled via UPI';
-                      receiptSubtitle = (noteLower == 'upi' || noteLower.contains('settled'))
-                          ? 'Receipt #${(s.id.hashCode.abs() % 900) + 100}'
-                          : s.note!;
-                    } else {
-                      methodTag = 'Settled';
-                      receiptSubtitle = s.note!;
+                    if (s.note != null && s.note!.trim().isNotEmpty) {
+                      final noteLower = s.note!.toLowerCase();
+                      if (noteLower.contains('cash')) {
+                        methodTag = 'Settled • Cash';
+                        receiptSubtitle =
+                            (noteLower == 'cash' ||
+                                    noteLower.contains('cash payment') ||
+                                    noteLower.contains('settled'))
+                                ? 'Direct Cash'
+                                : s.note!;
+                      } else if (noteLower.contains('upi') ||
+                          noteLower.contains('slide to pay')) {
+                        methodTag = 'Settled via UPI';
+                        receiptSubtitle =
+                            (noteLower == 'upi' ||
+                                    noteLower.contains('settled'))
+                                ? 'Receipt #${(s.id.hashCode.abs() % 900) + 100}'
+                                : s.note!;
+                      } else {
+                        methodTag = 'Settled';
+                        receiptSubtitle = s.note!;
+                      }
                     }
-                  }
 
-                  final dateStr = _formatRelativeSettlementTime(s.settledAt);
+                    final dateStr = _formatRelativeSettlementTime(s.settledAt);
 
-                  return InkWell(
-                    onTap: () {
-                      _showSettlementReceiptDetails(context, s, displayFrom, displayTo, fmt, sp);
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                      child: Row(
-                        children: [
-                          // Dark slate avatar with green check badge overlay
-                          Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              CircleAvatar(
-                                radius: 17,
-                                backgroundColor: const Color(0xFF334155),
-                                child: Text(
-                                  fromInitial,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                bottom: -1,
-                                right: -1,
-                                child: Container(
-                                  width: 14,
-                                  height: 14,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primary,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: Colors.white, width: 1.5),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: const Icon(
-                                    Icons.check_rounded,
-                                    size: 9,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(width: 10),
-
-                          // From -> To and Pill + Date
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    return InkWell(
+                      onTap: () {
+                        _showSettlementReceiptDetails(
+                          context,
+                          s,
+                          displayFrom,
+                          displayTo,
+                          fmt,
+                          sp,
+                        );
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            // Dark slate avatar with green check badge overlay
+                            Stack(
+                              clipBehavior: Clip.none,
                               children: [
-                                Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        displayFrom,
-                                        style: const TextStyle(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: Color(0xFF1E293B),
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
+                                CircleAvatar(
+                                  radius: 17,
+                                  backgroundColor: AppPalette.adapt(
+                                    context,
+                                    const Color(0xFF334155),
+                                    AppColorRole.secondaryText,
+                                  ),
+                                  child: Text(
+                                    fromInitial,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13,
                                     ),
-                                    const Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 4),
-                                      child: Icon(
-                                        Icons.arrow_forward_rounded,
-                                        size: 11,
-                                        color: Color(0xFF94A3B8),
-                                      ),
-                                    ),
-                                    Flexible(
-                                      child: Text(
-                                        displayTo,
-                                        style: const TextStyle(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: Color(0xFF1E293B),
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
                                 ),
-                                const SizedBox(height: 3),
-                                Row(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFE6F4EA),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Text(
-                                        methodTag,
-                                        style: const TextStyle(
-                                          fontSize: 8.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: Color(0xFF047857),
-                                        ),
+                                Positioned(
+                                  bottom: -1,
+                                  right: -1,
+                                  child: Container(
+                                    width: 14,
+                                    height: 14,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 1.5,
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      dateStr,
-                                      style: const TextStyle(
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: Color(0xFF94A3B8),
-                                      ),
+                                    alignment: Alignment.center,
+                                    child: const Icon(
+                                      Icons.check_rounded,
+                                      size: 9,
+                                      color: Colors.white,
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                          const SizedBox(width: 8),
+                            const SizedBox(width: 10),
 
-                          // Amount, Subtitle & Receipt Outline Icon
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
+                            // From -> To and Pill + Date
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    '₹${fmt.format(s.amount)}',
-                                    style: const TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color(0xFF0F172A),
-                                      letterSpacing: -0.3,
-                                    ),
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          displayFrom,
+                                          style: TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppPalette.adapt(
+                                              context,
+                                              Color(0xFF1E293B),
+                                              AppColorRole.text,
+                                            ),
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 4,
+                                        ),
+                                        child: Icon(
+                                          Icons.arrow_forward_rounded,
+                                          size: 11,
+                                          color: AppPalette.adapt(
+                                            context,
+                                            Color(0xFF94A3B8),
+                                            AppColorRole.muted,
+                                          ),
+                                        ),
+                                      ),
+                                      Flexible(
+                                        child: Text(
+                                          displayTo,
+                                          style: TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppPalette.adapt(
+                                              context,
+                                              Color(0xFF1E293B),
+                                              AppColorRole.text,
+                                            ),
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: 1.5),
-                                  Text(
-                                    receiptSubtitle,
-                                    style: const TextStyle(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w500,
-                                      color: Color(0xFF64748B),
-                                    ),
+                                  const SizedBox(height: 3),
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 1.5,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppPalette.adapt(
+                                            context,
+                                            const Color(0xFFE6F4EA),
+                                            AppColorRole.subtle,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          methodTag,
+                                          style: TextStyle(
+                                            fontSize: 8.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppPalette.adapt(
+                                              context,
+                                              Color(0xFF047857),
+                                              AppColorRole.accent,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        dateStr,
+                                        style: TextStyle(
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppPalette.adapt(
+                                            context,
+                                            Color(0xFF94A3B8),
+                                            AppColorRole.muted,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
-                              const SizedBox(width: 8),
-                              const Icon(
-                                Icons.receipt_long_outlined,
-                                size: 19,
-                                color: Color(0xFF94A3B8),
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                            const SizedBox(width: 8),
+
+                            // Amount, Subtitle & Receipt Outline Icon
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      '₹${fmt.format(s.amount)}',
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppPalette.adapt(
+                                          context,
+                                          Color(0xFF0F172A),
+                                          AppColorRole.text,
+                                        ),
+                                        letterSpacing: -0.3,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 1.5),
+                                    Text(
+                                      receiptSubtitle,
+                                      style: TextStyle(
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppPalette.adapt(
+                                          context,
+                                          Color(0xFF64748B),
+                                          AppColorRole.muted,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(width: 8),
+                                Icon(
+                                  Icons.receipt_long_outlined,
+                                  size: 19,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFF94A3B8),
+                                    AppColorRole.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                }),
+                    );
+                  },
+                ),
                 if (i < settlements.length - 1)
-                  const Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFFF1F5F9),
+                      AppColorRole.subtle,
+                    ),
+                  ),
               ],
             ],
           ),
@@ -2458,9 +3479,13 @@ class _SplitSettleViewState extends State<SplitSettleView> {
   String _formatRelativeSettlementTime(DateTime dt) {
     final now = DateTime.now();
     final timeStr = DateFormat('h:mm a').format(dt);
-    final isToday = dt.year == now.year && dt.month == now.month && dt.day == now.day;
+    final isToday =
+        dt.year == now.year && dt.month == now.month && dt.day == now.day;
     final yesterday = now.subtract(const Duration(days: 1));
-    final isYesterday = dt.year == yesterday.year && dt.month == yesterday.month && dt.day == yesterday.day;
+    final isYesterday =
+        dt.year == yesterday.year &&
+        dt.month == yesterday.month &&
+        dt.day == yesterday.day;
 
     if (isToday) {
       return 'Today, $timeStr';
@@ -2487,161 +3512,353 @@ class _SplitSettleViewState extends State<SplitSettleView> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.adapt(
+        context,
+        Colors.white,
+        AppColorRole.surface,
+      ),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      builder:
+          (ctx) => Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFE6F4EA),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.receipt_long_outlined, size: 20, color: _primaryGreen),
-                    ),
-                    const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Settlement Receipt',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
-                        ),
-                        Text(
-                          receiptNum,
-                          style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8), fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  icon: const Icon(Icons.close_rounded, size: 20),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('Settled Amount', style: TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
-                      Text(
-                        '₹${fmt.format(s.amount)}',
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
-                      ),
-                    ],
-                  ),
-                  const Divider(height: 20, color: Color(0xFFE2E8F0)),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('Paid By', style: TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
-                      Text(fromName, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF1E293B))),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('Paid To', style: TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
-                      Text(toName, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF1E293B))),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('Settled On', style: TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
-                      Text(dateStr, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
-                    ],
-                  ),
-                  if (s.note != null && s.note!.trim().isNotEmpty) ...[
-                    const SizedBox(height: 10),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Note', style: TextStyle(fontSize: 12, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
-                        Text(s.note!, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFEF4444),
-                      side: const BorderSide(color: Color(0xFFFECACA)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    onPressed: () async {
-                      Navigator.pop(ctx);
-                      final confirm = await showDialog<bool>(
-                        context: context,
-                        builder: (dCtx) => AlertDialog(
-                          title: const Text('Delete Settlement?'),
-                          content: Text('Remove recorded settlement of ₹${fmt.format(s.amount)} from $fromName to $toName?'),
-                          actions: [
-                            TextButton(onPressed: () => Navigator.pop(dCtx, false), child: const Text('Cancel')),
-                            ElevatedButton(
-                              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                              onPressed: () => Navigator.pop(dCtx, true),
-                              child: const Text('Delete', style: TextStyle(color: Colors.white)),
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFFE6F4EA),
+                              AppColorRole.subtle,
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.receipt_long_outlined,
+                            size: 20,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Settlement Receipt',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF0F172A),
+                                  AppColorRole.text,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              receiptNum,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF94A3B8),
+                                  AppColorRole.muted,
+                                ),
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ],
                         ),
-                      );
-                      if (confirm == true) {
-                        await sp.deleteSettlement(s.id, widget.group.id);
-                      }
-                    },
-                    icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                    label: const Text('Delete Settlement', style: TextStyle(fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      icon: const Icon(Icons.close_rounded, size: 20),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppPalette.adapt(
+                      context,
+                      const Color(0xFFF8FAFC),
+                      AppColorRole.subtle,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppPalette.adapt(
+                        context,
+                        const Color(0xFFE2E8F0),
+                        AppColorRole.subtle,
+                      ),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Settled Amount',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF64748B),
+                                AppColorRole.muted,
+                              ),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            '₹${fmt.format(s.amount)}',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF0F172A),
+                                AppColorRole.text,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Divider(
+                        height: 20,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFFE2E8F0),
+                          AppColorRole.subtle,
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Paid By',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF64748B),
+                                AppColorRole.muted,
+                              ),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            fromName,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF1E293B),
+                                AppColorRole.text,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Paid To',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF64748B),
+                                AppColorRole.muted,
+                              ),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            toName,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF1E293B),
+                                AppColorRole.text,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Settled On',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF64748B),
+                                AppColorRole.muted,
+                              ),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            dateStr,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF334155),
+                                AppColorRole.secondaryText,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (s.note != null && s.note!.trim().isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Note',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF64748B),
+                                  AppColorRole.muted,
+                                ),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              s.note!,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF334155),
+                                  AppColorRole.secondaryText,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _brandDark,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFEF4444),
+                          side: BorderSide(
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFFFECACA),
+                              AppColorRole.dangerFill,
+                            ),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onPressed: () async {
+                          Navigator.pop(ctx);
+                          final confirm = await showDialog<bool>(
+                            context: context,
+                            builder:
+                                (dCtx) => AlertDialog(
+                                  title: const Text('Delete Settlement?'),
+                                  content: Text(
+                                    'Remove recorded settlement of ₹${fmt.format(s.amount)} from $fromName to $toName?',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed:
+                                          () => Navigator.pop(dCtx, false),
+                                      child: const Text('Cancel'),
+                                    ),
+                                    ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.red,
+                                      ),
+                                      onPressed:
+                                          () => Navigator.pop(dCtx, true),
+                                      child: const Text(
+                                        'Delete',
+                                        style: TextStyle(color: Colors.white),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                          );
+                          if (confirm == true) {
+                            await sp.deleteSettlement(s.id, widget.group.id);
+                          }
+                        },
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          size: 16,
+                        ),
+                        label: const Text(
+                          'Delete Settlement',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
                     ),
-                    onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Close', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                  ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _brandDark,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onPressed: () => Navigator.pop(ctx),
+                        child: const Text(
+                          'Close',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
-      ),
+          ),
     );
   }
 
@@ -2659,200 +3876,357 @@ class _SplitSettleViewState extends State<SplitSettleView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.adapt(
+        context,
+        Colors.white,
+        AppColorRole.surface,
+      ),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => DraggableScrollableSheet(
-        initialChildSize: 0.7,
-        maxChildSize: 0.9,
-        minChildSize: 0.4,
-        expand: false,
-        builder: (_, scrollController) => Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
+      builder:
+          (ctx) => DraggableScrollableSheet(
+            initialChildSize: 0.7,
+            maxChildSize: 0.9,
+            minChildSize: 0.4,
+            expand: false,
+            builder:
+                (_, scrollController) => Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Settlement History',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                'Settlement History',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFF0F172A),
+                                    AppColorRole.text,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppPalette.adapt(
+                                    context,
+                                    const Color(0xFFE6F4EA),
+                                    AppColorRole.subtle,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  '${settlements.length} Settled',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppPalette.adapt(
+                                      context,
+                                      Color(0xFF047857),
+                                      AppColorRole.accent,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          IconButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            icon: const Icon(Icons.close_rounded, size: 20),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE6F4EA),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          '${settlements.length} Settled',
-                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF047857)),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: ListView.separated(
+                          controller: scrollController,
+                          itemCount: settlements.length,
+                          separatorBuilder:
+                              (_, __) => Divider(
+                                height: 1,
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFFF1F5F9),
+                                  AppColorRole.subtle,
+                                ),
+                              ),
+                          itemBuilder: (_, i) {
+                            final s = settlements[i];
+                            final fromName =
+                                memberMap[s.fromMemberId] ?? 'Member';
+                            final toName = memberMap[s.toMemberId] ?? 'Member';
+                            final isFromCurrent =
+                                s.fromMemberId == currentMember.id;
+                            final isToCurrent =
+                                s.toMemberId == currentMember.id;
+                            final displayFrom =
+                                isFromCurrent ? 'You ($fromName)' : fromName;
+                            final displayTo =
+                                isToCurrent ? 'You ($toName)' : toName;
+                            final fromInitial =
+                                fromName.trim().isNotEmpty
+                                    ? fromName.trim()[0].toUpperCase()
+                                    : '?';
+
+                            String methodTag = 'Settled via UPI';
+                            String receiptSubtitle =
+                                'Receipt #${(s.id.hashCode.abs() % 900) + 100}';
+                            if (s.note != null && s.note!.trim().isNotEmpty) {
+                              final nl = s.note!.toLowerCase();
+                              if (nl.contains('cash')) {
+                                methodTag = 'Settled • Cash';
+                                receiptSubtitle =
+                                    (nl == 'cash' ||
+                                            nl.contains('cash payment') ||
+                                            nl.contains('settled'))
+                                        ? 'Direct Cash'
+                                        : s.note!;
+                              } else if (nl.contains('upi') ||
+                                  nl.contains('slide to pay')) {
+                                methodTag = 'Settled via UPI';
+                                receiptSubtitle =
+                                    (nl == 'upi' || nl.contains('settled'))
+                                        ? 'Receipt #${(s.id.hashCode.abs() % 900) + 100}'
+                                        : s.note!;
+                              } else {
+                                methodTag = 'Settled';
+                                receiptSubtitle = s.note!;
+                              }
+                            }
+
+                            return InkWell(
+                              onTap:
+                                  () => _showSettlementReceiptDetails(
+                                    context,
+                                    s,
+                                    displayFrom,
+                                    displayTo,
+                                    fmt,
+                                    sp,
+                                  ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        CircleAvatar(
+                                          radius: 17,
+                                          backgroundColor: AppPalette.adapt(
+                                            context,
+                                            const Color(0xFF334155),
+                                            AppColorRole.secondaryText,
+                                          ),
+                                          child: Text(
+                                            fromInitial,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ),
+                                        Positioned(
+                                          bottom: -1,
+                                          right: -1,
+                                          child: Container(
+                                            width: 14,
+                                            height: 14,
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primary,
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: Colors.white,
+                                                width: 1.5,
+                                              ),
+                                            ),
+                                            alignment: Alignment.center,
+                                            child: const Icon(
+                                              Icons.check_rounded,
+                                              size: 9,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Flexible(
+                                                child: Text(
+                                                  displayFrom,
+                                                  style: TextStyle(
+                                                    fontSize: 12.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: AppPalette.adapt(
+                                                      context,
+                                                      Color(0xFF1E293B),
+                                                      AppColorRole.text,
+                                                    ),
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                              Padding(
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal: 4,
+                                                ),
+                                                child: Icon(
+                                                  Icons.arrow_forward_rounded,
+                                                  size: 11,
+                                                  color: AppPalette.adapt(
+                                                    context,
+                                                    Color(0xFF94A3B8),
+                                                    AppColorRole.muted,
+                                                  ),
+                                                ),
+                                              ),
+                                              Flexible(
+                                                child: Text(
+                                                  displayTo,
+                                                  style: TextStyle(
+                                                    fontSize: 12.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: AppPalette.adapt(
+                                                      context,
+                                                      Color(0xFF1E293B),
+                                                      AppColorRole.text,
+                                                    ),
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 3),
+                                          Row(
+                                            children: [
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 6,
+                                                      vertical: 1.5,
+                                                    ),
+                                                decoration: BoxDecoration(
+                                                  color: AppPalette.adapt(
+                                                    context,
+                                                    const Color(0xFFE6F4EA),
+                                                    AppColorRole.subtle,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                ),
+                                                child: Text(
+                                                  methodTag,
+                                                  style: TextStyle(
+                                                    fontSize: 8.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: AppPalette.adapt(
+                                                      context,
+                                                      Color(0xFF047857),
+                                                      AppColorRole.accent,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Text(
+                                                _formatRelativeSettlementTime(
+                                                  s.settledAt,
+                                                ),
+                                                style: TextStyle(
+                                                  fontSize: 9.5,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: AppPalette.adapt(
+                                                    context,
+                                                    Color(0xFF94A3B8),
+                                                    AppColorRole.muted,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          '₹${fmt.format(s.amount)}',
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppPalette.adapt(
+                                              context,
+                                              Color(0xFF0F172A),
+                                              AppColorRole.text,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 1.5),
+                                        Text(
+                                          receiptSubtitle,
+                                          style: TextStyle(
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w500,
+                                            color: AppPalette.adapt(
+                                              context,
+                                              Color(0xFF64748B),
+                                              AppColorRole.muted,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Icon(
+                                      Icons.receipt_long_outlined,
+                                      size: 19,
+                                      color: AppPalette.adapt(
+                                        context,
+                                        Color(0xFF94A3B8),
+                                        AppColorRole.muted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ],
                   ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    icon: const Icon(Icons.close_rounded, size: 20),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: ListView.separated(
-                  controller: scrollController,
-                  itemCount: settlements.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                  itemBuilder: (_, i) {
-                    final s = settlements[i];
-                    final fromName = memberMap[s.fromMemberId] ?? 'Member';
-                    final toName = memberMap[s.toMemberId] ?? 'Member';
-                    final isFromCurrent = s.fromMemberId == currentMember.id;
-                    final isToCurrent = s.toMemberId == currentMember.id;
-                    final displayFrom = isFromCurrent ? 'You ($fromName)' : fromName;
-                    final displayTo = isToCurrent ? 'You ($toName)' : toName;
-                    final fromInitial = fromName.trim().isNotEmpty ? fromName.trim()[0].toUpperCase() : '?';
-
-                    String methodTag = 'Settled via UPI';
-                    String receiptSubtitle = 'Receipt #${(s.id.hashCode.abs() % 900) + 100}';
-                    if (s.note != null && s.note!.trim().isNotEmpty) {
-                      final nl = s.note!.toLowerCase();
-                      if (nl.contains('cash')) {
-                        methodTag = 'Settled • Cash';
-                        receiptSubtitle = (nl == 'cash' || nl.contains('cash payment') || nl.contains('settled'))
-                            ? 'Direct Cash'
-                            : s.note!;
-                      } else if (nl.contains('upi') || nl.contains('slide to pay')) {
-                        methodTag = 'Settled via UPI';
-                        receiptSubtitle = (nl == 'upi' || nl.contains('settled'))
-                            ? 'Receipt #${(s.id.hashCode.abs() % 900) + 100}'
-                            : s.note!;
-                      } else {
-                        methodTag = 'Settled';
-                        receiptSubtitle = s.note!;
-                      }
-                    }
-
-                    return InkWell(
-                      onTap: () => _showSettlementReceiptDetails(context, s, displayFrom, displayTo, fmt, sp),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Row(
-                          children: [
-                            Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                CircleAvatar(
-                                  radius: 17,
-                                  backgroundColor: const Color(0xFF334155),
-                                  child: Text(
-                                    fromInitial,
-                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
-                                  ),
-                                ),
-                                Positioned(
-                                  bottom: -1,
-                                  right: -1,
-                                  child: Container(
-                                    width: 14,
-                                    height: 14,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primary,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(color: Colors.white, width: 1.5),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: const Icon(Icons.check_rounded, size: 9, color: Colors.white),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          displayFrom,
-                                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF1E293B)),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      const Padding(
-                                        padding: EdgeInsets.symmetric(horizontal: 4),
-                                        child: Icon(Icons.arrow_forward_rounded, size: 11, color: Color(0xFF94A3B8)),
-                                      ),
-                                      Flexible(
-                                        child: Text(
-                                          displayTo,
-                                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF1E293B)),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFE6F4EA),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Text(
-                                          methodTag,
-                                          style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, color: Color(0xFF047857)),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        _formatRelativeSettlementTime(s.settledAt),
-                                        style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w500, color: Color(0xFF94A3B8)),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  '₹${fmt.format(s.amount)}',
-                                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
-                                ),
-                                const SizedBox(height: 1.5),
-                                Text(
-                                  receiptSubtitle,
-                                  style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w500, color: Color(0xFF64748B)),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(width: 8),
-                            const Icon(Icons.receipt_long_outlined, size: 19, color: Color(0xFF94A3B8)),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
                 ),
-              ),
-            ],
           ),
-        ),
-      ),
     );
   }
 }
@@ -2866,10 +4240,11 @@ class TreeBranchPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFFCBD5E1)
-      ..strokeWidth = 1.3
-      ..style = PaintingStyle.stroke;
+    final paint =
+        Paint()
+          ..color = const Color(0xFFCBD5E1)
+          ..strokeWidth = 1.3
+          ..style = PaintingStyle.stroke;
 
     final startX = size.width / 2;
     final midY = size.height / 2;
@@ -2882,14 +4257,11 @@ class TreeBranchPainter extends CustomPainter {
     canvas.drawPath(path, paint);
 
     if (!isLast) {
-      canvas.drawLine(
-        Offset(startX, midY),
-        Offset(startX, size.height),
-        paint,
-      );
+      canvas.drawLine(Offset(startX, midY), Offset(startX, size.height), paint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant TreeBranchPainter oldDelegate) => oldDelegate.isLast != isLast;
+  bool shouldRepaint(covariant TreeBranchPainter oldDelegate) =>
+      oldDelegate.isLast != isLast;
 }

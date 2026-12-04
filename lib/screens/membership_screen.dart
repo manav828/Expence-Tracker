@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -213,7 +214,10 @@ class _MembershipScreenState extends State<MembershipScreen> {
     bool paid = false,
     bool featured = false,
   }) {
-    final fg = featured ? Colors.white : ink;
+    final fg =
+        featured
+            ? Colors.white
+            : AppPalette.adapt(context, Color(0xff092b22), AppColorRole.text);
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(22),
@@ -222,10 +226,17 @@ class _MembershipScreenState extends State<MembershipScreen> {
             featured
                 ? const LinearGradient(colors: [ink, Color(0xff08624a)])
                 : null,
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: featured ? const Color(0xff337c61) : const Color(0xffd7e5dd),
+          color:
+              featured
+                  ? const Color(0xff337c61)
+                  : AppPalette.adapt(
+                    context,
+                    const Color(0xffd7e5dd),
+                    AppColorRole.outline,
+                  ),
         ),
       ),
       child: Column(
@@ -247,7 +258,11 @@ class _MembershipScreenState extends State<MembershipScreen> {
               if (badge != null)
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: mint,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xffb8f5cc),
+                      AppColorRole.accentFill,
+                    ),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Padding(
@@ -257,8 +272,12 @@ class _MembershipScreenState extends State<MembershipScreen> {
                     ),
                     child: Text(
                       badge,
-                      style: const TextStyle(
-                        color: ink,
+                      style: TextStyle(
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xff092b22),
+                          AppColorRole.text,
+                        ),
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -300,8 +319,22 @@ class _MembershipScreenState extends State<MembershipScreen> {
               child: FilledButton(
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(0, 48),
-                  backgroundColor: featured ? mint : ink,
-                  foregroundColor: featured ? ink : Colors.white,
+                  backgroundColor:
+                      featured
+                          ? AppPalette.adapt(
+                            context,
+                            Color(0xffb8f5cc),
+                            AppColorRole.accentFill,
+                          )
+                          : ink,
+                  foregroundColor:
+                      featured
+                          ? AppPalette.adapt(
+                            context,
+                            Color(0xff092b22),
+                            AppColorRole.text,
+                          )
+                          : Colors.white,
                 ),
                 onPressed: subscribe,
                 child: Text(
@@ -338,18 +371,6 @@ class _MembershipScreenState extends State<MembershipScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final enabled =
-        access['enabled'] == true &&
-        !busy &&
-        membershipCheckoutAvailable &&
-        !hasAutoRenewal;
-    final reward =
-        access['firstMonthOffer'] == true ||
-        access['rewardAvailable'] == true ||
-        (DateTime.tryParse(
-              '${access['rewardUntil']}',
-            )?.isAfter(DateTime.now()) ??
-            false);
     const personal = [
       'Spending calendar and custom date ranges',
       'Unlimited recurring reminders',
@@ -357,7 +378,11 @@ class _MembershipScreenState extends State<MembershipScreen> {
       '5 group photo boosts each paid year',
     ];
     return Scaffold(
-      backgroundColor: const Color(0xfff1f7f3),
+      backgroundColor: AppPalette.adapt(
+        context,
+        const Color(0xfff1f7f3),
+        AppColorRole.subtle,
+      ),
       appBar: AppBar(title: const Text('Membership')),
       body: SafeArea(
         child: FutureBuilder<void>(
@@ -374,6 +399,20 @@ class _MembershipScreenState extends State<MembershipScreen> {
                 ),
               );
             }
+            // FutureBuilder rebuilds after load() updates access; the parent
+            // build does not run again, so these must use the loaded response.
+            final enabled =
+                access['enabled'] == true &&
+                !busy &&
+                membershipCheckoutAvailable &&
+                !hasAutoRenewal;
+            final reward =
+                access['firstMonthOffer'] == true ||
+                access['rewardAvailable'] == true ||
+                (DateTime.tryParse(
+                      '${access['rewardUntil']}',
+                    )?.isAfter(DateTime.now()) ??
+                    false);
             return Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 580),
@@ -382,8 +421,16 @@ class _MembershipScreenState extends State<MembershipScreen> {
                   children: [
                     Text(
                       'More room to plan',
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(color: ink, fontWeight: FontWeight.w700),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.headlineMedium?.copyWith(
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xff092b22),
+                          AppColorRole.text,
+                        ),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     Text(
                       'Current access · ${access['plan'] == 'Plus' ? 'Plus' : 'Free'}',

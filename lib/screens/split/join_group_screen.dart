@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../core/utils/responsive.dart';
 import '../../widgets/common/responsive_layout.dart';
@@ -39,7 +40,8 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
 
   @override
   void dispose() {
-    _codeCtrl.dispose(); _nameCtrl.dispose();
+    _codeCtrl.dispose();
+    _nameCtrl.dispose();
     super.dispose();
   }
 
@@ -59,17 +61,27 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
       if (mounted) {
         if (group == null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Group not found. Check the invite code.'), backgroundColor: Colors.red),
+            const SnackBar(
+              content: Text('Group not found. Check the invite code.'),
+              backgroundColor: Colors.red,
+            ),
           );
         } else {
-          Navigator.pushReplacement(context,
-              MaterialPageRoute(builder: (_) => SplitGroupDetailScreen(group: group)));
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => SplitGroupDetailScreen(group: group),
+            ),
+          );
         }
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(ErrorHandler.getUserMessage(e)), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text(ErrorHandler.getUserMessage(e)),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -79,11 +91,26 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6F8),
+      backgroundColor: AppPalette.adapt(
+        context,
+        const Color(0xFFF5F6F8),
+        AppColorRole.background,
+      ),
       appBar: AppBar(
-        title: const Text('Join Split Group', style: TextStyle(fontWeight: FontWeight.w700)),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF17211D),
+        title: const Text(
+          'Join Split Group',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+        backgroundColor: AppPalette.adapt(
+          context,
+          Colors.white,
+          AppColorRole.surface,
+        ),
+        foregroundColor: AppPalette.adapt(
+          context,
+          const Color(0xFF17211D),
+          AppColorRole.text,
+        ),
         elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -91,85 +118,222 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
         ),
       ),
       body: SingleChildScrollView(
-        padding: Responsive.pagePadding(context, bottomMobile: 40, bottomWeb: 40),
+        padding: Responsive.pagePadding(
+          context,
+          bottomMobile: 40,
+          bottomWeb: 40,
+        ),
         child: ResponsiveCenter(
           maxWidth: 560,
           padding: EdgeInsets.zero,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF4B41E1), Color(0xFF645EFB)],
-                  begin: Alignment.topLeft, end: Alignment.bottomRight,
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF4B41E1), Color(0xFF645EFB)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                borderRadius: BorderRadius.circular(20),
+                child: Row(
+                  children: [
+                    const Icon(Icons.link, color: Colors.white, size: 32),
+                    const SizedBox(width: 16),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Got an invite code?',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Enter the 8-character code shared by your group creator.',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              child: Row(
-                children: [
-                  const Icon(Icons.link, color: Colors.white, size: 32),
-                  const SizedBox(width: 16),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Got an invite code?', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
-                        SizedBox(height: 4),
-                        Text('Enter the 8-character code shared by your group creator.',
-                            style: TextStyle(color: Colors.white70, fontSize: 13)),
-                      ],
+              const SizedBox(height: 32),
+              Text(
+                'Invite Code',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF17211D),
+                    AppColorRole.text,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _codeCtrl,
+                textCapitalization: TextCapitalization.characters,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 4,
+                  fontSize: 20,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'e.g. A1B2C3D4',
+                  hintStyle: const TextStyle(
+                    fontWeight: FontWeight.normal,
+                    letterSpacing: 2,
+                    fontSize: 16,
+                  ),
+                  prefixIcon: Icon(
+                    Icons.vpn_key_outlined,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF4B41E1),
+                      AppColorRole.secondary,
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 32),
-            const Text('Invite Code', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF17211D))),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _codeCtrl,
-              textCapitalization: TextCapitalization.characters,
-              style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: 4, fontSize: 20),
-              decoration: InputDecoration(
-                hintText: 'e.g. A1B2C3D4',
-                hintStyle: const TextStyle(fontWeight: FontWeight.normal, letterSpacing: 2, fontSize: 16),
-                prefixIcon: const Icon(Icons.vpn_key_outlined, color: Color(0xFF4B41E1)),
-                filled: true, fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFBCCAC0))),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFBCCAC0))),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF4B41E1), width: 1.5)),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text('Your Name', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF17211D))),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _nameCtrl,
-              decoration: InputDecoration(
-                hintText: 'How should the group see you?',
-                prefixIcon: const Icon(Icons.person_outline, color: Color(0xFF4B41E1)),
-                filled: true, fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFBCCAC0))),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFBCCAC0))),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF4B41E1), width: 1.5)),
-              ),
-            ),
-            const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity, height: 54,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _join,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _secondaryColor, foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  filled: true,
+                  fillColor: AppPalette.adapt(
+                    context,
+                    Colors.white,
+                    AppColorRole.surface,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFFBCCAC0),
+                        AppColorRole.border,
+                      ),
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFFBCCAC0),
+                        AppColorRole.border,
+                      ),
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF4B41E1),
+                      width: 1.5,
+                    ),
+                  ),
                 ),
-                child: _isLoading
-                    ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Join Group', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               ),
-            ),
+              const SizedBox(height: 20),
+              Text(
+                'Your Name',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF17211D),
+                    AppColorRole.text,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _nameCtrl,
+                decoration: InputDecoration(
+                  hintText: 'How should the group see you?',
+                  prefixIcon: Icon(
+                    Icons.person_outline,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF4B41E1),
+                      AppColorRole.secondary,
+                    ),
+                  ),
+                  filled: true,
+                  fillColor: AppPalette.adapt(
+                    context,
+                    Colors.white,
+                    AppColorRole.surface,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFFBCCAC0),
+                        AppColorRole.border,
+                      ),
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFFBCCAC0),
+                        AppColorRole.border,
+                      ),
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF4B41E1),
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 32),
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _join,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _secondaryColor,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child:
+                      _isLoading
+                          ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                          : const Text(
+                            'Join Group',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                ),
+              ),
             ],
           ),
         ),

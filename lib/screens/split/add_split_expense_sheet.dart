@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/split_provider.dart';
@@ -5,7 +6,6 @@ import '../../models/split_models.dart';
 import '../../services/cloudflare_r2_service.dart';
 import '../../widgets/receipt_attachment_sheet.dart';
 import '../../core/theme/app_colors.dart';
-
 
 class AddSplitExpenseSheet extends StatefulWidget {
   final String groupId;
@@ -70,8 +70,17 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
       _addedByMemberId = exp.addedByMemberId;
       _loadExistingShares(exp.id, exp.totalAmount);
     } else {
-      final currentMember = widget.members.where((m) => m.id == widget.currentMemberId).firstOrNull ??
-          widget.members.where((m) => m.name.toLowerCase() == widget.currentMemberName?.toLowerCase()).firstOrNull;
+      final currentMember =
+          widget.members
+              .where((m) => m.id == widget.currentMemberId)
+              .firstOrNull ??
+          widget.members
+              .where(
+                (m) =>
+                    m.name.toLowerCase() ==
+                    widget.currentMemberName?.toLowerCase(),
+              )
+              .firstOrNull;
       _paidByMemberId = currentMember?.id ?? widget.members.first.id;
       _addedByMemberId = currentMember?.id;
     }
@@ -85,14 +94,17 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
 
   Future<void> _loadExistingShares(String expenseId, double total) async {
     try {
-      final shares = await context.read<SplitProvider>().getSharesForExpense(expenseId);
+      final shares = await context.read<SplitProvider>().getSharesForExpense(
+        expenseId,
+      );
       if (!mounted || shares.isEmpty) return;
 
       setState(() {
         _includedMembers = shares.map((s) => s.memberId).toSet();
         for (final s in shares) {
           if (_customAmountCtrls.containsKey(s.memberId)) {
-            _customAmountCtrls[s.memberId]!.text = s.shareAmount.toStringAsFixed(2);
+            _customAmountCtrls[s.memberId]!.text = s.shareAmount
+                .toStringAsFixed(2);
           }
           if (_percentCtrls.containsKey(s.memberId) && total > 0) {
             final pct = (s.shareAmount / total) * 100;
@@ -141,9 +153,11 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
     } else if (_splitType == SplitType.unequal) {
       return {
         for (final id in included)
-          id: ((double.tryParse(_customAmountCtrls[id]?.text ?? '0') ?? 0.0) < 0
+          id:
+              ((double.tryParse(_customAmountCtrls[id]?.text ?? '0') ?? 0.0) < 0
                   ? 0.0
-                  : (double.tryParse(_customAmountCtrls[id]?.text ?? '0') ?? 0.0))
+                  : (double.tryParse(_customAmountCtrls[id]?.text ?? '0') ??
+                      0.0)),
       };
     } else {
       // Percentage split: distribute exact cents, remainder to last member
@@ -176,7 +190,8 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
     if (_splitType == SplitType.percentage) {
       final totalPct = _includedMembers.fold<double>(
         0.0,
-        (sum, id) => sum + (double.tryParse(_percentCtrls[id]?.text ?? '0') ?? 0.0),
+        (sum, id) =>
+            sum + (double.tryParse(_percentCtrls[id]?.text ?? '0') ?? 0.0),
       );
       if ((totalPct - 100.0).abs() > 0.15) {
         return false;
@@ -223,29 +238,29 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
     try {
       if (widget.expenseToEdit != null) {
         await context.read<SplitProvider>().updateExpense(
-              groupId: widget.groupId,
-              expenseId: widget.expenseToEdit!.id,
-              title: title,
-              totalAmount: amount,
-              paidByMemberId: _paidByMemberId!,
-              splitType: _splitType,
-              shares: shares,
-              category: widget.expenseToEdit!.category,
-              note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
-              receiptUrl: _receiptUrl,
-            );
+          groupId: widget.groupId,
+          expenseId: widget.expenseToEdit!.id,
+          title: title,
+          totalAmount: amount,
+          paidByMemberId: _paidByMemberId!,
+          splitType: _splitType,
+          shares: shares,
+          category: widget.expenseToEdit!.category,
+          note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
+          receiptUrl: _receiptUrl,
+        );
       } else {
         await context.read<SplitProvider>().addExpense(
-              groupId: widget.groupId,
-              title: title,
-              totalAmount: amount,
-              paidByMemberId: _paidByMemberId!,
-              splitType: _splitType,
-              shares: shares,
-              note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
-              receiptUrl: _receiptUrl,
-              addedByMemberId: _addedByMemberId!,
-            );
+          groupId: widget.groupId,
+          title: title,
+          totalAmount: amount,
+          paidByMemberId: _paidByMemberId!,
+          splitType: _splitType,
+          shares: shares,
+          note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
+          receiptUrl: _receiptUrl,
+          addedByMemberId: _addedByMemberId!,
+        );
       }
       _isSaved = true;
       if (mounted) Navigator.pop(context, true);
@@ -261,35 +276,65 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
   }
 
   void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: Colors.red),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(msg), backgroundColor: Colors.red));
   }
 
   Future<void> _confirmDelete() async {
     if (widget.expenseToEdit == null) return;
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Delete Expense?'),
-        content: Text('Are you sure you want to delete "${widget.expenseToEdit!.title}" from this group?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF6D7A72))),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFBA1A1A),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      builder:
+          (ctx) => AlertDialog(
+            backgroundColor: AppPalette.adapt(
+              context,
+              Colors.white,
+              AppColorRole.surface,
             ),
-            child: const Text('Delete', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: const Text('Delete Expense?'),
+            content: Text(
+              'Are you sure you want to delete "${widget.expenseToEdit!.title}" from this group?',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(
+                  'Cancel',
+                  style: TextStyle(
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF6D7A72),
+                      AppColorRole.muted,
+                    ),
+                  ),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppPalette.adapt(
+                    context,
+                    const Color(0xFFBA1A1A),
+                    AppColorRole.danger,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                child: const Text(
+                  'Delete',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
 
     if (confirm == true && mounted) {
@@ -297,16 +342,23 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
       try {
         final expenseId = widget.expenseToEdit!.id;
         final receipt = _receiptUrl;
-        await context.read<SplitProvider>().deleteExpense(widget.groupId, expenseId);
+        await context.read<SplitProvider>().deleteExpense(
+          widget.groupId,
+          expenseId,
+        );
         if (receipt != null && receipt.isNotEmpty) {
           CloudflareR2Service.instance.deleteByUrl(receipt);
         }
         if (mounted) {
           Navigator.pop(context, true);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text('Expense deleted from group'),
-              backgroundColor: Color(0xFFBA1A1A),
+              backgroundColor: AppPalette.adapt(
+                context,
+                Color(0xFFBA1A1A),
+                AppColorRole.danger,
+              ),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -328,7 +380,8 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
     if (_splitType == SplitType.unequal) {
       final allocated = _includedMembers.fold<double>(
         0.0,
-        (sum, id) => sum + (double.tryParse(_customAmountCtrls[id]?.text ?? '0') ?? 0.0),
+        (sum, id) =>
+            sum + (double.tryParse(_customAmountCtrls[id]?.text ?? '0') ?? 0.0),
       );
       final remaining = total - allocated;
       final isMatch = remaining.abs() <= 0.02;
@@ -337,14 +390,31 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isMatch ? const Color(0xFFE8F5E9) : const Color(0xFFFFEBEE),
+          color:
+              isMatch
+                  ? AppPalette.adapt(
+                    context,
+                    const Color(0xFFE8F5E9),
+                    AppColorRole.subtle,
+                  )
+                  : AppPalette.adapt(
+                    context,
+                    const Color(0xFFFFEBEE),
+                    AppColorRole.subtle,
+                  ),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: isMatch ? const Color(0xFF81C784) : const Color(0xFFE57373)),
+          border: Border.all(
+            color: isMatch ? const Color(0xFF81C784) : const Color(0xFFE57373),
+          ),
         ),
         child: Row(
           children: [
-            Icon(isMatch ? Icons.check_circle : Icons.info_outline,
-                size: 18, color: isMatch ? const Color(0xFF2E7D32) : const Color(0xFFC62828)),
+            Icon(
+              isMatch ? Icons.check_circle : Icons.info_outline,
+              size: 18,
+              color:
+                  isMatch ? const Color(0xFF2E7D32) : const Color(0xFFC62828),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -354,7 +424,10 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: isMatch ? const Color(0xFF2E7D32) : const Color(0xFFC62828),
+                  color:
+                      isMatch
+                          ? const Color(0xFF2E7D32)
+                          : const Color(0xFFC62828),
                 ),
               ),
             ),
@@ -365,7 +438,8 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
       // Percentage
       final allocatedPct = _includedMembers.fold<double>(
         0.0,
-        (sum, id) => sum + (double.tryParse(_percentCtrls[id]?.text ?? '0') ?? 0.0),
+        (sum, id) =>
+            sum + (double.tryParse(_percentCtrls[id]?.text ?? '0') ?? 0.0),
       );
       final remainingPct = 100.0 - allocatedPct;
       final isMatch = remainingPct.abs() <= 0.05;
@@ -374,14 +448,31 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isMatch ? const Color(0xFFE8F5E9) : const Color(0xFFFFEBEE),
+          color:
+              isMatch
+                  ? AppPalette.adapt(
+                    context,
+                    const Color(0xFFE8F5E9),
+                    AppColorRole.subtle,
+                  )
+                  : AppPalette.adapt(
+                    context,
+                    const Color(0xFFFFEBEE),
+                    AppColorRole.subtle,
+                  ),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: isMatch ? const Color(0xFF81C784) : const Color(0xFFE57373)),
+          border: Border.all(
+            color: isMatch ? const Color(0xFF81C784) : const Color(0xFFE57373),
+          ),
         ),
         child: Row(
           children: [
-            Icon(isMatch ? Icons.check_circle : Icons.info_outline,
-                size: 18, color: isMatch ? const Color(0xFF2E7D32) : const Color(0xFFC62828)),
+            Icon(
+              isMatch ? Icons.check_circle : Icons.info_outline,
+              size: 18,
+              color:
+                  isMatch ? const Color(0xFF2E7D32) : const Color(0xFFC62828),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -391,7 +482,10 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: isMatch ? const Color(0xFF2E7D32) : const Color(0xFFC62828),
+                  color:
+                      isMatch
+                          ? const Color(0xFF2E7D32)
+                          : const Color(0xFFC62828),
                 ),
               ),
             ),
@@ -420,15 +514,17 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
     }
   }
 
-  Widget _buildParticipantsSection(List<_FolderGroupItem> folderGroups, double currentTotal) {
+  Widget _buildParticipantsSection(
+    List<_FolderGroupItem> folderGroups,
+    double currentTotal,
+  ) {
     final Set<String> groupedMemberIds = {};
     for (final fg in folderGroups) {
       groupedMemberIds.addAll(fg.memberIds);
     }
 
-    final ungroupedMembers = widget.members
-        .where((m) => !groupedMemberIds.contains(m.id))
-        .toList();
+    final ungroupedMembers =
+        widget.members.where((m) => !groupedMemberIds.contains(m.id)).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -436,13 +532,29 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'Split with',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: Color(0xFF17211D)),
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 13.5,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
+              ),
             ),
             Text(
               '${_includedMembers.length} of ${widget.members.length} selected',
-              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF64748B),
+                  AppColorRole.muted,
+                ),
+              ),
             ),
           ],
         ),
@@ -451,20 +563,23 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
 
         // If no groups exist, render flat list
         if (folderGroups.isEmpty) ...[
-          ...widget.members.map((m) => _MemberSplitRow(
-                member: m,
-                included: _includedMembers.contains(m.id),
-                splitType: _splitType,
-                customCtrl: _customAmountCtrls[m.id]!,
-                percentCtrl: _percentCtrls[m.id]!,
-                onToggle: (v) => setState(() {
-                  if (v) {
-                    _includedMembers.add(m.id);
-                  } else {
-                    _includedMembers.remove(m.id);
-                  }
-                }),
-              )),
+          ...widget.members.map(
+            (m) => _MemberSplitRow(
+              member: m,
+              included: _includedMembers.contains(m.id),
+              splitType: _splitType,
+              customCtrl: _customAmountCtrls[m.id]!,
+              percentCtrl: _percentCtrls[m.id]!,
+              onToggle:
+                  (v) => setState(() {
+                    if (v) {
+                      _includedMembers.add(m.id);
+                    } else {
+                      _includedMembers.remove(m.id);
+                    }
+                  }),
+            ),
+          ),
         ] else ...[
           // 1. Individual / Ungrouped Members on TOP
           if (ungroupedMembers.isNotEmpty) ...[
@@ -472,29 +587,48 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
               padding: const EdgeInsets.only(top: 4, bottom: 6),
               child: Row(
                 children: [
-                  const Icon(Icons.person_outline, size: 15, color: Color(0xFF64748B)),
+                  Icon(
+                    Icons.person_outline,
+                    size: 15,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF64748B),
+                      AppColorRole.muted,
+                    ),
+                  ),
                   const SizedBox(width: 5),
                   Text(
                     'Individual Members (${ungroupedMembers.length})',
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: Color(0xFF64748B)),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF64748B),
+                        AppColorRole.muted,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-            ...ungroupedMembers.map((m) => _MemberSplitRow(
-                  member: m,
-                  included: _includedMembers.contains(m.id),
-                  splitType: _splitType,
-                  customCtrl: _customAmountCtrls[m.id]!,
-                  percentCtrl: _percentCtrls[m.id]!,
-                  onToggle: (v) => setState(() {
-                    if (v) {
-                      _includedMembers.add(m.id);
-                    } else {
-                      _includedMembers.remove(m.id);
-                    }
-                  }),
-                )),
+            ...ungroupedMembers.map(
+              (m) => _MemberSplitRow(
+                member: m,
+                included: _includedMembers.contains(m.id),
+                splitType: _splitType,
+                customCtrl: _customAmountCtrls[m.id]!,
+                percentCtrl: _percentCtrls[m.id]!,
+                onToggle:
+                    (v) => setState(() {
+                      if (v) {
+                        _includedMembers.add(m.id);
+                      } else {
+                        _includedMembers.remove(m.id);
+                      }
+                    }),
+              ),
+            ),
           ],
 
           // 2. Groups BELOW Individual Members (sleek & compact)
@@ -503,23 +637,46 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
               padding: const EdgeInsets.only(top: 10, bottom: 6),
               child: Row(
                 children: [
-                  const Icon(Icons.folder_outlined, size: 15, color: Color(0xFF64748B)),
+                  Icon(
+                    Icons.folder_outlined,
+                    size: 15,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF64748B),
+                      AppColorRole.muted,
+                    ),
+                  ),
                   const SizedBox(width: 5),
                   Text(
                     'Groups (${folderGroups.length})',
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: Color(0xFF64748B)),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF64748B),
+                        AppColorRole.muted,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
             ...folderGroups.map((group) {
-              final groupMembers = widget.members.where((m) => group.memberIds.contains(m.id)).toList();
+              final groupMembers =
+                  widget.members
+                      .where((m) => group.memberIds.contains(m.id))
+                      .toList();
               if (groupMembers.isEmpty) return const SizedBox.shrink();
 
-              final selectedCount = groupMembers.where((m) => _includedMembers.contains(m.id)).length;
-              final bool? isGroupChecked = selectedCount == 0
-                  ? false
-                  : (selectedCount == groupMembers.length ? true : null);
+              final selectedCount =
+                  groupMembers
+                      .where((m) => _includedMembers.contains(m.id))
+                      .length;
+              final bool? isGroupChecked =
+                  selectedCount == 0
+                      ? false
+                      : (selectedCount == groupMembers.length ? true : null);
 
               final isCollapsed = !_expandedExpenseGroups.contains(group.id);
 
@@ -531,35 +688,59 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                     // Sleek, compact folder header
                     Container(
                       decoration: BoxDecoration(
-                        color: isGroupChecked != false
-                            ? const Color(0xFFE8F7F0).withValues(alpha: 0.6)
-                            : const Color(0xFFF8FAFC),
+                        color:
+                            isGroupChecked != false
+                                ? AppPalette.adapt(
+                                  context,
+                                  const Color(0xFFE8F7F0),
+                                  AppColorRole.subtle,
+                                ).withValues(alpha: 0.6)
+                                : AppPalette.adapt(
+                                  context,
+                                  const Color(0xFFF8FAFC),
+                                  AppColorRole.subtle,
+                                ),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isGroupChecked != false
-                              ? AppColors.primary.withValues(alpha: 0.3)
-                              : const Color(0xFFE2E8F0),
+                          color:
+                              isGroupChecked != false
+                                  ? AppColors.primary.withValues(alpha: 0.3)
+                                  : AppPalette.adapt(
+                                    context,
+                                    const Color(0xFFE2E8F0),
+                                    AppColorRole.subtle,
+                                  ),
                         ),
                       ),
                       child: InkWell(
-                        onTap: () => setState(() {
-                          if (isCollapsed) {
-                            _expandedExpenseGroups.add(group.id);
-                          } else {
-                            _expandedExpenseGroups.remove(group.id);
-                          }
-                        }),
+                        onTap:
+                            () => setState(() {
+                              if (isCollapsed) {
+                                _expandedExpenseGroups.add(group.id);
+                              } else {
+                                _expandedExpenseGroups.remove(group.id);
+                              }
+                            }),
                         borderRadius: BorderRadius.circular(10),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
                           child: Row(
                             children: [
                               Icon(
                                 group.icon != null && group.icon != 'folder'
                                     ? _getExpenseGroupIcon(group.icon)
-                                    : (isCollapsed ? Icons.folder_rounded : Icons.folder_open_rounded),
+                                    : (isCollapsed
+                                        ? Icons.folder_rounded
+                                        : Icons.folder_open_rounded),
                                 size: 18,
-                                color: AppColors.primary,
+                                color: AppPalette.adapt(
+                                  context,
+                                  AppColors.primary,
+                                  AppColorRole.accent,
+                                ),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
@@ -568,10 +749,14 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                                     Flexible(
                                       child: Text(
                                         group.name,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontWeight: FontWeight.w700,
                                           fontSize: 13,
-                                          color: Color(0xFF0F172A),
+                                          color: AppPalette.adapt(
+                                            context,
+                                            Color(0xFF0F172A),
+                                            AppColorRole.text,
+                                          ),
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -583,39 +768,60 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
-                                        color: isGroupChecked != false
-                                            ? AppColors.primary
-                                            : const Color(0xFF64748B),
+                                        color:
+                                            isGroupChecked != false
+                                                ? AppPalette.adapt(
+                                                  context,
+                                                  AppColors.primary,
+                                                  AppColorRole.accent,
+                                                )
+                                                : AppPalette.adapt(
+                                                  context,
+                                                  const Color(0xFF64748B),
+                                                  AppColorRole.muted,
+                                                ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
                               Icon(
-                                isCollapsed ? Icons.keyboard_arrow_right_rounded : Icons.keyboard_arrow_down_rounded,
+                                isCollapsed
+                                    ? Icons.keyboard_arrow_right_rounded
+                                    : Icons.keyboard_arrow_down_rounded,
                                 size: 18,
-                                color: const Color(0xFF64748B),
+                                color: AppPalette.adapt(
+                                  context,
+                                  const Color(0xFF64748B),
+                                  AppColorRole.muted,
+                                ),
                               ),
                               const SizedBox(width: 2),
                               // Tristate Group Checkbox
                               Checkbox(
                                 tristate: true,
                                 value: isGroupChecked,
-                                activeColor: AppColors.primary,
+                                activeColor: AppPalette.adapt(
+                                  context,
+                                  AppColors.primary,
+                                  AppColorRole.accent,
+                                ),
                                 visualDensity: VisualDensity.compact,
-                                onChanged: (_) => setState(() {
-                                  if (isGroupChecked == true || isGroupChecked == null) {
-                                    // Deselect all members in this group
-                                    for (final m in groupMembers) {
-                                      _includedMembers.remove(m.id);
-                                    }
-                                  } else {
-                                    // Select all members in this group
-                                    for (final m in groupMembers) {
-                                      _includedMembers.add(m.id);
-                                    }
-                                  }
-                                }),
+                                onChanged:
+                                    (_) => setState(() {
+                                      if (isGroupChecked == true ||
+                                          isGroupChecked == null) {
+                                        // Deselect all members in this group
+                                        for (final m in groupMembers) {
+                                          _includedMembers.remove(m.id);
+                                        }
+                                      } else {
+                                        // Select all members in this group
+                                        for (final m in groupMembers) {
+                                          _includedMembers.add(m.id);
+                                        }
+                                      }
+                                    }),
                               ),
                             ],
                           ),
@@ -651,13 +857,14 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                                     splitType: _splitType,
                                     customCtrl: _customAmountCtrls[m.id]!,
                                     percentCtrl: _percentCtrls[m.id]!,
-                                    onToggle: (v) => setState(() {
-                                      if (v) {
-                                        _includedMembers.add(m.id);
-                                      } else {
-                                        _includedMembers.remove(m.id);
-                                      }
-                                    }),
+                                    onToggle:
+                                        (v) => setState(() {
+                                          if (v) {
+                                            _includedMembers.add(m.id);
+                                          } else {
+                                            _includedMembers.remove(m.id);
+                                          }
+                                        }),
                                   ),
                                 ),
                               ),
@@ -683,15 +890,26 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'Bill & Receipt',
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF17211D)),
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
+              ),
             ),
             if (_receiptUrl != null)
               TextButton(
                 onPressed: () {
-                  if (_newlyUploadedReceiptUrl != null && _newlyUploadedReceiptUrl == _receiptUrl) {
-                    CloudflareR2Service.instance.deleteByUrl(_newlyUploadedReceiptUrl!);
+                  if (_newlyUploadedReceiptUrl != null &&
+                      _newlyUploadedReceiptUrl == _receiptUrl) {
+                    CloudflareR2Service.instance.deleteByUrl(
+                      _newlyUploadedReceiptUrl!,
+                    );
                     _newlyUploadedReceiptUrl = null;
                   }
                   setState(() => _receiptUrl = null);
@@ -701,7 +919,14 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text('Remove Bill', style: TextStyle(color: Colors.red, fontSize: 12, fontWeight: FontWeight.w600)),
+                child: const Text(
+                  'Remove Bill',
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
           ],
         ),
@@ -726,9 +951,20 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppPalette.adapt(
+                  context,
+                  Colors.white,
+                  AppColorRole.surface,
+                ),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
+                border: Border.all(
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFCBD5E1),
+                    AppColorRole.outline,
+                  ),
+                  width: 1.2,
+                ),
               ),
               child: Row(
                 children: [
@@ -738,26 +974,57 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                       color: _primaryColor.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.receipt_long_outlined, color: _primaryColor, size: 20),
+                    child: Icon(
+                      Icons.receipt_long_outlined,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      ),
+                      size: 20,
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'Attach Bill or Receipt Photo',
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: _primaryColor),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            ),
+                          ),
                         ),
                         SizedBox(height: 2),
                         Text(
                           'Upload photo or take picture',
-                          style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF64748B),
+                              AppColorRole.muted,
+                            ),
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.add_circle_outline, color: _primaryColor, size: 20),
+                  Icon(
+                    Icons.add_circle_outline,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.primary,
+                      AppColorRole.accent,
+                    ),
+                    size: 20,
+                  ),
                 ],
               ),
             ),
@@ -766,18 +1033,29 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppPalette.adapt(
+                context,
+                Colors.white,
+                AppColorRole.surface,
+              ),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: _primaryColor.withValues(alpha: 0.4), width: 1.5),
+              border: Border.all(
+                color: _primaryColor.withValues(alpha: 0.4),
+                width: 1.5,
+              ),
             ),
             child: Row(
               children: [
                 GestureDetector(
-                  onTap: () => FullScreenReceiptViewer.show(
-                    context,
-                    imageUrl: _receiptUrl!,
-                    title: _titleCtrl.text.trim().isNotEmpty ? _titleCtrl.text.trim() : 'Receipt',
-                  ),
+                  onTap:
+                      () => FullScreenReceiptViewer.show(
+                        context,
+                        imageUrl: _receiptUrl!,
+                        title:
+                            _titleCtrl.text.trim().isNotEmpty
+                                ? _titleCtrl.text.trim()
+                                : 'Receipt',
+                      ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: SizedBox(
@@ -789,14 +1067,27 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                           Image.network(
                             _receiptUrl!,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              color: Colors.grey.shade200,
-                              child: const Icon(Icons.broken_image, size: 20, color: Colors.grey),
-                            ),
+                            errorBuilder:
+                                (_, __, ___) => Container(
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Colors.grey.shade200,
+                                    AppColorRole.subtle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.broken_image,
+                                    size: 20,
+                                    color: Colors.grey,
+                                  ),
+                                ),
                           ),
                           Container(
                             color: Colors.black.withValues(alpha: 0.2),
-                            child: const Icon(Icons.zoom_in, color: Colors.white, size: 20),
+                            child: const Icon(
+                              Icons.zoom_in,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                           ),
                         ],
                       ),
@@ -808,31 +1099,69 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
-                          Icon(Icons.check_circle, color: _primaryColor, size: 15),
+                          Icon(
+                            Icons.check_circle,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            ),
+                            size: 15,
+                          ),
                           SizedBox(width: 4),
                           Text(
                             'Receipt Attached',
-                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF17211D)),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF17211D),
+                                AppColorRole.text,
+                              ),
+                            ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 2),
-                      const Text(
+                      Text(
                         'Receipt attached securely',
-                        style: TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF64748B),
+                            AppColorRole.muted,
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
                 TextButton(
-                  onPressed: () => FullScreenReceiptViewer.show(
-                    context,
-                    imageUrl: _receiptUrl!,
-                    title: _titleCtrl.text.trim().isNotEmpty ? _titleCtrl.text.trim() : 'Receipt',
+                  onPressed:
+                      () => FullScreenReceiptViewer.show(
+                        context,
+                        imageUrl: _receiptUrl!,
+                        title:
+                            _titleCtrl.text.trim().isNotEmpty
+                                ? _titleCtrl.text.trim()
+                                : 'Receipt',
+                      ),
+                  child: Text(
+                    'View',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      ),
+                    ),
                   ),
-                  child: const Text('View', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: _primaryColor)),
                 ),
               ],
             ),
@@ -854,34 +1183,46 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
 
     for (final eg in expenseGroups) {
       if (seenGroupIds.add(eg.id)) {
-        allFolderGroups.add(_FolderGroupItem(
-          id: eg.id,
-          name: eg.name,
-          icon: eg.icon,
-          memberIds: eg.memberIds,
-        ));
+        allFolderGroups.add(
+          _FolderGroupItem(
+            id: eg.id,
+            name: eg.name,
+            icon: eg.icon,
+            memberIds: eg.memberIds,
+          ),
+        );
       }
     }
 
     for (final sg in settlementGroups) {
       if (!seenGroupIds.contains(sg.id)) {
-        final alreadyExists = allFolderGroups.any((g) => g.name.toLowerCase() == sg.name.toLowerCase());
+        final alreadyExists = allFolderGroups.any(
+          (g) => g.name.toLowerCase() == sg.name.toLowerCase(),
+        );
         if (!alreadyExists) {
           seenGroupIds.add(sg.id);
-          allFolderGroups.add(_FolderGroupItem(
-            id: sg.id,
-            name: sg.name,
-            icon: 'folder',
-            memberIds: sg.memberIds,
-          ));
+          allFolderGroups.add(
+            _FolderGroupItem(
+              id: sg.id,
+              name: sg.name,
+              icon: 'folder',
+              memberIds: sg.memberIds,
+            ),
+          );
         }
       }
     }
 
     return Container(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      decoration: const BoxDecoration(
-        color: Color(0xFFF5F6F8),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      decoration: BoxDecoration(
+        color: AppPalette.adapt(
+          context,
+          Color(0xFFF5F6F8),
+          AppColorRole.background,
+        ),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SingleChildScrollView(
@@ -905,11 +1246,26 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
               children: [
                 Text(
                   isEditing ? 'Edit Expense' : 'Add Expense',
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF17211D),
+                      AppColorRole.text,
+                    ),
+                  ),
                 ),
                 if (isEditing)
                   IconButton(
-                    icon: const Icon(Icons.delete_outline, color: Color(0xFFBA1A1A)),
+                    icon: Icon(
+                      Icons.delete_outline,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFFBA1A1A),
+                        AppColorRole.danger,
+                      ),
+                    ),
                     tooltip: 'Delete expense',
                     onPressed: _isLoading ? null : _confirmDelete,
                   ),
@@ -930,67 +1286,169 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
               label: 'Total Amount (₹)',
               hint: '0.00',
               icon: Icons.currency_rupee,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
             ),
             const SizedBox(height: 12),
             // Paid by
-            const Text('Paid by', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF17211D))),
+            Text(
+              'Paid by',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
+              ),
+            ),
             const SizedBox(height: 8),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: widget.members.map((m) => GestureDetector(
-                  onTap: () => setState(() => _paidByMemberId = m.id),
-                  child: Container(
-                    margin: const EdgeInsets.only(right: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: _paidByMemberId == m.id ? _primaryColor : Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: _paidByMemberId == m.id ? _primaryColor : const Color(0xFFBCCAC0)),
-                    ),
-                    child: Text(m.name, style: TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 13,
-                      color: _paidByMemberId == m.id ? Colors.white : const Color(0xFF17211D),
-                    )),
-                  ),
-                )).toList(),
+                children:
+                    widget.members
+                        .map(
+                          (m) => GestureDetector(
+                            onTap: () => setState(() => _paidByMemberId = m.id),
+                            child: Container(
+                              margin: const EdgeInsets.only(right: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color:
+                                    _paidByMemberId == m.id
+                                        ? _primaryColor
+                                        : AppPalette.adapt(
+                                          context,
+                                          Colors.white,
+                                          AppColorRole.surface,
+                                        ),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color:
+                                      _paidByMemberId == m.id
+                                          ? _primaryColor
+                                          : AppPalette.adapt(
+                                            context,
+                                            const Color(0xFFBCCAC0),
+                                            AppColorRole.outline,
+                                          ),
+                                ),
+                              ),
+                              child: Text(
+                                m.name,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                  color:
+                                      _paidByMemberId == m.id
+                                          ? Colors.white
+                                          : AppPalette.adapt(
+                                            context,
+                                            const Color(0xFF17211D),
+                                            AppColorRole.text,
+                                          ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                        .toList(),
               ),
             ),
             const SizedBox(height: 16),
             // Split type
-            const Text('Split Type', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF17211D))),
+            Text(
+              'Split Type',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
+              ),
+            ),
             const SizedBox(height: 8),
             Row(
-              children: SplitType.values.map((t) => GestureDetector(
-                onTap: () => setState(() {
-                  _splitType = t;
-                  _expandedExpenseGroups.clear();
-                  if (t != SplitType.equal) {
-                    _expandedExpenseGroups.addAll(allFolderGroups.map((group) => group.id));
-                  }
-                }),
-                child: Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: _splitType == t ? const Color(0xFF4B41E1) : Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: _splitType == t ? const Color(0xFF4B41E1) : const Color(0xFFBCCAC0)),
-                  ),
-                  child: Text(t.label, style: TextStyle(
-                    fontWeight: FontWeight.w600, fontSize: 13,
-                    color: _splitType == t ? Colors.white : const Color(0xFF17211D),
-                  )),
-                ),
-              )).toList(),
+              children:
+                  SplitType.values
+                      .map(
+                        (t) => GestureDetector(
+                          onTap:
+                              () => setState(() {
+                                _splitType = t;
+                                _expandedExpenseGroups.clear();
+                                if (t != SplitType.equal) {
+                                  _expandedExpenseGroups.addAll(
+                                    allFolderGroups.map((group) => group.id),
+                                  );
+                                }
+                              }),
+                          child: Container(
+                            margin: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color:
+                                  _splitType == t
+                                      ? const Color(0xFF4B41E1)
+                                      : AppPalette.adapt(
+                                        context,
+                                        Colors.white,
+                                        AppColorRole.surface,
+                                      ),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color:
+                                    _splitType == t
+                                        ? const Color(0xFF4B41E1)
+                                        : AppPalette.adapt(
+                                          context,
+                                          const Color(0xFFBCCAC0),
+                                          AppColorRole.outline,
+                                        ),
+                              ),
+                            ),
+                            child: Text(
+                              t.label,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                                color:
+                                    _splitType == t
+                                        ? Colors.white
+                                        : AppPalette.adapt(
+                                          context,
+                                          const Color(0xFF17211D),
+                                          AppColorRole.text,
+                                        ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
             ),
             const SizedBox(height: 16),
             // Group-aware participant selection
             _buildParticipantsSection(allFolderGroups, currentTotal),
             const SizedBox(height: 12),
             // Note
-            _Field(controller: _noteCtrl, label: 'Note (optional)', hint: 'e.g. split hotel cost', icon: Icons.notes_outlined),
+            _Field(
+              controller: _noteCtrl,
+              label: 'Note (optional)',
+              hint: 'e.g. split hotel cost',
+              icon: Icons.notes_outlined,
+            ),
             const SizedBox(height: 14),
             // Bill & Receipt Attachment
             _buildReceiptSection(),
@@ -1000,17 +1458,34 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
             ),
             const SizedBox(height: 28),
             SizedBox(
-              width: double.infinity, height: 54,
+              width: double.infinity,
+              height: 54,
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _submit,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _primaryColor, foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  backgroundColor: _primaryColor,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
-                child: _isLoading
-                    ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : Text(isEditing ? 'Update Expense' : 'Add Expense',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                child:
+                    _isLoading
+                        ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                        : Text(
+                          isEditing ? 'Update Expense' : 'Add Expense',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
               ),
             ),
             if (isEditing) ...[
@@ -1020,14 +1495,39 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                 height: 48,
                 child: OutlinedButton.icon(
                   onPressed: _isLoading ? null : _confirmDelete,
-                  icon: const Icon(Icons.delete_outline, color: Color(0xFFBA1A1A), size: 20),
-                  label: const Text(
+                  icon: Icon(
+                    Icons.delete_outline,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFFBA1A1A),
+                      AppColorRole.danger,
+                    ),
+                    size: 20,
+                  ),
+                  label: Text(
                     'Delete Expense',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFFBA1A1A)),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFFBA1A1A),
+                        AppColorRole.danger,
+                      ),
+                    ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFFFFCDD2), width: 1.5),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    side: BorderSide(
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFFFFCDD2),
+                        AppColorRole.dangerFill,
+                      ),
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
                 ),
               ),
@@ -1061,32 +1561,57 @@ class _MemberSplitRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: included ? AppColors.primary.withValues(alpha: 0.3) : const Color(0xFFBCCAC0)),
+        border: Border.all(
+          color:
+              included
+                  ? AppColors.primary.withValues(alpha: 0.3)
+                  : AppPalette.adapt(
+                    context,
+                    const Color(0xFFBCCAC0),
+                    AppColorRole.outline,
+                  ),
+        ),
       ),
       child: Row(
         children: [
           Checkbox(
             value: included,
             onChanged: (v) => onToggle(v ?? false),
-            activeColor: AppColors.primary,
+            activeColor: AppPalette.adapt(
+              context,
+              AppColors.primary,
+              AppColorRole.accent,
+            ),
             visualDensity: VisualDensity.compact,
           ),
-          Expanded(child: Text(member.name, style: const TextStyle(fontWeight: FontWeight.w600))),
+          Expanded(
+            child: Text(
+              member.name,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
           if (included && splitType == SplitType.unequal)
             SizedBox(
               width: 80,
               child: TextField(
                 controller: customCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(
                   hintText: '0.00',
                   prefixText: '₹',
                   isDense: true,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 8,
+                  ),
                   border: OutlineInputBorder(),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: AppColors.primary)),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: AppColors.primary),
+                  ),
                 ),
                 style: const TextStyle(fontSize: 13),
               ),
@@ -1096,14 +1621,21 @@ class _MemberSplitRow extends StatelessWidget {
               width: 80,
               child: TextField(
                 controller: percentCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(
                   hintText: '0',
                   suffixText: '%',
                   isDense: true,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 8,
+                  ),
                   border: OutlineInputBorder(),
-                  focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Color(0xFF4B41E1))),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0xFF4B41E1)),
+                  ),
                 ),
                 style: const TextStyle(fontSize: 13),
               ),
@@ -1129,19 +1661,48 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TextField(
-        controller: controller,
-        keyboardType: keyboardType,
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
-          prefixIcon: Icon(icon, size: 20, color: const Color(0xFF6D7A72)),
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFBCCAC0))),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFBCCAC0))),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
+    controller: controller,
+    keyboardType: keyboardType,
+    decoration: InputDecoration(
+      labelText: label,
+      hintText: hint,
+      prefixIcon: Icon(
+        icon,
+        size: 20,
+        color: AppPalette.adapt(
+          context,
+          const Color(0xFF6D7A72),
+          AppColorRole.muted,
         ),
-      );
+      ),
+      filled: true,
+      fillColor: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(
+          color: AppPalette.adapt(
+            context,
+            Color(0xFFBCCAC0),
+            AppColorRole.border,
+          ),
+        ),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(
+          color: AppPalette.adapt(
+            context,
+            Color(0xFFBCCAC0),
+            AppColorRole.border,
+          ),
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+      ),
+    ),
+  );
 }
 
 class _FolderGroupItem {
@@ -1161,17 +1722,16 @@ class _FolderGroupItem {
 class _TreeBranchPainter extends CustomPainter {
   final bool isLast;
 
-  const _TreeBranchPainter({
-    required this.isLast,
-  });
+  const _TreeBranchPainter({required this.isLast});
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFFCBD5E1)
-      ..strokeWidth = 1.8
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
+    final paint =
+        Paint()
+          ..color = const Color(0xFFCBD5E1)
+          ..strokeWidth = 1.8
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round;
 
     final double midX = size.width / 2;
     final double midY = size.height / 2;
@@ -1186,15 +1746,10 @@ class _TreeBranchPainter extends CustomPainter {
     );
 
     // Horizontal arm branching out to the right
-    canvas.drawLine(
-      Offset(midX, midY),
-      Offset(size.width, midY),
-      paint,
-    );
+    canvas.drawLine(Offset(midX, midY), Offset(size.width, midY), paint);
   }
 
   @override
   bool shouldRepaint(covariant _TreeBranchPainter oldDelegate) =>
       oldDelegate.isLast != isLast;
 }
-

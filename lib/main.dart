@@ -1,14 +1,16 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/app_config.dart';
 import 'core/constants/app_constants.dart';
-import 'core/theme/app_colors.dart';
+import 'core/theme/app_palette.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/appearance_controller.dart';
 import 'core/utils/category_icons.dart';
 import 'core/utils/invite_code_parser.dart';
 import 'providers/budget_provider.dart';
@@ -20,6 +22,7 @@ import 'screens/auth/login_screen.dart';
 import 'screens/auth/onboarding_screen.dart';
 import 'screens/main_screen.dart';
 import 'services/auth_service.dart';
+import 'services/daily_check_in_service.dart';
 import 'services/mobile_ads_service.dart';
 import 'services/push_notification_service.dart';
 import 'utils/session_manager.dart';
@@ -31,6 +34,8 @@ String? extractInviteCode(Uri uri) => InviteCodeParser.extractInviteCode(uri);
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppearanceController.instance.load();
+  await DailyCheckInService.instance.initialize();
   await CategoryIcons.init();
 
   await Supabase.initialize(
@@ -38,14 +43,19 @@ void main() async {
     publishableKey: AppConfig.supabaseAnonKey,
   );
   await AuthService.instance.initUserCache();
-  await PushNotificationService.instance.initialize(navigatorKey: appNavigatorKey);
+  await PushNotificationService.instance.initialize(
+    navigatorKey: appNavigatorKey,
+  );
 
   if (kIsWeb) {
     final initialCode = InviteCodeParser.extractInviteCode(Uri.base);
     if (initialCode != null && initialCode.isNotEmpty) {
       try {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(AppConstants.keyPendingInviteCode, initialCode.toUpperCase());
+        await prefs.setString(
+          AppConstants.keyPendingInviteCode,
+          initialCode.toUpperCase(),
+        );
         await prefs.setBool(AppConstants.keyOnboardingCompleted, true);
       } catch (_) {}
     }
@@ -57,7 +67,9 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ExpenseProvider()),
         ChangeNotifierProvider(create: (_) => BudgetProvider()),
         ChangeNotifierProvider(create: (_) => SplitProvider()),
-        ChangeNotifierProvider(create: (_) => ReminderProvider()..loadReminders()),
+        ChangeNotifierProvider(
+          create: (_) => ReminderProvider()..loadReminders(),
+        ),
         ChangeNotifierProvider(create: (_) => TripPhotoProvider()),
       ],
       child: const ExpenseTrackerApp(),
@@ -71,17 +83,46 @@ class ExpenseTrackerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: AppConfig.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      navigatorKey: appNavigatorKey,
-      home: const AppRoot(),
-      routes: {
-        AppConstants.routeLogin: (_) => const LoginScreen(),
-        AppConstants.routeOnboarding: (_) => const OnboardingScreen(),
-        AppConstants.routeMain: (_) => MainScreen(navigatorKey: appNavigatorKey),
-      },
+    return ListenableBuilder(
+      listenable: AppearanceController.instance,
+      builder:
+          (context, _) => MaterialApp(
+            title: AppConfig.appName,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: AppearanceController.instance.mode,
+            themeAnimationDuration:
+                WidgetsBinding
+                        .instance
+                        .platformDispatcher
+                        .accessibilityFeatures
+                        .disableAnimations
+                    ? Duration.zero
+                    : const Duration(milliseconds: 240),
+            builder: (context, child) {
+              final palette = AppPalette.of(context);
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                value: (palette.isDark
+                        ? SystemUiOverlayStyle.light
+                        : SystemUiOverlayStyle.dark)
+                    .copyWith(
+                      statusBarColor: Colors.transparent,
+                      systemNavigationBarColor: palette.background,
+                      systemNavigationBarDividerColor: Colors.transparent,
+                    ),
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
+            navigatorKey: appNavigatorKey,
+            home: const AppRoot(),
+            routes: {
+              AppConstants.routeLogin: (_) => const LoginScreen(),
+              AppConstants.routeOnboarding: (_) => const OnboardingScreen(),
+              AppConstants.routeMain:
+                  (_) => MainScreen(navigatorKey: appNavigatorKey),
+            },
+          ),
     );
   }
 }
@@ -105,7 +146,9 @@ class _AppRootState extends State<AppRoot> {
   void initState() {
     super.initState();
     _checkAuthState();
-    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+    _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((
+      data,
+    ) {
       if (mounted) {
         _checkAuthState();
       }
@@ -123,9 +166,10 @@ class _AppRootState extends State<AppRoot> {
     final isGuest = await AuthService.instance.isGuest();
     final isAuth = AuthService.instance.isAuthenticated;
 
-    final nextIdentity = isAuth
-        ? (AuthService.instance.currentUser?.id ?? 'authenticated')
-        : (isGuest ? 'guest' : null);
+    final nextIdentity =
+        isAuth
+            ? (AuthService.instance.currentUser?.id ?? 'authenticated')
+            : (isGuest ? 'guest' : null);
 
     if (isAuth) {
       unawaited(PushNotificationService.instance.syncDeviceToken());
@@ -134,6 +178,8 @@ class _AppRootState extends State<AppRoot> {
     if (!mounted) return;
 
     final identityChanged = !_isLoading && nextIdentity != _lastSessionIdentity;
+    await DailyCheckInService.instance.activateAccount(nextIdentity);
+    if (!mounted) return;
     if (identityChanged) {
       if (nextIdentity == null) {
         SessionManager.clearAllProviders(context);
@@ -155,10 +201,12 @@ class _AppRootState extends State<AppRoot> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: AppColors.background,
+      return Scaffold(
+        backgroundColor: AppPalette.of(context).background,
         body: Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
+          child: CircularProgressIndicator(
+            color: AppPalette.of(context).accent,
+          ),
         ),
       );
     }

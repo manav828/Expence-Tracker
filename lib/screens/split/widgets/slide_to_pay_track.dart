@@ -1,8 +1,8 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
-
 
 /// CheQ-style interactive "Slide to Pay" draggable track with
 /// continuous speed animation, perfectly rounded stadium pill shape,
@@ -71,10 +71,10 @@ class _SlideToPayTrackState extends State<SlideToPayTrack>
     _snapBackAnimation = Tween<double>(begin: fromPosition, end: 0.0).animate(
       CurvedAnimation(parent: _snapBackController, curve: Curves.easeOutCubic),
     )..addListener(() {
-        setState(() {
-          _dragPosition = _snapBackAnimation.value;
-        });
+      setState(() {
+        _dragPosition = _snapBackAnimation.value;
       });
+    });
     _snapBackController.forward(from: 0.0);
   }
 
@@ -86,20 +86,31 @@ class _SlideToPayTrackState extends State<SlideToPayTrack>
       child: LayoutBuilder(
         builder: (context, constraints) {
           final totalWidth = constraints.maxWidth;
-          final maxDistance = math.max(0.0, totalWidth - _knobSize - (_padding * 2));
-          final progress = maxDistance > 0 ? (_dragPosition / maxDistance).clamp(0.0, 1.0) : 0.0;
+          final maxDistance = math.max(
+            0.0,
+            totalWidth - _knobSize - (_padding * 2),
+          );
+          final progress =
+              maxDistance > 0
+                  ? (_dragPosition / maxDistance).clamp(0.0, 1.0)
+                  : 0.0;
 
           // Text stays 100% visible past 50-60%, only fading as knob reaches final 70%-95%
-          final textOpacity = progress < 0.65
-              ? 1.0
-              : (1.0 - ((progress - 0.65) / 0.28)).clamp(0.0, 1.0);
+          final textOpacity =
+              progress < 0.65
+                  ? 1.0
+                  : (1.0 - ((progress - 0.65) / 0.28)).clamp(0.0, 1.0);
 
           return Container(
             width: double.infinity,
             height: _trackHeight,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: const Color(0xFFF0FDF4),
+              color: AppPalette.adapt(
+                context,
+                const Color(0xFFF0FDF4),
+                AppColorRole.subtle,
+              ),
               borderRadius: BorderRadius.circular(_pillRadius),
               border: Border.all(color: const Color(0xFF6EE7B7), width: 1.5),
               boxShadow: [
@@ -177,8 +188,8 @@ class _SlideToPayTrackState extends State<SlideToPayTrack>
                               Flexible(
                                 child: Text(
                                   '${widget.label} • ₹${widget.amount.toStringAsFixed(0)}',
-                                  style: const TextStyle(
-                                    color: _emeraldDark,
+                                  style:  TextStyle(
+                                    color: AppPalette.adapt(context, Color(0xFF065F46), AppColorRole.accent),
                                     fontWeight: FontWeight.w700,
                                     fontSize: 12.5,
                                     letterSpacing: -0.2,
@@ -198,18 +209,29 @@ class _SlideToPayTrackState extends State<SlideToPayTrack>
                                     mainAxisSize: MainAxisSize.min,
                                     children: List.generate(3, (index) {
                                       // Stagger each chevron by 0.18 phase
-                                      final phase = (val - (index * 0.18)) % 1.0;
-                                      final chevronOpacity = 0.25 + (0.75 * math.sin(phase * math.pi).clamp(0.0, 1.0));
-                                      final chevronShift = (1.0 - chevronOpacity) * 2.0;
+                                      final phase =
+                                          (val - (index * 0.18)) % 1.0;
+                                      final chevronOpacity =
+                                          0.25 +
+                                          (0.75 *
+                                              math
+                                                  .sin(phase * math.pi)
+                                                  .clamp(0.0, 1.0));
+                                      final chevronShift =
+                                          (1.0 - chevronOpacity) * 2.0;
 
                                       return Transform.translate(
                                         offset: Offset(chevronShift, 0),
                                         child: Opacity(
                                           opacity: chevronOpacity,
-                                          child: const Icon(
+                                          child: Icon(
                                             Icons.chevron_right_rounded,
                                             size: 16,
-                                            color: _primaryGreen,
+                                            color: AppPalette.adapt(
+                                              context,
+                                              AppColors.primary,
+                                              AppColorRole.accent,
+                                            ),
                                           ),
                                         ),
                                       );
@@ -227,7 +249,9 @@ class _SlideToPayTrackState extends State<SlideToPayTrack>
                 // 4. Draggable Knob (Circular thumb with forward arrow, turns into checkmark on complete)
                 Positioned(
                   left: _padding + _dragPosition,
-                  top: (_trackHeight - _knobSize) / 2, // Exactly 4.0 to center vertically
+                  top:
+                      (_trackHeight - _knobSize) /
+                      2, // Exactly 4.0 to center vertically
                   child: GestureDetector(
                     onHorizontalDragStart: (_) {
                       if (_isProcessing || _isCompleted) return;
@@ -236,7 +260,8 @@ class _SlideToPayTrackState extends State<SlideToPayTrack>
                     onHorizontalDragUpdate: (details) {
                       if (_isProcessing || _isCompleted) return;
                       setState(() {
-                        _dragPosition = (_dragPosition + details.delta.dx).clamp(0.0, maxDistance);
+                        _dragPosition = (_dragPosition + details.delta.dx)
+                            .clamp(0.0, maxDistance);
                       });
                     },
                     onHorizontalDragEnd: (details) async {
@@ -271,7 +296,11 @@ class _SlideToPayTrackState extends State<SlideToPayTrack>
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF34D399), _primaryGreen, _deepGreen],
+                          colors: [
+                            Color(0xFF34D399),
+                            _primaryGreen,
+                            _deepGreen,
+                          ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -286,20 +315,25 @@ class _SlideToPayTrackState extends State<SlideToPayTrack>
                         ],
                       ),
                       child: Center(
-                        child: _isProcessing
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        child:
+                            _isProcessing
+                                ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  ),
+                                )
+                                : Icon(
+                                  _isCompleted
+                                      ? Icons.check_rounded
+                                      : Icons.arrow_forward_rounded,
+                                  color: Colors.white,
+                                  size: 22,
                                 ),
-                              )
-                            : Icon(
-                                _isCompleted ? Icons.check_rounded : Icons.arrow_forward_rounded,
-                                color: Colors.white,
-                                size: 22,
-                              ),
                       ),
                     ),
                   ),

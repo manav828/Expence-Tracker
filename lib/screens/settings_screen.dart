@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../services/membership_access.dart';
@@ -21,7 +22,8 @@ import '../widgets/legal_sheets.dart';
 import '../widgets/user_profile_avatar.dart';
 import 'payment_reminders_screen.dart';
 import '../core/theme/app_colors.dart';
-
+import '../widgets/appearance_picker.dart';
+import '../widgets/daily_check_in_tile.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -29,28 +31,52 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6F8),
+      backgroundColor: AppPalette.adapt(
+        context,
+        const Color(0xFFF5F6F8),
+        AppColorRole.background,
+      ),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppPalette.adapt(
+          context,
+          Colors.white,
+          AppColorRole.surface,
+        ),
         elevation: 0,
         centerTitle: false,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Color(0xFF17211D)),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 20,
+            color: AppPalette.adapt(
+              context,
+              Color(0xFF17211D),
+              AppColorRole.text,
+            ),
+          ),
           onPressed: () => Navigator.of(context).pop(),
           tooltip: 'Back',
         ),
-        title: const Text(
+        title: Text(
           'Profile & Settings',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF17211D),
+            color: AppPalette.adapt(
+              context,
+              Color(0xFF17211D),
+              AppColorRole.text,
+            ),
             letterSpacing: -0.3,
           ),
         ),
       ),
       body: ListView(
-        padding: Responsive.pagePadding(context, bottomMobile: 40, bottomWeb: 40),
+        padding: Responsive.pagePadding(
+          context,
+          bottomMobile: 40,
+          bottomWeb: 40,
+        ),
         children: [
           ResponsiveCenter(
             maxWidth: 780,
@@ -58,242 +84,406 @@ class SettingsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-          // User Profile Header Card
-          _buildUserProfileHeader(context),
-          const SizedBox(height: 20),
+                // User Profile Header Card
+                _buildUserProfileHeader(context),
+                const SizedBox(height: 20),
 
-          // Section Title
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 4),
-            child: Text(
-              'PREFERENCES & DATA',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF6D7A72),
-                letterSpacing: 0.8,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          Card(
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
-            child: Column(
-              children: [
-                const _StorageModeTile(),
-                ListTile(
-                  leading: const Icon(Icons.sms_outlined, color: AppColors.primary),
-                  title: const Text('Bank SMS logging'),
-                  subtitle: const Text('Try a sample bank message'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
-                    builder: (_) => const SmsTesterSheet(),
-                  ),
-                ),
-                if (kIsWeb)
-                  ListTile(
-                    leading: const Icon(Icons.account_circle_outlined, color: AppColors.primary),
-                    title: const Text('Membership'),
-                    onTap: () => MembershipAccess.open(context),
-                  ),
-                const Divider(height: 1, indent: 56),
-                ListTile(
-                  leading: const Icon(Icons.category_outlined, color: AppColors.primary),
-                  title: const Text('Categories & Payment Methods', style: TextStyle(fontWeight: FontWeight.w600)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (_) => const CategoryPaymentManagerSheet(),
-                    );
-                  },
-                ),
-                const Divider(height: 1, indent: 56),
-                ListTile(
-                  leading: const Icon(Icons.alarm_on_rounded, color: Color(0xFF4B41E1)),
-                  title: const Text('Payment Reminders & Bills', style: TextStyle(fontWeight: FontWeight.w600)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const PaymentRemindersScreen()),
-                    );
-                  },
-                ),
-                const Divider(height: 1, indent: 56),
-                ListTile(
-                  leading: const Icon(Icons.file_download_outlined, color: Color(0xFF4B41E1)),
-                  title: const Text('Export Ledger Data', style: TextStyle(fontWeight: FontWeight.w600)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (_) => const ExportDataSheet(),
-                    );
-                  },
-                ),
-                const Divider(height: 1, indent: 56),
-                ListTile(
-                  leading: const Icon(Icons.currency_exchange, color: Color(0xFF008096)),
-                  title: const Text('Currency & Formatting', style: TextStyle(fontWeight: FontWeight.w600)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _showCurrencyDialog(context),
-                ),
-                const Divider(height: 1, indent: 56),
-                ListTile(
-                  leading: const Icon(Icons.delete_sweep_outlined, color: Color(0xFFBA1A1A)),
-                  title: const Text('Clear All Expenses', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFBA1A1A))),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () async {
-                    final confirm = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        backgroundColor: Colors.white,
-                        title: const Text('Clear All Expenses?'),
-                        content: const Text('This will permanently delete all recorded transactions from the ledger. This action cannot be undone.'),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('Cancel'),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx, true),
-                            child: const Text('Clear All', style: TextStyle(color: Color(0xFFBA1A1A))),
-                          ),
-                        ],
+                // Section Title
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    'PREFERENCES & DATA',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
                       ),
-                    );
-                    if (confirm == true && context.mounted) {
-                      final messenger = ScaffoldMessenger.of(context);
-                      await Provider.of<ExpenseProvider>(context, listen: false).clearAll();
-                      messenger.showSnackBar(
-                        const SnackBar(content: Text('All expenses cleared')),
-                      );
-                    }
-                  },
+                      letterSpacing: 0.8,
+                    ),
+                  ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
+                const SizedBox(height: 8),
 
-          // Legal & About Section
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 4),
-            child: Text(
-              'LEGAL & ACCOUNT',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF6D7A72),
-                letterSpacing: 0.8,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          Card(
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: Color(0xFFE2E8F0)),
-            ),
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.privacy_tip_outlined, color: AppColors.primary),
-                  title: const Text('Privacy Policy', style: TextStyle(fontWeight: FontWeight.w600)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => LegalSheets.showPrivacyPolicy(context),
-                ),
-                if (MobileAdsService.instance.isEnabled)
-                  ValueListenableBuilder<bool>(
-                    valueListenable:
-                        MobileAdsService.instance.privacyOptionsRequired,
-                    builder: (context, required, _) {
-                      if (!required) return const SizedBox.shrink();
-                      return ListTile(
-                        leading: const Icon(
-                          Icons.shield_outlined,
-                          color: AppColors.primary,
+                Card(
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFFE2E8F0),
+                        AppColorRole.border,
+                      ),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      const AppearanceTile(),
+                      const DailyCheckInTile(),
+                      const _StorageModeTile(),
+                      ListTile(
+                        leading: Icon(
+                          Icons.sms_outlined,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
                         ),
-                        title: const Text('Ad privacy choices'),
+                        title: const Text('Bank SMS logging'),
+                        subtitle: const Text('Try a sample bank message'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap:
+                            () => showModalBottomSheet<void>(
+                              context: context,
+                              isScrollControlled: true,
+                              useSafeArea: true,
+                              builder: (_) => const SmsTesterSheet(),
+                            ),
+                      ),
+                      if (kIsWeb)
+                        ListTile(
+                          leading: Icon(
+                            Icons.account_circle_outlined,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            ),
+                          ),
+                          title: const Text('Membership'),
+                          onTap: () => MembershipAccess.open(context),
+                        ),
+                      const Divider(height: 1, indent: 56),
+                      ListTile(
+                        leading: Icon(
+                          Icons.category_outlined,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
+                        ),
+                        title: const Text(
+                          'Categories & Payment Methods',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (_) => const CategoryPaymentManagerSheet(),
+                          );
+                        },
+                      ),
+                      const Divider(height: 1, indent: 56),
+                      ListTile(
+                        leading: Icon(
+                          Icons.alarm_on_rounded,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF4B41E1),
+                            AppColorRole.secondary,
+                          ),
+                        ),
+                        title: const Text(
+                          'Payment Reminders & Bills',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const PaymentRemindersScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                      const Divider(height: 1, indent: 56),
+                      ListTile(
+                        leading: Icon(
+                          Icons.file_download_outlined,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF4B41E1),
+                            AppColorRole.secondary,
+                          ),
+                        ),
+                        title: const Text(
+                          'Export Ledger Data',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (_) => const ExportDataSheet(),
+                          );
+                        },
+                      ),
+                      const Divider(height: 1, indent: 56),
+                      ListTile(
+                        leading: const Icon(
+                          Icons.currency_exchange,
+                          color: Color(0xFF008096),
+                        ),
+                        title: const Text(
+                          'Currency & Formatting',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => _showCurrencyDialog(context),
+                      ),
+                      const Divider(height: 1, indent: 56),
+                      ListTile(
+                        leading: Icon(
+                          Icons.delete_sweep_outlined,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFFBA1A1A),
+                            AppColorRole.danger,
+                          ),
+                        ),
+                        title: Text(
+                          'Clear All Expenses',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFFBA1A1A),
+                              AppColorRole.danger,
+                            ),
+                          ),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
                         onTap: () async {
-                          final opened =
-                              await MobileAdsService.instance.showPrivacyOptions();
-                          if (!opened && context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
+                          final confirm = await showDialog<bool>(
+                            context: context,
+                            builder:
+                                (ctx) => AlertDialog(
+                                  backgroundColor: AppPalette.adapt(
+                                    context,
+                                    Colors.white,
+                                    AppColorRole.surface,
+                                  ),
+                                  title: const Text('Clear All Expenses?'),
+                                  content: const Text(
+                                    'This will permanently delete all recorded transactions from the ledger. This action cannot be undone.',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed:
+                                          () => Navigator.pop(ctx, false),
+                                      child: const Text('Cancel'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(ctx, true),
+                                      child: Text(
+                                        'Clear All',
+                                        style: TextStyle(
+                                          color: AppPalette.adapt(
+                                            context,
+                                            Color(0xFFBA1A1A),
+                                            AppColorRole.danger,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                          );
+                          if (confirm == true && context.mounted) {
+                            final messenger = ScaffoldMessenger.of(context);
+                            await Provider.of<ExpenseProvider>(
+                              context,
+                              listen: false,
+                            ).clearAll();
+                            messenger.showSnackBar(
                               const SnackBar(
-                                content: Text('Couldn’t open ad privacy choices. Try again.'),
+                                content: Text('All expenses cleared'),
                               ),
                             );
                           }
                         },
-                      );
-                    },
+                      ),
+                    ],
                   ),
-                const Divider(height: 1, indent: 56),
-                ListTile(
-                  leading: const Icon(Icons.description_outlined, color: Color(0xFF4B41E1)),
-                  title: const Text('Terms of Service', style: TextStyle(fontWeight: FontWeight.w600)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => LegalSheets.showTermsOfService(context),
                 ),
-                const Divider(height: 1, indent: 56),
-                ListTile(
-                  leading: const Icon(Icons.logout_rounded, color: Color(0xFFF43F5E)),
-                  title: Text(
-                    AuthService.instance.isAuthenticated
-                        ? 'Sign Out'
-                        : 'Sign In / Exit Guest Mode',
-                    style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFF43F5E)),
-                  ),
-                  trailing: const Icon(Icons.chevron_right, color: Color(0xFFF43F5E)),
-                  onTap: () async {
-                    await AuthService.instance.signOut();
-                    if (context.mounted) {
-                      SessionManager.clearAllProviders(context);
-                      Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
-                    }
-                  },
-                ),
-              ],
-            ),
-          ),
+                const SizedBox(height: 20),
 
-          const SizedBox(height: 24),
-          Center(
-            child: Column(
-              children: [
-                Image.asset('screen/logos/logo.png', width: 42, height: 42),
-                const SizedBox(height: 8),
-                const Text(
-                  'ExpenCircle',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                    color: Color(0xFF17211D),
+                // Legal & About Section
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    'LEGAL & ACCOUNT',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
+                      letterSpacing: 0.8,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Version 1.0.2',
-                  style: TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
+                const SizedBox(height: 8),
+
+                Card(
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFFE2E8F0),
+                        AppColorRole.border,
+                      ),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: Icon(
+                          Icons.privacy_tip_outlined,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
+                        ),
+                        title: const Text(
+                          'Privacy Policy',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => LegalSheets.showPrivacyPolicy(context),
+                      ),
+                      if (MobileAdsService.instance.isEnabled)
+                        ValueListenableBuilder<bool>(
+                          valueListenable:
+                              MobileAdsService.instance.privacyOptionsRequired,
+                          builder: (context, required, _) {
+                            if (!required) return const SizedBox.shrink();
+                            return ListTile(
+                              leading: Icon(
+                                Icons.shield_outlined,
+                                color: AppPalette.adapt(
+                                  context,
+                                  AppColors.primary,
+                                  AppColorRole.accent,
+                                ),
+                              ),
+                              title: const Text('Ad privacy choices'),
+                              onTap: () async {
+                                final opened =
+                                    await MobileAdsService.instance
+                                        .showPrivacyOptions();
+                                if (!opened && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Couldn’t open ad privacy choices. Try again.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            );
+                          },
+                        ),
+                      const Divider(height: 1, indent: 56),
+                      ListTile(
+                        leading: Icon(
+                          Icons.description_outlined,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF4B41E1),
+                            AppColorRole.secondary,
+                          ),
+                        ),
+                        title: const Text(
+                          'Terms of Service',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => LegalSheets.showTermsOfService(context),
+                      ),
+                      const Divider(height: 1, indent: 56),
+                      ListTile(
+                        leading: const Icon(
+                          Icons.logout_rounded,
+                          color: Color(0xFFF43F5E),
+                        ),
+                        title: Text(
+                          AuthService.instance.isAuthenticated
+                              ? 'Sign Out'
+                              : 'Sign In / Exit Guest Mode',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFFF43F5E),
+                          ),
+                        ),
+                        trailing: const Icon(
+                          Icons.chevron_right,
+                          color: Color(0xFFF43F5E),
+                        ),
+                        onTap: () async {
+                          await AuthService.instance.signOut();
+                          if (context.mounted) {
+                            SessionManager.clearAllProviders(context);
+                            Navigator.of(context).pushNamedAndRemoveUntil(
+                              '/login',
+                              (route) => false,
+                            );
+                          }
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
-          ),
+
+                const SizedBox(height: 24),
+                Center(
+                  child: Column(
+                    children: [
+                      Image.asset(
+                        'screen/logos/logo.png',
+                        width: 42,
+                        height: 42,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'ExpenCircle',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF17211D),
+                            AppColorRole.text,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Version 1.0.2',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF9CA3AF),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -309,9 +499,15 @@ class SettingsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFE2E8F0),
+            AppColorRole.subtle,
+          ),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A0F172A),
@@ -344,11 +540,15 @@ class SettingsScreen extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 currentName,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
                                   height: 1.15,
-                                  color: Color(0xFF17211D),
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFF17211D),
+                                    AppColorRole.text,
+                                  ),
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -360,12 +560,16 @@ class SettingsScreen extends StatelessWidget {
                               child: InkWell(
                                 onTap: () => _showEditProfileDialog(context),
                                 borderRadius: BorderRadius.circular(8),
-                                child: const Padding(
+                                child: Padding(
                                   padding: EdgeInsets.all(4),
                                   child: Icon(
                                     Icons.edit_outlined,
                                     size: 18,
-                                    color: AppColors.primary,
+                                    color: AppPalette.adapt(
+                                      context,
+                                      AppColors.primary,
+                                      AppColorRole.accent,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -377,10 +581,14 @@ class SettingsScreen extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       auth.userEmail,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         height: 1.2,
-                        color: Color(0xFF6D7A72),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF6D7A72),
+                          AppColorRole.muted,
+                        ),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -399,7 +607,9 @@ class SettingsScreen extends StatelessWidget {
               height: 40,
               child: ElevatedButton.icon(
                 onPressed: () {
-                  Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
+                  Navigator.of(
+                    context,
+                  ).pushNamedAndRemoveUntil('/login', (route) => false);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
@@ -413,7 +623,11 @@ class SettingsScreen extends StatelessWidget {
                 icon: const Icon(Icons.login, size: 18, color: Colors.white),
                 label: const Text(
                   'Sign In / Create Account for Cloud Backup',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),
@@ -425,7 +639,8 @@ class SettingsScreen extends StatelessWidget {
 
   void _showEditProfileDialog(BuildContext context) {
     final auth = AuthService.instance;
-    final currentName = auth.userDisplayName == 'Guest User' ? '' : auth.userDisplayName;
+    final currentName =
+        auth.userDisplayName == 'Guest User' ? '' : auth.userDisplayName;
     final controller = TextEditingController(text: currentName);
     PickedFileData? pickedPhoto;
     bool removeExistingPhoto = false;
@@ -433,253 +648,386 @@ class SettingsScreen extends StatelessWidget {
 
     showDialog(
       context: context,
-      builder: (dialogCtx) => StatefulBuilder(
-        builder: (innerCtx, setDialogState) {
-          Future<void> handlePickPhoto(BuildContext pickerCtx, {required bool useCamera}) async {
-            if (!pickerCtx.mounted) return;
-            final bool granted;
-            if (useCamera) {
-              granted = await AppPermissionService.requestCameraPermission(
-                pickerCtx,
-                reason: 'take a profile photo',
-              );
-            } else {
-              granted = await AppPermissionService.requestPhotosPermission(
-                pickerCtx,
-                reason: 'select a profile photo from your gallery',
-              );
-            }
-            if (!granted || !pickerCtx.mounted) return;
+      builder:
+          (dialogCtx) => StatefulBuilder(
+            builder: (innerCtx, setDialogState) {
+              Future<void> handlePickPhoto(
+                BuildContext pickerCtx, {
+                required bool useCamera,
+              }) async {
+                if (!pickerCtx.mounted) return;
+                final bool granted;
+                if (useCamera) {
+                  granted = await AppPermissionService.requestCameraPermission(
+                    pickerCtx,
+                    reason: 'take a profile photo',
+                  );
+                } else {
+                  granted = await AppPermissionService.requestPhotosPermission(
+                    pickerCtx,
+                    reason: 'select a profile photo from your gallery',
+                  );
+                }
+                if (!granted || !pickerCtx.mounted) return;
 
-            final file = await pickImageFile(
-              useCamera: useCamera,
-              maxWidth: 512,
-              maxHeight: 512,
-              imageQuality: 85,
-            );
-            if (file != null && pickerCtx.mounted) {
-              setDialogState(() {
-                pickedPhoto = file;
-                removeExistingPhoto = false;
-              });
-            }
-          }
+                final file = await pickImageFile(
+                  useCamera: useCamera,
+                  maxWidth: 512,
+                  maxHeight: 512,
+                  imageQuality: 85,
+                );
+                if (file != null && pickerCtx.mounted) {
+                  setDialogState(() {
+                    pickedPhoto = file;
+                    removeExistingPhoto = false;
+                  });
+                }
+              }
 
-          Widget buildAvatarPreview() {
-            if (pickedPhoto != null) {
-              return ClipOval(
-                child: Image.memory(
-                  pickedPhoto!.bytes,
-                  width: 78,
-                  height: 78,
-                  fit: BoxFit.cover,
-                ),
-              );
-            }
-            if (removeExistingPhoto || auth.userAvatarUrl == null || auth.userAvatarUrl!.isEmpty) {
-              return Container(
-                width: 78,
-                height: 78,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [AppColors.primary, AppColors.primaryDark],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  auth.userInitial,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 32,
-                  ),
-                ),
-              );
-            }
-            return const UserProfileAvatar(size: 78, showBorder: false);
-          }
-
-          final hasAnyPhoto = pickedPhoto != null ||
-              (!removeExistingPhoto && auth.userAvatarUrl != null && auth.userAvatarUrl!.isNotEmpty);
-
-          return AlertDialog(
-            backgroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            title: const Text(
-              'Edit Profile',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: Color(0xFF17211D)),
-            ),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Stack(
-                    alignment: Alignment.bottomRight,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.primaryBorder, width: 2),
-                        ),
-                        child: buildAvatarPreview(),
+              Widget buildAvatarPreview() {
+                if (pickedPhoto != null) {
+                  return ClipOval(
+                    child: Image.memory(
+                      pickedPhoto!.bytes,
+                      width: 78,
+                      height: 78,
+                      fit: BoxFit.cover,
+                    ),
+                  );
+                }
+                if (removeExistingPhoto ||
+                    auth.userAvatarUrl == null ||
+                    auth.userAvatarUrl!.isEmpty) {
+                  return Container(
+                    width: 78,
+                    height: 78,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        colors: [AppColors.primary, AppColors.primaryDark],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                      InkWell(
-                        onTap: isSaving ? null : () => handlePickPhoto(innerCtx, useCamera: false),
-                        customBorder: const CircleBorder(),
-                        child: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      auth.userInitial,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 32,
+                      ),
+                    ),
+                  );
+                }
+                return const UserProfileAvatar(size: 78, showBorder: false);
+              }
+
+              final hasAnyPhoto =
+                  pickedPhoto != null ||
+                  (!removeExistingPhoto &&
+                      auth.userAvatarUrl != null &&
+                      auth.userAvatarUrl!.isNotEmpty);
+
+              return AlertDialog(
+                backgroundColor: AppPalette.adapt(
+                  context,
+                  Colors.white,
+                  AppColorRole.surface,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                title: Text(
+                  'Edit Profile',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF17211D),
+                      AppColorRole.text,
+                    ),
+                  ),
+                ),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Stack(
+                        alignment: Alignment.bottomRight,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppPalette.adapt(
+                                  context,
+                                  AppColors.primaryBorder,
+                                  AppColorRole.accentBorder,
+                                ),
+                                width: 2,
+                              ),
+                            ),
+                            child: buildAvatarPreview(),
                           ),
-                          child: const Icon(Icons.camera_alt_outlined, size: 15, color: Colors.white),
+                          InkWell(
+                            onTap:
+                                isSaving
+                                    ? null
+                                    : () => handlePickPhoto(
+                                      innerCtx,
+                                      useCamera: false,
+                                    ),
+                            customBorder: const CircleBorder(),
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: const BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.camera_alt_outlined,
+                                size: 15,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          TextButton.icon(
+                            onPressed:
+                                isSaving
+                                    ? null
+                                    : () => handlePickPhoto(
+                                      innerCtx,
+                                      useCamera: false,
+                                    ),
+                            icon: Icon(
+                              Icons.photo_library_outlined,
+                              size: 16,
+                              color: AppPalette.adapt(
+                                context,
+                                AppColors.primary,
+                                AppColorRole.accent,
+                              ),
+                            ),
+                            label: Text(
+                              'Gallery',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: AppPalette.adapt(
+                                  context,
+                                  AppColors.primary,
+                                  AppColorRole.accent,
+                                ),
+                              ),
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed:
+                                isSaving
+                                    ? null
+                                    : () => handlePickPhoto(
+                                      innerCtx,
+                                      useCamera: true,
+                                    ),
+                            icon: Icon(
+                              Icons.camera_alt_outlined,
+                              size: 16,
+                              color: AppPalette.adapt(
+                                context,
+                                AppColors.primary,
+                                AppColorRole.accent,
+                              ),
+                            ),
+                            label: Text(
+                              'Camera',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: AppPalette.adapt(
+                                  context,
+                                  AppColors.primary,
+                                  AppColorRole.accent,
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (hasAnyPhoto)
+                            TextButton.icon(
+                              onPressed:
+                                  isSaving
+                                      ? null
+                                      : () => setDialogState(() {
+                                        pickedPhoto = null;
+                                        removeExistingPhoto = true;
+                                      }),
+                              icon: Icon(
+                                Icons.delete_outline,
+                                size: 16,
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFFBA1A1A),
+                                  AppColorRole.danger,
+                                ),
+                              ),
+                              label: Text(
+                                'Remove',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFFBA1A1A),
+                                    AppColorRole.danger,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: controller,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: InputDecoration(
+                          labelText: 'Display Name',
+                          hintText: 'e.g. Manav',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: AppColors.primary,
+                              width: 2,
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      TextButton.icon(
-                        onPressed: isSaving ? null : () => handlePickPhoto(innerCtx, useCamera: false),
-                        icon: const Icon(Icons.photo_library_outlined, size: 16, color: AppColors.primary),
-                        label: const Text(
-                          'Gallery',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: isSaving ? null : () => Navigator.pop(dialogCtx),
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF6D7A72),
+                          AppColorRole.muted,
                         ),
-                      ),
-                      TextButton.icon(
-                        onPressed: isSaving ? null : () => handlePickPhoto(innerCtx, useCamera: true),
-                        icon: const Icon(Icons.camera_alt_outlined, size: 16, color: AppColors.primary),
-                        label: const Text(
-                          'Camera',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
-                        ),
-                      ),
-                      if (hasAnyPhoto)
-                        TextButton.icon(
-                          onPressed: isSaving
-                              ? null
-                              : () => setDialogState(() {
-                                    pickedPhoto = null;
-                                    removeExistingPhoto = true;
-                                  }),
-                          icon: const Icon(Icons.delete_outline, size: 16, color: Color(0xFFBA1A1A)),
-                          label: const Text(
-                            'Remove',
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFFBA1A1A)),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: controller,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: InputDecoration(
-                      labelText: 'Display Name',
-                      hintText: 'e.g. Manav',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: AppColors.primary, width: 2),
                       ),
                     ),
                   ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    onPressed:
+                        isSaving
+                            ? null
+                            : () async {
+                              setDialogState(() => isSaving = true);
+                              final newName = controller.text.trim();
+                              if (newName.isNotEmpty) {
+                                await auth.updateDisplayName(newName);
+                              }
+                              if (removeExistingPhoto) {
+                                await auth.updateProfilePhoto(null);
+                              } else if (pickedPhoto != null) {
+                                final uploadedUrl = await CloudflareR2Service
+                                    .instance
+                                    .uploadImage(
+                                      bytes: pickedPhoto!.bytes,
+                                      folder: 'avatars',
+                                      extension: pickedPhoto!.extension,
+                                    );
+                                if (uploadedUrl != null) {
+                                  await auth.updateProfilePhoto(uploadedUrl);
+                                } else {
+                                  final ext =
+                                      pickedPhoto!.extension.toLowerCase();
+                                  final mime =
+                                      ext == 'png'
+                                          ? 'image/png'
+                                          : (ext == 'webp'
+                                              ? 'image/webp'
+                                              : 'image/jpeg');
+                                  final dataUri =
+                                      'data:$mime;base64,${base64Encode(pickedPhoto!.bytes)}';
+                                  await auth.updateProfilePhoto(dataUri);
+                                }
+                              }
+                              if (dialogCtx.mounted) Navigator.pop(dialogCtx);
+                            },
+                    child:
+                        isSaving
+                            ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                            : const Text(
+                              'Save',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                  ),
                 ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: isSaving ? null : () => Navigator.pop(dialogCtx),
-                child: const Text('Cancel', style: TextStyle(color: Color(0xFF6D7A72))),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-                onPressed: isSaving
-                    ? null
-                    : () async {
-                        setDialogState(() => isSaving = true);
-                        final newName = controller.text.trim();
-                        if (newName.isNotEmpty) {
-                          await auth.updateDisplayName(newName);
-                        }
-                        if (removeExistingPhoto) {
-                          await auth.updateProfilePhoto(null);
-                        } else if (pickedPhoto != null) {
-                          final uploadedUrl = await CloudflareR2Service.instance.uploadImage(
-                            bytes: pickedPhoto!.bytes,
-                            folder: 'avatars',
-                            extension: pickedPhoto!.extension,
-                          );
-                          if (uploadedUrl != null) {
-                            await auth.updateProfilePhoto(uploadedUrl);
-                          } else {
-                            final ext = pickedPhoto!.extension.toLowerCase();
-                            final mime = ext == 'png'
-                                ? 'image/png'
-                                : (ext == 'webp' ? 'image/webp' : 'image/jpeg');
-                            final dataUri = 'data:$mime;base64,${base64Encode(pickedPhoto!.bytes)}';
-                            await auth.updateProfilePhoto(dataUri);
-                          }
-                        }
-                        if (dialogCtx.mounted) Navigator.pop(dialogCtx);
-                      },
-                child: isSaving
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                    : const Text('Save', style: TextStyle(color: Colors.white)),
-              ),
-            ],
-          );
-        },
-      ),
+              );
+            },
+          ),
     );
   }
 
   void _showCurrencyDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Currency & Formatting'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            RadioListTile<String>(
-              value: 'INR',
-              groupValue: 'INR',
-              title: const Text('₹ INR (Indian Rupee)'),
-              subtitle: const Text('Default formatting: ₹ 1,234.00'),
-              onChanged: (_) => Navigator.pop(ctx),
+      builder:
+          (ctx) => AlertDialog(
+            title: const Text('Currency & Formatting'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RadioListTile<String>(
+                  value: 'INR',
+                  groupValue: 'INR',
+                  title: const Text('₹ INR (Indian Rupee)'),
+                  subtitle: const Text('Default formatting: ₹ 1,234.00'),
+                  onChanged: (_) => Navigator.pop(ctx),
+                ),
+                RadioListTile<String>(
+                  value: 'USD',
+                  groupValue: 'INR',
+                  title: const Text('\$ USD (US Dollar)'),
+                  onChanged: null,
+                ),
+              ],
             ),
-            RadioListTile<String>(
-              value: 'USD',
-              groupValue: 'INR',
-              title: const Text('\$ USD (US Dollar)'),
-              onChanged: null,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Close'),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 }
@@ -723,16 +1071,41 @@ class _StorageModeTileState extends State<_StorageModeTile> {
     return ListTile(
       leading: Icon(
         isCloud ? Icons.cloud_done_outlined : Icons.sd_storage_outlined,
-        color: isCloud ? AppColors.primary : const Color(0xFF4B41E1),
+        color:
+            isCloud
+                ? AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
+                )
+                : AppPalette.adapt(
+                  context,
+                  const Color(0xFF4B41E1),
+                  AppColorRole.secondary,
+                ),
       ),
-      title: const Text('Personal Expense Storage', style: TextStyle(fontWeight: FontWeight.w600)),
+      title: const Text(
+        'Personal Expense Storage',
+        style: TextStyle(fontWeight: FontWeight.w600),
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: isCloud ? AppColors.primaryLight : const Color(0xFFF2F4F7),
+              color:
+                  isCloud
+                      ? AppPalette.adapt(
+                        context,
+                        AppColors.primaryLight,
+                        AppColorRole.accentFill,
+                      )
+                      : AppPalette.adapt(
+                        context,
+                        const Color(0xFFF2F4F7),
+                        AppColorRole.subtle,
+                      ),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
@@ -740,7 +1113,18 @@ class _StorageModeTileState extends State<_StorageModeTile> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: isCloud ? AppColors.primaryDark : const Color(0xFF475569),
+                color:
+                    isCloud
+                        ? AppPalette.adapt(
+                          context,
+                          AppColors.primaryDark,
+                          AppColorRole.accent,
+                        )
+                        : AppPalette.adapt(
+                          context,
+                          const Color(0xFF475569),
+                          AppColorRole.secondaryText,
+                        ),
               ),
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'widgets/split_group_cover.dart';
 import 'package:flutter/material.dart';
 import '../../core/utils/responsive.dart';
@@ -7,7 +8,6 @@ import '../../providers/split_provider.dart';
 import '../../services/auth_service.dart';
 import 'group_banner_picker_sheet.dart';
 import '../../core/theme/app_colors.dart';
-
 
 class CreateGroupScreen extends StatefulWidget {
   const CreateGroupScreen({super.key});
@@ -30,7 +30,9 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final name = context.read<SplitProvider>().currentMemberName ?? AuthService.instance.userDisplayName;
+      final name =
+          context.read<SplitProvider>().currentMemberName ??
+          AuthService.instance.userDisplayName;
       if (name.trim().isNotEmpty) {
         _creatorCtrl.text = name;
       }
@@ -51,16 +53,19 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   Future<void> _create() async {
     if (!_formKey.currentState!.validate()) return;
     final creatorName = _creatorCtrl.text.trim();
-    final memberNames = _memberCtrls
-        .map((c) => c.text.trim())
-        .where((n) => n.isNotEmpty)
-        .toList();
+    final memberNames =
+        _memberCtrls
+            .map((c) => c.text.trim())
+            .where((n) => n.isNotEmpty)
+            .toList();
 
     // Prevent member having the exact same name as creator
     if (memberNames.any((m) => m.toLowerCase() == creatorName.toLowerCase())) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Member name cannot be the same as your name (you are already in the group).'),
+          content: Text(
+            'Member name cannot be the same as your name (you are already in the group).',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -73,7 +78,9 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
       if (!lowerSet.add(m.toLowerCase())) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Duplicate member name "$m". Each member must have a distinct name.'),
+            content: Text(
+              'Duplicate member name "$m". Each member must have a distinct name.',
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -87,7 +94,8 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
       await sp.setCurrentMemberName(creatorName);
       final group = await sp.createGroup(
         name: _nameCtrl.text.trim(),
-        description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
+        description:
+            _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
         imageUrl: _customBannerUrl,
         createdByName: creatorName,
         memberNames: memberNames,
@@ -96,7 +104,9 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
         Navigator.pop(context, group);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Group "${group.name}" created! Invite code: ${group.inviteCode}'),
+            content: Text(
+              'Group "${group.name}" created! Invite code: ${group.inviteCode}',
+            ),
             backgroundColor: _primaryColor,
             duration: const Duration(seconds: 4),
           ),
@@ -119,9 +129,17 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'Cover Photo / Banner',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF17211D)),
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
+              ),
             ),
             if (_customBannerUrl != null)
               TextButton(
@@ -131,7 +149,14 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text('Reset to Auto', style: TextStyle(color: Colors.red, fontSize: 12, fontWeight: FontWeight.w600)),
+                child: const Text(
+                  'Reset to Auto',
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
           ],
         ),
@@ -143,10 +168,11 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               context: context,
               isScrollControlled: true,
               backgroundColor: Colors.transparent,
-              builder: (_) => GroupBannerPickerSheet(
-                initialUrl: _customBannerUrl,
-                suggestedKeyword: _nameCtrl.text.trim(),
-              ),
+              builder:
+                  (_) => GroupBannerPickerSheet(
+                    initialUrl: _customBannerUrl,
+                    suggestedKeyword: _nameCtrl.text.trim(),
+                  ),
             );
             if (chosen != null && chosen.isNotEmpty) {
               setState(() => _customBannerUrl = chosen);
@@ -158,81 +184,126 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: _customBannerUrl != null ? _primaryColor.withValues(alpha: 0.5) : const Color(0xFFCBD5E1),
+                color:
+                    _customBannerUrl != null
+                        ? _primaryColor.withValues(alpha: 0.5)
+                        : AppPalette.adapt(
+                          context,
+                          const Color(0xFFCBD5E1),
+                          AppColorRole.outline,
+                        ),
                 width: 1.5,
               ),
-              color: Colors.white,
+              color: AppPalette.adapt(
+                context,
+                Colors.white,
+                AppColorRole.surface,
+              ),
             ),
-            child: _customBannerUrl != null || _nameCtrl.text.trim().isNotEmpty
-                ? Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(15),
-                        child: SplitGroupCover(
-                          title: _nameCtrl.text,
-                          imageUrl: _customBannerUrl,
-                        ),
-                      ),
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Colors.black.withValues(alpha: 0.5),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        bottom: 10,
-                        right: 12,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.65),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.edit, color: Colors.white, size: 13),
-                              SizedBox(width: 4),
-                              Text('Change cover', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  )
-                : Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+            child:
+                _customBannerUrl != null || _nameCtrl.text.trim().isNotEmpty
+                    ? Stack(
+                      fit: StackFit.expand,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: _primaryColor.withValues(alpha: 0.1),
-                            shape: BoxShape.circle,
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(15),
+                          child: SplitGroupCover(
+                            title: _nameCtrl.text,
+                            imageUrl: _customBannerUrl,
                           ),
-                          child: const Icon(Icons.add_photo_alternate_outlined, color: _primaryColor, size: 24),
                         ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Add Cover / Banner Photo',
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: _primaryColor),
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(15),
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.transparent,
+                                Colors.black.withValues(alpha: 0.5),
+                              ],
+                            ),
+                          ),
                         ),
-                        const SizedBox(height: 2),
-                        const Text(
-                          'Presets, image search, or upload your own',
-                          style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                        Positioned(
+                          bottom: 10,
+                          right: 12,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.65),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.edit, color: Colors.white, size: 13),
+                                SizedBox(width: 4),
+                                Text(
+                                  'Change cover',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ],
+                    )
+                    : Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: _primaryColor.withValues(alpha: 0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.add_photo_alternate_outlined,
+                              color: AppPalette.adapt(
+                                context,
+                                AppColors.primary,
+                                AppColorRole.accent,
+                              ),
+                              size: 24,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Add Cover / Banner Photo',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                              color: AppPalette.adapt(
+                                context,
+                                AppColors.primary,
+                                AppColorRole.accent,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Presets, image search, or upload your own',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF64748B),
+                                AppColorRole.muted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
           ),
         ),
       ],
@@ -242,12 +313,26 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6F8),
+      backgroundColor: AppPalette.adapt(
+        context,
+        const Color(0xFFF5F6F8),
+        AppColorRole.background,
+      ),
       appBar: AppBar(
-        title: const Text('Create Split Group',
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF17211D),
+        title: const Text(
+          'Create Split Group',
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        ),
+        backgroundColor: AppPalette.adapt(
+          context,
+          Colors.white,
+          AppColorRole.surface,
+        ),
+        foregroundColor: AppPalette.adapt(
+          context,
+          const Color(0xFF17211D),
+          AppColorRole.text,
+        ),
         elevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
@@ -257,7 +342,11 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: Responsive.pagePadding(context, bottomMobile: 40, bottomWeb: 40),
+          padding: Responsive.pagePadding(
+            context,
+            bottomMobile: 40,
+            bottomWeb: 40,
+          ),
           children: [
             ResponsiveCenter(
               maxWidth: 600,
@@ -265,113 +354,175 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-            _SectionHeader(title: 'Group Info', icon: Icons.group),
-            const SizedBox(height: 12),
-            _InputField(
-              controller: _nameCtrl,
-              label: 'Group Name',
-              hint: 'e.g. Goa Trip 2024',
-              icon: Icons.groups_outlined,
-              validator: (v) => v == null || v.trim().isEmpty ? 'Enter group name' : null,
-            ),
-            const SizedBox(height: 12),
-            _InputField(
-              controller: _descCtrl,
-              label: 'Description (optional)',
-              hint: 'e.g. Beach trip expenses',
-              icon: Icons.notes_outlined,
-            ),
-            const SizedBox(height: 14),
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: _nameCtrl,
-              builder: (_, __, ___) => _buildCoverSelector(),
-            ),
-            const SizedBox(height: 24),
-            _SectionHeader(title: 'Your Name', icon: Icons.person),
-            const SizedBox(height: 4),
-            const Text('This is how you appear in the group.',
-                style: TextStyle(fontSize: 13, color: Color(0xFF6D7A72))),
-            const SizedBox(height: 12),
-            _InputField(
-              controller: _creatorCtrl,
-              label: 'Your Name',
-              hint: 'e.g. Manav',
-              icon: Icons.person_outline,
-              validator: (v) => v == null || v.trim().isEmpty ? 'Enter your name' : null,
-            ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _SectionHeader(title: 'Members', icon: Icons.people_outline),
-                TextButton.icon(
-                  onPressed: () {
-                    setState(() => _memberCtrls.add(TextEditingController()));
-                  },
-                  icon: const Icon(Icons.add, size: 16),
-                  label: const Text('Add Member'),
-                  style: TextButton.styleFrom(foregroundColor: _primaryColor),
-                ),
-              ],
-            ),
-            const Text('Add other people. They can also join later via invite code.',
-                style: TextStyle(fontSize: 13, color: Color(0xFF6D7A72))),
-            const SizedBox(height: 12),
-            ..._memberCtrls.asMap().entries.map((entry) {
-              return Padding(
-                key: ObjectKey(entry.value),
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _InputField(
-                        key: ValueKey('member_field_${entry.value.hashCode}'),
-                        controller: entry.value,
-                        label: 'Member ${entry.key + 1} Name',
-                        hint: entry.key == 0 ? 'e.g. Rahul' : 'e.g. Priya',
-                        icon: Icons.person_outline,
-                        enableAutofill: false,
-                        validator: (v) {
-                          if (v != null && v.trim().isNotEmpty) {
-                            if (v.trim().toLowerCase() == _creatorCtrl.text.trim().toLowerCase()) {
-                              return 'Cannot be same as your name';
-                            }
-                          }
-                          return null;
-                        },
+                  _SectionHeader(title: 'Group Info', icon: Icons.group),
+                  const SizedBox(height: 12),
+                  _InputField(
+                    controller: _nameCtrl,
+                    label: 'Group Name',
+                    hint: 'e.g. Goa Trip 2024',
+                    icon: Icons.groups_outlined,
+                    validator:
+                        (v) =>
+                            v == null || v.trim().isEmpty
+                                ? 'Enter group name'
+                                : null,
+                  ),
+                  const SizedBox(height: 12),
+                  _InputField(
+                    controller: _descCtrl,
+                    label: 'Description (optional)',
+                    hint: 'e.g. Beach trip expenses',
+                    icon: Icons.notes_outlined,
+                  ),
+                  const SizedBox(height: 14),
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _nameCtrl,
+                    builder: (_, __, ___) => _buildCoverSelector(),
+                  ),
+                  const SizedBox(height: 24),
+                  _SectionHeader(title: 'Your Name', icon: Icons.person),
+                  const SizedBox(height: 4),
+                  Text(
+                    'This is how you appear in the group.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
                       ),
                     ),
-                    if (_memberCtrls.length > 1) ...[
-                      const SizedBox(width: 8),
-                      IconButton(
+                  ),
+                  const SizedBox(height: 12),
+                  _InputField(
+                    controller: _creatorCtrl,
+                    label: 'Your Name',
+                    hint: 'e.g. Manav',
+                    icon: Icons.person_outline,
+                    validator:
+                        (v) =>
+                            v == null || v.trim().isEmpty
+                                ? 'Enter your name'
+                                : null,
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _SectionHeader(
+                        title: 'Members',
+                        icon: Icons.people_outline,
+                      ),
+                      TextButton.icon(
                         onPressed: () {
-                          entry.value.dispose();
-                          setState(() => _memberCtrls.removeAt(entry.key));
+                          setState(
+                            () => _memberCtrls.add(TextEditingController()),
+                          );
                         },
-                        icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                        icon: const Icon(Icons.add, size: 16),
+                        label: const Text('Add Member'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
+                        ),
                       ),
                     ],
-                  ],
-                ),
-              );
-            }),
-            const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              height: 54,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _create,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _primaryColor, foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  elevation: 0,
-                ),
-                child: _isLoading
-                    ? const SizedBox(width: 24, height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Create Group', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-              ),
-            ),
+                  ),
+                  Text(
+                    'Add other people. They can also join later via invite code.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  ..._memberCtrls.asMap().entries.map((entry) {
+                    return Padding(
+                      key: ObjectKey(entry.value),
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _InputField(
+                              key: ValueKey(
+                                'member_field_${entry.value.hashCode}',
+                              ),
+                              controller: entry.value,
+                              label: 'Member ${entry.key + 1} Name',
+                              hint:
+                                  entry.key == 0 ? 'e.g. Rahul' : 'e.g. Priya',
+                              icon: Icons.person_outline,
+                              enableAutofill: false,
+                              validator: (v) {
+                                if (v != null && v.trim().isNotEmpty) {
+                                  if (v.trim().toLowerCase() ==
+                                      _creatorCtrl.text.trim().toLowerCase()) {
+                                    return 'Cannot be same as your name';
+                                  }
+                                }
+                                return null;
+                              },
+                            ),
+                          ),
+                          if (_memberCtrls.length > 1) ...[
+                            const SizedBox(width: 8),
+                            IconButton(
+                              onPressed: () {
+                                entry.value.dispose();
+                                setState(
+                                  () => _memberCtrls.removeAt(entry.key),
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.remove_circle_outline,
+                                color: Colors.red,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 32),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 54,
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _create,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _primaryColor,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        elevation: 0,
+                      ),
+                      child:
+                          _isLoading
+                              ? const SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                              : const Text(
+                                'Create Group',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -383,14 +534,36 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
 }
 
 class _SectionHeader extends StatelessWidget {
-  final String title; final IconData icon;
+  final String title;
+  final IconData icon;
   const _SectionHeader({required this.title, required this.icon});
   @override
-  Widget build(BuildContext context) => Row(children: [
-    Icon(icon, size: 18, color: AppColors.primary),
-    const SizedBox(width: 6),
-    Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF17211D))),
-  ]);
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(
+        icon,
+        size: 18,
+        color: AppPalette.adapt(
+          context,
+          AppColors.primary,
+          AppColorRole.accent,
+        ),
+      ),
+      const SizedBox(width: 6),
+      Text(
+        title,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: AppPalette.adapt(
+            context,
+            Color(0xFF17211D),
+            AppColorRole.text,
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 class _InputField extends StatelessWidget {
@@ -419,12 +592,43 @@ class _InputField extends StatelessWidget {
     autocorrect: false,
     textCapitalization: TextCapitalization.words,
     decoration: InputDecoration(
-      labelText: label, hintText: hint,
-      prefixIcon: Icon(icon, size: 20, color: const Color(0xFF6D7A72)),
-      filled: true, fillColor: Colors.white,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFBCCAC0))),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFFBCCAC0))),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
+      labelText: label,
+      hintText: hint,
+      prefixIcon: Icon(
+        icon,
+        size: 20,
+        color: AppPalette.adapt(
+          context,
+          const Color(0xFF6D7A72),
+          AppColorRole.muted,
+        ),
+      ),
+      filled: true,
+      fillColor: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(
+          color: AppPalette.adapt(
+            context,
+            Color(0xFFBCCAC0),
+            AppColorRole.border,
+          ),
+        ),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(
+          color: AppPalette.adapt(
+            context,
+            Color(0xFFBCCAC0),
+            AppColorRole.border,
+          ),
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+      ),
     ),
   );
 }

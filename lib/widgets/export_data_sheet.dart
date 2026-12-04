@@ -1,9 +1,9 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/expense_provider.dart';
 import '../services/data_export_service.dart';
 import '../core/theme/app_colors.dart';
-
 
 class ExportDataSheet extends StatefulWidget {
   const ExportDataSheet({super.key});
@@ -12,7 +12,8 @@ class ExportDataSheet extends StatefulWidget {
   State<ExportDataSheet> createState() => _ExportDataSheetState();
 }
 
-class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProviderStateMixin {
+class _ExportDataSheetState extends State<ExportDataSheet>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   bool _isExporting = false;
 
@@ -37,7 +38,9 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
 
     setState(() => _isExporting = true);
     try {
-      await DataExportService.instance.exportCsvFile(await provider.expensesForExport());
+      await DataExportService.instance.exportCsvFile(
+        await provider.expensesForExport(),
+      );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -50,7 +53,14 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export error: $e'), backgroundColor: const Color(0xFFBA1A1A)),
+          SnackBar(
+            content: Text('Export error: $e'),
+            backgroundColor: AppPalette.adapt(
+              context,
+              const Color(0xFFBA1A1A),
+              AppColorRole.danger,
+            ),
+          ),
         );
       }
     } finally {
@@ -67,7 +77,9 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
 
     setState(() => _isExporting = true);
     try {
-      await DataExportService.instance.exportJsonFile(await provider.expensesForExport());
+      await DataExportService.instance.exportJsonFile(
+        await provider.expensesForExport(),
+      );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -80,7 +92,14 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export error: $e'), backgroundColor: const Color(0xFFBA1A1A)),
+          SnackBar(
+            content: Text('Export error: $e'),
+            backgroundColor: AppPalette.adapt(
+              context,
+              const Color(0xFFBA1A1A),
+              AppColorRole.danger,
+            ),
+          ),
         );
       }
     } finally {
@@ -94,12 +113,16 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
       _showEmptyNotice();
       return;
     }
-    final csv = DataExportService.instance.generateCsv(await provider.expensesForExport());
+    final csv = DataExportService.instance.generateCsv(
+      await provider.expensesForExport(),
+    );
     await DataExportService.instance.copyToClipboard(csv);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('CSV data copied to clipboard! You can paste it directly into Excel or Google Sheets.'),
+          content: Text(
+            'CSV data copied to clipboard! You can paste it directly into Excel or Google Sheets.',
+          ),
           backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
         ),
@@ -128,9 +151,13 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
 
   void _showEmptyNotice() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('No expense records in ledger to export.'),
-        backgroundColor: Color(0xFF6D7A72),
+        backgroundColor: AppPalette.adapt(
+          context,
+          Color(0xFF6D7A72),
+          AppColorRole.muted,
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -145,8 +172,8 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
     return Container(
       height: MediaQuery.of(context).size.height * 0.82,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
@@ -178,26 +205,56 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
                       color: AppColors.primary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.file_download_outlined, color: AppColors.primary, size: 22),
+                    child: Icon(
+                      Icons.file_download_outlined,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      ),
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
+                    children: [
                       Text(
                         'Export Ledger Data',
-                        style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
+                        style: TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF17211D),
+                            AppColorRole.text,
+                          ),
+                        ),
                       ),
                       Text(
                         'Download spreadsheet CSV or raw JSON backup',
-                        style: TextStyle(fontSize: 11, color: Color(0xFF6D7A72)),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF6D7A72),
+                            AppColorRole.muted,
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ],
               ),
               IconButton(
-                icon: const Icon(Icons.close, color: Color(0xFF3D4A42)),
+                icon: Icon(
+                  Icons.close,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF3D4A42),
+                    AppColorRole.secondaryText,
+                  ),
+                ),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -208,7 +265,11 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFF2F3FF),
+              color: AppPalette.adapt(
+                context,
+                const Color(0xFFF2F3FF),
+                AppColorRole.subtle,
+              ),
               borderRadius: BorderRadius.circular(18),
             ),
             child: Row(
@@ -216,17 +277,61 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
               children: [
                 Column(
                   children: [
-                    const Text('TOTAL ENTRIES', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF6D7A72))),
+                    Text(
+                      'TOTAL ENTRIES',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF6D7A72),
+                          AppColorRole.muted,
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text('$count Records', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF17211D))),
+                    Text(
+                      '$count Records',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF17211D),
+                          AppColorRole.text,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 Container(width: 1, height: 30, color: const Color(0x1F000000)),
                 Column(
                   children: [
-                    const Text('ACCUMULATED SUM', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF6D7A72))),
+                    Text(
+                      'ACCUMULATED SUM',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF6D7A72),
+                          AppColorRole.muted,
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text('₹${total.toStringAsFixed(2)}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    Text(
+                      '₹${total.toStringAsFixed(2)}',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.primary,
+                          AppColorRole.accent,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -237,7 +342,11 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
           TabBar(
             controller: _tabController,
             labelColor: AppColors.primary,
-            unselectedLabelColor: const Color(0xFF6D7A72),
+            unselectedLabelColor: AppPalette.adapt(
+              context,
+              const Color(0xFF6D7A72),
+              AppColorRole.muted,
+            ),
             indicatorColor: AppColors.primary,
             tabs: const [
               Tab(text: 'Excel / CSV (.csv)'),
@@ -254,14 +363,29 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Comma Separated Values (CSV)',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF17211D)),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF17211D),
+                          AppColorRole.text,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'Standard format compatible with Microsoft Excel, Google Sheets, Apple Numbers, and Notion tables.',
-                      style: TextStyle(fontSize: 11, color: Color(0xFF3D4A42)),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF3D4A42),
+                          AppColorRole.secondaryText,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     SizedBox(
@@ -269,14 +393,24 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
                       height: 48,
                       child: ElevatedButton.icon(
                         onPressed: _isExporting ? null : _exportCsv,
-                        icon: const Icon(Icons.download, color: Colors.white, size: 18),
+                        icon: const Icon(
+                          Icons.download,
+                          color: Colors.white,
+                          size: 18,
+                        ),
                         label: const Text(
                           'Download / Share CSV File',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: Colors.white,
+                          ),
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
                       ),
                     ),
@@ -286,14 +420,32 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
                       height: 44,
                       child: OutlinedButton.icon(
                         onPressed: _copyCsv,
-                        icon: const Icon(Icons.copy, size: 16, color: AppColors.primary),
-                        label: const Text(
+                        icon: Icon(
+                          Icons.copy,
+                          size: 16,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
+                        ),
+                        label: Text(
                           'Copy CSV Content to Clipboard',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primary),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            ),
+                          ),
                         ),
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(color: AppColors.primary),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
                       ),
                     ),
@@ -304,14 +456,29 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Structured JSON Backup',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF17211D)),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF17211D),
+                          AppColorRole.text,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'Full raw JSON backup including dates, categories, accounts, and transaction notes for complete data portability.',
-                      style: TextStyle(fontSize: 11, color: Color(0xFF3D4A42)),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF3D4A42),
+                          AppColorRole.secondaryText,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     SizedBox(
@@ -319,14 +486,28 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
                       height: 48,
                       child: ElevatedButton.icon(
                         onPressed: _isExporting ? null : _exportJson,
-                        icon: const Icon(Icons.download, color: Colors.white, size: 18),
+                        icon: const Icon(
+                          Icons.download,
+                          color: Colors.white,
+                          size: 18,
+                        ),
                         label: const Text(
                           'Download / Share JSON File',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                            color: Colors.white,
+                          ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF17211D),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          backgroundColor: AppPalette.adapt(
+                            context,
+                            const Color(0xFF17211D),
+                            AppColorRole.text,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
                       ),
                     ),
@@ -336,14 +517,38 @@ class _ExportDataSheetState extends State<ExportDataSheet> with SingleTickerProv
                       height: 44,
                       child: OutlinedButton.icon(
                         onPressed: _copyJson,
-                        icon: const Icon(Icons.copy, size: 16, color: Color(0xFF17211D)),
-                        label: const Text(
+                        icon: Icon(
+                          Icons.copy,
+                          size: 16,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF17211D),
+                            AppColorRole.text,
+                          ),
+                        ),
+                        label: Text(
                           'Copy JSON Content to Clipboard',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF17211D)),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF17211D),
+                              AppColorRole.text,
+                            ),
+                          ),
                         ),
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Color(0xFF17211D)),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          side: BorderSide(
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF17211D),
+                              AppColorRole.outline,
+                            ),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
                       ),
                     ),

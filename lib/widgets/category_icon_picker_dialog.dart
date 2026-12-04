@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
@@ -37,7 +38,11 @@ class _CategoryIconPickerDialogState extends State<CategoryIconPickerDialog> {
     final results = options.where((option) => option.matches(_query)).toList();
 
     return AlertDialog(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppPalette.adapt(
+        context,
+        AppColors.surface,
+        AppColorRole.surface,
+      ),
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       titlePadding: const EdgeInsets.fromLTRB(20, 12, 12, 4),
@@ -62,12 +67,20 @@ class _CategoryIconPickerDialogState extends State<CategoryIconPickerDialog> {
               decoration: InputDecoration(
                 labelText: 'Search icons',
                 hintText: 'Try metro, salary, or coffee',
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: AppColors.primary,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primary,
+                    AppColorRole.accent,
+                  ),
                 ),
                 filled: true,
-                fillColor: AppColors.surfaceSubtle,
+                fillColor: AppPalette.adapt(
+                  context,
+                  AppColors.surfaceSubtle,
+                  AppColorRole.subtle,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,
@@ -133,10 +146,24 @@ class _CategoryIconPickerDialogState extends State<CategoryIconPickerDialog> {
         showCheckmark: false,
         label: Text(label),
         selected: _group == group,
-        selectedColor: AppColors.primaryLight,
+        selectedColor: AppPalette.adapt(
+          context,
+          AppColors.primaryLight,
+          AppColorRole.accentFill,
+        ),
         labelStyle: TextStyle(
           color:
-              _group == group ? AppColors.primaryDark : AppColors.textSecondary,
+              _group == group
+                  ? AppPalette.adapt(
+                    context,
+                    AppColors.primaryDark,
+                    AppColorRole.accent,
+                  )
+                  : AppPalette.adapt(
+                    context,
+                    AppColors.textSecondary,
+                    AppColorRole.secondaryText,
+                  ),
         ),
         onSelected: (_) => setState(() => _group = group),
       ),
@@ -153,11 +180,29 @@ class _CategoryIconPickerDialogState extends State<CategoryIconPickerDialog> {
         button: true,
         selected: selected,
         child: Material(
-          color: selected ? AppColors.primaryLight : AppColors.surfaceSubtle,
+          color:
+              selected
+                  ? AppPalette.adapt(
+                    context,
+                    AppColors.primaryLight,
+                    AppColorRole.accentFill,
+                  )
+                  : AppPalette.adapt(
+                    context,
+                    AppColors.surfaceSubtle,
+                    AppColorRole.subtle,
+                  ),
           shape: RoundedRectangleBorder(
             borderRadius: borderRadius,
             side: BorderSide(
-              color: selected ? AppColors.primary : AppColors.borderSubtle,
+              color:
+                  selected
+                      ? AppColors.primary
+                      : AppPalette.adapt(
+                        context,
+                        AppColors.borderSubtle,
+                        AppColorRole.border,
+                      ),
             ),
           ),
           child: InkWell(
@@ -171,7 +216,18 @@ class _CategoryIconPickerDialogState extends State<CategoryIconPickerDialog> {
                   Icon(
                     option.icon,
                     size: 23,
-                    color: selected ? AppColors.primary : AppColors.textPrimary,
+                    color:
+                        selected
+                            ? AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            )
+                            : AppPalette.adapt(
+                              context,
+                              AppColors.textPrimary,
+                              AppColorRole.text,
+                            ),
                   ),
                   const SizedBox(height: 4),
                   Flexible(

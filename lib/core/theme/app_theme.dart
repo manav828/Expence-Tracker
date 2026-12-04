@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
+import 'app_palette.dart';
 
 /// Central Material 3 Theme setup for ExpenCircle.
 class AppTheme {
@@ -10,6 +11,7 @@ class AppTheme {
       useMaterial3: true,
       fontFamily: 'Inter',
       brightness: Brightness.light,
+      extensions: const [AppPalette.light],
       textTheme: ThemeData.light().textTheme.apply(
         fontFamily: 'Inter',
         bodyColor: AppColors.textPrimary,
@@ -144,6 +146,121 @@ class AppTheme {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
+      ),
+    );
+  }
+
+  static ThemeData get darkTheme {
+    const p = AppPalette.dark;
+    final base = lightTheme;
+    return base.copyWith(
+      brightness: Brightness.dark,
+      extensions: const [p],
+      colorScheme: ColorScheme.dark(
+        primary: p.accent,
+        onPrimary: AppColors.primaryDeep,
+        primaryContainer: p.accentFill,
+        onPrimaryContainer: p.accent,
+        secondary: p.secondary,
+        onSecondary: Color(0xFF201B40),
+        secondaryContainer: p.secondaryFill,
+        onSecondaryContainer: p.secondary,
+        tertiary: Color(0xFF7CD4DF),
+        onTertiary: Color(0xFF002B32),
+        tertiaryContainer: Color(0xFF15373C),
+        onTertiaryContainer: Color(0xFF7CD4DF),
+        surface: p.surface,
+        surfaceDim: p.background,
+        surfaceBright: p.elevated,
+        surfaceContainerLowest: p.background,
+        surfaceContainerLow: p.surface,
+        surfaceContainer: p.surfaceSubtle,
+        surfaceContainerHigh: p.elevated,
+        surfaceContainerHighest: Color(0xFF303C33),
+        surfaceTint: Colors.transparent,
+        onSurface: p.textPrimary,
+        onSurfaceVariant: p.textSecondary,
+        inverseSurface: p.textPrimary,
+        onInverseSurface: p.background,
+        inversePrimary: AppColors.primary,
+        outline: p.outline,
+        outlineVariant: p.border,
+        error: p.danger,
+        onError: Color(0xFF481B18),
+        errorContainer: p.dangerFill,
+        onErrorContainer: p.danger,
+      ),
+      scaffoldBackgroundColor: p.background,
+      canvasColor: p.surface,
+      cardColor: p.surface,
+      dividerColor: p.border,
+      shadowColor: Colors.black.withValues(alpha: .3),
+      textTheme: base.textTheme.apply(
+        bodyColor: p.textPrimary,
+        displayColor: p.textPrimary,
+      ),
+      iconTheme: IconThemeData(color: p.textSecondary),
+      appBarTheme: base.appBarTheme.copyWith(
+        backgroundColor: p.surface,
+        foregroundColor: p.textPrimary,
+      ),
+      dividerTheme: DividerThemeData(color: p.border, thickness: .7, space: 1),
+      cardTheme: base.cardTheme.copyWith(
+        color: p.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: p.border),
+        ),
+      ),
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        fillColor: p.surfaceSubtle,
+        labelStyle: TextStyle(color: p.textSecondary, fontSize: 14),
+        hintStyle: TextStyle(color: p.textMuted, fontSize: 14),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: p.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: p.accent, width: 1.5),
+        ),
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: p.accent,
+        selectionColor: p.accent.withValues(alpha: .25),
+        selectionHandleColor: p.accent,
+      ),
+      bottomSheetTheme: base.bottomSheetTheme.copyWith(
+        backgroundColor: p.elevated,
+      ),
+      dialogTheme: base.dialogTheme.copyWith(backgroundColor: p.elevated),
+      popupMenuTheme: PopupMenuThemeData(
+        color: p.elevated,
+        surfaceTintColor: Colors.transparent,
+        textStyle: TextStyle(fontFamily: 'Inter', color: p.textPrimary),
+      ),
+      snackBarTheme: base.snackBarTheme.copyWith(
+        backgroundColor: p.elevated,
+        contentTextStyle: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 14,
+          color: p.textPrimary,
+        ),
+        actionTextColor: p.accent,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: p.accent,
+        linearTrackColor: p.surfaceSubtle,
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: p.accent,
+          minimumSize: const Size(44, 46),
+          side: BorderSide(color: p.outline),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
       ),
     );
   }

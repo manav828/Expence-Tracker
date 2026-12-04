@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 import '../widgets/common/responsive_layout.dart';
@@ -70,15 +71,30 @@ class _PlanScreenState extends State<PlanScreen> {
             .length;
 
     return ColoredBox(
-      color: AppColors.background,
+      color: AppPalette.adapt(
+        context,
+        AppColors.background,
+        AppColorRole.background,
+      ),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: AppPalette.adapt(
+                context,
+                Colors.white,
+                AppColorRole.surface,
+              ),
               border: Border(
-                bottom: BorderSide(color: Color(0x0D000000), width: 1),
+                bottom: BorderSide(
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0x0D000000),
+                    AppColorRole.border,
+                  ),
+                  width: 1,
+                ),
               ),
             ),
             child: ResponsiveCenter(
@@ -87,7 +103,11 @@ class _PlanScreenState extends State<PlanScreen> {
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFF1F5F9),
+                    AppColorRole.subtle,
+                  ),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
@@ -108,7 +128,11 @@ class _PlanScreenState extends State<PlanScreen> {
                         icon: Icons.receipt_long_outlined,
                         label: 'Bills & Reminders',
                         badgeCount: urgentBillsCount,
-                        badgeColor: AppColors.error,
+                        badgeColor: AppPalette.adapt(
+                          context,
+                          AppColors.error,
+                          AppColorRole.danger,
+                        ),
                       ),
                     ),
                   ],
@@ -168,7 +192,14 @@ class _PlanScreenState extends State<PlanScreen> {
             Icon(
               icon,
               size: 16,
-              color: isSelected ? Colors.white : const Color(0xFF475569),
+              color:
+                  isSelected
+                      ? Colors.white
+                      : AppPalette.adapt(
+                        context,
+                        const Color(0xFF475569),
+                        AppColorRole.secondaryText,
+                      ),
             ),
             const SizedBox(width: 6),
             Flexible(
@@ -179,7 +210,14 @@ class _PlanScreenState extends State<PlanScreen> {
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
-                  color: isSelected ? Colors.white : const Color(0xFF334155),
+                  color:
+                      isSelected
+                          ? Colors.white
+                          : AppPalette.adapt(
+                            context,
+                            const Color(0xFF334155),
+                            AppColorRole.secondaryText,
+                          ),
                 ),
               ),
             ),

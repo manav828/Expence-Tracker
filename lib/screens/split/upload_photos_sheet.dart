@@ -1,8 +1,8 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../services/file_picker_service.dart';
 import '../../services/app_permission_service.dart';
 import '../../core/theme/app_colors.dart';
-
 
 class UploadPhotosSheet extends StatefulWidget {
   final String groupId;
@@ -72,8 +72,8 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.only(
@@ -92,7 +92,11 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFFCBD5E1),
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFCBD5E1),
+                  AppColorRole.outline,
+                ),
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -108,18 +112,26 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
                   children: [
                     Text(
                       'Upload to ${widget.groupName} Vault',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0F172A),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF0F172A),
+                          AppColorRole.text,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 2),
-                    const Text(
+                    Text(
                       'Auto-expires in 48 hours for the group',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF64748B),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF64748B),
+                          AppColorRole.muted,
+                        ),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -127,7 +139,14 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close_rounded, color: Color(0xFF64748B)),
+                icon: Icon(
+                  Icons.close_rounded,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF64748B),
+                    AppColorRole.muted,
+                  ),
+                ),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -151,36 +170,59 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
                       width: 80,
                       height: 96,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
+                        color: AppPalette.adapt(
+                          context,
+                          const Color(0xFFF1F5F9),
+                          AppColorRole.subtle,
+                        ),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: const Color(0xFFCBD5E1),
+                          color: AppPalette.adapt(
+                            context,
+                            const Color(0xFFCBD5E1),
+                            AppColorRole.outline,
+                          ),
                           style: BorderStyle.solid,
                           width: 1.5,
                         ),
                       ),
                       child: Center(
-                        child: _isPickingMore
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.add_photo_alternate_outlined, color: _primaryColor, size: 24),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    'Add More',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: _primaryColor,
-                                    ),
+                        child:
+                            _isPickingMore
+                                ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
                                   ),
-                                ],
-                              ),
+                                )
+                                : Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.add_photo_alternate_outlined,
+                                      color: AppPalette.adapt(
+                                        context,
+                                        AppColors.primary,
+                                        AppColorRole.accent,
+                                      ),
+                                      size: 24,
+                                    ),
+                                    SizedBox(height: 4),
+                                    Text(
+                                      'Add More',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppPalette.adapt(
+                                          context,
+                                          AppColors.primary,
+                                          AppColorRole.accent,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                       ),
                     ),
                   );
@@ -197,10 +239,22 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
                         child: Image.memory(
                           file.bytes,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            color: const Color(0xFFE2E8F0),
-                            child: const Icon(Icons.image, color: Colors.black26),
-                          ),
+                          errorBuilder:
+                              (_, __, ___) => Container(
+                                color: AppPalette.adapt(
+                                  context,
+                                  const Color(0xFFE2E8F0),
+                                  AppColorRole.subtle,
+                                ),
+                                child: Icon(
+                                  Icons.image,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Colors.black26,
+                                    AppColorRole.text,
+                                  ),
+                                ),
+                              ),
                         ),
                       ),
                     ),
@@ -219,7 +273,11 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
                             color: Colors.black87,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.close, size: 13, color: Colors.white),
+                          child: const Icon(
+                            Icons.close,
+                            size: 13,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
@@ -231,12 +289,16 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
           const SizedBox(height: 18),
 
           // Quality Selector Header
-          const Text(
+          Text(
             'UPLOAD QUALITY',
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF64748B),
+              color: AppPalette.adapt(
+                context,
+                Color(0xFF64748B),
+                AppColorRole.muted,
+              ),
               letterSpacing: 0.6,
             ),
           ),
@@ -249,22 +311,53 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: !_originalQuality ? const Color(0xFFE8F7F0) : const Color(0xFFF8FAFC),
+                color:
+                    !_originalQuality
+                        ? AppPalette.adapt(
+                          context,
+                          const Color(0xFFE8F7F0),
+                          AppColorRole.subtle,
+                        )
+                        : AppPalette.adapt(
+                          context,
+                          const Color(0xFFF8FAFC),
+                          AppColorRole.subtle,
+                        ),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: !_originalQuality ? _primaryColor : const Color(0xFFE2E8F0),
+                  color:
+                      !_originalQuality
+                          ? _primaryColor
+                          : AppPalette.adapt(
+                            context,
+                            const Color(0xFFE2E8F0),
+                            AppColorRole.subtle,
+                          ),
                   width: !_originalQuality ? 1.8 : 1,
                 ),
               ),
               child: Row(
                 children: [
                   Icon(
-                    !_originalQuality ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                    color: !_originalQuality ? _primaryColor : const Color(0xFF94A3B8),
+                    !_originalQuality
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    color:
+                        !_originalQuality
+                            ? AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            )
+                            : AppPalette.adapt(
+                              context,
+                              const Color(0xFF94A3B8),
+                              AppColorRole.muted,
+                            ),
                     size: 20,
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -273,7 +366,11 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF0F172A),
+                              AppColorRole.text,
+                            ),
                           ),
                         ),
                         SizedBox(height: 2),
@@ -281,7 +378,11 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
                           'Full 2K resolution · ~1.5 MB/photo · Fast upload',
                           style: TextStyle(
                             fontSize: 11.5,
-                            color: Color(0xFF64748B),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF64748B),
+                              AppColorRole.muted,
+                            ),
                           ),
                         ),
                       ],
@@ -300,22 +401,53 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: _originalQuality ? const Color(0xFFE8F7F0) : const Color(0xFFF8FAFC),
+                color:
+                    _originalQuality
+                        ? AppPalette.adapt(
+                          context,
+                          const Color(0xFFE8F7F0),
+                          AppColorRole.subtle,
+                        )
+                        : AppPalette.adapt(
+                          context,
+                          const Color(0xFFF8FAFC),
+                          AppColorRole.subtle,
+                        ),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: _originalQuality ? _primaryColor : const Color(0xFFE2E8F0),
+                  color:
+                      _originalQuality
+                          ? _primaryColor
+                          : AppPalette.adapt(
+                            context,
+                            const Color(0xFFE2E8F0),
+                            AppColorRole.subtle,
+                          ),
                   width: _originalQuality ? 1.8 : 1,
                 ),
               ),
               child: Row(
                 children: [
                   Icon(
-                    _originalQuality ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                    color: _originalQuality ? _primaryColor : const Color(0xFF94A3B8),
+                    _originalQuality
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    color:
+                        _originalQuality
+                            ? AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            )
+                            : AppPalette.adapt(
+                              context,
+                              const Color(0xFF94A3B8),
+                              AppColorRole.muted,
+                            ),
                     size: 20,
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -324,7 +456,11 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F172A),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF0F172A),
+                              AppColorRole.text,
+                            ),
                           ),
                         ),
                         SizedBox(height: 2),
@@ -332,7 +468,11 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
                           'Uncompressed camera RAW · 15-25 MB/photo · Uses more data',
                           style: TextStyle(
                             fontSize: 11.5,
-                            color: Color(0xFF64748B),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF64748B),
+                              AppColorRole.muted,
+                            ),
                           ),
                         ),
                       ],
@@ -349,10 +489,14 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
             children: [
               Text(
                 '${_files.length} ${_files.length == 1 ? 'photo' : 'photos'} · $_formattedTotalSize total',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF64748B),
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF64748B),
+                    AppColorRole.muted,
+                  ),
                 ),
               ),
             ],
@@ -366,14 +510,17 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: _primaryColor,
                 elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
-              onPressed: _files.isEmpty
-                  ? null
-                  : () {
-                      Navigator.pop(context);
-                      widget.onUpload(_files, _originalQuality);
-                    },
+              onPressed:
+                  _files.isEmpty
+                      ? null
+                      : () {
+                        Navigator.pop(context);
+                        widget.onUpload(_files, _originalQuality);
+                      },
               child: Text(
                 'Upload ${_files.length} ${_files.length == 1 ? 'Photo' : 'Photos'} (${_originalQuality ? 'Original' : 'Smart HD'})',
                 style: const TextStyle(

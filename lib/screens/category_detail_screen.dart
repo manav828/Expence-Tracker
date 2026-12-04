@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -11,8 +12,15 @@ import '../core/theme/app_colors.dart';
 import '../core/utils/responsive.dart';
 import '../widgets/common/responsive_layout.dart';
 
-
-enum TimeFramePreset { week, month, threeMonths, sixMonths, nineMonths, year, custom }
+enum TimeFramePreset {
+  week,
+  month,
+  threeMonths,
+  sixMonths,
+  nineMonths,
+  year,
+  custom,
+}
 
 class CategoryDetailScreen extends StatefulWidget {
   final String initialCategory;
@@ -62,8 +70,14 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     DateTimeRange newRange;
     switch (preset) {
       case TimeFramePreset.week:
-        final monday = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
-        final sunday = monday.add(const Duration(days: 6, hours: 23, minutes: 59, seconds: 59));
+        final monday = DateTime(
+          now.year,
+          now.month,
+          now.day,
+        ).subtract(Duration(days: now.weekday - 1));
+        final sunday = monday.add(
+          const Duration(days: 6, hours: 23, minutes: 59, seconds: 59),
+        );
         newRange = DateTimeRange(start: monday, end: sunday);
         break;
       case TimeFramePreset.month:
@@ -118,14 +132,28 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
+            colorScheme: ColorScheme.light(
               primary: AppColors.primary,
               onPrimary: Colors.white,
               surface: Colors.white,
-              onSurface: Color(0xFF17211D),
-              secondary: AppColors.primaryLight,
+              onSurface: AppPalette.adapt(
+                context,
+                Color(0xFF17211D),
+                AppColorRole.text,
+              ),
+              secondary: AppPalette.adapt(
+                context,
+                AppColors.primaryLight,
+                AppColorRole.accentFill,
+              ),
             ),
-            dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
+            dialogTheme: DialogThemeData(
+              backgroundColor: AppPalette.adapt(
+                context,
+                Colors.white,
+                AppColorRole.surface,
+              ),
+            ),
           ),
           child: child!,
         );
@@ -135,8 +163,19 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     if (picked != null) {
       setState(() {
         _dateRange = DateTimeRange(
-          start: DateTime(picked.start.year, picked.start.month, picked.start.day),
-          end: DateTime(picked.end.year, picked.end.month, picked.end.day, 23, 59, 59),
+          start: DateTime(
+            picked.start.year,
+            picked.start.month,
+            picked.start.day,
+          ),
+          end: DateTime(
+            picked.end.year,
+            picked.end.month,
+            picked.end.day,
+            23,
+            59,
+            59,
+          ),
         );
         _preset = TimeFramePreset.custom;
       });
@@ -171,7 +210,11 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     final totalSpent = filteredExpenses.fold(0.0, (sum, e) => sum + e.amount);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6F8),
+      backgroundColor: AppPalette.adapt(
+        context,
+        const Color(0xFFF5F6F8),
+        AppColorRole.background,
+      ),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -183,63 +226,83 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               color: AppColors.primary.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.arrow_back_ios_new, size: 16, color: AppColors.primary),
+            child: Icon(
+              Icons.arrow_back_ios_new,
+              size: 16,
+              color: AppPalette.adapt(
+                context,
+                AppColors.primary,
+                AppColorRole.accent,
+              ),
+            ),
           ),
         ),
-        title: const Text(
+        title: Text(
           'Category Details',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF17211D),
+            color: AppPalette.adapt(
+              context,
+              Color(0xFF17211D),
+              AppColorRole.text,
+            ),
           ),
         ),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
-        padding: Responsive.pagePadding(context, bottomMobile: 100, bottomWeb: 32),
+        padding: Responsive.pagePadding(
+          context,
+          bottomMobile: 100,
+          bottomWeb: 32,
+        ),
         child: ResponsiveCenter(
           maxWidth: AppBreakpoints.contentMaxWidth,
-          child: Responsive.isDesktop(context)
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 6,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _buildCategorySelector(provider),
-                          const SizedBox(height: 16),
-                          _buildSummaryCard(totalSpent, filteredExpenses.length),
-                          const SizedBox(height: 16),
-                          _buildCalendarFilterCard(),
-                          const SizedBox(height: 16),
-                          _buildChartCard(filteredExpenses),
-                        ],
+          child:
+              Responsive.isDesktop(context)
+                  ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 6,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildCategorySelector(provider),
+                            const SizedBox(height: 16),
+                            _buildSummaryCard(
+                              totalSpent,
+                              filteredExpenses.length,
+                            ),
+                            const SizedBox(height: 16),
+                            _buildCalendarFilterCard(),
+                            const SizedBox(height: 16),
+                            _buildChartCard(filteredExpenses),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 20),
-                    Expanded(
-                      flex: 5,
-                      child: _buildExpenseList(filteredExpenses),
-                    ),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildCategorySelector(provider),
-                    const SizedBox(height: 16),
-                    _buildSummaryCard(totalSpent, filteredExpenses.length),
-                    const SizedBox(height: 16),
-                    _buildCalendarFilterCard(),
-                    const SizedBox(height: 16),
-                    _buildChartCard(filteredExpenses),
-                    const SizedBox(height: 20),
-                    _buildExpenseList(filteredExpenses),
-                  ],
-                ),
+                      const SizedBox(width: 20),
+                      Expanded(
+                        flex: 5,
+                        child: _buildExpenseList(filteredExpenses),
+                      ),
+                    ],
+                  )
+                  : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildCategorySelector(provider),
+                      const SizedBox(height: 16),
+                      _buildSummaryCard(totalSpent, filteredExpenses.length),
+                      const SizedBox(height: 16),
+                      _buildCalendarFilterCard(),
+                      const SizedBox(height: 16),
+                      _buildChartCard(filteredExpenses),
+                      const SizedBox(height: 20),
+                      _buildExpenseList(filteredExpenses),
+                    ],
+                  ),
         ),
       ),
     );
@@ -248,9 +311,10 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
   // --- 1. Searchable Category Selector Card ---
   Widget _buildCategorySelector(ExpenseProvider provider) {
     final categories = provider.categories;
-    final effectiveCategory = categories.contains(_selectedCategory)
-        ? _selectedCategory
-        : (categories.firstOrNull ?? _selectedCategory);
+    final effectiveCategory =
+        categories.contains(_selectedCategory)
+            ? _selectedCategory
+            : (categories.firstOrNull ?? _selectedCategory);
     final iconData = CategoryIcons.get(effectiveCategory);
 
     return InkWell(
@@ -270,11 +334,15 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: const Color(0x0D000000)),
           boxShadow: const [
-            BoxShadow(color: Color(0x08131B2E), blurRadius: 14, offset: Offset(0, 4)),
+            BoxShadow(
+              color: Color(0x08131B2E),
+              blurRadius: 14,
+              offset: Offset(0, 4),
+            ),
           ],
         ),
         child: Row(
@@ -286,28 +354,44 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 color: AppColors.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(iconData, size: 22, color: AppColors.primary),
+              child: Icon(
+                iconData,
+                size: 22,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
+                ),
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Category',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF6D7A72),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     effectiveCategory,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF17211D),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -318,15 +402,35 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFFF2F3FF),
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFF2F3FF),
+                  AppColorRole.subtle,
+                ),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                children: const [
-                  Icon(Icons.search, size: 14, color: AppColors.primary),
+                children: [
+                  Icon(
+                    Icons.search,
+                    size: 14,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.primary,
+                      AppColorRole.accent,
+                    ),
+                  ),
                   SizedBox(width: 4),
-                  Icon(Icons.keyboard_arrow_down, size: 16, color: AppColors.primary),
+                  Icon(
+                    Icons.keyboard_arrow_down,
+                    size: 16,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.primary,
+                      AppColorRole.accent,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -349,7 +453,11 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
-          BoxShadow(color: Color(0x33006948), blurRadius: 20, offset: Offset(0, 8)),
+          BoxShadow(
+            color: Color(0x33006948),
+            blurRadius: 20,
+            offset: Offset(0, 8),
+          ),
         ],
       ),
       child: Row(
@@ -393,7 +501,10 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
@@ -429,11 +540,15 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0x0D000000)),
         boxShadow: const [
-          BoxShadow(color: Color(0x08131B2E), blurRadius: 14, offset: Offset(0, 4)),
+          BoxShadow(
+            color: Color(0x08131B2E),
+            blurRadius: 14,
+            offset: Offset(0, 4),
+          ),
         ],
       ),
       child: Row(
@@ -444,26 +559,61 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.2),
+              ),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<TimeFramePreset>(
                 value: _preset,
                 isDense: true,
-                icon: const Icon(Icons.arrow_drop_down, color: AppColors.primary, size: 22),
-                style: const TextStyle(
+                icon: Icon(
+                  Icons.arrow_drop_down,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primary,
+                    AppColorRole.accent,
+                  ),
+                  size: 22,
+                ),
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primary,
+                    AppColorRole.accent,
+                  ),
                 ),
                 items: const [
-                  DropdownMenuItem(value: TimeFramePreset.week, child: Text('Week')),
-                  DropdownMenuItem(value: TimeFramePreset.month, child: Text('Month')),
-                  DropdownMenuItem(value: TimeFramePreset.threeMonths, child: Text('3 Month')),
-                  DropdownMenuItem(value: TimeFramePreset.sixMonths, child: Text('6 Month')),
-                  DropdownMenuItem(value: TimeFramePreset.nineMonths, child: Text('9 Month')),
-                  DropdownMenuItem(value: TimeFramePreset.year, child: Text('Year')),
-                  DropdownMenuItem(value: TimeFramePreset.custom, child: Text('Custom')),
+                  DropdownMenuItem(
+                    value: TimeFramePreset.week,
+                    child: Text('Week'),
+                  ),
+                  DropdownMenuItem(
+                    value: TimeFramePreset.month,
+                    child: Text('Month'),
+                  ),
+                  DropdownMenuItem(
+                    value: TimeFramePreset.threeMonths,
+                    child: Text('3 Month'),
+                  ),
+                  DropdownMenuItem(
+                    value: TimeFramePreset.sixMonths,
+                    child: Text('6 Month'),
+                  ),
+                  DropdownMenuItem(
+                    value: TimeFramePreset.nineMonths,
+                    child: Text('9 Month'),
+                  ),
+                  DropdownMenuItem(
+                    value: TimeFramePreset.year,
+                    child: Text('Year'),
+                  ),
+                  DropdownMenuItem(
+                    value: TimeFramePreset.custom,
+                    child: Text('Custom'),
+                  ),
                 ],
                 onChanged: (val) {
                   if (val != null) {
@@ -475,11 +625,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
           ),
           const SizedBox(width: 12),
           // Divider
-          Container(
-            height: 36,
-            width: 1,
-            color: Color(0x1F00B865),
-          ),
+          Container(height: 36, width: 1, color: Color(0x1F00B865)),
           const SizedBox(width: 12),
           // Right side: showing range From - To, clickable to open calendar modal
           Expanded(
@@ -487,9 +633,16 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               onTap: _openCalendarPicker,
               borderRadius: BorderRadius.circular(12),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF2F4F7),
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFF2F4F7),
+                    AppColorRole.subtle,
+                  ),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -500,7 +653,15 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                         color: AppColors.primary.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.calendar_month_rounded, size: 16, color: AppColors.primary),
+                      child: Icon(
+                        Icons.calendar_month_rounded,
+                        size: 16,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.primary,
+                          AppColorRole.accent,
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -510,33 +671,73 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                         children: [
                           Row(
                             children: [
-                              const Text(
+                              Text(
                                 'From: ',
-                                style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF6D7A72), fontSize: 10),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFF6D7A72),
+                                    AppColorRole.muted,
+                                  ),
+                                  fontSize: 10,
+                                ),
                               ),
                               Text(
                                 startStr,
-                                style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF17211D), fontSize: 11),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFF17211D),
+                                    AppColorRole.text,
+                                  ),
+                                  fontSize: 11,
+                                ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 2),
                           Row(
                             children: [
-                              const Text(
+                              Text(
                                 'To:     ',
-                                style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF6D7A72), fontSize: 10),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFF6D7A72),
+                                    AppColorRole.muted,
+                                  ),
+                                  fontSize: 10,
+                                ),
                               ),
                               Text(
                                 endStr,
-                                style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF17211D), fontSize: 11),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Color(0xFF17211D),
+                                    AppColorRole.text,
+                                  ),
+                                  fontSize: 11,
+                                ),
                               ),
                             ],
                           ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.edit_calendar_outlined, size: 16, color: AppColors.primary),
+                    Icon(
+                      Icons.edit_calendar_outlined,
+                      size: 16,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -554,11 +755,15 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: const Color(0x0D000000)),
         boxShadow: const [
-          BoxShadow(color: Color(0x08131B2E), blurRadius: 16, offset: Offset(0, 4)),
+          BoxShadow(
+            color: Color(0x08131B2E),
+            blurRadius: 16,
+            offset: Offset(0, 4),
+          ),
         ],
       ),
       child: Column(
@@ -569,22 +774,34 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               Icon(
                 _isLineChart ? Icons.show_chart : Icons.bar_chart,
                 size: 18,
-                color: AppColors.primary,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
+                ),
               ),
               const SizedBox(width: 8),
-              const Text(
+              Text(
                 'Spending Trend',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF17211D),
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF17211D),
+                    AppColorRole.text,
+                  ),
                 ),
               ),
               const Spacer(),
               // Toggle Bar / Line
               Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF2F3FF),
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFF2F3FF),
+                    AppColorRole.subtle,
+                  ),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 padding: const EdgeInsets.all(2),
@@ -593,28 +810,69 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                     GestureDetector(
                       onTap: () => setState(() => _isLineChart = false),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: !_isLineChart ? Colors.white : Colors.transparent,
+                          color:
+                              !_isLineChart
+                                  ? AppPalette.adapt(
+                                    context,
+                                    Colors.white,
+                                    AppColorRole.surface,
+                                  )
+                                  : Colors.transparent,
                           borderRadius: BorderRadius.circular(8),
-                          boxShadow: !_isLineChart
-                              ? const [BoxShadow(color: Color(0x14000000), blurRadius: 4)]
-                              : null,
+                          boxShadow:
+                              !_isLineChart
+                                  ? const [
+                                    BoxShadow(
+                                      color: Color(0x14000000),
+                                      blurRadius: 4,
+                                    ),
+                                  ]
+                                  : null,
                         ),
                         child: Row(
                           children: [
                             Icon(
                               Icons.bar_chart,
                               size: 14,
-                              color: !_isLineChart ? AppColors.primary : const Color(0xFF6D7A72),
+                              color:
+                                  !_isLineChart
+                                      ? AppPalette.adapt(
+                                        context,
+                                        AppColors.primary,
+                                        AppColorRole.accent,
+                                      )
+                                      : AppPalette.adapt(
+                                        context,
+                                        const Color(0xFF6D7A72),
+                                        AppColorRole.muted,
+                                      ),
                             ),
                             const SizedBox(width: 4),
                             Text(
                               'Bar',
                               style: TextStyle(
                                 fontSize: 11,
-                                fontWeight: !_isLineChart ? FontWeight.w700 : FontWeight.w500,
-                                color: !_isLineChart ? AppColors.primary : const Color(0xFF6D7A72),
+                                fontWeight:
+                                    !_isLineChart
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                color:
+                                    !_isLineChart
+                                        ? AppPalette.adapt(
+                                          context,
+                                          AppColors.primary,
+                                          AppColorRole.accent,
+                                        )
+                                        : AppPalette.adapt(
+                                          context,
+                                          const Color(0xFF6D7A72),
+                                          AppColorRole.muted,
+                                        ),
                               ),
                             ),
                           ],
@@ -624,28 +882,69 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                     GestureDetector(
                       onTap: () => setState(() => _isLineChart = true),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: _isLineChart ? Colors.white : Colors.transparent,
+                          color:
+                              _isLineChart
+                                  ? AppPalette.adapt(
+                                    context,
+                                    Colors.white,
+                                    AppColorRole.surface,
+                                  )
+                                  : Colors.transparent,
                           borderRadius: BorderRadius.circular(8),
-                          boxShadow: _isLineChart
-                              ? const [BoxShadow(color: Color(0x14000000), blurRadius: 4)]
-                              : null,
+                          boxShadow:
+                              _isLineChart
+                                  ? const [
+                                    BoxShadow(
+                                      color: Color(0x14000000),
+                                      blurRadius: 4,
+                                    ),
+                                  ]
+                                  : null,
                         ),
                         child: Row(
                           children: [
                             Icon(
                               Icons.show_chart,
                               size: 14,
-                              color: _isLineChart ? AppColors.primary : const Color(0xFF6D7A72),
+                              color:
+                                  _isLineChart
+                                      ? AppPalette.adapt(
+                                        context,
+                                        AppColors.primary,
+                                        AppColorRole.accent,
+                                      )
+                                      : AppPalette.adapt(
+                                        context,
+                                        const Color(0xFF6D7A72),
+                                        AppColorRole.muted,
+                                      ),
                             ),
                             const SizedBox(width: 4),
                             Text(
                               'Line',
                               style: TextStyle(
                                 fontSize: 11,
-                                fontWeight: _isLineChart ? FontWeight.w700 : FontWeight.w500,
-                                color: _isLineChart ? AppColors.primary : const Color(0xFF6D7A72),
+                                fontWeight:
+                                    _isLineChart
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                color:
+                                    _isLineChart
+                                        ? AppPalette.adapt(
+                                          context,
+                                          AppColors.primary,
+                                          AppColorRole.accent,
+                                        )
+                                        : AppPalette.adapt(
+                                          context,
+                                          const Color(0xFF6D7A72),
+                                          AppColorRole.muted,
+                                        ),
                               ),
                             ),
                           ],
@@ -660,7 +959,8 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
           const SizedBox(height: 20),
           SizedBox(
             height: 200,
-            child: _isLineChart ? _buildLineChart(points) : _buildBarChart(points),
+            child:
+                _isLineChart ? _buildLineChart(points) : _buildBarChart(points),
           ),
         ],
       ),
@@ -679,16 +979,20 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         final d = _dateRange.start.add(Duration(days: i));
         double total = 0.0;
         for (var e in expenses) {
-          if (e.dateTime.year == d.year && e.dateTime.month == d.month && e.dateTime.day == d.day) {
+          if (e.dateTime.year == d.year &&
+              e.dateTime.month == d.month &&
+              e.dateTime.day == d.day) {
             total += e.amount;
           }
         }
         final weekdayLabel = dayNames[(d.weekday - 1) % 7];
-        points.add(_ChartDataPoint(
-          label: daysCount == 7 ? weekdayLabel : DateFormat('dd').format(d),
-          tooltipTitle: DateFormat('EEE, dd MMM').format(d),
-          amount: total,
-        ));
+        points.add(
+          _ChartDataPoint(
+            label: daysCount == 7 ? weekdayLabel : DateFormat('dd').format(d),
+            tooltipTitle: DateFormat('EEE, dd MMM').format(d),
+            amount: total,
+          ),
+        );
       }
       return points;
     } else if (_preset == TimeFramePreset.month || daysCount <= 35) {
@@ -698,20 +1002,28 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         final d = _dateRange.start.add(Duration(days: i));
         double total = 0.0;
         for (var e in expenses) {
-          if (e.dateTime.year == d.year && e.dateTime.month == d.month && e.dateTime.day == d.day) {
+          if (e.dateTime.year == d.year &&
+              e.dateTime.month == d.month &&
+              e.dateTime.day == d.day) {
             total += e.amount;
           }
         }
-        points.add(_ChartDataPoint(
-          label: '${d.day}',
-          tooltipTitle: DateFormat('dd MMMM yyyy').format(d),
-          amount: total,
-        ));
+        points.add(
+          _ChartDataPoint(
+            label: '${d.day}',
+            tooltipTitle: DateFormat('dd MMMM yyyy').format(d),
+            amount: total,
+          ),
+        );
       }
       return points;
     } else {
       // Multi-month range (3Mo, 6Mo, 9Mo, Year, or custom > 35 days)
-      final startMonth = DateTime(_dateRange.start.year, _dateRange.start.month, 1);
+      final startMonth = DateTime(
+        _dateRange.start.year,
+        _dateRange.start.month,
+        1,
+      );
       final endMonth = DateTime(_dateRange.end.year, _dateRange.end.month, 1);
       final months = <DateTime>[];
       var curr = startMonth;
@@ -728,11 +1040,16 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
             total += e.amount;
           }
         }
-        points.add(_ChartDataPoint(
-          label: months.length > 8 ? DateFormat('MMM').format(m).substring(0, 1) : DateFormat('MMM').format(m),
-          tooltipTitle: DateFormat('MMMM yyyy').format(m),
-          amount: total,
-        ));
+        points.add(
+          _ChartDataPoint(
+            label:
+                months.length > 8
+                    ? DateFormat('MMM').format(m).substring(0, 1)
+                    : DateFormat('MMM').format(m),
+            tooltipTitle: DateFormat('MMMM yyyy').format(m),
+            amount: total,
+          ),
+        );
       }
       return points;
     }
@@ -755,13 +1072,14 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
       labelIndices.add(points.length - 1);
     }
 
-    final double barWidth = points.length <= 7
-        ? 24.0
-        : points.length <= 14
+    final double barWidth =
+        points.length <= 7
+            ? 24.0
+            : points.length <= 14
             ? 14.0
             : points.length <= 31
-                ? 6.0
-                : 8.0;
+            ? 6.0
+            : 8.0;
 
     return BarChart(
       BarChartData(
@@ -773,24 +1091,40 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               final p = points[group.x];
               return BarTooltipItem(
                 '${p.tooltipTitle}\n₹${rod.toY.toStringAsFixed(0)}',
-                const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
+                const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
               );
             },
           ),
         ),
         titlesData: FlTitlesData(
           show: true,
-          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 42,
               getTitlesWidget: (value, meta) {
-                if (value == meta.max || value == meta.min) return const SizedBox.shrink();
+                if (value == meta.max || value == meta.min)
+                  return const SizedBox.shrink();
                 return Text(
                   '₹${value.toInt()}',
-                  style: const TextStyle(fontSize: 9, color: Color(0xFF6D7A72)),
+                  style: TextStyle(
+                    fontSize: 9,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF6D7A72),
+                      AppColorRole.muted,
+                    ),
+                  ),
                 );
               },
             ),
@@ -800,14 +1134,24 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               showTitles: true,
               getTitlesWidget: (value, meta) {
                 final idx = value.toInt();
-                if (idx < 0 || idx >= points.length) return const SizedBox.shrink();
-                if (isDense && !labelIndices.contains(idx)) return const SizedBox.shrink();
+                if (idx < 0 || idx >= points.length)
+                  return const SizedBox.shrink();
+                if (isDense && !labelIndices.contains(idx))
+                  return const SizedBox.shrink();
 
                 return Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     points[idx].label,
-                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF3D4A42)),
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF3D4A42),
+                        AppColorRole.secondaryText,
+                      ),
+                    ),
                   ),
                 );
               },
@@ -817,10 +1161,8 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
-          getDrawingHorizontalLine: (value) => FlLine(
-            color: const Color(0x0F000000),
-            strokeWidth: 1,
-          ),
+          getDrawingHorizontalLine:
+              (value) => FlLine(color: const Color(0x0F000000), strokeWidth: 1),
         ),
         borderData: FlBorderData(show: false),
         barGroups: List.generate(points.length, (i) {
@@ -829,13 +1171,23 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
             barRods: [
               BarChartRodData(
                 toY: points[i].amount,
-                color: AppColors.primary,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
+                ),
                 width: barWidth,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(barWidth > 10 ? 6 : 3)),
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(barWidth > 10 ? 6 : 3),
+                ),
                 backDrawRodData: BackgroundBarChartRodData(
                   show: true,
                   toY: maxY,
-                  color: const Color(0xFFF2F4F7),
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFF2F4F7),
+                    AppColorRole.subtle,
+                  ),
                 ),
               ),
             ],
@@ -876,7 +1228,11 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 final p = points[idx];
                 return LineTooltipItem(
                   '${p.tooltipTitle}\n₹${spot.y.toStringAsFixed(0)}',
-                  const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
+                  const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
                 );
               }).toList();
             },
@@ -884,17 +1240,29 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         ),
         titlesData: FlTitlesData(
           show: true,
-          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 42,
               getTitlesWidget: (value, meta) {
-                if (value == meta.max || value == meta.min) return const SizedBox.shrink();
+                if (value == meta.max || value == meta.min)
+                  return const SizedBox.shrink();
                 return Text(
                   '₹${value.toInt()}',
-                  style: const TextStyle(fontSize: 9, color: Color(0xFF6D7A72)),
+                  style: TextStyle(
+                    fontSize: 9,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF6D7A72),
+                      AppColorRole.muted,
+                    ),
+                  ),
                 );
               },
             ),
@@ -904,14 +1272,24 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
               showTitles: true,
               getTitlesWidget: (value, meta) {
                 final idx = value.toInt();
-                if (idx < 0 || idx >= points.length) return const SizedBox.shrink();
-                if (isDense && !labelIndices.contains(idx)) return const SizedBox.shrink();
+                if (idx < 0 || idx >= points.length)
+                  return const SizedBox.shrink();
+                if (isDense && !labelIndices.contains(idx))
+                  return const SizedBox.shrink();
 
                 return Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     points[idx].label,
-                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Color(0xFF3D4A42)),
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF3D4A42),
+                        AppColorRole.secondaryText,
+                      ),
+                    ),
                   ),
                 );
               },
@@ -921,23 +1299,32 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
-          getDrawingHorizontalLine: (value) => FlLine(
-            color: const Color(0x0F000000),
-            strokeWidth: 1,
-          ),
+          getDrawingHorizontalLine:
+              (value) => FlLine(color: const Color(0x0F000000), strokeWidth: 1),
         ),
         borderData: FlBorderData(show: false),
         lineBarsData: [
           LineChartBarData(
-            spots: List.generate(points.length, (i) => FlSpot(i.toDouble(), points[i].amount)),
+            spots: List.generate(
+              points.length,
+              (i) => FlSpot(i.toDouble(), points[i].amount),
+            ),
             isCurved: true,
             curveSmoothness: 0.25,
-            color: AppColors.primary,
+            color: AppPalette.adapt(
+              context,
+              AppColors.primary,
+              AppColorRole.accent,
+            ),
             barWidth: 3,
             isStrokeCapRound: true,
             belowBarData: BarAreaData(
               show: true,
-              color: AppColors.primary.withValues(alpha: 0.12),
+              color: AppPalette.adapt(
+                context,
+                AppColors.primary,
+                AppColorRole.accent,
+              ).withValues(alpha: 0.12),
             ),
             dotData: FlDotData(
               show: true,
@@ -945,12 +1332,17 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 if (!isDense) return true;
                 return labelIndices.contains(spot.x.toInt()) && spot.y > 0;
               },
-              getDotPainter: (spot, pct, bar, idx) => FlDotCirclePainter(
-                radius: 4,
-                color: Colors.white,
-                strokeWidth: 2,
-                strokeColor: AppColors.primary,
-              ),
+              getDotPainter:
+                  (spot, pct, bar, idx) => FlDotCirclePainter(
+                    radius: 4,
+                    color: Colors.white,
+                    strokeWidth: 2,
+                    strokeColor: AppPalette.adapt(
+                      context,
+                      AppColors.primary,
+                      AppColorRole.accent,
+                    ),
+                  ),
             ),
           ),
         ],
@@ -965,22 +1357,45 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(32),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: const Color(0x0D000000)),
         ),
         child: Column(
           children: [
-            Icon(Icons.receipt_long, size: 44, color: const Color(0xFF6D7A72).withValues(alpha: 0.4)),
+            Icon(
+              Icons.receipt_long,
+              size: 44,
+              color: AppPalette.adapt(
+                context,
+                const Color(0xFF6D7A72),
+                AppColorRole.muted,
+              ).withValues(alpha: 0.4),
+            ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'No expenses found',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF3D4A42)),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF3D4A42),
+                  AppColorRole.secondaryText,
+                ),
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               'No entries for $_selectedCategory in this period',
-              style: const TextStyle(fontSize: 11, color: Color(0xFF6D7A72)),
+              style: TextStyle(
+                fontSize: 11,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF6D7A72),
+                  AppColorRole.muted,
+                ),
+              ),
             ),
           ],
         ),
@@ -994,14 +1409,26 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
           padding: const EdgeInsets.only(left: 4, bottom: 10),
           child: Row(
             children: [
-              const Icon(Icons.receipt_long, size: 16, color: AppColors.primary),
+              Icon(
+                Icons.receipt_long,
+                size: 16,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
+                ),
+              ),
               const SizedBox(width: 6),
               Text(
                 'All Entries (${expenses.length})',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF17211D),
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFF17211D),
+                    AppColorRole.text,
+                  ),
                 ),
               ),
             ],
@@ -1029,11 +1456,15 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: const Color(0x0D000000)),
           boxShadow: const [
-            BoxShadow(color: Color(0x06131B2E), blurRadius: 8, offset: Offset(0, 2)),
+            BoxShadow(
+              color: Color(0x06131B2E),
+              blurRadius: 8,
+              offset: Offset(0, 2),
+            ),
           ],
         ),
         child: Row(
@@ -1045,7 +1476,15 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 color: AppColors.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(iconData, size: 18, color: AppColors.primary),
+              child: Icon(
+                iconData,
+                size: 18,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
+                ),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -1056,10 +1495,14 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                     expense.comment ?? expense.category,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF17211D),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -1067,15 +1510,39 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                     children: [
                       Text(
                         '${expense.paymentMethod} · $dateStr',
-                        style: const TextStyle(fontSize: 10, color: Color(0xFF6D7A72)),
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF6D7A72),
+                            AppColorRole.muted,
+                          ),
+                        ),
                       ),
-                      if (expense.receiptUrl != null && expense.receiptUrl!.isNotEmpty) ...[
+                      if (expense.receiptUrl != null &&
+                          expense.receiptUrl!.isNotEmpty) ...[
                         const SizedBox(width: 6),
-                        const Icon(Icons.receipt_long, size: 12, color: AppColors.primary),
+                        Icon(
+                          Icons.receipt_long,
+                          size: 12,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
+                        ),
                         const SizedBox(width: 2),
-                        const Text(
+                        Text(
                           'Bill',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.primary),
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            ),
+                          ),
                         ),
                       ],
                     ],
@@ -1085,10 +1552,14 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
             ),
             Text(
               '₹${expense.amount.toStringAsFixed(2)}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFFBA1A1A),
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFFBA1A1A),
+                  AppColorRole.danger,
+                ),
               ),
             ),
           ],

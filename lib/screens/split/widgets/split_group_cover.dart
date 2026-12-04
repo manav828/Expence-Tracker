@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -24,14 +25,18 @@ class SplitGroupCover extends StatelessWidget {
                     fallbackUrl,
                     fit: BoxFit.cover,
                     webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                    errorBuilder: (_, __, ___) => _placeholder(),
+                    errorBuilder: (_, __, ___) => _placeholder(context),
                   )
-                  : _placeholder(),
+                  : _placeholder(context),
     );
   }
 
-  Widget _placeholder() => ColoredBox(
-    color: AppColors.primaryLight,
+  Widget _placeholder(BuildContext context) => ColoredBox(
+    color: AppPalette.adapt(
+      context,
+      AppColors.primaryLight,
+      AppColorRole.accentFill,
+    ),
     child: Image.asset(
       'screen/split/split_home_illustration.png',
       fit: BoxFit.contain,

@@ -47,3 +47,47 @@ layouts. Check keyboard focus, repeated entry creation, rapid tab changes,
 reduced motion and existing navigation links. Browser screenshots alone cannot
 establish native handset frame-rate or battery impact; physical-device profiling
 is still required before making those performance claims.
+
+## Adaptive appearance
+
+Settings → Appearance provides System (the initial default), Light and Dark.
+The choice is device-local, survives sign-out and reopening, and changes the
+theme in place without replacing the navigator or clearing an in-progress form.
+The website, guides and console offer the same three choices in the header.
+On web, they share the Flutter preference key on the same origin.
+
+[Apple's Dark Mode guidance](https://developer.apple.com/design/human-interface-guidelines/dark-mode)
+informs the use of base and elevated dark surfaces, adaptive semantic colours
+and clear contrast. Dark mode uses a near-black canvas, charcoal information
+surfaces, restrained mint controls and brighter status labels. Artwork and
+category hues retain their identity. Navigation glass has an opaque high-contrast
+fallback; controls continue to respect reduced motion. This is an Apple-inspired
+adaptation of ExpenCircle's existing identity.
+
+`AppPalette` is the ThemeExtension for shared semantic colours. Legacy custom
+components use `AppPalette.adapt` to preserve their light appearance while
+adopting semantic dark colours; new components should use `AppPalette.of(context)`
+directly. Theme changes require no server calls, schema changes or extra packages.
+Native ad templates also specify appearance-aware text and background colours.
+
+Automated checks cover persistence, rapid selections, system-brightness changes,
+explicit overrides, form/route preservation, dark text contrast and large-text
+reachability. `scripts/check_dark_appearance.py` captures the actual Flutter
+widgets with isolated sample data in both appearances; it also checks membership
+buttons after asynchronous loading. `scripts/check_web_appearance.py` checks
+the landing page, guides and console at 390/768/1440 pixels, keyboard selection,
+system preference and persistence across reloads. Sample-data browser checks
+do not replace native-device visual QA or live billing verification.
+
+## Home layout and design concepts
+
+Home retains the compact layout from before the Overview redesign: time greeting,
+monthly spending card, reminder carousel, Budget Safeguards, segmented category
+preview and recent transactions. The enlarged Overview/Today card and vertical
+category redesign were reverted at the owner's request. Future Home redesigns
+must be shown as image concepts first and are not installed in app code.
+
+The real Inter Regular/Medium/SemiBold/Bold faces remain, as do the requested
+compact reminder actions, the evening check-in setting and the Analytics cleanup.
+System remains the default appearance, with explicit Light and Dark overrides.
+Motion respects reduced-motion preferences.

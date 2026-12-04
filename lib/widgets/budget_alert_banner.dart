@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 
 class BudgetAlertBanner extends StatelessWidget {
@@ -18,7 +19,11 @@ class BudgetAlertBanner extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFBA1A1A),
+        color: AppPalette.adapt(
+          context,
+          const Color(0xFFBA1A1A),
+          AppColorRole.danger,
+        ),
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
           BoxShadow(
@@ -36,7 +41,11 @@ class BudgetAlertBanner extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.warning_rounded, color: Colors.white, size: 20),
+            child: const Icon(
+              Icons.warning_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -57,7 +66,10 @@ class BudgetAlertBanner extends StatelessWidget {
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
               ),
-              child: const Text('VIEW', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+              child: const Text(
+                'VIEW',
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+              ),
             ),
           ],
           IconButton(

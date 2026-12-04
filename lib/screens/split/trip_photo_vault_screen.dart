@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../models/split_models.dart';
 import 'trip_photo_vault_tab.dart';
@@ -16,13 +17,28 @@ class TripPhotoVaultScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppPalette.adapt(
+        context,
+        const Color(0xFFF8FAFC),
+        AppColorRole.subtle,
+      ),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppPalette.adapt(
+          context,
+          Colors.white,
+          AppColorRole.surface,
+        ),
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF17211D)),
+          icon: Icon(
+            Icons.arrow_back,
+            color: AppPalette.adapt(
+              context,
+              Color(0xFF17211D),
+              AppColorRole.text,
+            ),
+          ),
           tooltip: 'Back',
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -31,20 +47,28 @@ class TripPhotoVaultScreen extends StatelessWidget {
           children: [
             Text(
               '${group.name} Vault',
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 17,
-                color: Color(0xFF17211D),
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
                 letterSpacing: -0.3,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            const Text(
+            Text(
               '48-Hour Ephemeral Trip Photos',
               style: TextStyle(
                 fontSize: 11,
-                color: Color(0xFF64748B),
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF64748B),
+                  AppColorRole.muted,
+                ),
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -52,10 +76,7 @@ class TripPhotoVaultScreen extends StatelessWidget {
         ),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(1),
-          child: Container(
-            color: const Color(0x0F000000),
-            height: 1,
-          ),
+          child: Container(color: const Color(0x0F000000), height: 1),
         ),
       ),
       body: TripPhotoVaultTab(

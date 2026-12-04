@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 
@@ -25,17 +26,28 @@ class AppLoadingIndicator extends StatelessWidget {
             height: size,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              valueColor: AlwaysStoppedAnimation<Color>(color ?? AppColors.primary),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                color ??
+                    AppPalette.adapt(
+                      context,
+                      AppColors.primary,
+                      AppColorRole.accent,
+                    ),
+              ),
             ),
           ),
           if (message != null) ...[
             const SizedBox(height: 14),
             Text(
               message!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
-                color: AppColors.textSecondary,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.textSecondary,
+                  AppColorRole.secondaryText,
+                ),
               ),
             ),
           ],

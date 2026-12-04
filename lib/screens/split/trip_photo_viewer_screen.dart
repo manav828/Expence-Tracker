@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/trip_photo.dart';
@@ -6,7 +7,6 @@ import '../../services/trip_photo_service.dart';
 import '../../services/photo_download_helper.dart';
 import '../../widgets/shimmer_box.dart';
 import '../../core/theme/app_colors.dart';
-
 
 class TripPhotoViewerScreen extends StatefulWidget {
   final List<TripPhoto> photos;
@@ -37,7 +37,10 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
   void initState() {
     super.initState();
     _photos = List<TripPhoto>.from(widget.photos);
-    _currentIndex = widget.initialIndex.clamp(0, _photos.isNotEmpty ? _photos.length - 1 : 0);
+    _currentIndex = widget.initialIndex.clamp(
+      0,
+      _photos.isNotEmpty ? _photos.length - 1 : 0,
+    );
     _pageController = PageController(initialPage: _currentIndex);
   }
 
@@ -48,7 +51,9 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
   }
 
   TripPhoto? get _currentPhoto =>
-      _photos.isNotEmpty && _currentIndex < _photos.length ? _photos[_currentIndex] : null;
+      _photos.isNotEmpty && _currentIndex < _photos.length
+          ? _photos[_currentIndex]
+          : null;
 
   bool get _isCurrentPhotoOwner {
     final photo = _currentPhoto;
@@ -63,18 +68,24 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
     if (photo == null || _isDownloading) return;
 
     setState(() => _isDownloading = true);
-    final ext = photo.photoUrl.contains('.')
-        ? photo.photoUrl.split('.').last.split('?').first
-        : 'jpg';
+    final ext =
+        photo.photoUrl.contains('.')
+            ? photo.photoUrl.split('.').last.split('?').first
+            : 'jpg';
     final fileName = '${widget.groupName}_photo_${_currentIndex + 1}.$ext';
 
-    final success = await saveOrSharePhoto(url: photo.photoUrl, fileName: fileName);
+    final success = await saveOrSharePhoto(
+      url: photo.photoUrl,
+      fileName: fileName,
+    );
     if (mounted) {
       setState(() => _isDownloading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            success ? 'Photo saved to your phone!' : 'Failed to download photo.',
+            success
+                ? 'Photo saved to your phone!'
+                : 'Failed to download photo.',
           ),
           backgroundColor: success ? AppColors.primary : Colors.redAccent,
           behavior: SnackBarBehavior.floating,
@@ -89,29 +100,55 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E2430),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Delete Photo?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        content: const Text(
-          'This will permanently delete this photo from the trip vault for everyone.',
-          style: TextStyle(color: Color(0xFF94A3B8)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      builder:
+          (ctx) => AlertDialog(
+            backgroundColor: const Color(0xFF1E2430),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
             ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            title: const Text(
+              'Delete Photo?',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            content: Text(
+              'This will permanently delete this photo from the trip vault for everyone.',
+              style: TextStyle(
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF94A3B8),
+                  AppColorRole.muted,
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text(
+                  'Cancel',
+                  style: TextStyle(color: Colors.white70),
+                ),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.redAccent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text(
+                  'Delete',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
 
     if (confirmed == true && mounted) {
@@ -157,7 +194,9 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
     if (_photos.isEmpty) {
       return const Scaffold(
         backgroundColor: Color(0xFF0A0D14),
-        body: Center(child: Text('No photos', style: TextStyle(color: Colors.white))),
+        body: Center(
+          child: Text('No photos', style: TextStyle(color: Colors.white)),
+        ),
       );
     }
 
@@ -187,7 +226,14 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
           IconButton(
             icon: Icon(
               isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-              color: isLiked ? const Color(0xFFE11D48) : Colors.white,
+              color:
+                  isLiked
+                      ? AppPalette.adapt(
+                        context,
+                        const Color(0xFFE11D48),
+                        AppColorRole.danger,
+                      )
+                      : Colors.white,
               size: 24,
             ),
             tooltip: isLiked ? 'Unlike' : 'Like (Personal)',
@@ -196,16 +242,21 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
 
           // 2. Download Photo to Camera Roll button
           IconButton(
-            icon: _isDownloading
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+            icon:
+                _isDownloading
+                    ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                    : const Icon(
+                      Icons.download_rounded,
+                      color: Colors.white,
+                      size: 24,
                     ),
-                  )
-                : const Icon(Icons.download_rounded, color: Colors.white, size: 24),
             tooltip: 'Save to Phone',
             onPressed: _handleDownload,
           ),
@@ -213,16 +264,23 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
           // 3. Delete Photo button (STRICTLY OWNER ONLY)
           if (_isCurrentPhotoOwner)
             IconButton(
-              icon: _isDeleting
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.redAccent),
+              icon:
+                  _isDeleting
+                      ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.redAccent,
+                          ),
+                        ),
+                      )
+                      : const Icon(
+                        Icons.delete_outline_rounded,
+                        color: Colors.redAccent,
+                        size: 24,
                       ),
-                    )
-                  : const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 24),
               tooltip: 'Delete (Uploader Only)',
               onPressed: _handleDelete,
             ),
@@ -248,7 +306,12 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
                   child: Image.network(
                     item.photoUrl,
                     fit: BoxFit.contain,
-                    frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                    frameBuilder: (
+                      context,
+                      child,
+                      frame,
+                      wasSynchronouslyLoaded,
+                    ) {
                       if (wasSynchronouslyLoaded) return child;
                       final isLoaded = frame != null;
                       return Stack(
@@ -286,16 +349,24 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
                         ),
                       );
                     },
-                    errorBuilder: (_, __, ___) => const Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.broken_image_rounded, size: 48, color: Colors.white38),
-                          SizedBox(height: 12),
-                          Text('Failed to load image', style: TextStyle(color: Colors.white60)),
-                        ],
-                      ),
-                    ),
+                    errorBuilder:
+                        (_, __, ___) => const Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.broken_image_rounded,
+                                size: 48,
+                                color: Colors.white38,
+                              ),
+                              SizedBox(height: 12),
+                              Text(
+                                'Failed to load image',
+                                style: TextStyle(color: Colors.white60),
+                              ),
+                            ],
+                          ),
+                        ),
                   ),
                 ),
               );
@@ -319,7 +390,10 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
                   child: IconButton(
                     iconSize: 20,
                     padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.chevron_left_rounded, color: Colors.white70),
+                    icon: const Icon(
+                      Icons.chevron_left_rounded,
+                      color: Colors.white70,
+                    ),
                     onPressed: () {
                       _pageController.previousPage(
                         duration: const Duration(milliseconds: 250),
@@ -348,7 +422,10 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
                   child: IconButton(
                     iconSize: 20,
                     padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.chevron_right_rounded, color: Colors.white70),
+                    icon: const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Colors.white70,
+                    ),
                     onPressed: () {
                       _pageController.nextPage(
                         duration: const Duration(milliseconds: 250),

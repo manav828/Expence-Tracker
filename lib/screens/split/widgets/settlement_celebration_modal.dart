@@ -1,7 +1,7 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
-
 
 /// CheQ-style festive celebration modal on settlement completion.
 class SettlementCelebrationModal extends StatelessWidget {
@@ -29,14 +29,19 @@ class SettlementCelebrationModal extends StatelessWidget {
   }) {
     showDialog(
       context: context,
-      barrierColor: const Color(0xFF13353B).withValues(alpha: 0.75),
-      builder: (ctx) => SettlementCelebrationModal(
-        payerName: payerName,
-        receiverName: receiverName,
-        amount: amount,
-        note: note,
-        onDismiss: () => Navigator.of(ctx).pop(),
-      ),
+      barrierColor: AppPalette.adapt(
+        context,
+        const Color(0xFF13353B),
+        AppColorRole.text,
+      ).withValues(alpha: 0.75),
+      builder:
+          (ctx) => SettlementCelebrationModal(
+            payerName: payerName,
+            receiverName: receiverName,
+            amount: amount,
+            note: note,
+            onDismiss: () => Navigator.of(ctx).pop(),
+          ),
     );
   }
 
@@ -57,9 +62,19 @@ class SettlementCelebrationModal extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 360),
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppPalette.adapt(
+                context,
+                Colors.white,
+                AppColorRole.surface,
+              ),
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: const Color(0xFFF1F5F9)),
+              border: Border.all(
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFF1F5F9),
+                  AppColorRole.subtle,
+                ),
+              ),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.15),
@@ -76,9 +91,16 @@ class SettlementCelebrationModal extends StatelessWidget {
                   width: 68,
                   height: 68,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8FBF3),
+                    color: AppPalette.adapt(
+                      context,
+                      const Color(0xFFE8FBF3),
+                      AppColorRole.subtle,
+                    ),
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFA7F3D0), width: 2),
+                    border: Border.all(
+                      color: const Color(0xFFA7F3D0),
+                      width: 2,
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: AppColors.primary.withValues(alpha: 0.25),
@@ -107,18 +129,29 @@ class SettlementCelebrationModal extends StatelessWidget {
 
                 // 2. Pill Badge
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8FBF3),
+                    color: AppPalette.adapt(
+                      context,
+                      const Color(0xFFE8FBF3),
+                      AppColorRole.subtle,
+                    ),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: const Color(0xFFA7F3D0)),
                   ),
-                  child: const Text(
+                  child: Text(
                     'SETTLEMENT COMPLETE',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF008A4B),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF008A4B),
+                        AppColorRole.accent,
+                      ),
                       letterSpacing: 0.8,
                     ),
                   ),
@@ -126,13 +159,17 @@ class SettlementCelebrationModal extends StatelessWidget {
                 const SizedBox(height: 10),
 
                 // 3. Title
-                const Text(
+                Text(
                   'Payment Marked as Settled!',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1E293B),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF1E293B),
+                      AppColorRole.text,
+                    ),
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -140,9 +177,16 @@ class SettlementCelebrationModal extends StatelessWidget {
 
                 // 4. Detail Summary Card
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0FBF6),
+                    color: AppPalette.adapt(
+                      context,
+                      const Color(0xFFF0FBF6),
+                      AppColorRole.subtle,
+                    ),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: const Color(0xFFA7F3D0)),
                   ),
@@ -150,9 +194,15 @@ class SettlementCelebrationModal extends StatelessWidget {
                     children: [
                       CircleAvatar(
                         radius: 18,
-                        backgroundColor: const Color(0xFF13353B),
+                        backgroundColor: AppPalette.adapt(
+                          context,
+                          const Color(0xFF13353B),
+                          AppColorRole.text,
+                        ),
                         child: Text(
-                          payerName.isNotEmpty ? payerName[0].toUpperCase() : '?',
+                          payerName.isNotEmpty
+                              ? payerName[0].toUpperCase()
+                              : '?',
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 14,
@@ -167,19 +217,27 @@ class SettlementCelebrationModal extends StatelessWidget {
                           children: [
                             Text(
                               payerName,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF1E293B),
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF1E293B),
+                                  AppColorRole.text,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 1),
                             Text(
                               'Paid to $receiverName',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,
-                                color: Color(0xFF64748B),
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF64748B),
+                                  AppColorRole.muted,
+                                ),
                               ),
                             ),
                           ],
@@ -190,19 +248,27 @@ class SettlementCelebrationModal extends StatelessWidget {
                         children: [
                           Text(
                             '₹${fmt.format(amount)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF008A4B),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF008A4B),
+                                AppColorRole.accent,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 1),
-                          const Text(
+                          Text(
                             '✓ Settled',
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF008A4B),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF008A4B),
+                                AppColorRole.accent,
+                              ),
                             ),
                           ),
                         ],
@@ -216,9 +282,13 @@ class SettlementCelebrationModal extends StatelessWidget {
                 Text(
                   '$receiverName and $payerName balances have been settled in full. Group ledger is up to date.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
-                    color: Color(0xFF64748B),
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF64748B),
+                      AppColorRole.muted,
+                    ),
                     fontWeight: FontWeight.w500,
                     height: 1.4,
                   ),

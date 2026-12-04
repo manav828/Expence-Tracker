@@ -1,6 +1,6 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
-
 
 /// CheQ-style unified 5-item Bottom Navigation Dock for Split Group screens.
 ///
@@ -33,9 +33,16 @@ class SplitBottomNavBar extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(
-          top: BorderSide(color: Color(0xFFE2E8F0), width: 1.0),
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
+        border: Border(
+          top: BorderSide(
+            color: AppPalette.adapt(
+              context,
+              Color(0xFFE2E8F0),
+              AppColorRole.border,
+            ),
+            width: 1.0,
+          ),
         ),
         boxShadow: [
           BoxShadow(
@@ -55,6 +62,7 @@ class SplitBottomNavBar extends StatelessWidget {
             children: [
               // 1. Expenses
               _buildNavItem(
+                context,
                 index: 0,
                 label: 'Expenses',
                 icon: Icons.receipt_long_outlined,
@@ -63,6 +71,7 @@ class SplitBottomNavBar extends StatelessWidget {
 
               // 2. Settle
               _buildNavItem(
+                context,
                 index: 1,
                 label: 'Settle',
                 icon: Icons.sync_alt_rounded,
@@ -74,6 +83,7 @@ class SplitBottomNavBar extends StatelessWidget {
 
               // 4. Members
               _buildNavItem(
+                context,
                 index: 2,
                 label: 'Members',
                 icon: Icons.group_outlined,
@@ -82,6 +92,7 @@ class SplitBottomNavBar extends StatelessWidget {
 
               // 5. Photos
               _buildNavItem(
+                context,
                 index: 3,
                 label: photoCount > 0 ? 'Photos ($photoCount)' : 'Photos',
                 icon: Icons.photo_library_outlined,
@@ -120,12 +131,16 @@ class SplitBottomNavBar extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  const Text(
+                  Text(
                     'Add Expense',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF1E293B),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF1E293B),
+                        AppColorRole.text,
+                      ),
                       letterSpacing: -0.2,
                     ),
                   ),
@@ -138,7 +153,8 @@ class SplitBottomNavBar extends StatelessWidget {
     );
   }
 
-  Widget _buildNavItem({
+  Widget _buildNavItem(
+    BuildContext context, {
     required int index,
     required String label,
     required IconData icon,
@@ -157,7 +173,14 @@ class SplitBottomNavBar extends StatelessWidget {
             children: [
               Icon(
                 isActive ? activeIcon : icon,
-                color: isActive ? _activeGreen : _inactiveSlate,
+                color:
+                    isActive
+                        ? AppPalette.adapt(
+                          context,
+                          AppColors.primary,
+                          AppColorRole.accent,
+                        )
+                        : AppPalette.adapt(context, Color(0xFF64748B), AppColorRole.muted),
                 size: 22,
               ),
               const SizedBox(height: 3),
@@ -168,7 +191,14 @@ class SplitBottomNavBar extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
-                  color: isActive ? _activeGreen : _inactiveSlate,
+                  color:
+                      isActive
+                          ? AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          )
+                          : AppPalette.adapt(context, Color(0xFF64748B), AppColorRole.muted),
                   letterSpacing: -0.2,
                 ),
               ),

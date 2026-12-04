@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
 import '../providers/family_app_scope.dart';
 import '../widgets/family_scope_host.dart';
@@ -18,6 +19,7 @@ import '../providers/expense_provider.dart';
 import '../providers/split_provider.dart';
 import '../providers/reminder_provider.dart';
 import '../services/announcement_service.dart';
+import '../services/daily_check_in_service.dart';
 import '../services/membership_access.dart';
 import '../services/split_service.dart';
 import '../widgets/add_expense_sheet.dart';
@@ -75,6 +77,7 @@ class _MainScreenState extends State<_MainScreenContent>
       PlanScreen(subTabNotifier: _planSubTab),
     ];
     WidgetsBinding.instance.addObserver(this);
+    DailyCheckInService.instance.openEntry.addListener(_consumeDailyCheckIn);
     AnnouncementService.instance.refresh();
 
     if (kIsWeb) {
@@ -89,6 +92,10 @@ class _MainScreenState extends State<_MainScreenContent>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await StorageChoiceDialog.showIfNeeded(context);
+      if (mounted && DailyCheckInService.instance.openEntry.value) {
+        _consumeDailyCheckIn();
+        return;
+      }
       if (mounted) await MembershipAccess.showLaunchMessage(context);
     });
   }
@@ -165,6 +172,7 @@ class _MainScreenState extends State<_MainScreenContent>
 
   @override
   void dispose() {
+    DailyCheckInService.instance.openEntry.removeListener(_consumeDailyCheckIn);
     _analyticsViewMode.dispose();
     _planSubTab.dispose();
     WidgetsBinding.instance.removeObserver(this);
@@ -174,6 +182,9 @@ class _MainScreenState extends State<_MainScreenContent>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _consumeDailyCheckIn(),
+      );
       if (mounted) {
         context.read<ExpenseProvider>().syncLocalOnResume();
       }
@@ -183,6 +194,28 @@ class _MainScreenState extends State<_MainScreenContent>
   void _openAnalyticsTab(String mode) {
     _analyticsViewMode.value = mode;
     setState(() => _currentIndex = 1);
+  }
+
+  void _consumeDailyCheckIn() {
+    final pending = DailyCheckInService.instance.openEntry;
+    if (!mounted ||
+        !pending.value ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    pending.value = false;
+    _selectTab(0);
+    _openAddExpenseSheet(context);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) == true) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _consumeDailyCheckIn(),
+      );
+    }
   }
 
   void _openPlanTab(int subTab) {
@@ -258,7 +291,11 @@ class _MainScreenState extends State<_MainScreenContent>
     if (useWebRail) {
       final isDesktop = Responsive.isDesktop(context);
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppPalette.adapt(
+          context,
+          AppColors.background,
+          AppColorRole.background,
+        ),
         body: SafeArea(
           child: Row(
             children: [
@@ -327,9 +364,18 @@ class _MainScreenState extends State<_MainScreenContent>
 
     return Container(
       width: expanded ? 236 : 82,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(right: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
+      decoration: BoxDecoration(
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
+        border: Border(
+          right: BorderSide(
+            color: AppPalette.adapt(
+              context,
+              Color(0xFFE2E8F0),
+              AppColorRole.border,
+            ),
+            width: 1,
+          ),
+        ),
       ),
       child: Column(
         children: [
@@ -355,7 +401,7 @@ class _MainScreenState extends State<_MainScreenContent>
                 ),
                 if (expanded) ...[
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'ExpenCircle',
                       maxLines: 1,
@@ -363,7 +409,11 @@ class _MainScreenState extends State<_MainScreenContent>
                       style: TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.textPrimary,
+                          AppColorRole.text,
+                        ),
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -435,7 +485,7 @@ class _MainScreenState extends State<_MainScreenContent>
               padding: EdgeInsets.symmetric(horizontal: expanded ? 12 : 10),
               children: [
                 if (expanded)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.fromLTRB(10, 6, 10, 6),
                     child: Text(
                       'WORKSPACE',
@@ -443,7 +493,11 @@ class _MainScreenState extends State<_MainScreenContent>
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.0,
-                        color: AppColors.textMuted,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.textMuted,
+                          AppColorRole.muted,
+                        ),
                       ),
                     ),
                   ),
@@ -456,10 +510,17 @@ class _MainScreenState extends State<_MainScreenContent>
                     onTap: () => _selectTab(item.$1),
                   ),
                 const SizedBox(height: 12),
-                const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                Divider(
+                  height: 1,
+                  color: AppPalette.adapt(
+                    context,
+                    Color(0xFFF1F5F9),
+                    AppColorRole.subtle,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 if (expanded)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.fromLTRB(10, 2, 10, 6),
                     child: Text(
                       'TOOLS',
@@ -467,7 +528,11 @@ class _MainScreenState extends State<_MainScreenContent>
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.0,
-                        color: AppColors.textMuted,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.textMuted,
+                          AppColorRole.muted,
+                        ),
                       ),
                     ),
                   ),
@@ -518,9 +583,19 @@ class _MainScreenState extends State<_MainScreenContent>
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFF8FAFC),
+                    AppColorRole.subtle,
+                  ),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(
+                    color: AppPalette.adapt(
+                      context,
+                      const Color(0xFFE2E8F0),
+                      AppColorRole.subtle,
+                    ),
+                  ),
                 ),
                 child: Row(
                   mainAxisAlignment:
@@ -531,7 +606,7 @@ class _MainScreenState extends State<_MainScreenContent>
                     const UserProfileAvatar(size: 32),
                     if (expanded) ...[
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Profile & Account',
                           maxLines: 1,
@@ -539,14 +614,22 @@ class _MainScreenState extends State<_MainScreenContent>
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.textPrimary,
+                              AppColorRole.text,
+                            ),
                           ),
                         ),
                       ),
-                      const Icon(
+                      Icon(
                         Icons.chevron_right_rounded,
                         size: 18,
-                        color: AppColors.textMuted,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.textMuted,
+                          AppColorRole.muted,
+                        ),
                       ),
                     ],
                   ],
@@ -576,7 +659,14 @@ class _MainScreenState extends State<_MainScreenContent>
           vertical: 11,
         ),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primaryLight : Colors.transparent,
+          color:
+              selected
+                  ? AppPalette.adapt(
+                    context,
+                    AppColors.primaryLight,
+                    AppColorRole.accentFill,
+                  )
+                  : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
@@ -586,7 +676,18 @@ class _MainScreenState extends State<_MainScreenContent>
             Icon(
               icon,
               size: 21,
-              color: selected ? AppColors.primary : AppColors.textSecondary,
+              color:
+                  selected
+                      ? AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      )
+                      : AppPalette.adapt(
+                        context,
+                        AppColors.textSecondary,
+                        AppColorRole.secondaryText,
+                      ),
             ),
             if (expanded) ...[
               const SizedBox(width: 12),
@@ -600,8 +701,16 @@ class _MainScreenState extends State<_MainScreenContent>
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                     color:
                         selected
-                            ? AppColors.primaryDark
-                            : AppColors.textSecondary,
+                            ? AppPalette.adapt(
+                              context,
+                              AppColors.primaryDark,
+                              AppColorRole.accent,
+                            )
+                            : AppPalette.adapt(
+                              context,
+                              AppColors.textSecondary,
+                              AppColorRole.secondaryText,
+                            ),
                   ),
                 ),
               ),
@@ -623,19 +732,32 @@ class _MainScreenState extends State<_MainScreenContent>
     return Container(
       height: 60,
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
+      decoration: BoxDecoration(
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
+        border: Border(
+          bottom: BorderSide(
+            color: AppPalette.adapt(
+              context,
+              Color(0xFFE2E8F0),
+              AppColorRole.border,
+            ),
+            width: 1,
+          ),
+        ),
       ),
       child: Row(
         children: [
           Expanded(
             child: Text(
               '${titles[_currentIndex]}${context.watch<FamilyAppScope>().active ? ' · Family' : ''}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.textPrimary,
+                  AppColorRole.text,
+                ),
                 letterSpacing: -0.3,
               ),
             ),
@@ -646,9 +768,13 @@ class _MainScreenState extends State<_MainScreenContent>
                 context,
               ).push(MaterialPageRoute(builder: (_) => const SearchScreen()));
             },
-            icon: const Icon(
+            icon: Icon(
               Icons.search_rounded,
-              color: AppColors.textSecondary,
+              color: AppPalette.adapt(
+                context,
+                AppColors.textSecondary,
+                AppColorRole.secondaryText,
+              ),
               size: 22,
             ),
             tooltip: 'Search & Filter',
@@ -693,9 +819,13 @@ class _MainScreenState extends State<_MainScreenContent>
           icon: Stack(
             clipBehavior: Clip.none,
             children: [
-              const Icon(
+              Icon(
                 Icons.notifications_outlined,
-                color: AppColors.textSecondary,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.textSecondary,
+                  AppColorRole.secondaryText,
+                ),
                 size: 24,
               ),
               if (badgeCount > 0)
@@ -736,9 +866,18 @@ class _MainScreenState extends State<_MainScreenContent>
       height: 64,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
-        border: const Border(
-          bottom: BorderSide(color: Color(0x0D000000), width: 1),
+        color: AppPalette.of(context).surface.withValues(
+          alpha: MediaQuery.highContrastOf(context) ? 1 : .92,
+        ),
+        border: Border(
+          bottom: BorderSide(
+            color: AppPalette.adapt(
+              context,
+              Color(0x0D000000),
+              AppColorRole.border,
+            ),
+            width: 1,
+          ),
         ),
         boxShadow: const [
           BoxShadow(
@@ -770,24 +909,32 @@ class _MainScreenState extends State<_MainScreenContent>
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'ExpenCircle',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.textPrimary,
+                          AppColorRole.text,
+                        ),
                         letterSpacing: -0.4,
                       ),
                     ),
                     if (context.watch<FamilyAppScope>().active &&
                         _currentIndex != 0) ...[
                       const SizedBox(width: 8),
-                      const Text(
+                      Text(
                         'Family',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
                         ),
                       ),
                     ],
@@ -796,15 +943,23 @@ class _MainScreenState extends State<_MainScreenContent>
                       Container(
                         width: 1,
                         height: 16,
-                        color: AppColors.outlineVariant.withValues(alpha: 0.5),
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.outlineVariant,
+                          AppColorRole.outline,
+                        ).withValues(alpha: 0.5),
                       ),
                       const SizedBox(width: 8),
-                      const Text(
+                      Text(
                         'Analytics',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -813,15 +968,23 @@ class _MainScreenState extends State<_MainScreenContent>
                       Container(
                         width: 1,
                         height: 16,
-                        color: AppColors.outlineVariant.withValues(alpha: 0.5),
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.outlineVariant,
+                          AppColorRole.outline,
+                        ).withValues(alpha: 0.5),
                       ),
                       const SizedBox(width: 8),
-                      const Text(
+                      Text(
                         'Split',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -830,15 +993,23 @@ class _MainScreenState extends State<_MainScreenContent>
                       Container(
                         width: 1,
                         height: 16,
-                        color: AppColors.outlineVariant.withValues(alpha: 0.5),
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.outlineVariant,
+                          AppColorRole.outline,
+                        ).withValues(alpha: 0.5),
                       ),
                       const SizedBox(width: 8),
-                      const Text(
+                      Text(
                         'Budgets & Bills',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -857,9 +1028,13 @@ class _MainScreenState extends State<_MainScreenContent>
                     MaterialPageRoute(builder: (_) => const SearchScreen()),
                   );
                 },
-                icon: const Icon(
+                icon: Icon(
                   Icons.search_rounded,
-                  color: AppColors.textSecondary,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.textSecondary,
+                    AppColorRole.secondaryText,
+                  ),
                   size: 24,
                 ),
                 tooltip: 'Search & Filter',
@@ -888,9 +1063,13 @@ class _MainScreenState extends State<_MainScreenContent>
                     icon: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.notifications_outlined,
-                          color: AppColors.textSecondary,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.textSecondary,
+                            AppColorRole.secondaryText,
+                          ),
                           size: 24,
                         ),
                         if (badgeCount > 0)
@@ -953,9 +1132,13 @@ class _MainScreenState extends State<_MainScreenContent>
             child: Container(
               height: 66,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .86),
+                color: AppPalette.of(context).surface.withValues(
+                  alpha: MediaQuery.highContrastOf(context) ? 1 : .9,
+                ),
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: Colors.white.withValues(alpha: .9)),
+                border: Border.all(
+                  color: AppPalette.of(context).border.withValues(alpha: .9),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1040,13 +1223,30 @@ class _MainScreenState extends State<_MainScreenContent>
                   height: 29,
                   decoration: BoxDecoration(
                     color:
-                        selected ? AppColors.primaryLight : Colors.transparent,
+                        selected
+                            ? AppPalette.adapt(
+                              context,
+                              AppColors.primaryLight,
+                              AppColorRole.accentFill,
+                            )
+                            : Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
                     icon,
                     size: 21,
-                    color: selected ? AppColors.primary : AppColors.textMuted,
+                    color:
+                        selected
+                            ? AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            )
+                            : AppPalette.adapt(
+                              context,
+                              AppColors.textMuted,
+                              AppColorRole.muted,
+                            ),
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -1056,7 +1256,18 @@ class _MainScreenState extends State<_MainScreenContent>
                     fontFamily: 'Inter',
                     fontSize: 10,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    color: selected ? AppColors.primary : AppColors.textMuted,
+                    color:
+                        selected
+                            ? AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            )
+                            : AppPalette.adapt(
+                              context,
+                              AppColors.textMuted,
+                              AppColorRole.muted,
+                            ),
                   ),
                   child: Text(
                     label,

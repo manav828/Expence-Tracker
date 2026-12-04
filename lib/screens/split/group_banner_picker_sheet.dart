@@ -1,10 +1,10 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../services/pixabay_service.dart';
 import '../../services/cloudflare_r2_service.dart';
 import '../../services/file_picker_service.dart';
 import '../../services/app_permission_service.dart';
 import '../../core/theme/app_colors.dart';
-
 
 class GroupBannerPickerSheet extends StatefulWidget {
   final String? initialUrl;
@@ -41,7 +41,8 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     _previewUrl = widget.initialUrl;
-    if (widget.suggestedKeyword != null && widget.suggestedKeyword!.trim().isNotEmpty) {
+    if (widget.suggestedKeyword != null &&
+        widget.suggestedKeyword!.trim().isNotEmpty) {
       _searchCtrl.text = widget.suggestedKeyword!.trim();
     }
     // Auto-search initial suggested keyword if available
@@ -135,7 +136,10 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
       if (mounted) {
         setState(() => _isUploading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Upload error: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Upload error: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -145,8 +149,8 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
   Widget build(BuildContext context) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.85,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -167,11 +171,27 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             child: Row(
               children: [
-                const Icon(Icons.panorama_outlined, color: _primaryColor, size: 22),
+                Icon(
+                  Icons.panorama_outlined,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primary,
+                    AppColorRole.accent,
+                  ),
+                  size: 22,
+                ),
                 const SizedBox(width: 10),
-                const Text(
+                Text(
                   'Choose Group Banner',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF17211D),
+                      AppColorRole.text,
+                    ),
+                  ),
                 ),
                 const Spacer(),
                 IconButton(
@@ -186,16 +206,29 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
           TabBar(
             controller: _tabController,
             labelColor: _primaryColor,
-            unselectedLabelColor: const Color(0xFF64748B),
+            unselectedLabelColor: AppPalette.adapt(
+              context,
+              const Color(0xFF64748B),
+              AppColorRole.muted,
+            ),
             indicatorColor: _primaryColor,
             indicatorWeight: 3,
-            labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-            unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+            labelStyle: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
+            unselectedLabelStyle: const TextStyle(
+              fontWeight: FontWeight.w500,
+              fontSize: 13,
+            ),
             isScrollable: true,
             tabs: const [
               Tab(icon: Icon(Icons.auto_awesome, size: 16), text: 'Curated'),
               Tab(icon: Icon(Icons.search, size: 16), text: 'Search'),
-              Tab(icon: Icon(Icons.cloud_upload_outlined, size: 16), text: 'Upload'),
+              Tab(
+                icon: Icon(Icons.cloud_upload_outlined, size: 16),
+                text: 'Upload',
+              ),
             ],
           ),
 
@@ -247,15 +280,25 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
                 child: Image.network(
                   url,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade200),
+                  errorBuilder:
+                      (_, __, ___) => Container(
+                        color: AppPalette.adapt(
+                          context,
+                          Colors.grey.shade200,
+                          AppColorRole.subtle,
+                        ),
+                      ),
                 ),
               ),
               Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
-                  border: isSelected
-                      ? Border.all(color: _primaryColor, width: 3)
-                      : Border.all(color: Colors.black.withValues(alpha: 0.08)),
+                  border:
+                      isSelected
+                          ? Border.all(color: _primaryColor, width: 3)
+                          : Border.all(
+                            color: Colors.black.withValues(alpha: 0.08),
+                          ),
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
@@ -285,7 +328,11 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
                       ),
                     ),
                     if (isSelected)
-                      const Icon(Icons.check_circle, color: Colors.white, size: 16),
+                      const Icon(
+                        Icons.check_circle,
+                        color: Colors.white,
+                        size: 16,
+                      ),
                   ],
                 ),
               ),
@@ -309,13 +356,29 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
                   controller: _searchCtrl,
                   decoration: InputDecoration(
                     hintText: 'Search destinations, mountains, beach...',
-                    hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
+                    hintStyle: TextStyle(
+                      fontSize: 13,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF94A3B8),
+                        AppColorRole.muted,
+                      ),
+                    ),
                     prefixIcon: const Icon(Icons.search, size: 20),
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                      borderSide: BorderSide(
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFFE2E8F0),
+                          AppColorRole.border,
+                        ),
+                      ),
                     ),
                   ),
                   onSubmitted: _performSearch,
@@ -325,13 +388,35 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _primaryColor,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 13,
+                  ),
                 ),
-                onPressed: _isSearching ? null : () => _performSearch(_searchCtrl.text),
-                child: _isSearching
-                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Text('Search', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                onPressed:
+                    _isSearching
+                        ? null
+                        : () => _performSearch(_searchCtrl.text),
+                child:
+                    _isSearching
+                        ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                        : const Text(
+                          'Search',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
               ),
             ],
           ),
@@ -342,75 +427,119 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Row(
-            children: ['Goa', 'Manali', 'Rajasthan', 'Dinner', 'Bali', 'Road Trip', 'Friends', 'Camp'].map((tag) {
-              return Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: ActionChip(
-                  label: Text(tag, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
-                  backgroundColor: const Color(0xFFF1F5F9),
-                  padding: EdgeInsets.zero,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  onPressed: () {
-                    _searchCtrl.text = tag;
-                    _performSearch(tag);
-                  },
-                ),
-              );
-            }).toList(),
+            children:
+                [
+                  'Goa',
+                  'Manali',
+                  'Rajasthan',
+                  'Dinner',
+                  'Bali',
+                  'Road Trip',
+                  'Friends',
+                  'Camp',
+                ].map((tag) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ActionChip(
+                      label: Text(
+                        tag,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      backgroundColor: AppPalette.adapt(
+                        context,
+                        const Color(0xFFF1F5F9),
+                        AppColorRole.subtle,
+                      ),
+                      padding: EdgeInsets.zero,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      onPressed: () {
+                        _searchCtrl.text = tag;
+                        _performSearch(tag);
+                      },
+                    ),
+                  );
+                }).toList(),
           ),
         ),
 
         const Divider(height: 16),
 
         Expanded(
-          child: _isSearching
-              ? const Center(child: CircularProgressIndicator(color: _primaryColor))
-              : _searchResults.isEmpty
+          child:
+              _isSearching
+                  ? const Center(
+                    child: CircularProgressIndicator(color: _primaryColor),
+                  )
+                  : _searchResults.isEmpty
                   ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            _hasSearched ? Icons.search_off : Icons.image_search,
-                            size: 48,
-                            color: Colors.grey.shade400,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          _hasSearched ? Icons.search_off : Icons.image_search,
+                          size: 48,
+                          color: AppPalette.adapt(
+                            context,
+                            Colors.grey.shade400,
+                            AppColorRole.outline,
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            _hasSearched ? 'No photos found for "${_searchCtrl.text}"' : 'Search Pixabay for photos',
-                            style: const TextStyle(color: Color(0xFF64748B), fontSize: 14),
-                          ),
-                        ],
-                      ),
-                    )
-                  : GridView.builder(
-                      padding: const EdgeInsets.all(16),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 12,
-                        crossAxisSpacing: 12,
-                        childAspectRatio: 1.45,
-                      ),
-                      itemCount: _searchResults.length,
-                      itemBuilder: (context, idx) {
-                        final url = _searchResults[idx];
-                        return InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () {
-                            setState(() => _previewUrl = url);
-                            Navigator.pop(context, url);
-                          },
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
-                            child: Image.network(
-                              url,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade200),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _hasSearched
+                              ? 'No photos found for "${_searchCtrl.text}"'
+                              : 'Search Pixabay for photos',
+                          style: TextStyle(
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF64748B),
+                              AppColorRole.muted,
                             ),
+                            fontSize: 14,
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
+                  )
+                  : GridView.builder(
+                    padding: const EdgeInsets.all(16),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          childAspectRatio: 1.45,
+                        ),
+                    itemCount: _searchResults.length,
+                    itemBuilder: (context, idx) {
+                      final url = _searchResults[idx];
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () {
+                          setState(() => _previewUrl = url);
+                          Navigator.pop(context, url);
+                        },
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Image.network(
+                            url,
+                            fit: BoxFit.cover,
+                            errorBuilder:
+                                (_, __, ___) => Container(
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Colors.grey.shade200,
+                                    AppColorRole.subtle,
+                                  ),
+                                ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
         ),
       ],
     );
@@ -426,21 +555,48 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
+              color: AppPalette.adapt(
+                context,
+                const Color(0xFFF1F5F9),
+                AppColorRole.subtle,
+              ),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.cloud_upload_outlined, size: 48, color: _primaryColor),
+            child: Icon(
+              Icons.cloud_upload_outlined,
+              size: 48,
+              color: AppPalette.adapt(
+                context,
+                AppColors.primary,
+                AppColorRole.accent,
+              ),
+            ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Upload Custom Banner',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppPalette.adapt(
+                context,
+                Color(0xFF17211D),
+                AppColorRole.text,
+              ),
+            ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Stored securely in cloud storage',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+            style: TextStyle(
+              fontSize: 13,
+              color: AppPalette.adapt(
+                context,
+                Color(0xFF64748B),
+                AppColorRole.muted,
+              ),
+            ),
           ),
           const SizedBox(height: 24),
           if (_uploadedUrl != null) ...[
@@ -459,10 +615,18 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _primaryColor,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 onPressed: () => Navigator.pop(context, _uploadedUrl),
-                child: const Text('Use This Uploaded Banner', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                child: const Text(
+                  'Use This Uploaded Banner',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -473,14 +637,34 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: _primaryColor),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  onPressed: _isUploading ? null : () => _pickAndUpload(useCamera: true),
-                  icon: const Icon(Icons.camera_alt_outlined, color: _primaryColor, size: 20),
-                  label: const Text(
+                  onPressed:
+                      _isUploading
+                          ? null
+                          : () => _pickAndUpload(useCamera: true),
+                  icon: Icon(
+                    Icons.camera_alt_outlined,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.primary,
+                      AppColorRole.accent,
+                    ),
+                    size: 20,
+                  ),
+                  label: Text(
                     'Take Photo',
-                    style: TextStyle(color: _primaryColor, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      ),
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -489,16 +673,36 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _primaryColor,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  onPressed: _isUploading ? null : () => _pickAndUpload(useCamera: false),
-                  icon: _isUploading
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.upload_file, color: Colors.white, size: 20),
+                  onPressed:
+                      _isUploading
+                          ? null
+                          : () => _pickAndUpload(useCamera: false),
+                  icon:
+                      _isUploading
+                          ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                          : const Icon(
+                            Icons.upload_file,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                   label: Text(
                     _isUploading ? 'Uploading...' : 'Upload File',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),

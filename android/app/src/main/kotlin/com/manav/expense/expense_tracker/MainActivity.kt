@@ -22,6 +22,7 @@ class MainActivity : FlutterActivity() {
     private val PUSH_CHANNEL = "com.manav.expense/push_notifications"
     private val PUSH_CHANNEL_ID = "expencircle_push_reminders"
     private val SMS_PERMISSION_REQUEST_CODE = 2001
+    private var dailyCheckInChannel: MethodChannel? = null
 
     companion object {
         private const val TX_CHANNEL = "com.manav.expense/transaction_detection"
@@ -69,6 +70,25 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        dailyCheckInChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.manav.expense/daily_check_in").also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "configure" -> {
+                        try {
+                            DailyCheckInReceiver.configure(this, call.argument<Boolean>("enabled") == true, call.argument<Int>("hour") ?: 19, call.argument<Int>("minute") ?: 30)
+                            result.success(null)
+                        } catch (_: Exception) { result.error("schedule_failed", "Could not schedule the check-in.", null) }
+                    }
+                    "consumeLaunch" -> {
+                        val launch = intent?.getBooleanExtra("DAILY_CHECK_IN", false) == true
+                        intent?.removeExtra("DAILY_CHECK_IN")
+                        result.success(launch)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, WIDGET_CHANNEL).setMethodCallHandler { call, result ->
             if (call.method == "updateWidget") {
@@ -154,8 +174,19 @@ class MainActivity : FlutterActivity() {
         manager?.notify(notificationId, builder.build())
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra("DAILY_CHECK_IN", false)) {
+            dailyCheckInChannel?.invokeMethod("openEntry", null)
+            intent.removeExtra("DAILY_CHECK_IN")
+        }
+    }
+
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         super.cleanUpFlutterEngine(flutterEngine)
         transactionChannel = null
+        dailyCheckInChannel?.setMethodCallHandler(null)
+        dailyCheckInChannel = null
     }
 }

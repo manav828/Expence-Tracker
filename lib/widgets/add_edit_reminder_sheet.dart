@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -48,7 +49,8 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
     _selectedCategory = rem?.category ?? 'Bills & Utilities';
     _selectedPaymentMethod = rem?.paymentMethod ?? 'UPI';
     _selectedFrequency = rem?.frequency ?? ReminderFrequency.monthly;
-    _selectedDueDate = rem?.nextDueDate ?? DateTime.now().add(const Duration(days: 1));
+    _selectedDueDate =
+        rem?.nextDueDate ?? DateTime.now().add(const Duration(days: 1));
     _dueDay = rem?.dueDay ?? _selectedDueDate.day;
   }
 
@@ -71,89 +73,131 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
 
     return await showDialog<String>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) {
-          return AlertDialog(
-            backgroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            title: Text(
-              isCategory ? 'New Category' : 'New Payment Method',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextField(
-                  controller: controller,
-                  autofocus: true,
-                  onChanged: (_) => setDialogState(() {}),
-                  textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(
-                    hintText: isCategory ? 'e.g. Wi-Fi, Rent' : 'e.g. Credit Card, Wallet',
-                    filled: true,
-                    fillColor: const Color(0xFFF8FAFC),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                    ),
+      builder:
+          (ctx) => StatefulBuilder(
+            builder: (ctx, setDialogState) {
+              return AlertDialog(
+                backgroundColor: AppPalette.adapt(
+                  context,
+                  Colors.white,
+                  AppColorRole.surface,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                title: Text(
+                  isCategory ? 'New Category' : 'New Payment Method',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                if (isCategory) ...[
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      controller: controller,
+                      autofocus: true,
+                      onChanged: (_) => setDialogState(() {}),
+                      textCapitalization: TextCapitalization.words,
+                      decoration: InputDecoration(
+                        hintText:
+                            isCategory
+                                ? 'e.g. Wi-Fi, Rent'
+                                : 'e.g. Credit Card, Wallet',
+                        filled: true,
+                        fillColor: AppPalette.adapt(
+                          context,
+                          const Color(0xFFF8FAFC),
+                          AppColorRole.subtle,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFFE2E8F0),
+                              AppColorRole.border,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (isCategory) ...[
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          final suggestion =
+                              selectedIconKey ??
+                              CategoryIcons.getKeyForCategory(controller.text);
+                          final picked = await CategoryIconPickerDialog.show(
+                            ctx,
+                            currentIconKey: suggestion,
+                          );
+                          if (picked != null && ctx.mounted) {
+                            setDialogState(() => selectedIconKey = picked.key);
+                          }
+                        },
+                        icon: Icon(
+                          CategoryIcons.optionForKey(
+                            selectedIconKey ??
+                                CategoryIcons.getKeyForCategory(
+                                  controller.text,
+                                ),
+                          ).icon,
+                        ),
+                        label: const Text('Choose icon'),
+                      ),
+                    ],
+                  ],
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.textMuted,
+                          AppColorRole.muted,
+                        ),
+                      ),
+                    ),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                     onPressed: () async {
-                      final suggestion = selectedIconKey ??
-                          CategoryIcons.getKeyForCategory(controller.text);
-                      final picked = await CategoryIconPickerDialog.show(
-                        ctx,
-                        currentIconKey: suggestion,
-                      );
-                      if (picked != null && ctx.mounted) {
-                        setDialogState(() => selectedIconKey = picked.key);
+                      final text = controller.text.trim();
+                      if (text.isNotEmpty) {
+                        final provider = ctx.read<ExpenseProvider>();
+                        if (isCategory) {
+                          final iconKey = selectedIconKey;
+                          if (iconKey != null)
+                            await CategoryIcons.setCustomIcon(text, iconKey);
+                          await provider.addCategory(text);
+                        } else {
+                          await provider.addPaymentMethod(text);
+                        }
+                        if (ctx.mounted) Navigator.pop(ctx, text);
                       }
                     },
-                    icon: Icon(
-                      CategoryIcons.optionForKey(
-                        selectedIconKey ?? CategoryIcons.getKeyForCategory(controller.text),
-                      ).icon,
+                    child: const Text(
+                      'Add',
+                      style: TextStyle(color: Colors.white),
                     ),
-                    label: const Text('Choose icon'),
                   ),
                 ],
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-                onPressed: () async {
-                  final text = controller.text.trim();
-                  if (text.isNotEmpty) {
-                    final provider = ctx.read<ExpenseProvider>();
-                    if (isCategory) {
-                      final iconKey = selectedIconKey;
-                      if (iconKey != null) await CategoryIcons.setCustomIcon(text, iconKey);
-                      await provider.addCategory(text);
-                    } else {
-                      await provider.addPaymentMethod(text);
-                    }
-                    if (ctx.mounted) Navigator.pop(ctx, text);
-                  }
-                },
-                child: const Text('Add', style: TextStyle(color: Colors.white)),
-              ),
-            ],
-          );
-        },
-      ),
+              );
+            },
+          ),
     );
   }
 
@@ -166,10 +210,14 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
+            colorScheme: ColorScheme.light(
               primary: AppColors.primary,
               onPrimary: Colors.white,
-              onSurface: AppColors.textPrimary,
+              onSurface: AppPalette.adapt(
+                context,
+                AppColors.textPrimary,
+                AppColorRole.text,
+              ),
             ),
           ),
           child: child!,
@@ -190,12 +238,14 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
     final expenseProvider = context.read<ExpenseProvider>();
     final categories = expenseProvider.getSortedCategories();
     final paymentMethods = expenseProvider.getSortedPaymentMethods();
-    final effectiveCategory = categories.contains(_selectedCategory)
-        ? _selectedCategory
-        : (categories.firstOrNull ?? _selectedCategory);
-    final effectivePayment = paymentMethods.contains(_selectedPaymentMethod)
-        ? _selectedPaymentMethod
-        : (paymentMethods.firstOrNull ?? _selectedPaymentMethod);
+    final effectiveCategory =
+        categories.contains(_selectedCategory)
+            ? _selectedCategory
+            : (categories.firstOrNull ?? _selectedCategory);
+    final effectivePayment =
+        paymentMethods.contains(_selectedPaymentMethod)
+            ? _selectedPaymentMethod
+            : (paymentMethods.firstOrNull ?? _selectedPaymentMethod);
 
     final title = _titleController.text.trim();
     final amount = double.tryParse(_amountController.text.trim()) ?? 0.0;
@@ -206,9 +256,10 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
       return;
     }
 
-    final customDays = _selectedFrequency == ReminderFrequency.customDays
-        ? int.tryParse(_customDaysController.text.trim())
-        : null;
+    final customDays =
+        _selectedFrequency == ReminderFrequency.customDays
+            ? int.tryParse(_customDaysController.text.trim())
+            : null;
 
     final reminder = PaymentReminder(
       id: widget.reminderToEdit?.id,
@@ -220,7 +271,10 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
       frequency: _selectedFrequency,
       customIntervalDays: customDays,
       dueDay: _selectedFrequency != ReminderFrequency.oneTime ? _dueDay : null,
-      dueDate: _selectedFrequency == ReminderFrequency.oneTime ? _selectedDueDate : null,
+      dueDate:
+          _selectedFrequency == ReminderFrequency.oneTime
+              ? _selectedDueDate
+              : null,
       nextDueDate: _selectedDueDate,
       lastPaidDate: widget.reminderToEdit?.lastPaidDate,
       notifiedDayBeforeAt: widget.reminderToEdit?.notifiedDayBeforeAt,
@@ -230,14 +284,28 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
       splitGroupId: widget.reminderToEdit?.splitGroupId,
       splitType: widget.reminderToEdit?.splitType ?? ReminderSplitType.personal,
       splitTargetMemberId: widget.reminderToEdit?.splitTargetMemberId,
-      notes: _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null,
+      notes:
+          _notesController.text.trim().isNotEmpty
+              ? _notesController.text.trim()
+              : null,
     );
 
     final provider = context.read<ReminderProvider>();
-    final addsRecurring = reminder.frequency != ReminderFrequency.oneTime &&
-        (widget.reminderToEdit == null || widget.reminderToEdit!.frequency == ReminderFrequency.oneTime);
-    if (addsRecurring && provider.activeReminders.where((r) => r.frequency != ReminderFrequency.oneTime).length >= 3) {
-      if (!await MembershipAccess.allowPlus(context, 'More recurring reminders') || !mounted) return;
+    final addsRecurring =
+        reminder.frequency != ReminderFrequency.oneTime &&
+        (widget.reminderToEdit == null ||
+            widget.reminderToEdit!.frequency == ReminderFrequency.oneTime);
+    if (addsRecurring &&
+        provider.activeReminders
+                .where((r) => r.frequency != ReminderFrequency.oneTime)
+                .length >=
+            3) {
+      if (!await MembershipAccess.allowPlus(
+            context,
+            'More recurring reminders',
+          ) ||
+          !mounted)
+        return;
     }
     if (widget.reminderToEdit == null) {
       await provider.addReminder(reminder);
@@ -274,9 +342,19 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
+            color: AppPalette.adapt(
+              context,
+              const Color(0xFFF8FAFC),
+              AppColorRole.subtle,
+            ),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(
+              color: AppPalette.adapt(
+                context,
+                const Color(0xFFE2E8F0),
+                AppColorRole.subtle,
+              ),
+            ),
           ),
           child: Row(
             children: [
@@ -287,7 +365,15 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                   color: AppColors.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, size: 18, color: AppColors.primary),
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primary,
+                    AppColorRole.accent,
+                  ),
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -296,19 +382,27 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                   children: [
                     Text(
                       label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: Color(0xFF6D7A72),
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF6D7A72),
+                          AppColorRole.muted,
+                        ),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       value,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.textPrimary,
+                          AppColorRole.text,
+                        ),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -316,7 +410,15 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_drop_down, size: 20, color: Color(0xFF6D7A72)),
+              Icon(
+                Icons.arrow_drop_down,
+                size: 20,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF6D7A72),
+                  AppColorRole.muted,
+                ),
+              ),
             ],
           ),
         ),
@@ -329,16 +431,18 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
     final expenseProvider = context.watch<ExpenseProvider>();
     final categories = expenseProvider.getSortedCategories();
     final paymentMethods = expenseProvider.getSortedPaymentMethods();
-    final effectiveCategory = categories.contains(_selectedCategory)
-        ? _selectedCategory
-        : (categories.firstOrNull ?? _selectedCategory);
-    final effectivePayment = paymentMethods.contains(_selectedPaymentMethod)
-        ? _selectedPaymentMethod
-        : (paymentMethods.firstOrNull ?? _selectedPaymentMethod);
+    final effectiveCategory =
+        categories.contains(_selectedCategory)
+            ? _selectedCategory
+            : (categories.firstOrNull ?? _selectedCategory);
+    final effectivePayment =
+        paymentMethods.contains(_selectedPaymentMethod)
+            ? _selectedPaymentMethod
+            : (paymentMethods.firstOrNull ?? _selectedPaymentMethod);
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SafeArea(
@@ -363,7 +467,11 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                       width: 44,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
+                        color: AppPalette.adapt(
+                          context,
+                          Colors.grey.shade300,
+                          AppColorRole.outline,
+                        ),
                         borderRadius: BorderRadius.circular(2.5),
                       ),
                     ),
@@ -379,17 +487,29 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                           color: AppColors.primary.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.alarm_add_rounded, color: AppColors.primary, size: 24),
+                        child: Icon(
+                          Icons.alarm_add_rounded,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
+                          size: 24,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Text(
                         widget.reminderToEdit == null
                             ? 'Add Payment Reminder'
                             : 'Edit Payment Reminder',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.textPrimary,
+                            AppColorRole.text,
+                          ),
                         ),
                       ),
                     ],
@@ -403,52 +523,92 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                       labelText: 'Bill / Reminder Name',
                       hintText: 'e.g., Flat Rent, Electricity, Wi-Fi',
                       prefixIcon: const Icon(Icons.receipt_long_rounded),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Enter reminder title' : null,
+                    validator:
+                        (v) =>
+                            v == null || v.trim().isEmpty
+                                ? 'Enter reminder title'
+                                : null,
                   ),
                   const SizedBox(height: 14),
 
                   TextFormField(
                     controller: _amountController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: InputDecoration(
                       labelText: 'Amount (₹)',
                       hintText: '15000',
                       prefixIcon: const Icon(Icons.currency_rupee_rounded),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Enter amount' : null,
+                    validator:
+                        (v) =>
+                            v == null || v.trim().isEmpty
+                                ? 'Enter amount'
+                                : null,
                   ),
                   const SizedBox(height: 18),
 
                   // Frequency Selector
-                  const Text(
+                  Text(
                     'Frequency / Recurrence',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textPrimary),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.textPrimary,
+                        AppColorRole.text,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: ReminderFrequency.values.map((freq) {
-                      final isSelected = _selectedFrequency == freq;
-                      return ChoiceChip(
-                        label: Text(freq.label),
-                        selected: isSelected,
-                        onSelected: (val) {
-                          if (val) setState(() => _selectedFrequency = freq);
-                        },
-                        selectedColor: AppColors.primary,
-                        labelStyle: TextStyle(
-                          color: isSelected ? Colors.white : AppColors.textPrimary,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          fontSize: 12.5,
-                        ),
-                        backgroundColor: AppColors.surfaceSubtle,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      );
-                    }).toList(),
+                    children:
+                        ReminderFrequency.values.map((freq) {
+                          final isSelected = _selectedFrequency == freq;
+                          return ChoiceChip(
+                            label: Text(freq.label),
+                            selected: isSelected,
+                            onSelected: (val) {
+                              if (val)
+                                setState(() => _selectedFrequency = freq);
+                            },
+                            selectedColor: AppColors.primary,
+                            labelStyle: TextStyle(
+                              color:
+                                  isSelected
+                                      ? Colors.white
+                                      : AppPalette.adapt(
+                                        context,
+                                        AppColors.textPrimary,
+                                        AppColorRole.text,
+                                      ),
+                              fontWeight:
+                                  isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                              fontSize: 12.5,
+                            ),
+                            backgroundColor: AppPalette.adapt(
+                              context,
+                              AppColors.surfaceSubtle,
+                              AppColorRole.subtle,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          );
+                        }).toList(),
                   ),
                   const SizedBox(height: 14),
 
@@ -461,7 +621,9 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                         labelText: 'Repeat Every (Days)',
                         hintText: 'e.g. 28 for mobile prepaid plan',
                         prefixIcon: const Icon(Icons.repeat_rounded),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                       ),
                       validator: (v) {
                         final n = int.tryParse(v ?? '');
@@ -477,35 +639,76 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                     onTap: _pickDate,
                     borderRadius: BorderRadius.circular(16),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceSubtle,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.surfaceSubtle,
+                          AppColorRole.subtle,
+                        ),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.grey.shade300),
+                        border: Border.all(
+                          color: AppPalette.adapt(
+                            context,
+                            Colors.grey.shade300,
+                            AppColorRole.outline,
+                          ),
+                        ),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_month_rounded, color: AppColors.primary),
+                          Icon(
+                            Icons.calendar_month_rounded,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            ),
+                          ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  _selectedFrequency == ReminderFrequency.oneTime
+                                  _selectedFrequency ==
+                                          ReminderFrequency.oneTime
                                       ? 'Due Date (One-Time)'
                                       : 'Next Due Date (Repeats ${_selectedFrequency.label.toLowerCase()})',
-                                  style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: AppPalette.adapt(
+                                      context,
+                                      AppColors.textMuted,
+                                      AppColorRole.muted,
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  DateFormat('EEEE, d MMMM yyyy').format(_selectedDueDate),
-                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                                  DateFormat(
+                                    'EEEE, d MMMM yyyy',
+                                  ).format(_selectedDueDate),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 14,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                          const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.textMuted),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 14,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.textMuted,
+                              AppColorRole.muted,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -547,7 +750,9 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                       _buildSearchableSelectorField(
                         label: 'Payment Method',
                         value: effectivePayment,
-                        icon: CategoryIcons.getPaymentMethodIcon(effectivePayment),
+                        icon: CategoryIcons.getPaymentMethodIcon(
+                          effectivePayment,
+                        ),
                         onTap: () async {
                           final selected = await SearchableSelectionSheet.show(
                             context,
@@ -562,7 +767,9 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                                 initialText: query,
                               );
                               if (created != null && mounted) {
-                                setState(() => _selectedPaymentMethod = created);
+                                setState(
+                                  () => _selectedPaymentMethod = created,
+                                );
                               }
                             },
                           );
@@ -581,9 +788,12 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                     maxLines: 2,
                     decoration: InputDecoration(
                       labelText: 'Notes / Account Details (Optional)',
-                      hintText: 'e.g. Account number, consumer ID, landlord UPI',
+                      hintText:
+                          'e.g. Account number, consumer ID, landlord UPI',
                       prefixIcon: const Icon(Icons.notes_rounded),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -597,12 +807,19 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                         elevation: 2,
                       ),
                       child: Text(
-                        widget.reminderToEdit == null ? 'Set Payment Reminder' : 'Update Reminder',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        widget.reminderToEdit == null
+                            ? 'Set Payment Reminder'
+                            : 'Update Reminder',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),

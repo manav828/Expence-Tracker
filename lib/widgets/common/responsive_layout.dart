@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../../core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 import '../../core/utils/responsive.dart';
@@ -188,9 +189,19 @@ class ResponsiveAuthFrame extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppPalette.adapt(
+                  context,
+                  Colors.white,
+                  AppColorRole.surface,
+                ),
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFE2E8F0),
+                    AppColorRole.subtle,
+                  ),
+                ),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x0D0F172A),
@@ -242,7 +253,11 @@ class ResponsiveAuthFrame extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: AppPalette.adapt(
+                                context,
+                                Colors.white,
+                                AppColorRole.surface,
+                              ),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Image.asset(
@@ -278,9 +293,13 @@ class ResponsiveAuthFrame extends StatelessWidget {
                       const SizedBox(height: 12),
                       Text(
                         subtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
-                          color: Color(0xFFD1FAE5),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFFD1FAE5),
+                            AppColorRole.muted,
+                          ),
                           height: 1.5,
                         ),
                       ),
@@ -324,9 +343,19 @@ class ResponsiveAuthFrame extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(32),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppPalette.adapt(
+                      context,
+                      Colors.white,
+                      AppColorRole.surface,
+                    ),
                     borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    border: Border.all(
+                      color: AppPalette.adapt(
+                        context,
+                        const Color(0xFFE2E8F0),
+                        AppColorRole.subtle,
+                      ),
+                    ),
                     boxShadow: const [
                       BoxShadow(
                         color: Color(0x0D0F172A),

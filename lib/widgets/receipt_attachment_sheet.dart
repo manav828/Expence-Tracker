@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/cloudflare_r2_service.dart';
@@ -5,14 +6,10 @@ import '../services/file_picker_service.dart';
 import '../services/app_permission_service.dart';
 import '../core/theme/app_colors.dart';
 
-
 class ReceiptAttachmentSheet extends StatefulWidget {
   final String? initialUrl;
 
-  const ReceiptAttachmentSheet({
-    super.key,
-    this.initialUrl,
-  });
+  const ReceiptAttachmentSheet({super.key, this.initialUrl});
 
   @override
   State<ReceiptAttachmentSheet> createState() => _ReceiptAttachmentSheetState();
@@ -88,7 +85,10 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
       if (mounted) {
         setState(() => _isUploading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Upload failed. Please try again.'), backgroundColor: Colors.red),
+          const SnackBar(
+            content: Text('Upload failed. Please try again.'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -103,8 +103,8 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
         top: 16,
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SingleChildScrollView(
@@ -127,11 +127,27 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
 
             Row(
               children: [
-                const Icon(Icons.receipt_long, color: _primaryColor, size: 22),
+                Icon(
+                  Icons.receipt_long,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primary,
+                    AppColorRole.accent,
+                  ),
+                  size: 22,
+                ),
                 const SizedBox(width: 10),
-                const Text(
+                Text(
                   'Attach Bill & Receipt',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF17211D)),
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF17211D),
+                      AppColorRole.text,
+                    ),
+                  ),
                 ),
                 const Spacer(),
                 IconButton(
@@ -141,9 +157,16 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
               ],
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Upload an image or take a photo of your receipt.',
-              style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+              style: TextStyle(
+                fontSize: 13,
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF64748B),
+                  AppColorRole.muted,
+                ),
+              ),
             ),
             const SizedBox(height: 20),
 
@@ -152,21 +175,42 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 36),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFF8FAFC),
+                    AppColorRole.subtle,
+                  ),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(
+                    color: AppPalette.adapt(
+                      context,
+                      const Color(0xFFE2E8F0),
+                      AppColorRole.subtle,
+                    ),
+                  ),
                 ),
-                child: const Column(
+                child: Column(
                   children: [
                     SizedBox(
                       width: 32,
                       height: 32,
-                      child: CircularProgressIndicator(strokeWidth: 3, color: _primaryColor),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 3,
+                        color: _primaryColor,
+                      ),
                     ),
                     SizedBox(height: 14),
                     Text(
                       'Uploading receipt...',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF17211D)),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF17211D),
+                          AppColorRole.text,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -181,31 +225,72 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                       borderRadius: BorderRadius.circular(16),
                       onTap: () => _pickAndUploadReceipt(useCamera: true),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 20,
+                          horizontal: 12,
+                        ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
+                          color: AppPalette.adapt(
+                            context,
+                            const Color(0xFFF0FDF4),
+                            AppColorRole.subtle,
+                          ),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFBBF7D0), width: 1.2),
+                          border: Border.all(
+                            color: AppPalette.adapt(
+                              context,
+                              const Color(0xFFBBF7D0),
+                              AppColorRole.accentFill,
+                            ),
+                            width: 1.2,
+                          ),
                         ),
                         child: Column(
                           children: [
                             Container(
                               padding: const EdgeInsets.all(12),
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFDCFCE7),
+                              decoration: BoxDecoration(
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFFDCFCE7),
+                                  AppColorRole.accentFill,
+                                ),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.camera_alt_rounded, color: _primaryColor, size: 26),
+                              child: Icon(
+                                Icons.camera_alt_rounded,
+                                color: AppPalette.adapt(
+                                  context,
+                                  AppColors.primary,
+                                  AppColorRole.accent,
+                                ),
+                                size: 26,
+                              ),
                             ),
                             const SizedBox(height: 10),
-                            const Text(
+                            Text(
                               'Take Photo',
-                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF17211D)),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF17211D),
+                                  AppColorRole.text,
+                                ),
+                              ),
                             ),
                             const SizedBox(height: 2),
-                            const Text(
+                            Text(
                               'Use camera',
-                              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF64748B),
+                                  AppColorRole.muted,
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -219,31 +304,72 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                       borderRadius: BorderRadius.circular(16),
                       onTap: () => _pickAndUploadReceipt(useCamera: false),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 20,
+                          horizontal: 12,
+                        ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
+                          color: AppPalette.adapt(
+                            context,
+                            const Color(0xFFF8FAFC),
+                            AppColorRole.subtle,
+                          ),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
+                          border: Border.all(
+                            color: AppPalette.adapt(
+                              context,
+                              const Color(0xFFE2E8F0),
+                              AppColorRole.subtle,
+                            ),
+                            width: 1.2,
+                          ),
                         ),
                         child: Column(
                           children: [
                             Container(
                               padding: const EdgeInsets.all(12),
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFF1F5F9),
+                              decoration: BoxDecoration(
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFFF1F5F9),
+                                  AppColorRole.subtle,
+                                ),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.file_upload_outlined, color: Color(0xFF0F172A), size: 26),
+                              child: Icon(
+                                Icons.file_upload_outlined,
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF0F172A),
+                                  AppColorRole.text,
+                                ),
+                                size: 26,
+                              ),
                             ),
                             const SizedBox(height: 10),
-                            const Text(
+                            Text(
                               'Upload File',
-                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF17211D)),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF17211D),
+                                  AppColorRole.text,
+                                ),
+                              ),
                             ),
                             const SizedBox(height: 2),
-                            const Text(
+                            Text(
                               'Gallery / files',
-                              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF64748B),
+                                  AppColorRole.muted,
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -260,7 +386,18 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Receipt Preview', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF64748B))),
+                  Text(
+                    'Receipt Preview',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF64748B),
+                        AppColorRole.muted,
+                      ),
+                    ),
+                  ),
                   TextButton(
                     onPressed: () => setState(() => _previewUrl = null),
                     style: TextButton.styleFrom(
@@ -268,7 +405,14 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text('Change', style: TextStyle(color: Colors.red, fontSize: 12, fontWeight: FontWeight.w600)),
+                    child: const Text(
+                      'Change',
+                      style: TextStyle(
+                        color: Colors.red,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -278,13 +422,21 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                 child: Container(
                   height: 180,
                   width: double.infinity,
-                  color: const Color(0xFFF1F5F9),
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFF1F5F9),
+                    AppColorRole.subtle,
+                  ),
                   child: Image.network(
                     _previewUrl!,
                     fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const Center(
-                      child: Text('Failed to load image preview', style: TextStyle(color: Colors.red, fontSize: 13)),
-                    ),
+                    errorBuilder:
+                        (_, __, ___) => const Center(
+                          child: Text(
+                            'Failed to load image preview',
+                            style: TextStyle(color: Colors.red, fontSize: 13),
+                          ),
+                        ),
                   ),
                 ),
               ),
@@ -295,10 +447,18 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _primaryColor,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   onPressed: () => Navigator.pop(context, _previewUrl),
-                  child: const Text('Attach This Receipt', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                  child: const Text(
+                    'Attach This Receipt',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -320,7 +480,11 @@ class FullScreenReceiptViewer extends StatelessWidget {
     this.title = 'Bill / Receipt',
   });
 
-  static void show(BuildContext context, {required String imageUrl, String title = 'Bill / Receipt'}) {
+  static void show(
+    BuildContext context, {
+    required String imageUrl,
+    String title = 'Bill / Receipt',
+  }) {
     showDialog(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.9),
@@ -350,24 +514,34 @@ class FullScreenReceiptViewer extends StatelessWidget {
                     return const SizedBox(
                       width: 100,
                       height: 100,
-                      child: Center(child: CircularProgressIndicator(color: Colors.white)),
+                      child: Center(
+                        child: CircularProgressIndicator(color: Colors.white),
+                      ),
                     );
                   },
-                  errorBuilder: (_, __, ___) => Container(
-                    padding: const EdgeInsets.all(32),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade900,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.broken_image, color: Colors.white70, size: 48),
-                        SizedBox(height: 12),
-                        Text('Could not load receipt photo', style: TextStyle(color: Colors.white70)),
-                      ],
-                    ),
-                  ),
+                  errorBuilder:
+                      (_, __, ___) => Container(
+                        padding: const EdgeInsets.all(32),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade900,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.broken_image,
+                              color: Colors.white70,
+                              size: 48,
+                            ),
+                            SizedBox(height: 12),
+                            Text(
+                              'Could not load receipt photo',
+                              style: TextStyle(color: Colors.white70),
+                            ),
+                          ],
+                        ),
+                      ),
                 ),
               ),
             ),
@@ -381,7 +555,10 @@ class FullScreenReceiptViewer extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.6),
                     borderRadius: BorderRadius.circular(20),
@@ -389,19 +566,33 @@ class FullScreenReceiptViewer extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.receipt_long, color: Colors.white, size: 16),
+                      const Icon(
+                        Icons.receipt_long,
+                        color: Colors.white,
+                        size: 16,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         title,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 const Spacer(),
                 IconButton(
-                  style: IconButton.styleFrom(backgroundColor: Colors.black.withValues(alpha: 0.6)),
-                  icon: const Icon(Icons.copy_rounded, color: Colors.white, size: 18),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.black.withValues(alpha: 0.6),
+                  ),
+                  icon: const Icon(
+                    Icons.copy_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
                   tooltip: 'Copy image link',
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: imageUrl));
@@ -415,7 +606,9 @@ class FullScreenReceiptViewer extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 IconButton(
-                  style: IconButton.styleFrom(backgroundColor: Colors.black.withValues(alpha: 0.6)),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.black.withValues(alpha: 0.6),
+                  ),
                   icon: const Icon(Icons.close, color: Colors.white, size: 20),
                   onPressed: () => Navigator.pop(context),
                 ),

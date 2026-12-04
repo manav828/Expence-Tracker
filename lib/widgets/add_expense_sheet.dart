@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
 import '../services/family_finance.dart';
 import 'package:flutter/material.dart';
@@ -183,10 +184,14 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
+            colorScheme: ColorScheme.light(
               primary: AppColors.primary,
               onPrimary: Colors.white,
-              onSurface: Color(0xFF17211D),
+              onSurface: AppPalette.adapt(
+                context,
+                Color(0xFF17211D),
+                AppColorRole.text,
+              ),
             ),
           ),
           child: child!,
@@ -238,7 +243,11 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
           (dialogCtx) => StatefulBuilder(
             builder:
                 (ctx, setDialogState) => AlertDialog(
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppPalette.adapt(
+                    context,
+                    Colors.white,
+                    AppColorRole.surface,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),
@@ -248,10 +257,14 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                             ? 'Add New Income Category'
                             : 'Add New Category')
                         : 'Add Payment Method',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 18,
-                      color: Color(0xFF17211D),
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF17211D),
+                        AppColorRole.text,
+                      ),
                     ),
                   ),
                   content: Column(
@@ -270,17 +283,29 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                       : 'e.g. Health, Coffee, Fuel')
                                   : 'e.g. NetBanking, Forex',
                           filled: true,
-                          fillColor: const Color(0xFFF8FAFC),
+                          fillColor: AppPalette.adapt(
+                            context,
+                            const Color(0xFFF8FAFC),
+                            AppColorRole.subtle,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFE2E8F0),
+                            borderSide: BorderSide(
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFFE2E8F0),
+                                AppColorRole.border,
+                              ),
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFE2E8F0),
+                            borderSide: BorderSide(
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFFE2E8F0),
+                                AppColorRole.border,
+                              ),
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
@@ -317,10 +342,18 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                               vertical: 10,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
+                              color: AppPalette.adapt(
+                                context,
+                                const Color(0xFFF8FAFC),
+                                AppColorRole.subtle,
+                              ),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: const Color(0xFFE2E8F0),
+                                color: AppPalette.adapt(
+                                  context,
+                                  const Color(0xFFE2E8F0),
+                                  AppColorRole.subtle,
+                                ),
                               ),
                             ),
                             child: Row(
@@ -344,35 +377,51 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                                 controller.text,
                                               ),
                                         ).icon,
-                                        color: AppColors.primary,
+                                        color: AppPalette.adapt(
+                                          context,
+                                          AppColors.primary,
+                                          AppColorRole.accent,
+                                        ),
                                         size: 18,
                                       ),
                                     ),
                                     const SizedBox(width: 10),
-                                    const Text(
+                                    Text(
                                       'Category Icon',
                                       style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
-                                        color: Color(0xFF17211D),
+                                        color: AppPalette.adapt(
+                                          context,
+                                          Color(0xFF17211D),
+                                          AppColorRole.text,
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
-                                const Row(
+                                Row(
                                   children: [
                                     Text(
                                       'Choose',
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
-                                        color: AppColors.primary,
+                                        color: AppPalette.adapt(
+                                          context,
+                                          AppColors.primary,
+                                          AppColorRole.accent,
+                                        ),
                                       ),
                                     ),
                                     Icon(
                                       Icons.chevron_right,
                                       size: 18,
-                                      color: AppColors.primary,
+                                      color: AppPalette.adapt(
+                                        context,
+                                        AppColors.primary,
+                                        AppColorRole.accent,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -386,9 +435,15 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(dialogCtx),
-                      child: const Text(
+                      child: Text(
                         'Cancel',
-                        style: TextStyle(color: Color(0xFF6D7A72)),
+                        style: TextStyle(
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF6D7A72),
+                            AppColorRole.muted,
+                          ),
+                        ),
                       ),
                     ),
                     ElevatedButton(
@@ -445,7 +500,11 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
       context: context,
       builder:
           (ctx) => AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: AppPalette.adapt(
+              context,
+              Colors.white,
+              AppColorRole.surface,
+            ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
             ),
@@ -456,15 +515,25 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text(
+                child: Text(
                   'Cancel',
-                  style: TextStyle(color: Color(0xFF6D7A72)),
+                  style: TextStyle(
+                    color: AppPalette.adapt(
+                      context,
+                      Color(0xFF6D7A72),
+                      AppColorRole.muted,
+                    ),
+                  ),
                 ),
               ),
               ElevatedButton(
                 onPressed: () => Navigator.pop(ctx, true),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFBA1A1A),
+                  backgroundColor: AppPalette.adapt(
+                    context,
+                    const Color(0xFFBA1A1A),
+                    AppColorRole.danger,
+                  ),
                 ),
                 child: const Text(
                   'Delete',
@@ -489,9 +558,13 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
       if (mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Expense deleted from ledger'),
-            backgroundColor: Color(0xFFBA1A1A),
+            backgroundColor: AppPalette.adapt(
+              context,
+              Color(0xFFBA1A1A),
+              AppColorRole.danger,
+            ),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -597,7 +670,13 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                       : 'Failed to add to trip group',
                 ),
                 backgroundColor:
-                    success ? AppColors.primary : const Color(0xFFBA1A1A),
+                    success
+                        ? AppColors.primary
+                        : AppPalette.adapt(
+                          context,
+                          const Color(0xFFBA1A1A),
+                          AppColorRole.danger,
+                        ),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -660,7 +739,11 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                     ),
                   ],
                 ),
-                backgroundColor: const Color(0xFFBA1A1A),
+                backgroundColor: AppPalette.adapt(
+                  context,
+                  const Color(0xFFBA1A1A),
+                  AppColorRole.danger,
+                ),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -695,7 +778,11 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to save transaction: $e'),
-              backgroundColor: const Color(0xFFBA1A1A),
+              backgroundColor: AppPalette.adapt(
+                context,
+                const Color(0xFFBA1A1A),
+                AppColorRole.danger,
+              ),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -780,8 +867,8 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
           top: 24,
           bottom: MediaQuery.of(context).viewInsets.bottom + 24,
         ),
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
           borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
           boxShadow: [
             BoxShadow(
@@ -828,10 +915,14 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                 : (_type == TransactionType.income
                                     ? 'Add Income'
                                     : 'Add Spend'),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF17211D),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF17211D),
+                                AppColorRole.text,
+                              ),
                               letterSpacing: -0.4,
                             ),
                           ),
@@ -845,9 +936,13 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                 : (_type == TransactionType.income
                                     ? 'Record an inflow into your personal ledger'
                                     : 'Record an outflow into your personal ledger'),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF6D7A72),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF6D7A72),
+                                AppColorRole.muted,
+                              ),
                             ),
                           ),
                         ],
@@ -855,9 +950,13 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                     ),
                     if (isEditing)
                       IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.delete_outline,
-                          color: Color(0xFFBA1A1A),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFFBA1A1A),
+                            AppColorRole.danger,
+                          ),
                         ),
                         tooltip: 'Delete transaction',
                         onPressed: _confirmDelete,
@@ -867,15 +966,21 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                         icon: Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: const Color(
-                              0xFF131B2E,
+                            color: AppPalette.adapt(
+                              context,
+                              const Color(0xFF131B2E),
+                              AppColorRole.text,
                             ).withValues(alpha: 0.08),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.close,
                             size: 18,
-                            color: Color(0xFF17211D),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF17211D),
+                              AppColorRole.text,
+                            ),
                           ),
                         ),
                         tooltip: 'Discard',
@@ -911,14 +1016,26 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                       decoration: BoxDecoration(
                         color:
                             _routeToActiveTrip
-                                ? const Color(0xFFE8FBF3)
-                                : const Color(0xFFF8FAFC),
+                                ? AppPalette.adapt(
+                                  context,
+                                  const Color(0xFFE8FBF3),
+                                  AppColorRole.subtle,
+                                )
+                                : AppPalette.adapt(
+                                  context,
+                                  const Color(0xFFF8FAFC),
+                                  AppColorRole.subtle,
+                                ),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color:
                               _routeToActiveTrip
                                   ? const Color(0xFFA7F3D0)
-                                  : const Color(0xFFE2E8F0),
+                                  : AppPalette.adapt(
+                                    context,
+                                    const Color(0xFFE2E8F0),
+                                    AppColorRole.subtle,
+                                  ),
                           width: 1.5,
                         ),
                       ),
@@ -931,7 +1048,11 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                               color:
                                   _routeToActiveTrip
                                       ? AppColors.primary
-                                      : const Color(0xFF64748B),
+                                      : AppPalette.adapt(
+                                        context,
+                                        const Color(0xFF64748B),
+                                        AppColorRole.muted,
+                                      ),
                               shape: BoxShape.circle,
                             ),
                             child: const Center(
@@ -956,8 +1077,16 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                         fontSize: 13.5,
                                         color:
                                             _routeToActiveTrip
-                                                ? const Color(0xFF047857)
-                                                : const Color(0xFF1E293B),
+                                                ? AppPalette.adapt(
+                                                  context,
+                                                  const Color(0xFF047857),
+                                                  AppColorRole.accent,
+                                                )
+                                                : AppPalette.adapt(
+                                                  context,
+                                                  const Color(0xFF1E293B),
+                                                  AppColorRole.text,
+                                                ),
                                       ),
                                     ),
                                     const SizedBox(width: 6),
@@ -972,7 +1101,11 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                                 ? AppColors.primary.withValues(
                                                   alpha: 0.15,
                                                 )
-                                                : const Color(0xFFE2E8F0),
+                                                : AppPalette.adapt(
+                                                  context,
+                                                  const Color(0xFFE2E8F0),
+                                                  AppColorRole.subtle,
+                                                ),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
@@ -982,8 +1115,16 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                           fontWeight: FontWeight.w700,
                                           color:
                                               _routeToActiveTrip
-                                                  ? const Color(0xFF047857)
-                                                  : const Color(0xFF64748B),
+                                                  ? AppPalette.adapt(
+                                                    context,
+                                                    const Color(0xFF047857),
+                                                    AppColorRole.accent,
+                                                  )
+                                                  : AppPalette.adapt(
+                                                    context,
+                                                    const Color(0xFF64748B),
+                                                    AppColorRole.muted,
+                                                  ),
                                         ),
                                       ),
                                     ),
@@ -994,9 +1135,13 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                   _routeToActiveTrip
                                       ? 'Splits equally in trip group (You paid)'
                                       : 'Logs as private personal expense only',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11.5,
-                                    color: Color(0xFF6D7A72),
+                                    color: AppPalette.adapt(
+                                      context,
+                                      Color(0xFF6D7A72),
+                                      AppColorRole.muted,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1004,7 +1149,11 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                           ),
                           Switch.adaptive(
                             value: _routeToActiveTrip,
-                            activeColor: AppColors.primary,
+                            activeColor: AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            ),
                             onChanged: (val) {
                               setState(() => _routeToActiveTrip = val);
                             },
@@ -1019,9 +1168,19 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                 Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
+                    color: AppPalette.adapt(
+                      context,
+                      const Color(0xFFF1F5F9),
+                      AppColorRole.subtle,
+                    ),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    border: Border.all(
+                      color: AppPalette.adapt(
+                        context,
+                        const Color(0xFFE2E8F0),
+                        AppColorRole.subtle,
+                      ),
+                    ),
                   ),
                   child: Row(
                     children: [
@@ -1046,7 +1205,11 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                             decoration: BoxDecoration(
                               color:
                                   _type == TransactionType.expense
-                                      ? Colors.white
+                                      ? AppPalette.adapt(
+                                        context,
+                                        Colors.white,
+                                        AppColorRole.surface,
+                                      )
                                       : Colors.transparent,
                               borderRadius: BorderRadius.circular(12),
                               boxShadow:
@@ -1070,8 +1233,16 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                   size: 16,
                                   color:
                                       _type == TransactionType.expense
-                                          ? const Color(0xFFBA1A1A)
-                                          : const Color(0xFF6D7A72),
+                                          ? AppPalette.adapt(
+                                            context,
+                                            const Color(0xFFBA1A1A),
+                                            AppColorRole.danger,
+                                          )
+                                          : AppPalette.adapt(
+                                            context,
+                                            const Color(0xFF6D7A72),
+                                            AppColorRole.muted,
+                                          ),
                                 ),
                                 const SizedBox(width: 6),
                                 Flexible(
@@ -1082,8 +1253,16 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                       fontWeight: FontWeight.w700,
                                       color:
                                           _type == TransactionType.expense
-                                              ? const Color(0xFFBA1A1A)
-                                              : const Color(0xFF6D7A72),
+                                              ? AppPalette.adapt(
+                                                context,
+                                                const Color(0xFFBA1A1A),
+                                                AppColorRole.danger,
+                                              )
+                                              : AppPalette.adapt(
+                                                context,
+                                                const Color(0xFF6D7A72),
+                                                AppColorRole.muted,
+                                              ),
                                     ),
                                   ),
                                 ),
@@ -1112,7 +1291,11 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                             decoration: BoxDecoration(
                               color:
                                   _type == TransactionType.income
-                                      ? Colors.white
+                                      ? AppPalette.adapt(
+                                        context,
+                                        Colors.white,
+                                        AppColorRole.surface,
+                                      )
                                       : Colors.transparent,
                               borderRadius: BorderRadius.circular(12),
                               boxShadow:
@@ -1136,8 +1319,16 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                   size: 16,
                                   color:
                                       _type == TransactionType.income
-                                          ? AppColors.primary
-                                          : const Color(0xFF6D7A72),
+                                          ? AppPalette.adapt(
+                                            context,
+                                            AppColors.primary,
+                                            AppColorRole.accent,
+                                          )
+                                          : AppPalette.adapt(
+                                            context,
+                                            const Color(0xFF6D7A72),
+                                            AppColorRole.muted,
+                                          ),
                                 ),
                                 const SizedBox(width: 6),
                                 Flexible(
@@ -1148,8 +1339,16 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                       fontWeight: FontWeight.w700,
                                       color:
                                           _type == TransactionType.income
-                                              ? AppColors.primary
-                                              : const Color(0xFF6D7A72),
+                                              ? AppPalette.adapt(
+                                                context,
+                                                AppColors.primary,
+                                                AppColorRole.accent,
+                                              )
+                                              : AppPalette.adapt(
+                                                context,
+                                                const Color(0xFF6D7A72),
+                                                AppColorRole.muted,
+                                              ),
                                     ),
                                   ),
                                 ),
@@ -1175,8 +1374,16 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                     fontWeight: FontWeight.w700,
                     color:
                         _type == TransactionType.income
-                            ? AppColors.primary
-                            : const Color(0xFF17211D),
+                            ? AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            )
+                            : AppPalette.adapt(
+                              context,
+                              const Color(0xFF17211D),
+                              AppColorRole.text,
+                            ),
                   ),
                   decoration: InputDecoration(
                     prefixText: _type == TransactionType.income ? '+ ₹ ' : '₹ ',
@@ -1185,23 +1392,53 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                       fontWeight: FontWeight.w700,
                       color:
                           _type == TransactionType.income
-                              ? AppColors.primary
-                              : const Color(0xFF17211D),
+                              ? AppPalette.adapt(
+                                context,
+                                AppColors.primary,
+                                AppColorRole.accent,
+                              )
+                              : AppPalette.adapt(
+                                context,
+                                const Color(0xFF17211D),
+                                AppColorRole.text,
+                              ),
                     ),
                     labelText:
                         _type == TransactionType.income
                             ? 'Income Amount'
                             : 'Spend Amount',
-                    labelStyle: const TextStyle(color: Color(0xFF6D7A72)),
+                    labelStyle: TextStyle(
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
+                    ),
                     filled: true,
-                    fillColor: const Color(0xFFF8FAFC),
+                    fillColor: AppPalette.adapt(
+                      context,
+                      const Color(0xFFF8FAFC),
+                      AppColorRole.subtle,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                      borderSide: BorderSide(
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFFE2E8F0),
+                          AppColorRole.border,
+                        ),
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                      borderSide: BorderSide(
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFFE2E8F0),
+                          AppColorRole.border,
+                        ),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -1231,9 +1468,19 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                       vertical: 14,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: AppPalette.adapt(
+                        context,
+                        const Color(0xFFF8FAFC),
+                        AppColorRole.subtle,
+                      ),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(
+                        color: AppPalette.adapt(
+                          context,
+                          const Color(0xFFE2E8F0),
+                          AppColorRole.subtle,
+                        ),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1249,9 +1496,13 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                   ),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.calendar_today,
-                                  color: AppColors.primary,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    AppColors.primary,
+                                    AppColorRole.accent,
+                                  ),
                                   size: 18,
                                 ),
                               ),
@@ -1260,21 +1511,29 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text(
+                                    Text(
                                       'Transaction Date',
                                       style: TextStyle(
                                         fontSize: 11,
-                                        color: Color(0xFF6D7A72),
+                                        color: AppPalette.adapt(
+                                          context,
+                                          Color(0xFF6D7A72),
+                                          AppColorRole.muted,
+                                        ),
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       _formatDisplayDate(_selectedDate),
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF17211D),
+                                        color: AppPalette.adapt(
+                                          context,
+                                          Color(0xFF17211D),
+                                          AppColorRole.text,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -1290,25 +1549,43 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppPalette.adapt(
+                              context,
+                              Colors.white,
+                              AppColorRole.surface,
+                            ),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            border: Border.all(
+                              color: AppPalette.adapt(
+                                context,
+                                const Color(0xFFE2E8F0),
+                                AppColorRole.subtle,
+                              ),
+                            ),
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
                               Text(
                                 'Change',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.primary,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    AppColors.primary,
+                                    AppColorRole.accent,
+                                  ),
                                 ),
                               ),
                               SizedBox(width: 2),
                               Icon(
                                 Icons.arrow_drop_down,
                                 size: 18,
-                                color: AppColors.primary,
+                                color: AppPalette.adapt(
+                                  context,
+                                  AppColors.primary,
+                                  AppColorRole.accent,
+                                ),
                               ),
                             ],
                           ),
@@ -1361,9 +1638,19 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                             vertical: 12,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF8FAFC),
+                            color: AppPalette.adapt(
+                              context,
+                              const Color(0xFFF8FAFC),
+                              AppColorRole.subtle,
+                            ),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            border: Border.all(
+                              color: AppPalette.adapt(
+                                context,
+                                const Color(0xFFE2E8F0),
+                                AppColorRole.subtle,
+                              ),
+                            ),
                           ),
                           child: Row(
                             children: [
@@ -1379,7 +1666,11 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                 child: Icon(
                                   CategoryIcons.get(effectiveCategory),
                                   size: 18,
-                                  color: AppColors.primary,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    AppColors.primary,
+                                    AppColorRole.accent,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -1391,19 +1682,27 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                       _type == TransactionType.income
                                           ? 'Category'
                                           : 'Category',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
-                                        color: Color(0xFF6D7A72),
+                                        color: AppPalette.adapt(
+                                          context,
+                                          Color(0xFF6D7A72),
+                                          AppColorRole.muted,
+                                        ),
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       effectiveCategory,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF17211D),
+                                        color: AppPalette.adapt(
+                                          context,
+                                          Color(0xFF17211D),
+                                          AppColorRole.text,
+                                        ),
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -1411,10 +1710,14 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                   ],
                                 ),
                               ),
-                              const Icon(
+                              Icon(
                                 Icons.arrow_drop_down,
                                 size: 20,
-                                color: Color(0xFF6D7A72),
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF6D7A72),
+                                  AppColorRole.muted,
+                                ),
                               ),
                             ],
                           ),
@@ -1448,9 +1751,19 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                             vertical: 12,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF8FAFC),
+                            color: AppPalette.adapt(
+                              context,
+                              const Color(0xFFF8FAFC),
+                              AppColorRole.subtle,
+                            ),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            border: Border.all(
+                              color: AppPalette.adapt(
+                                context,
+                                const Color(0xFFE2E8F0),
+                                AppColorRole.subtle,
+                              ),
+                            ),
                           ),
                           child: Row(
                             children: [
@@ -1468,7 +1781,11 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                     effectivePayment,
                                   ),
                                   size: 18,
-                                  color: AppColors.primary,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    AppColors.primary,
+                                    AppColorRole.accent,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -1480,19 +1797,27 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                       _type == TransactionType.income
                                           ? 'Received In'
                                           : 'Payment',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11,
-                                        color: Color(0xFF6D7A72),
+                                        color: AppPalette.adapt(
+                                          context,
+                                          Color(0xFF6D7A72),
+                                          AppColorRole.muted,
+                                        ),
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       effectivePayment,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF17211D),
+                                        color: AppPalette.adapt(
+                                          context,
+                                          Color(0xFF17211D),
+                                          AppColorRole.text,
+                                        ),
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -1500,10 +1825,14 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                   ],
                                 ),
                               ),
-                              const Icon(
+                              Icon(
                                 Icons.arrow_drop_down,
                                 size: 20,
-                                color: Color(0xFF6D7A72),
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFF6D7A72),
+                                  AppColorRole.muted,
+                                ),
                               ),
                             ],
                           ),
@@ -1519,16 +1848,38 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                   controller: _commentController,
                   decoration: InputDecoration(
                     labelText: 'Note / Payee (Optional)',
-                    labelStyle: const TextStyle(color: Color(0xFF6D7A72)),
+                    labelStyle: TextStyle(
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
+                    ),
                     filled: true,
-                    fillColor: const Color(0xFFF8FAFC),
+                    fillColor: AppPalette.adapt(
+                      context,
+                      const Color(0xFFF8FAFC),
+                      AppColorRole.subtle,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                      borderSide: BorderSide(
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFFE2E8F0),
+                          AppColorRole.border,
+                        ),
+                      ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                      borderSide: BorderSide(
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFFE2E8F0),
+                          AppColorRole.border,
+                        ),
+                      ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -1602,9 +1953,17 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                               Navigator.of(context).pop();
                             },
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFFBA1A1A),
-                              side: const BorderSide(
-                                color: Color(0xFFBA1A1A),
+                              foregroundColor: AppPalette.adapt(
+                                context,
+                                const Color(0xFFBA1A1A),
+                                AppColorRole.danger,
+                              ),
+                              side: BorderSide(
+                                color: AppPalette.adapt(
+                                  context,
+                                  Color(0xFFBA1A1A),
+                                  AppColorRole.danger,
+                                ),
                                 width: 1.5,
                               ),
                               shape: RoundedRectangleBorder(
@@ -1693,24 +2052,36 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                       height: 48,
                       child: OutlinedButton.icon(
                         onPressed: _confirmDelete,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.delete_outline,
-                          color: Color(0xFFBA1A1A),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFFBA1A1A),
+                            AppColorRole.danger,
+                          ),
                           size: 20,
                         ),
                         label: Text(
                           _type == TransactionType.income
                               ? 'Delete Income'
                               : 'Delete Expense',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFFBA1A1A),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFFBA1A1A),
+                              AppColorRole.danger,
+                            ),
                           ),
                         ),
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(
-                            color: Color(0xFFFFCDD2),
+                          side: BorderSide(
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFFFFCDD2),
+                              AppColorRole.dangerFill,
+                            ),
                             width: 1.5,
                           ),
                           shape: RoundedRectangleBorder(

@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -121,13 +122,30 @@ class _BreakdownAdFooterState extends State<BreakdownAdFooter>
         return;
       }
       final ads = MobileAdsService.instance;
-      if (!await ads.prepare() || !_eligibleContext(generation, uid)) return;
+      if (!await ads.prepare() ||
+          !mounted ||
+          !_eligibleContext(generation, uid)) {
+        return;
+      }
       final native = NativeAd(
         adUnitId: ads.breakdownUnitId!,
         request: const AdRequest(),
         nativeTemplateStyle: NativeTemplateStyle(
           templateType: TemplateType.small,
-          mainBackgroundColor: const Color(0xfff5f7f6),
+          mainBackgroundColor: AppPalette.adapt(
+            context,
+            const Color(0xfff5f7f6),
+            AppColorRole.subtle,
+          ),
+          primaryTextStyle: NativeTemplateTextStyle(
+            textColor: AppPalette.of(context).textPrimary,
+          ),
+          secondaryTextStyle: NativeTemplateTextStyle(
+            textColor: AppPalette.of(context).textSecondary,
+          ),
+          tertiaryTextStyle: NativeTemplateTextStyle(
+            textColor: AppPalette.of(context).textSecondary,
+          ),
           callToActionTextStyle: NativeTemplateTextStyle(
             textColor: Colors.white,
             backgroundColor: AppColors.primary,
@@ -194,9 +212,19 @@ class _BreakdownAdFooterState extends State<BreakdownAdFooter>
           constraints: const BoxConstraints(maxWidth: 400),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: const Color(0xfff5f7f6),
+              color: AppPalette.adapt(
+                context,
+                const Color(0xfff5f7f6),
+                AppColorRole.subtle,
+              ),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xffd9e2dd)),
+              border: Border.all(
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xffd9e2dd),
+                  AppColorRole.outline,
+                ),
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.all(12),

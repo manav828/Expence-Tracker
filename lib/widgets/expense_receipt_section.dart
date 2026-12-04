@@ -1,6 +1,6 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_colors.dart';
 import 'receipt_attachment_sheet.dart';
 
 class ExpenseReceiptSection extends StatelessWidget {
@@ -19,19 +19,23 @@ class ExpenseReceiptSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = AppColors.primary;
+    final primaryColor = AppPalette.of(context).accent;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
+            Text(
               'Bill & Receipt (Optional)',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
-                color: Color(0xFF17211D),
+                color: AppPalette.adapt(
+                  context,
+                  Color(0xFF17211D),
+                  AppColorRole.text,
+                ),
               ),
             ),
             if (receiptUrl != null)
@@ -61,9 +65,20 @@ class ExpenseReceiptSection extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppPalette.adapt(
+                  context,
+                  Colors.white,
+                  AppColorRole.surface,
+                ),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
+                border: Border.all(
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFCBD5E1),
+                    AppColorRole.outline,
+                  ),
+                  width: 1.2,
+                ),
               ),
               child: Row(
                 children: [
@@ -73,14 +88,14 @@ class ExpenseReceiptSection extends StatelessWidget {
                       color: primaryColor.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.receipt_long_outlined,
                       color: primaryColor,
                       size: 20,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -97,17 +112,17 @@ class ExpenseReceiptSection extends StatelessWidget {
                           'Upload photo or take picture',
                           style: TextStyle(
                             fontSize: 11,
-                            color: Color(0xFF64748B),
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF64748B),
+                              AppColorRole.muted,
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(
-                    Icons.add_circle_outline,
-                    color: primaryColor,
-                    size: 20,
-                  ),
+                  Icon(Icons.add_circle_outline, color: primaryColor, size: 20),
                 ],
               ),
             ),
@@ -116,7 +131,11 @@ class ExpenseReceiptSection extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppPalette.adapt(
+                context,
+                Colors.white,
+                AppColorRole.surface,
+              ),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: primaryColor.withValues(alpha: 0.4),
@@ -145,8 +164,12 @@ class ExpenseReceiptSection extends StatelessWidget {
                             fit: BoxFit.cover,
                             errorBuilder:
                                 (_, __, ___) => Container(
-                                  color: Colors.grey.shade200,
-                                  child: const Icon(
+                                  color: AppPalette.adapt(
+                                    context,
+                                    Colors.grey.shade200,
+                                    AppColorRole.subtle,
+                                  ),
+                                  child: Icon(
                                     Icons.broken_image,
                                     size: 20,
                                     color: Colors.grey,
@@ -155,7 +178,7 @@ class ExpenseReceiptSection extends StatelessWidget {
                           ),
                           Container(
                             color: Colors.black.withValues(alpha: 0.2),
-                            child: const Icon(
+                            child: Icon(
                               Icons.zoom_in,
                               color: Colors.white,
                               size: 20,
@@ -171,7 +194,7 @@ class ExpenseReceiptSection extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Icon(
                             Icons.check_circle,
@@ -184,17 +207,25 @@ class ExpenseReceiptSection extends StatelessWidget {
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
-                              color: Color(0xFF17211D),
+                              color: AppPalette.adapt(
+                                context,
+                                Color(0xFF17211D),
+                                AppColorRole.text,
+                              ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 2),
-                      const Text(
+                      Text(
                         'Receipt attached securely',
                         style: TextStyle(
                           fontSize: 11.5,
-                          color: Color(0xFF64748B),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF64748B),
+                            AppColorRole.muted,
+                          ),
                         ),
                       ),
                     ],
@@ -207,7 +238,7 @@ class ExpenseReceiptSection extends StatelessWidget {
                         imageUrl: receiptUrl!,
                         title: title,
                       ),
-                  child: const Text(
+                  child: Text(
                     'View',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,

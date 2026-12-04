@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -85,11 +86,23 @@ class NotificationsScreen extends StatelessWidget {
         );
 
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: AppPalette.adapt(
+            context,
+            AppColors.background,
+            AppColorRole.background,
+          ),
           appBar: AppBar(
             title: const Text('Notifications'),
-            backgroundColor: AppColors.surface,
-            foregroundColor: AppColors.textPrimary,
+            backgroundColor: AppPalette.adapt(
+              context,
+              AppColors.surface,
+              AppColorRole.surface,
+            ),
+            foregroundColor: AppPalette.adapt(
+              context,
+              AppColors.textPrimary,
+              AppColorRole.text,
+            ),
             actions: [
               if (annService.unreadCount > 0)
                 TextButton(
@@ -121,6 +134,7 @@ class NotificationsScreen extends StatelessWidget {
                             ),
                             if (urgentReminders.isNotEmpty) ...[
                               _buildSectionHeader(
+                                context,
                                 'BILL REMINDERS (${urgentReminders.length})',
                                 actionLabel: 'Manage Bills',
                                 onAction: () => _handleRoute(context, 'plan:1'),
@@ -139,6 +153,7 @@ class NotificationsScreen extends StatelessWidget {
                             ],
                             if (budgetAlerts.isNotEmpty) ...[
                               _buildSectionHeader(
+                                context,
                                 'BUDGET ALERTS (${budgetAlerts.length})',
                                 actionLabel: 'View Budgets',
                                 onAction: () => _handleRoute(context, 'plan:0'),
@@ -155,6 +170,7 @@ class NotificationsScreen extends StatelessWidget {
                             ],
                             if (announcements.isNotEmpty) ...[
                               _buildSectionHeader(
+                                context,
                                 'UPDATES & OFFERS (${announcements.length})',
                               ),
                               const SizedBox(height: 8),
@@ -186,32 +202,48 @@ class NotificationsScreen extends StatelessWidget {
             Container(
               width: 64,
               height: 64,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryLight,
+              decoration: BoxDecoration(
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.primaryLight,
+                  AppColorRole.accentFill,
+                ),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.notifications_none_rounded,
                 size: 32,
-                color: AppColors.primary,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
+                ),
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
+            Text(
               'You’re all caught up',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.textPrimary,
+                  AppColorRole.text,
+                ),
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Due bill reminders, budget limit warnings, and special updates will appear here.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
-                color: AppColors.textMuted,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.textMuted,
+                  AppColorRole.muted,
+                ),
                 height: 1.4,
               ),
             ),
@@ -219,8 +251,18 @@ class NotificationsScreen extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: () => _handleRoute(context, 'plan:1'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primaryBorder),
+                foregroundColor: AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
+                ),
+                side: BorderSide(
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primaryBorder,
+                    AppColorRole.accentBorder,
+                  ),
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -242,6 +284,7 @@ class NotificationsScreen extends StatelessWidget {
   }
 
   Widget _buildSectionHeader(
+    BuildContext context,
     String title, {
     String? actionLabel,
     VoidCallback? onAction,
@@ -251,11 +294,15 @@ class NotificationsScreen extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.7,
-            color: Color(0xFF64748B),
+            color: AppPalette.adapt(
+              context,
+              Color(0xFF64748B),
+              AppColorRole.muted,
+            ),
           ),
         ),
         if (actionLabel != null && onAction != null)
@@ -266,10 +313,14 @@ class NotificationsScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               child: Text(
                 actionLabel,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primary,
+                    AppColorRole.accent,
+                  ),
                 ),
               ),
             ),
@@ -287,9 +338,29 @@ class NotificationsScreen extends StatelessWidget {
   ) {
     final isOverdue = reminder.isOverdue;
     final badgeBg =
-        isOverdue ? const Color(0xFFFFEDED) : const Color(0xFFFFF4E5);
+        isOverdue
+            ? AppPalette.adapt(
+              context,
+              const Color(0xFFFFEDED),
+              AppColorRole.dangerFill,
+            )
+            : AppPalette.adapt(
+              context,
+              const Color(0xFFFFF4E5),
+              AppColorRole.warningFill,
+            );
     final badgeFg =
-        isOverdue ? const Color(0xFFD92D20) : const Color(0xFFB45309);
+        isOverdue
+            ? AppPalette.adapt(
+              context,
+              const Color(0xFFD92D20),
+              AppColorRole.danger,
+            )
+            : AppPalette.adapt(
+              context,
+              const Color(0xFFB45309),
+              AppColorRole.warning,
+            );
     final dueText =
         reminder.isDueTomorrow
             ? 'Due tomorrow'
@@ -298,10 +369,21 @@ class NotificationsScreen extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isOverdue ? const Color(0xFFFECACA) : const Color(0xFFE2E8F0),
+          color:
+              isOverdue
+                  ? AppPalette.adapt(
+                    context,
+                    const Color(0xFFFECACA),
+                    AppColorRole.dangerFill,
+                  )
+                  : AppPalette.adapt(
+                    context,
+                    const Color(0xFFE2E8F0),
+                    AppColorRole.subtle,
+                  ),
         ),
       ),
       child: InkWell(
@@ -331,10 +413,14 @@ class NotificationsScreen extends StatelessWidget {
                   children: [
                     Text(
                       reminder.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.textPrimary,
+                          AppColorRole.text,
+                        ),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -347,10 +433,14 @@ class NotificationsScreen extends StatelessWidget {
                       children: [
                         Text(
                           fmt.format(reminder.amount),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.textPrimary,
+                              AppColorRole.text,
+                            ),
                           ),
                         ),
                         Container(
@@ -415,8 +505,30 @@ class NotificationsScreen extends StatelessWidget {
     NumberFormat fmt,
   ) {
     final isOver = progress.isOverspent;
-    final bg = isOver ? const Color(0xFFFFEDED) : const Color(0xFFFEF3C7);
-    final fg = isOver ? const Color(0xFFBA1A1A) : const Color(0xFFB45309);
+    final bg =
+        isOver
+            ? AppPalette.adapt(
+              context,
+              const Color(0xFFFFEDED),
+              AppColorRole.dangerFill,
+            )
+            : AppPalette.adapt(
+              context,
+              const Color(0xFFFEF3C7),
+              AppColorRole.warningFill,
+            );
+    final fg =
+        isOver
+            ? AppPalette.adapt(
+              context,
+              const Color(0xFFBA1A1A),
+              AppColorRole.danger,
+            )
+            : AppPalette.adapt(
+              context,
+              const Color(0xFFB45309),
+              AppColorRole.warning,
+            );
     final statusText =
         isOver
             ? 'Over Budget (${progress.percentage.toStringAsFixed(0)}%)'
@@ -425,10 +537,21 @@ class NotificationsScreen extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isOver ? const Color(0xFFFECACA) : const Color(0xFFFDE68A),
+          color:
+              isOver
+                  ? AppPalette.adapt(
+                    context,
+                    const Color(0xFFFECACA),
+                    AppColorRole.dangerFill,
+                  )
+                  : AppPalette.adapt(
+                    context,
+                    const Color(0xFFFDE68A),
+                    AppColorRole.warningFill,
+                  ),
         ),
       ),
       child: InkWell(
@@ -457,18 +580,26 @@ class NotificationsScreen extends StatelessWidget {
                   children: [
                     Text(
                       progress.category,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.textPrimary,
+                          AppColorRole.text,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       '${fmt.format(progress.spentThisMonth)} spent of ${fmt.format(progress.limit)} limit',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.textMuted,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.textMuted,
+                          AppColorRole.muted,
+                        ),
                       ),
                     ),
                   ],
@@ -510,19 +641,31 @@ class NotificationsScreen extends StatelessWidget {
         icon = Icons.auto_awesome_rounded;
         badge = 'UPDATE';
         accent = const Color(0xFF4B41E1);
-        accentBg = const Color(0xFFEEF2FF);
+        accentBg = AppPalette.adapt(
+          context,
+          const Color(0xFFEEF2FF),
+          AppColorRole.subtle,
+        );
         break;
       case AnnouncementCategory.tip:
         icon = Icons.lightbulb_outline_rounded;
         badge = 'TIP';
         accent = const Color(0xFF008096);
-        accentBg = const Color(0xFFE0F7FA);
+        accentBg = AppPalette.adapt(
+          context,
+          const Color(0xFFE0F7FA),
+          AppColorRole.subtle,
+        );
         break;
       case AnnouncementCategory.promo:
         icon = Icons.local_offer_outlined;
         badge = 'OFFER';
         accent = AppColors.primary;
-        accentBg = AppColors.primaryLight;
+        accentBg = AppPalette.adapt(
+          context,
+          AppColors.primaryLight,
+          AppColorRole.accentFill,
+        );
         break;
     }
 
@@ -530,9 +673,15 @@ class NotificationsScreen extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFE2E8F0),
+            AppColorRole.subtle,
+          ),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -572,22 +721,30 @@ class NotificationsScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         item.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.textPrimary,
+                            AppColorRole.text,
+                          ),
                         ),
                       ),
                     ),
                     InkWell(
                       onTap: () => service.dismissAnnouncement(item.id),
                       borderRadius: BorderRadius.circular(12),
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.all(2),
                         child: Icon(
                           Icons.close_rounded,
                           size: 16,
-                          color: AppColors.textMuted,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.textMuted,
+                            AppColorRole.muted,
+                          ),
                         ),
                       ),
                     ),
@@ -596,9 +753,13 @@ class NotificationsScreen extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   item.message,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
-                    color: AppColors.textSecondary,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.textSecondary,
+                      AppColorRole.secondaryText,
+                    ),
                     height: 1.35,
                   ),
                 ),

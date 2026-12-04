@@ -1,3 +1,4 @@
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -64,13 +65,17 @@ class MembershipAccess {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Align(
+                  Align(
                     alignment: Alignment.centerLeft,
                     child: Chip(
                       avatar: Icon(
                         Icons.auto_awesome,
                         size: 16,
-                        color: AppColors.primary,
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.primary,
+                          AppColorRole.accent,
+                        ),
                       ),
                       label: Text('ExpenCircle Personal'),
                     ),
@@ -98,13 +103,21 @@ class MembershipAccess {
                       margin: const EdgeInsets.only(top: 16),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xffe6f6ec),
+                        color: AppPalette.adapt(
+                          context,
+                          const Color(0xffe6f6ec),
+                          AppColorRole.subtle,
+                        ),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Text(
+                      child: Text(
                         'First purchase offer · 10% off one month of Personal',
                         style: TextStyle(
-                          color: Color(0xff184d39),
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xff184d39),
+                            AppColorRole.accent,
+                          ),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -185,7 +198,11 @@ class MembershipAccess {
                 welcome
                     ? Icons.celebration_rounded
                     : Icons.card_giftcard_rounded,
-                color: AppColors.primary,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
+                ),
                 size: 46,
               ),
             ),
