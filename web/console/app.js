@@ -24,6 +24,7 @@ let token = "",
   section = "",
   offset = 0,
   search = "",
+  userPlanFilter = "All plans",
   revision = 0;
 const money = (p) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
@@ -519,15 +520,22 @@ async function render(out) {
     return;
   }
   if (section === "Users") {
-    const list = await rpc("console_users", {
+    const list = await rpc("console_users_filtered", {
       search_text: search,
       page_offset: offset,
+      plan_filter: userPlanFilter,
     });
     const bar = el("form", null, "toolbar"),
       q = el("input");
     q.placeholder = "Find by email or user ID";
     q.value = search;
-    bar.append(q, el("button", "Search"));
+    const planFilter = select(["All plans", "Free", "Plus", "Family"], userPlanFilter, (value) => {
+      userPlanFilter = value;
+      offset = 0;
+      refresh();
+    });
+    planFilter.setAttribute("aria-label", "Filter users by plan");
+    bar.append(q, planFilter, el("button", "Search"));
     bar.onsubmit = (e) => {
       e.preventDefault();
       search = q.value.trim();
