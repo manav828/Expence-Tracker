@@ -545,26 +545,43 @@ async function render(out) {
     out.append(
       bar,
       table(
-        ["Email", "Access", "Joined (IST)", "", ""],
+        ["Email", "Access", "Joined (IST)", "", "", ""],
         list.map((u) => [
           u.email,
           u.plan,
           date(u.joined_at),
           button("Profile", () => profile(u)),
+          button("Invite to Family", () =>
+            form("Invite a member to " + u.email + "’s Family", [
+              ["email", "Member email", "email"],
+              ["reason", "Reason", "textarea"],
+            ], (f) => rpc("console_family_invite", {
+              head: u.user_id, member_email: f.email, reason: f.reason,
+            }), "Create invitation"),
+          ),
           button("Change access", () =>
             form(
               u.email,
               [
-                ["plan", "Access", ["Plus", "Free"], u.plan],
+                ["plan", "Access", ["Plus", "Free", "Family"], u.plan],
                 ["until", "Override expires", "datetime-local", future(30)],
                 ["reason", "Reason", "textarea"],
               ],
-              async (f) =>
-                action("access", {
-                  ...f,
-                  until: new Date(f.until).toISOString(),
-                  id: u.user_id,
-                }),
+              async (f) => {
+                if (f.plan === "Family") {
+                  await rpc("console_grant_family", {
+                    head: u.user_id,
+                    until_at: new Date(f.until).toISOString(),
+                    reason: f.reason,
+                  });
+                } else {
+                  await action("access", {
+                    ...f,
+                    until: new Date(f.until).toISOString(),
+                    id: u.user_id,
+                  });
+                }
+              },
               "Apply override",
             ),
           ),
