@@ -24,6 +24,7 @@ insert into auth.users(id,email) values ('${a}','a@example.com'),('${b}','b@exam
         "supabase/migrations/20261128000200_admin_console.sql",
       ),
     );
+    await db.exec(await Deno.readTextFile("supabase/migrations/20261206000200_admin_password_signin.sql"));
     await db.exec(
       `insert into admin_owners values('${a}'); set role authenticated;set qa.uid='${b}';set qa.aal='aal2';`,
     );
@@ -37,8 +38,6 @@ insert into auth.users(id,email) values ('${a}','a@example.com'),('${b}','b@exam
       1,
     );
     await db.exec(`set qa.uid='${a}';set qa.aal='aal1'`);
-    await assert.rejects(db.query("select * from console_users()"));
-    await db.exec("set qa.aal='aal2'");
     assert.equal(
       (await db.query("select * from console_users()")).rows.length,
       2,
@@ -115,11 +114,6 @@ insert into auth.users(id,email) values ('${a}','a@example.com'),('${b}','b@exam
       /Owner access required/,
     );
     await db.exec(`set qa.uid='${a}'; set qa.aal='aal1';`);
-    await assert.rejects(
-      db.query(saveGateway, ["fixture-secret"]),
-      /Owner access required/,
-    );
-    await db.exec("set qa.aal='aal2'");
     await db.query(saveGateway, ["fixture-secret"]);
     await assert.rejects(db.query("select billing_gateway_config('cashfree')"));
     await db.query("select console_activate_gateway('cashfree')");
@@ -189,11 +183,6 @@ insert into auth.users(id,email) values ('${a}','a@example.com'),('${b}','b@exam
     await db.exec("set role authenticated");
     await db.query("select reporting_location(null,null,true)");
     await db.exec(`set qa.uid='${a}'; set qa.aal='aal1';`);
-    await assert.rejects(
-      db.query("select console_report(current_date,current_date)"),
-      /Owner access required/,
-    );
-    await db.exec("set qa.aal='aal2'");
     const report = (
       await db.query(`select console_report(
         (now() at time zone 'Asia/Kolkata')::date - 1,

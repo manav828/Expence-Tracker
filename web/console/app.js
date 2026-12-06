@@ -321,48 +321,7 @@ async function signin() {
       if (!(await rpc("console_is_listed")))
         throw Error("Add this account’s Supabase User UID to admin_owners.");
 
-      const factors = user.factors || [];
-      let factor = factors.find(
-        (f) => f.factor_type === "totp" && f.status === "verified",
-      );
-      if (!factor) {
-        stage = "Authenticator setup";
-        factor = await request("/auth/v1/factors", {
-          factor_type: "totp",
-          friendly_name: "ExpenCircle " + Date.now(),
-        });
-      }
-      const l = el("label", "Authenticator code"),
-        code = el("input");
-      code.inputMode = "numeric";
-      code.autocomplete = "one-time-code";
-      l.append(code);
-      box.replaceChildren();
-      if (factor.totp)
-        box.append(
-          el("p", "Add this setup key to your authenticator."),
-          el("p", factor.totp.secret, "mono"),
-        );
-      box.append(
-        l,
-        button(
-          "Verify",
-          async () => {
-            const ch = await request(
-              "/auth/v1/factors/" + factor.id + "/challenge",
-              {},
-            );
-            const v = await request(
-              "/auth/v1/factors/" + factor.id + "/verify",
-              { challenge_id: ch.id, code: code.value.trim() },
-            );
-            session(v);
-            await enter();
-          },
-          "primary",
-        ),
-      );
-      box.onsubmit = (e) => e.preventDefault();
+      await enter();
     } catch (err) {
       if (err.code === "email_not_confirmed") {
         notice(

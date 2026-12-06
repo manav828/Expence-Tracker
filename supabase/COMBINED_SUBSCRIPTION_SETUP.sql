@@ -51,7 +51,7 @@ create index if not exists idx_app_notifications_active
 alter table public.app_notifications enable row level security;
 
 -- ------------------------------------------------------------------------------
--- 2. Admin Allowlist & MFA Helpers
+-- 2. Admin Allowlist Helpers
 -- ------------------------------------------------------------------------------
 create table if not exists public.admin_owners (
   user_id uuid primary key references auth.users on delete cascade
@@ -61,8 +61,7 @@ revoke all on public.admin_owners from public, anon, authenticated;
 
 create or replace function public.console_owner() returns boolean
 language sql stable security definer set search_path='' as $$
-  select coalesce(auth.jwt()->>'aal' = 'aal2', false)
-     and exists(select from public.admin_owners where user_id = auth.uid())
+  select exists(select from public.admin_owners where user_id = auth.uid())
 $$;
 
 create or replace function public.console_is_listed() returns boolean

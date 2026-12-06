@@ -5,13 +5,13 @@ The web build contains the owner console at `/admin` and customer membership and
 ## Activate in a test project
 
 1. Apply the app schema (including `app_notifications`), then the admin, gateway credentials and admin reports migrations in timestamp order. Use separate Supabase projects for sandbox and live billing.
-2. Create or choose an existing password-authenticated owner account, verify its identity in Supabase Authentication, and enable TOTP in Supabase Auth. Insert that account's UUID from the trusted SQL editor:
+2. Create or choose an existing password-authenticated owner account, verify its identity in Supabase Authentication, and insert that account's UUID from the trusted SQL editor:
 
    ```sql
    insert into public.admin_owners(user_id) values ('<verified-owner-uuid>');
    ```
 
-3. Sign in at `/admin`. On first use, enter the displayed setup key into an authenticator. Enter its six-digit code. Privileged queries require both the owner allowlist and an MFA-verified session. Removing the owner's row revokes console access.
+3. Sign in at `/admin`. Sign in with the account email and password. Privileged queries require the owner allowlist. Removing the owner's row revokes console access.
 4. In the web admin, open **Payment integration**, select **Add credentials** for your provider and enter the sandbox credentials. Cashfree uses App ID and Secret key. Razorpay uses Key ID, Key secret and the webhook secret configured in Razorpay. Save the credentials, then select **Use for new payments**. Credentials are stored encrypted in Supabase Vault. To keep previous payments and refunds accessible, use replacement keys for the same merchant account and environment. Import existing Edge-secret credentials using their original environment.
 5. Deploy the functions in the linked test project:
 
@@ -25,7 +25,7 @@ The web build contains the owner console at `/admin` and customer membership and
 
 ## Admin password recovery
 
-In Supabase **Authentication → URL Configuration → Redirect URLs**, allow `https://expencircle.doneone.in/admin` (or your deployed admin URL). On the admin sign-in page enter the account email and select **Forgot password?**. The email link opens the admin password form. After saving the new password, sign in again and complete MFA.
+In Supabase **Authentication → URL Configuration → Redirect URLs**, allow `https://expencircle.doneone.in/admin` (or your deployed admin URL). On the admin sign-in page enter the account email and select **Forgot password?**. The email link opens the admin password form. After saving the new password, sign in again.
 
 ## Billing behavior
 
