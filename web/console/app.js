@@ -551,14 +551,14 @@ async function render(out) {
           u.plan,
           date(u.joined_at),
           button("Profile", () => profile(u)),
-          button("Invite to Family", () =>
-            form("Invite a member to " + u.email + "’s Family", [
+          u.plan === "Family" ? button("Add Family member", () =>
+            form("Add a member to " + u.email + "’s Family", [
               ["email", "Member email", "email"],
               ["reason", "Reason", "textarea"],
-            ], (f) => rpc("console_family_invite", {
+            ], (f) => rpc("console_family_add_member", {
               head: u.user_id, member_email: f.email, reason: f.reason,
-            }), "Create invitation"),
-          ),
+            }), "Add member"),
+          ) : el("span", "—"),
           button("Change access", () =>
             form(
               u.email,
