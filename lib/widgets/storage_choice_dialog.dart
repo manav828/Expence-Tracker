@@ -1,4 +1,5 @@
 import 'package:expense_tracker/core/theme/app_palette.dart';
+import '../services/family_finance.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -72,7 +73,11 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
     setState(() => _isBackingUpNow = true);
     try {
       await StoragePreferenceService.setMode(StorageMode.cloud);
-      await StoragePreferenceService.setBackupSchedule(_selectedSchedule);
+      await StoragePreferenceService.setBackupSchedule(
+        FamilyFinance.instance.contributing
+            ? CloudBackupSchedule.onEveryChange
+            : _selectedSchedule,
+      );
       if (!mounted) return;
       final provider = Provider.of<ExpenseProvider>(context, listen: false);
       final synced = await provider.syncAndReconcileCloud();
@@ -107,6 +112,18 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
   }
 
   Future<void> _handleConfirm() async {
+    if (FamilyFinance.instance.contributing &&
+        (_selectedMode != StorageMode.cloud ||
+            _selectedSchedule != CloudBackupSchedule.onEveryChange)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Family Finance requires Cloud storage with backup on every change.',
+          ),
+        ),
+      );
+      return;
+    }
     setState(() => _isLoading = true);
 
     if (_selectedMode == StorageMode.cloud &&

@@ -16,6 +16,7 @@ import 'package:expense_tracker/screens/dashboard_screen.dart';
 import 'package:expense_tracker/widgets/add_expense_sheet.dart';
 
 class SampleScopeService extends ChangeNotifier implements FamilyFinance {
+  bool denyMember = false;
   @override
   String? selected = 'household';
   @override
@@ -65,8 +66,14 @@ class SampleScopeService extends ChangeNotifier implements FamilyFinance {
       ],
     };
     if (action == 'summary') return summary;
+    if (action == 'individual_members') return [
+      {'id': 'owner', 'name': 'You', 'mine': true, 'enabled': false},
+      {'id': 'priya', 'name': 'Priya', 'mine': false, 'enabled': true},
+    ];
     if (action == 'groups' || action == 'bills') return <FamilyMap>[];
-    if (action == 'period')
+    if (action == 'individual_period' && denyMember)
+      throw StateError('Member view unavailable');
+    if (action == 'period' || action == 'individual_period')
       return {
         'summary': summary,
         'daily': [
@@ -79,7 +86,8 @@ class SampleScopeService extends ChangeNotifier implements FamilyFinance {
           },
         ],
         'private': [
-          {'month': month, 'kind': 'expense', 'paise': 80000},
+          if (action == 'period')
+            {'month': month, 'kind': 'expense', 'paise': 80000},
         ],
         'ledger': [
           {
@@ -108,6 +116,31 @@ void main() {
     () => SharedPreferences.setMockInitialValues({
       'storage_mode_has_chosen_v1': true,
     }),
+  );
+  test(
+    'individual view is read only, excludes private aggregates and clears on revoked access',
+    () async {
+      final service = SampleScopeService();
+      final scope = FamilyAppScope(service: service);
+      await scope.select(true);
+      expect(scope.expenses.expensesThisMonth, 3800);
+      await scope.selectMember('priya');
+      expect(scope.writable, isFalse);
+      expect(scope.expenses.expensesThisMonth, 3000);
+      expect(
+        scope.expenses.canEditExpense(scope.expenses.expenses.single),
+        isFalse,
+      );
+      expect(() => scope.requireWrite(), throwsStateError);
+      service.denyMember = true;
+      await scope.refresh();
+      expect(scope.expenses.expenses, isEmpty);
+      expect(scope.expenses.expensesThisMonth, 0);
+      expect(scope.error, isNotNull);
+      await scope.selectMember(null);
+      expect(scope.expenses.expensesThisMonth, 3800);
+      scope.dispose();
+    },
   );
   test(
     'private monthly spending is included only for complete months',
@@ -228,6 +261,13 @@ void main() {
       expect(find.textContaining('Groceries'), findsWidgets);
       await tester.tap(find.text('Home').last);
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Entire family').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Priya').last);
+      await tester.pumpAndSettle();
+      expect(scope.selectedMember, 'priya');
+      expect(scope.writable, isFalse);
+      expect(find.textContaining('3,000'), findsWidgets);
       await tester.tap(find.text('Personal').first);
       await tester.pumpAndSettle();
       expect(

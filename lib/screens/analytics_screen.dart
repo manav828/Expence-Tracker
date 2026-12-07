@@ -193,22 +193,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       lastDate: DateTime(now.year + 5),
       initialDatePickerMode: DatePickerMode.year,
       helpText: 'SELECT MONTH & YEAR',
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
-              primary: AppColors.primary,
-              onPrimary: Colors.white,
-              onSurface: AppPalette.adapt(
-                context,
-                Color(0xFF17211D),
-                AppColorRole.text,
-              ),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (selected != null && mounted) {
       setState(() {
@@ -481,9 +465,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Future<void> _pickCustomDateOrRange(BuildContext context) async {
-    if (!await MembershipAccess.allowPlus(context, 'Custom date range') ||
-        !context.mounted)
-      return;
     final now = DateTime.now();
 
     final choice = await showModalBottomSheet<String>(
@@ -571,22 +552,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         initialDate: _selectedSpecificDate ?? now,
         firstDate: DateTime(2020),
         lastDate: DateTime(now.year + 5),
-        builder: (context, child) {
-          return Theme(
-            data: Theme.of(context).copyWith(
-              colorScheme: ColorScheme.light(
-                primary: AppColors.primary,
-                onPrimary: Colors.white,
-                onSurface: AppPalette.adapt(
-                  context,
-                  Color(0xFF17211D),
-                  AppColorRole.text,
-                ),
-              ),
-            ),
-            child: child!,
-          );
-        },
       );
 
       if (pickedDate != null && mounted) {
@@ -614,22 +579,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         lastDate: DateTime(now.year + 5),
         initialDateRange: _dateRange,
         helpText: 'SELECT EXPENSE DATE RANGE',
-        builder: (context, child) {
-          return Theme(
-            data: Theme.of(context).copyWith(
-              colorScheme: ColorScheme.light(
-                primary: AppColors.primary,
-                onPrimary: Colors.white,
-                onSurface: AppPalette.adapt(
-                  context,
-                  Color(0xFF17211D),
-                  AppColorRole.text,
-                ),
-              ),
-            ),
-            child: child!,
-          );
-        },
       );
 
       if (pickedRange != null && mounted) {

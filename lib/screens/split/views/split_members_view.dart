@@ -951,24 +951,15 @@ class _SplitMembersViewState extends State<SplitMembersView> {
         borderRadius: BorderRadius.circular(19),
         child: Stack(
           children: [
-            // Soft white-to-mint pastel wash on the right
+            // Keep the decorative wash on the same surface as the theme.
             Positioned.fill(
               child: Container(
+                key: const ValueKey('split-member-overview-background'),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [
-                      Colors.white,
-                      AppPalette.adapt(
-                        context,
-                        Color(0xFFF6FDF9),
-                        AppColorRole.subtle,
-                      ),
-                      AppPalette.adapt(
-                        context,
-                        Color(0xFFD9F7E8),
-                        AppColorRole.outline,
-                      ),
-                    ],
+                    colors: AppPalette.of(context).isDark
+                        ? [AppPalette.of(context).surface, AppPalette.of(context).surface, const Color(0xFF214132)]
+                        : [Colors.white, const Color(0xFFF6FDF9), const Color(0xFFD9F7E8)],
                     stops: [0.35, 0.68, 1.0],
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,

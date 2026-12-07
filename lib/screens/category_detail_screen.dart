@@ -129,35 +129,6 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
       helpText: 'Select Date Range',
       cancelText: 'Cancel',
       confirmText: 'Apply',
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
-              primary: AppColors.primary,
-              onPrimary: Colors.white,
-              surface: Colors.white,
-              onSurface: AppPalette.adapt(
-                context,
-                Color(0xFF17211D),
-                AppColorRole.text,
-              ),
-              secondary: AppPalette.adapt(
-                context,
-                AppColors.primaryLight,
-                AppColorRole.accentFill,
-              ),
-            ),
-            dialogTheme: DialogThemeData(
-              backgroundColor: AppPalette.adapt(
-                context,
-                Colors.white,
-                AppColorRole.surface,
-              ),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
 
     if (picked != null) {

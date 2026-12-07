@@ -18,7 +18,7 @@ class FamilyScopeHost extends StatefulWidget {
 class _FamilyScopeHostState extends State<FamilyScopeHost> {
   late final scope = widget.scope ?? FamilyAppScope();
   GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
-  (bool, String?)? _routeScope;
+  (bool, String?, String?)? _routeScope;
   @override
   void dispose() {
     scope.dispose();
@@ -53,7 +53,11 @@ class _FamilyScopeHostState extends State<FamilyScopeHost> {
             ],
             child: Builder(
               builder: (context) {
-                final next = (scope.active, scope.finance.selected);
+                final next = (
+                  scope.active,
+                  scope.finance.selected,
+                  scope.selectedMember,
+                );
                 if (_routeScope != next) {
                   _routeScope = next;
                   _navigatorKey = GlobalKey<NavigatorState>();

@@ -91,8 +91,6 @@ class MembershipAccess {
                   Text(switch (feature) {
                     'Spending calendar' =>
                       'See what you spent on each day of the month.',
-                    'Custom date range' =>
-                      'Pick the exact dates you want to review.',
                     'Group photo boost' =>
                       'Add 5 GB to this group for 48 hours with an included boost.',
                     _ =>

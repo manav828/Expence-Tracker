@@ -372,7 +372,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
   @override
   Widget build(BuildContext context) {
     const personal = [
-      'Spending calendar and custom date ranges',
+      'Spending calendar',
       'Unlimited recurring reminders',
       '2 GB of photos per Split group you create',
       '5 group photo boosts each paid year',
@@ -542,6 +542,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                       note: 'Your everyday ledger and split groups.',
                       benefits: const [
                         'Expense tracking, budgets and bill splitting',
+                        'Filter transactions by date or date range',
                         '1 GB of photos per Split group you create',
                       ],
                     ),

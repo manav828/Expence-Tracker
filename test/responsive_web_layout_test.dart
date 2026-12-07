@@ -111,7 +111,7 @@ void main() {
 
       // Left column ("Where you spend") vs right column ("Recent transactions") sit side-by-side
       final leftSection = tester.getTopLeft(find.text('Where you spend'));
-      final rightSection = tester.getTopLeft(find.text('Recent transactions'));
+      final rightSection = tester.getTopLeft(find.text("Today's transactions"));
       expect(rightSection.dx, greaterThan(leftSection.dx + 150));
     });
 

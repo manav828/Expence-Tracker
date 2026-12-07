@@ -169,6 +169,67 @@ void main() {
     expect(find.text('100% used'), findsNothing);
   });
 
+  testWidgets(
+    'Home alerts only for budgets at or above 80%, including later budgets',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(800, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final budgets = BudgetProvider(autoFetch: false)..setBudgetsForTesting([
+        for (var i = 0; i < 4; i++)
+          Budget(
+            id: i + 1,
+            category: 'Category $i',
+            monthlyLimit: 1000,
+            createdAt: now,
+            updatedAt: now,
+          ),
+      ]);
+      final expenses = ExpenseProvider(autoFetch: false);
+      Expense spend(
+        double amount,
+        String category, {
+        TransactionType type = TransactionType.expense,
+      }) => Expense(
+        id: 1,
+        amount: amount,
+        category: category,
+        paymentMethod: 'Cash',
+        expenseDate: now,
+        createdAt: now,
+        updatedAt: now,
+        type: type,
+      );
+      expenses.setExpensesForTesting([
+        spend(799.99, 'Category 3'),
+        spend(5000, 'Category 2', type: TransactionType.income),
+      ]);
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: budgets),
+            ChangeNotifierProvider.value(value: expenses),
+          ],
+          child: const MaterialApp(home: Scaffold(body: DashboardScreen())),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Budget Safeguards'), findsNothing);
+      expenses.setExpensesForTesting([spend(800, 'Category 3')]);
+      await tester.pumpAndSettle();
+      expect(find.text('Budget Safeguards'), findsOneWidget);
+      expect(find.text('₹800 / ₹1000 (80%)'), findsOneWidget);
+      expenses.setExpensesForTesting([spend(1001, 'Category 3')]);
+      await tester.pumpAndSettle();
+      expect(find.text('Budget Safeguards'), findsOneWidget);
+      expenses.setExpensesForTesting([spend(799, 'Category 3')]);
+      await tester.pumpAndSettle();
+      expect(find.text('Budget Safeguards'), findsNothing);
+    },
+  );
+
   testWidgets('DashboardScreen displays Budget Safeguards with X dismiss button and dismisses when tapped', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(800, 2000);

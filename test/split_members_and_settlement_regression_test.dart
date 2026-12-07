@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:expense_tracker/models/split_models.dart';
 import 'package:expense_tracker/providers/split_provider.dart';
 import 'package:expense_tracker/screens/split/split_group_detail_screen.dart';
+import 'package:expense_tracker/core/theme/app_theme.dart';
+import 'package:expense_tracker/screens/split/views/split_members_view.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -61,6 +63,36 @@ void main() {
         ),
       );
     }
+
+    testWidgets('member overview background retains readable contrast in both appearances', (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      splitProvider.setGroupDetailForTesting(groupId: group.id, members: [me, bob], settlementGroups: []);
+      for (final dark in [false, true]) {
+        await tester.pumpWidget(MaterialApp(
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+          home: ChangeNotifierProvider<SplitProvider>.value(value: splitProvider, child: Scaffold(body: SplitMembersView(
+            group: group, onBackTap: () {}, onSettingsTap: () {}, onAddMemberTap: () {}, onShareInviteTap: () {},
+            onCombineGroupTap: (_) {}, onExpenseGroupTap: (_) {},
+          ))),
+        ));
+        await tester.pumpAndSettle();
+        final background = tester.widget<Container>(find.byKey(const ValueKey('split-member-overview-background')));
+        final gradient = (background.decoration! as BoxDecoration).gradient! as LinearGradient;
+        final card = find.ancestor(of: find.byKey(const ValueKey('split-member-overview-background')), matching: find.byType(Stack)).first;
+        final text = tester.widget<Text>(find.descendant(of: card, matching: find.text(group.name)));
+        final foreground = text.style!.color!;
+        for (final color in gradient.colors) {
+          final values = [foreground.computeLuminance(), color.computeLuminance()]..sort();
+          expect((values.last + .05) / (values.first + .05), greaterThanOrEqualTo(4.5));
+        }
+        expect(find.text('Add Member'), findsWidgets);
+        expect(find.text('Group QR'), findsOneWidget);
+      }
+    });
 
     testWidgets('Expense permissions follow the author rather than the payer', (tester) async {
       await tester.pumpAndSettle();

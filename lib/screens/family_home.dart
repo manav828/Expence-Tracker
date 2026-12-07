@@ -6,6 +6,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../services/family_finance.dart';
+import '../services/storage_preference_service.dart';
+import '../providers/expense_provider.dart';
 
 class FamilyHome extends StatefulWidget {
   const FamilyHome({super.key, required this.personal, this.finance});
@@ -28,6 +30,8 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
   Timer? debounce;
   RealtimeChannel? channel;
   String? watched;
+  Future<dynamic>? _memberOptions;
+  String? _memberOptionsHousehold;
   void watchRevision() {
     final next = family && service.contributing ? service.selected : null;
     if (next == watched) return;
@@ -88,6 +92,7 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
     if (!mounted) return;
     watchRevision();
     setState(() {
+      _memberOptions = null;
       if (!service.joined) report = null;
     });
     debounce?.cancel();
@@ -139,6 +144,90 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> individualSharing() async {
+    try {
+      final rows = List<FamilyMap>.from(
+        await service.rpc('individual_members'),
+      );
+      final mine = rows.where((m) => m['mine'] == true).firstOrNull;
+      if (!mounted || mine == null) return;
+      var enabled = mine['enabled'] == true;
+      var history =
+          enabled && mine['from'] == null ? 'available_history' : 'from_today';
+      final saved = await showDialog<bool>(
+        context: context,
+        builder:
+            (ctx) => StatefulBuilder(
+              builder:
+                  (ctx, update) => AlertDialog(
+                    title: const Text('Individual view access'),
+                    content: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Allow family members to view your shared transactions and spending analysis separately. Hidden transactions are never shown. Other members cannot edit your entries.',
+                          ),
+                          SwitchListTile(
+                            title: const Text('Allow individual view'),
+                            value: enabled,
+                            onChanged: (v) => update(() => enabled = v),
+                          ),
+                          if (enabled) ...[
+                            RadioListTile<String>(
+                              title: const Text('From today'),
+                              value: 'from_today',
+                              groupValue: history,
+                              onChanged: (v) => update(() => history = v!),
+                            ),
+                            RadioListTile<String>(
+                              title: const Text('Available family history'),
+                              subtitle: const Text(
+                                'Shared transactions already synced to this family.',
+                              ),
+                              value: 'available_history',
+                              groupValue: history,
+                              onChanged: (v) => update(() => history = v!),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: const Text('Cancel'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(ctx, true),
+                        child: const Text('Save'),
+                      ),
+                    ],
+                  ),
+            ),
+      );
+      if (saved != true) return;
+      await service.rpc(
+        'individual_settings',
+        p: {'enabled': enabled, 'history': history},
+      );
+      if (mounted) setState(() => _memberOptions = null);
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Individual view preference saved.')),
+        );
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Could not update individual access. Please try again.',
+            ),
+          ),
+        );
+    }
+  }
+
   Future<void> settings({bool join = false}) async {
     var income = service.home?['income'] == true,
         hidden = service.home?['hidden'] == true;
@@ -159,6 +248,13 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
                         const Text(
                           'From today, recorded expenses count toward household spending. Hidden details stay private. Other members may infer amounts from changes in totals.',
                         ),
+                        if (join)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 12),
+                            child: Text(
+                              'Family Finance requires personal expenses to sync to the cloud on every change.',
+                            ),
+                          ),
                         if (join)
                           TextField(
                             decoration: const InputDecoration(
@@ -193,11 +289,37 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
           ),
     );
     if (ok == true) {
+      if (join && !await enableFamilyCloud()) return;
       await perform(join ? 'join' : 'preferences', {
         'label': name,
         'income': income,
         'hidden': hidden,
       });
+    }
+  }
+
+  Future<bool> enableFamilyCloud() async {
+    if (!identical(service, FamilyFinance.instance)) return true;
+    try {
+      final provider =
+          context.read<FamilyAppScope?>()?.personalExpenses ??
+          context.read<ExpenseProvider>();
+      await StoragePreferenceService.setMode(StorageMode.cloud);
+      await StoragePreferenceService.setBackupSchedule(
+        CloudBackupSchedule.onEveryChange,
+      );
+      await provider.syncAndReconcileCloud();
+      return true;
+    } catch (_) {
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Could not sync your personal expenses. Please check your connection and try again.',
+            ),
+          ),
+        );
+      return false;
     }
   }
 
@@ -426,6 +548,13 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final scope = context.watch<FamilyAppScope?>();
     final selected = scope?.active ?? family;
+    if (selected &&
+        scope != null &&
+        (_memberOptions == null ||
+            _memberOptionsHousehold != service.selected)) {
+      _memberOptionsHousehold = service.selected;
+      _memberOptions = service.rpc('individual_members');
+    }
     if (service.homes.isEmpty) return widget.personal;
     return Column(
       children: [
@@ -469,7 +598,39 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
                         if (next && !service.joined) {
                           await settings(join: true);
                           if (!service.joined) return;
+                        } else if (next &&
+                            identical(service, FamilyFinance.instance) &&
+                            (!await StoragePreferenceService.isCloud() ||
+                                await StoragePreferenceService.getBackupSchedule() !=
+                                    CloudBackupSchedule.onEveryChange)) {
+                          if (!context.mounted) return;
+                          final proceed = await showDialog<bool>(
+                            context: context,
+                            builder:
+                                (ctx) => AlertDialog(
+                                  title: const Text('Sync family finances'),
+                                  content: const Text(
+                                    'Family Finance requires personal expenses to sync to the cloud on every change. Hidden transactions remain private.',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed:
+                                          () => Navigator.pop(ctx, false),
+                                      child: const Text('Not now'),
+                                    ),
+                                    FilledButton(
+                                      onPressed: () => Navigator.pop(ctx, true),
+                                      child: const Text('Sync and continue'),
+                                    ),
+                                  ],
+                                ),
+                          );
+                          if (proceed != true ||
+                              !mounted ||
+                              !await enableFamilyCloud())
+                            return;
                         }
+                        if (!mounted) return;
                         setState(() => family = next);
                         if (scope != null) await scope.select(next);
                         if (next && scope == null) await refresh();
@@ -515,6 +676,13 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
                                   },
                                 ),
                                 ListTile(
+                                  title: const Text('Individual view access'),
+                                  onTap: () {
+                                    Navigator.pop(ctx);
+                                    individualSharing();
+                                  },
+                                ),
+                                ListTile(
                                   title: const Text('Members & access'),
                                   onTap: () {
                                     Navigator.pop(ctx);
@@ -557,6 +725,54 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
             ],
           ),
         ),
+        if (selected && scope != null)
+          FutureBuilder<dynamic>(
+            future: _memberOptions,
+            builder: (context, snapshot) {
+              if (!snapshot.hasData || snapshot.data is! List)
+                return const SizedBox.shrink();
+              final available =
+                  List<FamilyMap>.from(snapshot.data as List)
+                      .where((m) => m['enabled'] == true && m['mine'] != true)
+                      .toList();
+              if (available.isEmpty && scope.selectedMember == null)
+                return const SizedBox.shrink();
+              final valid = available.any(
+                (m) => m['id'] == scope.selectedMember,
+              );
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: DropdownButton<String>(
+                  isExpanded: true,
+                  value:
+                      valid
+                          ? scope.selectedMember
+                          : (scope.selectedMember == null
+                              ? ''
+                              : '__unavailable'),
+                  items: [
+                    const DropdownMenuItem(
+                      value: '',
+                      child: Text('Entire family'),
+                    ),
+                    if (!valid && scope.selectedMember != null)
+                      const DropdownMenuItem(
+                        value: '__unavailable',
+                        enabled: false,
+                        child: Text('Member access unavailable'),
+                      ),
+                    for (final member in available)
+                      DropdownMenuItem(
+                        value: member['id'] as String,
+                        child: Text(member['name'] as String),
+                      ),
+                  ],
+                  onChanged:
+                      (value) => scope.selectMember(value == '' ? null : value),
+                ),
+              );
+            },
+          ),
         if (selected && scope?.loading == true) const LinearProgressIndicator(),
         if (selected && scope?.error != null)
           ListTile(
@@ -569,11 +785,13 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
         if (selected && service.home?['readOnly'] == true)
           const ListTile(title: Text('Family history · read only')),
         if (selected)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
             child: Text(
-              'Includes private monthly amounts. Daily views show shared details.',
-              style: TextStyle(fontSize: 11),
+              scope?.selectedMember == null
+                  ? 'Includes private monthly amounts. Daily views show shared details.'
+                  : 'Read-only member view. Hidden transactions are excluded.',
+              style: const TextStyle(fontSize: 11),
             ),
           ),
         Expanded(child: widget.personal),

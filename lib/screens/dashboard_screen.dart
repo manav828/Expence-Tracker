@@ -1,5 +1,6 @@
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../widgets/common/animated_progress.dart';
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/expense.dart';
 import '../providers/expense_provider.dart';
+import '../providers/family_app_scope.dart';
 import '../widgets/add_expense_sheet.dart';
 import '../widgets/receipt_attachment_sheet.dart';
 import '../providers/budget_provider.dart';
@@ -41,6 +43,7 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   bool _isSafeguardsDismissed = false;
+  Timer? _dayChangeTimer;
 
   void _openAnalytics(BuildContext context, String mode) {
     if (widget.onOpenAnalytics != null) {
@@ -74,10 +77,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
+    _scheduleDayRefresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<ExpenseProvider>().prepareHome();
     });
     _loadDismissedState();
+  }
+
+  void _scheduleDayRefresh() {
+    final now = DateTime.now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    _dayChangeTimer?.cancel();
+    _dayChangeTimer = Timer(tomorrow.difference(now), () {
+      if (!mounted) return;
+      setState(() {});
+      _scheduleDayRefresh();
+    });
+  }
+
+  @override
+  void dispose() {
+    _dayChangeTimer?.cancel();
+    super.dispose();
   }
 
   String get _dismissedPrefKey {
@@ -185,7 +206,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         onTapBanner: widget.onOpenReminders,
                       ),
                       _buildBudgetSnapshotCard(context, provider),
-                      _buildFirstTransactionCard(context),
+                      if (context.watch<FamilyAppScope?>()?.selectedMember != null)
+                        const Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Text('No shared transactions to show for this member.'),
+                        )
+                      else
+                        _buildFirstTransactionCard(context),
                     ] else if (isDesktop) ...[
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -475,10 +502,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final allProgress = budgetProvider.getAllBudgetProgress(
       provider.budgetExpenses,
     );
-    final overspent = budgetProvider.getOverspentBudgets(
-      provider.budgetExpenses,
-    );
-    final topThree = allProgress.take(3).toList();
+    final alerts =
+        allProgress
+            .where(
+              (p) =>
+                  p.limit > 0
+                      ? p.spentThisMonth >= p.limit * 0.8
+                      : p.spentThisMonth > 0,
+            )
+            .toList()
+          ..sort((a, b) => b.percentage.compareTo(a.percentage));
+    if (alerts.isEmpty) return const SizedBox.shrink();
+    final overspent = alerts.where((p) => p.isOverspent).toList();
+    final topThree = alerts.take(3).toList();
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
@@ -1254,7 +1290,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     BuildContext context,
     ExpenseProvider provider,
   ) {
-    final recentItems = provider.expenses.take(5).toList();
+    final today = DateTime.now();
+    final recentItems = provider.expenses
+        .where((expense) => expense.hasExactDate && DateUtils.isSameDay(expense.dateTime, today))
+        .toList()
+      ..sort((a, b) => b.expenseDate.compareTo(a.expenseDate));
+    final todaysItems = recentItems.take(5).toList();
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -1278,14 +1319,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             _buildSectionHeader(
               context,
               Icons.swap_horiz_rounded,
-              'Recent transactions',
+              "Today's transactions",
               'list',
             ),
             const SizedBox(height: 14),
 
-            if (recentItems.isEmpty)
-              const Text('No shared transaction details for this period.'),
-            for (int i = 0; i < recentItems.length; i++) ...[
+            if (todaysItems.isEmpty)
+              Text(provider.isFamilyScope
+                  ? 'No shared transactions today.'
+                  : 'No transactions today.'),
+            for (int i = 0; i < todaysItems.length; i++) ...[
               if (i > 0)
                 Divider(
                   height: 16,
@@ -1296,7 +1339,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     AppColorRole.subtle,
                   ),
                 ),
-              _buildTransactionRow(context, recentItems[i]),
+              _buildTransactionRow(context, todaysItems[i]),
             ],
           ],
         ),

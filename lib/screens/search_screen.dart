@@ -71,23 +71,6 @@ class _SearchScreenState extends State<SearchScreen> {
                   start: now.subtract(const Duration(days: 7)),
                   end: now,
                 ),
-        builder: (context, child) {
-          return Theme(
-            data: Theme.of(context).copyWith(
-              colorScheme: ColorScheme.light(
-                primary: AppColors.primary,
-                onPrimary: Colors.white,
-                surface: Colors.white,
-                onSurface: AppPalette.adapt(
-                  context,
-                  Color(0xFF17211D),
-                  AppColorRole.text,
-                ),
-              ),
-            ),
-            child: child!,
-          );
-        },
       );
 
       if (picked != null) {

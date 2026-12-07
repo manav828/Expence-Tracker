@@ -7,8 +7,74 @@ import 'package:expense_tracker/screens/analytics_screen.dart';
 import 'package:expense_tracker/screens/dashboard_screen.dart';
 import 'package:expense_tracker/providers/budget_provider.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:expense_tracker/core/theme/app_theme.dart';
+import 'package:expense_tracker/core/theme/app_palette.dart';
+import 'package:intl/intl.dart';
 
 void main() {
+  testWidgets('dark Analytics date pickers use dark surfaces and custom ranges are available', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final provider = ExpenseProvider(autoFetch: false);
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: provider, child: MaterialApp(
+      theme: AppTheme.lightTheme, darkTheme: AppTheme.darkTheme, themeMode: ThemeMode.dark,
+      home: const AnalyticsScreen(),
+    )));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(DateFormat('MMMM yyyy').format(DateTime.now())));
+    await tester.pumpAndSettle();
+    var pickerContext = tester.element(find.byType(DatePickerDialog));
+    expect(Theme.of(pickerContext).brightness, Brightness.dark);
+    expect(Theme.of(pickerContext).colorScheme.onSurface.computeLuminance(), greaterThan(.5));
+    expect(AppPalette.of(pickerContext).surface.computeLuminance(), lessThan(.1));
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select Date'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pick a Custom Date Range'), findsOneWidget);
+    await tester.tap(find.text('Pick a Custom Date Range'));
+    await tester.pumpAndSettle();
+    pickerContext = tester.element(find.byType(DateRangePickerDialog));
+    expect(Theme.of(pickerContext).brightness, Brightness.dark);
+    expect(Theme.of(pickerContext).colorScheme.surface.computeLuminance(), lessThan(.1));
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Home shows only the five most recent transactions from today', (tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final now = DateTime.now();
+    final midnight = DateTime(now.year, now.month, now.day);
+    Expense entry(String note, DateTime date, {TransactionType type = TransactionType.expense}) => Expense(
+      amount: 10, category: 'Food', paymentMethod: 'Cash', comment: note,
+      expenseDate: date.millisecondsSinceEpoch, createdAt: date.millisecondsSinceEpoch,
+      updatedAt: date.millisecondsSinceEpoch, type: type,
+    );
+    final provider = ExpenseProvider(autoFetch: false)..setExpensesForTesting([
+      entry('Yesterday item', midnight.subtract(const Duration(milliseconds: 1))),
+      entry('Tomorrow item', midnight.add(const Duration(days: 1))),
+      entry('Morning purchase', midnight),
+      entry('Salary today', midnight.add(const Duration(hours: 9)), type: TransactionType.income),
+      entry('Lunch today', midnight.add(const Duration(hours: 12))),
+    ]);
+    await tester.pumpWidget(MaterialApp(home: MultiProvider(providers: [
+      ChangeNotifierProvider.value(value: provider),
+      ChangeNotifierProvider(create: (_) => BudgetProvider(autoFetch: false)),
+    ], child: const Scaffold(body: DashboardScreen()))));
+    await tester.pumpAndSettle();
+    expect(find.text("Today's transactions"), findsOneWidget);
+    expect(find.text('Morning purchase'), findsOneWidget);
+    expect(find.text('Salary today'), findsOneWidget);
+    expect(find.text('Lunch today'), findsOneWidget);
+    expect(find.text('Yesterday item'), findsNothing);
+    expect(find.text('Tomorrow item'), findsNothing);
+    expect(tester.getTopLeft(find.text('Lunch today')).dy, lessThan(tester.getTopLeft(find.text('Salary today')).dy));
+    provider.setExpensesForTesting([entry('Yesterday item', midnight.subtract(const Duration(milliseconds: 1)))]);
+    await tester.pumpAndSettle();
+    expect(find.text('No transactions today.'), findsOneWidget);
+  });
+
   testWidgets('Home spending total and category bar exclude income', (
     tester,
   ) async {

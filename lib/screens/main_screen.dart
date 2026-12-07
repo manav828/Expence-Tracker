@@ -245,6 +245,10 @@ class _MainScreenState extends State<_MainScreenContent>
   }
 
   void _openAddExpenseSheet(BuildContext context) {
+    if (context.read<FamilyAppScope?>()?.selectedMember != null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Member views are read only. Switch to Personal or Entire family to add an entry.')));
+      return;
+    }
     AddExpenseSheet.showForNewEntry(context);
   }
 

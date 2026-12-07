@@ -31,6 +31,7 @@ class FamilyAppScope extends ChangeNotifier {
   late final FamilyReminders reminders;
   late final FamilySplits split;
   bool active = false;
+  String? selectedMember;
   bool _disposed = false;
   bool loading = false;
   String? error;
@@ -39,10 +40,11 @@ class FamilyAppScope extends ChangeNotifier {
   RealtimeChannel? _channel;
   Timer? _refreshTimer;
 
-  bool get writable => finance.contributing;
+  bool get writable => finance.contributing && selectedMember == null;
   void _accessChanged() {
     final identity = '${finance.uid}/${finance.selected}';
     if (_identity != identity || !finance.joined) {
+      selectedMember = null;
       generation++;
       loading = false;
       _identity = identity;
@@ -67,12 +69,29 @@ class FamilyAppScope extends ChangeNotifier {
       throw StateError('Choose family sharing preferences first');
     }
     active = family;
+    selectedMember = null;
     loading = false;
     generation++;
     error = null;
     _watch();
     notifyListeners();
     if (family) await refresh();
+  }
+
+  Future<void> selectMember(String? member) async {
+    if (!active || !finance.joined)
+      throw StateError('Family view is unavailable');
+    if (selectedMember == member) return;
+    selectedMember = member;
+    generation++;
+    loading = false;
+    error = null;
+    expenses.clearStateOnLogout();
+    budgets.clearStateOnLogout();
+    reminders.clearStateOnLogout();
+    split.clearStateOnLogout();
+    notifyListeners();
+    await refresh();
   }
 
   void _watch() {
@@ -120,6 +139,12 @@ class FamilyAppScope extends ChangeNotifier {
       ]);
     } catch (_) {
       if (token == generation) {
+        if (selectedMember != null) {
+          expenses.clearStateOnLogout();
+          budgets.clearStateOnLogout();
+          reminders.clearStateOnLogout();
+          split.clearStateOnLogout();
+        }
         error = 'Could not refresh family data. Retry when connected.';
       }
     } finally {
@@ -131,6 +156,14 @@ class FamilyAppScope extends ChangeNotifier {
   Future<dynamic> call(String action, [FamilyMap p = const {}]) {
     if (!active || !finance.joined) {
       throw StateError('Family view is unavailable');
+    }
+    final member = selectedMember;
+    if (member != null) {
+      if (action == 'period')
+        return finance.rpc('individual_period', p: {...p, 'member': member});
+      if (action == 'bills' || action == 'groups')
+        return Future.value(<dynamic>[]);
+      throw StateError('Member view is read only');
     }
     return finance.rpc(action, p: p);
   }
@@ -295,6 +328,8 @@ class FamilyExpenses extends ExpenseProvider {
   String? get scopeNotice =>
       _dayFailed
           ? 'Could not load day entries. Choose the day again to retry.'
+          : scope.selectedMember != null
+          ? 'Read-only member view. Hidden transactions are excluded.'
           : 'Family totals include private monthly amounts. The ledger and daily calendar show shared details. Partial-month ranges exclude private monthly amounts.';
   @override
   bool canEditExpense(Expense e) =>
