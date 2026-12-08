@@ -230,7 +230,9 @@ class ExpenseProvider with ChangeNotifier {
       _errorMessage = null;
 
       // If user selected Weekly / 2-Weekly / Monthly Cloud Backup, check due schedule silently
-      await DatabaseService.instance.runScheduledBackupIfDue();
+      if (await DatabaseService.instance.runScheduledBackupIfDue()) {
+        _expenses = await DatabaseService.instance.getLocalExpenses();
+      }
     } catch (e, st) {
       ErrorHandler.log('ExpenseProvider.fetchExpenses', e, st);
       _errorMessage = ErrorHandler.getUserMessage(e);

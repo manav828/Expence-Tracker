@@ -1,3 +1,5 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import 'family_invitations_screen.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -25,6 +27,8 @@ class _MembershipScreenState extends State<MembershipScreen> {
   List<Map<String, dynamic>> orders = [];
   int seats = 1;
   bool busy = false;
+  bool hasFamilyAccess = false;
+  bool ownsFamilyPlan = false;
 
   String money(int paise) =>
       paise % 100 == 0 ? '₹${paise ~/ 100}' : currency.format(paise / 100);
@@ -49,6 +53,10 @@ class _MembershipScreenState extends State<MembershipScreen> {
           .then((value) => value),
       client.rpc('membership_family').then((value) => value),
       client
+          .rpc('family_finance', params: {'action': 'discover'})
+          .then<dynamic>((value) => value)
+          .catchError((_) => <dynamic>[]),
+      client
           .from('billing_orders')
           .select('amount_paise,status,term,plan_kind')
           .eq('user_id', uid)
@@ -60,7 +68,15 @@ class _MembershipScreenState extends State<MembershipScreen> {
     prices = List<Map<String, dynamic>>.from(results[1] as List);
     subscriptions = List<Map<String, dynamic>>.from(results[2] as List);
     family = Map<String, dynamic>.from(results[3] as Map);
-    orders = List<Map<String, dynamic>>.from(results[4] as List);
+    hasFamilyAccess = (results[4] as List).any(
+      (item) => item is Map && item['readOnly'] != true,
+    );
+    orders = List<Map<String, dynamic>>.from(results[5] as List);
+    try {
+      ownsFamilyPlan = (await familyInviteAction('status'))['active'] == true;
+    } catch (_) {
+      ownsFamilyPlan = false;
+    }
   }
 
   Future<void> refresh() async {
@@ -118,7 +134,6 @@ class _MembershipScreenState extends State<MembershipScreen> {
           (_) => _MandateReview(
             requiresPhone: options['requiresPhone'] == true,
             test: options['mode'] == 'sandbox',
-            extra: extra,
             summary:
                 '${money(initial)} for the first $interval, then ${money(recurring)} per $interval with auto-renewal.',
           ),
@@ -131,6 +146,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
       ...inputs,
       'term': term,
       'kind': extra == 0 ? 'personal' : 'family',
+      if (extra > 0) 'extraSeats': extra,
       'provider': options['provider'],
       'expectedAmount': initial,
       'expectedRecurring': recurring,
@@ -184,10 +200,68 @@ class _MembershipScreenState extends State<MembershipScreen> {
     if (mounted) await refresh();
   }
 
+  void openFamilyInvitations() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const FamilyInvitationsScreen()),
+    );
+  }
+
+  Future<bool> showFamilyCelebration(String subscription) async {
+    final status = await familyInviteAction('status');
+    if (!mounted ||
+        status['active'] != true ||
+        status['subscription'] != subscription)
+      return false;
+    final prefs = await SharedPreferences.getInstance();
+    final key =
+        'family_purchase_celebrated.${client.auth.currentUser?.id}.$subscription';
+    if (!mounted || prefs.getBool(key) == true) return false;
+    await prefs.setBool(key, true);
+    if (!mounted) return false;
+    final add = await showDialog<bool>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            title: const Text('Your Family plan is active'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TweenAnimationBuilder<double>(
+                  duration: const Duration(milliseconds: 420),
+                  curve: Curves.easeOutBack,
+                  tween: Tween(begin: .85, end: 1),
+                  builder:
+                      (_, scale, child) =>
+                          Transform.scale(scale: scale, child: child),
+                  child: const FamilyInvitationIllustration(),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Your seats are ready. Share an invitation link whenever you’re ready to add someone.',
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Later'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Add members'),
+              ),
+            ],
+          ),
+    );
+    if (add == true && mounted) openFamilyInvitations();
+    return true;
+  }
+
   Future<void> checkStatus(String id) async {
     final result = await billing('verify_subscription', {'subscription': id});
     if (!mounted) return;
     await refresh();
+    if (mounted && ownsFamilyPlan && await showFamilyCelebration(id)) return;
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -433,7 +507,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                       ),
                     ),
                     Text(
-                      'Current access · ${access['plan'] == 'Plus' ? 'Plus' : 'Free'}',
+                      'Current access · ${access['plan'] == 'Plus' ? (hasFamilyAccess ? 'Family' : 'Plus') : 'Free'}',
                     ),
                     if (busy) const LinearProgressIndicator(),
                     if (hasAutoRenewal)
@@ -577,6 +651,22 @@ class _MembershipScreenState extends State<MembershipScreen> {
                           child: const Text('Check status'),
                         ),
                       ),
+                    if (ownsFamilyPlan)
+                      ListTile(
+                        leading: const Icon(Icons.group_add_outlined),
+                        title: const Text('Manage Family invitations'),
+                        subtitle: const Text(
+                          'Share a link, approve requests, and manage seats',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: openFamilyInvitations,
+                      ),
+                    ListTile(
+                      leading: const Icon(Icons.link),
+                      title: const Text('Join with a Family link'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => openFamilyInviteFromLink(context),
+                    ),
                     for (final invite in (family['incoming'] as List? ?? []))
                       ListTile(
                         title: const Text('Family invitation'),
@@ -617,13 +707,11 @@ class _MembershipScreenState extends State<MembershipScreen> {
 class _MandateReview extends StatefulWidget {
   final bool requiresPhone;
   final bool test;
-  final int extra;
   final String summary;
 
   const _MandateReview({
     required this.requiresPhone,
     required this.test,
-    required this.extra,
     required this.summary,
   });
 
@@ -634,7 +722,6 @@ class _MandateReview extends StatefulWidget {
 class _MandateReviewState extends State<_MandateReview> {
   final form = GlobalKey<FormState>();
   String? phone;
-  late final emails = List<String>.filled(widget.extra, '');
 
   @override
   Widget build(BuildContext context) => AlertDialog(
@@ -660,21 +747,6 @@ class _MandateReviewState extends State<_MandateReview> {
                           : 'Enter a 10-digit mobile number',
               onSaved: (value) => phone = value?.trim(),
             ),
-          for (int i = 0; i < widget.extra; i++)
-            TextFormField(
-              decoration: InputDecoration(
-                labelText: 'Family member ${i + 1} email',
-              ),
-              keyboardType: TextInputType.emailAddress,
-              validator:
-                  (value) =>
-                      RegExp(
-                            r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                          ).hasMatch(value?.trim() ?? '')
-                          ? null
-                          : 'Enter a valid email',
-              onSaved: (value) => emails[i] = value!.trim(),
-            ),
         ],
       ),
     ),
@@ -687,10 +759,7 @@ class _MandateReviewState extends State<_MandateReview> {
         onPressed: () {
           if (!form.currentState!.validate()) return;
           form.currentState!.save();
-          Navigator.pop(context, {
-            if (phone != null) 'phone': phone,
-            'inviteEmails': emails,
-          });
+          Navigator.pop(context, {if (phone != null) 'phone': phone});
         },
         child: const Text('Continue to authorization'),
       ),

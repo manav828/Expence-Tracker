@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../services/family_finance.dart';
+import '../services/personal_cloud_access.dart';
 import '../services/storage_preference_service.dart';
 import '../providers/expense_provider.dart';
 
@@ -176,7 +177,6 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
                             ),
                             onChanged: (v) => name = v,
                           ),
-
                       ],
                     ),
                   ),
@@ -206,6 +206,10 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
   Future<bool> enableFamilyCloud() async {
     if (!identical(service, FamilyFinance.instance)) return true;
     try {
+      if (!await PersonalCloudAccess.allowed(refresh: true)) {
+        throw StateError('Cloud backup requires an active paid plan.');
+      }
+      if (!mounted) return false;
       final provider =
           context.read<FamilyAppScope?>()?.personalExpenses ??
           context.read<ExpenseProvider>();

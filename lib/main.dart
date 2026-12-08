@@ -1,3 +1,4 @@
+import 'screens/family_invitations_screen.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -48,6 +49,12 @@ void main() async {
   );
 
   if (kIsWeb) {
+    final familyInvite = parseFamilyInviteToken(Uri.base.toString());
+    if (familyInvite != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(pendingFamilyInviteKey, familyInvite);
+      await prefs.setBool(AppConstants.keyOnboardingCompleted, true);
+    }
     final initialCode = InviteCodeParser.extractInviteCode(Uri.base);
     if (initialCode != null && initialCode.isNotEmpty) {
       try {

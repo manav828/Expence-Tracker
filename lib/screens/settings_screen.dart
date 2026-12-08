@@ -16,8 +16,8 @@ import '../services/storage_preference_service.dart';
 import '../providers/expense_provider.dart';
 import '../widgets/category_payment_manager_sheet.dart';
 import '../widgets/storage_choice_dialog.dart';
+import '../services/personal_cloud_access.dart';
 import '../widgets/export_data_sheet.dart';
-import '../widgets/sms_tester_sheet.dart';
 import '../widgets/legal_sheets.dart';
 import '../widgets/user_profile_avatar.dart';
 import 'payment_reminders_screen.dart';
@@ -128,37 +128,16 @@ class SettingsScreen extends StatelessWidget {
                       const _StorageModeTile(),
                       ListTile(
                         leading: Icon(
-                          Icons.sms_outlined,
+                          Icons.account_circle_outlined,
                           color: AppPalette.adapt(
                             context,
                             AppColors.primary,
                             AppColorRole.accent,
                           ),
                         ),
-                        title: const Text('Bank SMS logging'),
-                        subtitle: const Text('Try a sample bank message'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap:
-                            () => showModalBottomSheet<void>(
-                              context: context,
-                              isScrollControlled: true,
-                              useSafeArea: true,
-                              builder: (_) => const SmsTesterSheet(),
-                            ),
+                        title: const Text('Membership'),
+                        onTap: () => MembershipAccess.open(context),
                       ),
-                      if (kIsWeb)
-                        ListTile(
-                          leading: Icon(
-                            Icons.account_circle_outlined,
-                            color: AppPalette.adapt(
-                              context,
-                              AppColors.primary,
-                              AppColorRole.accent,
-                            ),
-                          ),
-                          title: const Text('Membership'),
-                          onTap: () => MembershipAccess.open(context),
-                        ),
                       const Divider(height: 1, indent: 56),
                       ListTile(
                         leading: Icon(
@@ -1052,10 +1031,12 @@ class _StorageModeTileState extends State<_StorageModeTile> {
 
   Future<void> _load() async {
     final m = await StoragePreferenceService.getMode();
+    final allowed =
+        m == StorageMode.cloud && await PersonalCloudAccess.allowed();
     final sched = await StoragePreferenceService.getBackupSchedule();
     if (mounted) {
       setState(() {
-        _mode = m;
+        _mode = allowed ? m : StorageMode.local;
         _schedule = sched;
       });
     }
@@ -1090,50 +1071,8 @@ class _StorageModeTileState extends State<_StorageModeTile> {
         'Personal Expense Storage',
         style: TextStyle(fontWeight: FontWeight.w600),
       ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color:
-                  isCloud
-                      ? AppPalette.adapt(
-                        context,
-                        AppColors.primaryLight,
-                        AppColorRole.accentFill,
-                      )
-                      : AppPalette.adapt(
-                        context,
-                        const Color(0xFFF2F4F7),
-                        AppColorRole.subtle,
-                      ),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              badgeText,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color:
-                    isCloud
-                        ? AppPalette.adapt(
-                          context,
-                          AppColors.primaryDark,
-                          AppColorRole.accent,
-                        )
-                        : AppPalette.adapt(
-                          context,
-                          const Color(0xFF475569),
-                          AppColorRole.secondaryText,
-                        ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-          const Icon(Icons.chevron_right),
-        ],
-      ),
+      subtitle: Text(badgeText, maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: const Icon(Icons.chevron_right),
       onTap: () => _showStorageDialog(context),
     );
   }

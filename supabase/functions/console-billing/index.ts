@@ -508,27 +508,27 @@ Deno.serve(async (req) => {
       const inviteEmails = Array.isArray(input.inviteEmails)
         ? input.inviteEmails
         : [];
-      const fallbackRecurring =
-        kind === "family"
-          ? price.amount_paise + inviteEmails.length * 34900
-          : price.amount_paise;
-      const expectedInitial = input.expectedAmount ?? fallbackRecurring;
-      const expectedRecurring = input.expectedRecurring ?? fallbackRecurring;
-
-      const { data: begun, error: beginError } = await db.rpc(
-        "membership_begin_subscription",
-        {
-          buyer: user.id,
-          gateway: provider,
-          gateway_mode: config.mode,
-          billing_term: term,
-          kind,
-          invite_emails: inviteEmails,
-          use_reward: input.useReward === true,
-          expected_initial: expectedInitial,
-          expected_recurring: expectedRecurring,
-        },
-      );
+      const seatCheckout = kind === "family" && input.extraSeats !== undefined;
+      const extraSeats = input.extraSeats;
+      if (seatCheckout && (!Number.isInteger(extraSeats) || extraSeats < 1 || extraSeats > 4)) {
+        return reply({error: "Choose one to four extra seats"}, 400);
+      }
+      const fallbackRecurring = kind === "family"
+        ? price.amount_paise + (seatCheckout ? extraSeats : inviteEmails.length) * 34900
+        : price.amount_paise;
+      const common = {
+        buyer: user.id,
+        gateway: provider,
+        gateway_mode: config.mode,
+        billing_term: term,
+        expected_initial: input.expectedAmount ?? fallbackRecurring,
+        expected_recurring: input.expectedRecurring ?? fallbackRecurring,
+      };
+      const { data: begun, error: beginError } = seatCheckout
+        ? await db.rpc("membership_begin_family_subscription", {...common, extra_seats: extraSeats})
+        : await db.rpc("membership_begin_subscription", {
+          ...common, kind, invite_emails: inviteEmails, use_reward: input.useReward === true,
+        });
       if (beginError) return reply({ error: beginError.message }, 409);
 
       const sub = begun.subscription;

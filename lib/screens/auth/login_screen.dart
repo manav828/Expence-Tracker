@@ -1,3 +1,5 @@
+import 'package:url_launcher/url_launcher.dart';
+import '../family_invitations_screen.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
@@ -588,6 +590,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 24),
 
+                if (parseFamilyInviteToken(Uri.base.toString()) != null) ...[
+                  const Text('Sign in to request your Family seat.'),
+                  TextButton(
+                    onPressed:
+                        () => launchUrl(
+                          Uri.parse('https://expencircle.doneone.in/'),
+                          mode: LaunchMode.externalApplication,
+                        ),
+                    child: const Text('Get the app'),
+                  ),
+                ],
                 // Sign Up Redirection Link
                 Center(
                   child: Wrap(

@@ -250,8 +250,8 @@ void main() {
         MaterialApp(
           home: ChangeNotifierProvider<ExpenseProvider>.value(
             value: provider,
-            child: const Scaffold(
-              body: StorageChoiceDialog(isDismissible: true),
+            child: Scaffold(
+              body: StorageChoiceDialog(isDismissible: true, checkCloudAccess: () async => true),
             ),
           ),
         ),

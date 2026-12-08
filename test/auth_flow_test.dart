@@ -90,7 +90,7 @@ void main() {
     );
   });
 
-  testWidgets('StorageChoiceDialog displays Cloud (Recommended) and Local (Offline) options', (WidgetTester tester) async {
+  testWidgets('StorageChoiceDialog keeps Cloud locked without a paid plan', (WidgetTester tester) async {
     final provider = ExpenseProvider(autoFetch: false);
 
     await tester.pumpWidget(
@@ -108,6 +108,10 @@ void main() {
 
     expect(find.text('Data Storage Choice'), findsOneWidget);
     expect(find.text('Cloud Storage'), findsOneWidget);
+    expect(find.text('Available with an active paid plan.'), findsOneWidget);
+    await tester.tap(find.text('Cloud Storage'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('Backup Frequency'), findsNothing);
     expect(find.text('Local Storage'), findsOneWidget);
     expect(find.text('Continue'), findsOneWidget);
   });

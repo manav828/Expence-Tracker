@@ -1,5 +1,6 @@
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../services/family_finance.dart';
+import '../services/personal_cloud_access.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -10,8 +11,13 @@ import '../core/theme/app_colors.dart';
 
 class StorageChoiceDialog extends StatefulWidget {
   final bool isDismissible;
+  final Future<bool> Function()? checkCloudAccess;
 
-  const StorageChoiceDialog({super.key, this.isDismissible = false});
+  const StorageChoiceDialog({
+    super.key,
+    this.isDismissible = false,
+    this.checkCloudAccess,
+  });
 
   static Future<void> showIfNeeded(BuildContext context) async {
     // Ask users who haven't explicitly selected a personal-expense storage mode yet.
@@ -44,6 +50,11 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
   DateTime? _lastBackupAt;
   bool _isBackingUpNow = false;
   bool _isLoading = false;
+  bool _cloudAllowed = false;
+
+  Future<bool> _checkCloudAccess() =>
+      widget.checkCloudAccess?.call() ??
+      PersonalCloudAccess.allowed(refresh: true);
 
   @override
   void initState() {
@@ -52,6 +63,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
   }
 
   Future<void> _loadCurrent() async {
+    final allowed = await _checkCloudAccess();
     final mode = await StoragePreferenceService.getMode();
     final schedule = await StoragePreferenceService.getBackupSchedule();
     final uid = AuthService.instance.currentUser?.id;
@@ -61,7 +73,8 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
             : null;
     if (mounted) {
       setState(() {
-        _selectedMode = mode;
+        _cloudAllowed = allowed;
+        _selectedMode = allowed ? mode : StorageMode.local;
         _selectedSchedule = schedule;
         _lastBackupAt = lastBackup;
       });
@@ -69,7 +82,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
   }
 
   Future<void> _handleBackupNow() async {
-    if (!AuthService.instance.isAuthenticated) return;
+    if (!await _checkCloudAccess() || !mounted) return;
     setState(() => _isBackingUpNow = true);
     try {
       await StoragePreferenceService.setMode(StorageMode.cloud);
@@ -126,25 +139,18 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
     }
     setState(() => _isLoading = true);
 
-    if (_selectedMode == StorageMode.cloud &&
-        !AuthService.instance.isAuthenticated) {
-      await StoragePreferenceService.setMode(StorageMode.local);
+    if (_selectedMode == StorageMode.cloud && !await _checkCloudAccess()) {
       if (mounted) {
-        setState(() => _isLoading = false);
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Cloud storage requires an account. Activated Local offline mode. Sign in to enable Cloud backup!',
-            ),
-            backgroundColor: Color(0xFFF59E0B),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        setState(() {
+          _isLoading = false;
+          _cloudAllowed = false;
+          _selectedMode = StorageMode.local;
+        });
       }
       return;
     }
 
+    final previousMode = await StoragePreferenceService.getMode();
     await StoragePreferenceService.setMode(_selectedMode);
     if (_selectedMode == StorageMode.cloud) {
       await StoragePreferenceService.setBackupSchedule(_selectedSchedule);
@@ -154,7 +160,8 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
       final provider = Provider.of<ExpenseProvider>(context, listen: false);
       final navigator = Navigator.of(context);
       final messenger = ScaffoldMessenger.of(context);
-      if (_selectedMode == StorageMode.cloud) {
+      if (_selectedMode == StorageMode.cloud &&
+          previousMode != StorageMode.cloud) {
         await provider.syncAndReconcileCloud();
       } else {
         await provider.reloadForStorageMode();
@@ -253,14 +260,16 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
               mode: StorageMode.cloud,
               title: 'Cloud Storage',
               subtitle:
-                  'Stored locally for speed with automatic cloud backup on your chosen schedule.',
+                  _cloudAllowed
+                      ? 'Weekly uploads changes after 7 days when the app is open. Back up now uploads immediately.'
+                      : 'Available with an active paid plan.',
               icon: Icons.cloud_upload_outlined,
               iconColor: AppPalette.adapt(
                 context,
                 AppColors.primary,
                 AppColorRole.accent,
               ),
-              badge: 'RECOMMENDED',
+              badge: _cloudAllowed ? 'BACKUP' : 'PAID',
             ),
             if (_selectedMode == StorageMode.cloud) ...[
               const SizedBox(height: 10),
@@ -514,7 +523,10 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
     final isSelected = _selectedMode == mode;
 
     return InkWell(
-      onTap: () => setState(() => _selectedMode = mode),
+      onTap:
+          mode == StorageMode.cloud && !_cloudAllowed
+              ? null
+              : () => setState(() => _selectedMode = mode),
       borderRadius: BorderRadius.circular(16),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),

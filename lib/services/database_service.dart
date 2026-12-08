@@ -6,6 +6,7 @@ import 'package:sqflite/sqflite.dart' as sqflite;
 import 'package:path/path.dart' as p;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'storage_preference_service.dart';
+import 'personal_cloud_access.dart';
 import '../models/expense.dart';
 import '../models/budget.dart';
 import '../models/payment_reminder.dart';
@@ -45,7 +46,38 @@ class DatabaseService {
 
   // In-memory store for Web & test environments
   final List<Expense> _webExpenses = [];
-  int _nextWebId = 1;
+  int _nextWebId = -1;
+  String? _webLedgerKey;
+  Future<void> _loadWebLedger() async {
+    if (!kIsWeb) return;
+    final key = 'personal_ledger_v1.${_supabaseClient?.auth.currentUser?.id ?? 'guest'}';
+    if (_webLedgerKey == key) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (_webLedgerKey == key) return;
+    final data = jsonDecode(prefs.getString(key) ?? '{}') as Map;
+    _webExpenses
+      ..clear()
+      ..addAll((data['expenses'] as List? ?? []).map((row) =>
+          Expense.fromMap(Map<String, dynamic>.from(row as Map))));
+    _webDeletedTombstones
+      ..clear()
+      ..addAll((data['deleted'] as List? ?? []).map((row) =>
+          ExpenseDeleteTombstone.fromMap(Map<String, dynamic>.from(row as Map))));
+    _nextWebId = _webExpenses.fold(-1, (next, e) =>
+        e.id != null && e.id! <= next ? e.id! - 1 : next);
+    _webLedgerKey = key;
+  }
+
+  Future<void> _saveWebLedger() async {
+    final key = _webLedgerKey;
+    if (!kIsWeb || key == null) return;
+    final data = jsonEncode({
+      'expenses': _webExpenses.map((e) => e.toMap()).toList(),
+      'deleted': _webDeletedTombstones.map((e) => e.toMap()).toList(),
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(key, data);
+  }
   final List<ExpenseDeleteTombstone> _webDeletedTombstones = [];
   String? _webHydratedUserId;
   final List<String> _webCategories = List<String>.from(defaultCategories);
@@ -71,7 +103,8 @@ class DatabaseService {
   Future<void> clearLocalDatabaseOnly() async {
     if (kIsWeb) {
       _webExpenses.clear();
-      _nextWebId = 1;
+      _nextWebId = -1;
+      _webLedgerKey = null;
       _webDeletedTombstones.clear();
       _webHydratedUserId = null;
       _webReminders.clear();
@@ -112,7 +145,7 @@ class DatabaseService {
   }
 
   Future<void> clearAllExpenses() async {
-    final isCloud = await StoragePreferenceService.isCloud();
+    final isCloud = await StoragePreferenceService.isCloud() && await PersonalCloudAccess.allowed();
     final client = _supabaseClient;
     final currentUser = client?.auth.currentUser;
     if (isCloud && currentUser != null && client != null) {
@@ -128,8 +161,10 @@ class DatabaseService {
       }
     }
     if (kIsWeb) {
+      await _loadWebLedger();
       _webExpenses.clear();
       _webDeletedTombstones.clear();
+      await _saveWebLedger();
       return;
     }
     final db = await instance.database;
@@ -460,6 +495,7 @@ class DatabaseService {
   Future<int>? _personalSyncLock;
 
   Future<List<ExpenseDeleteTombstone>> getPendingDeleteTombstones({String? userId}) async {
+    await _loadWebLedger();
     if (kIsWeb) {
       return _webDeletedTombstones
           .where((t) => userId == null || t.userId == null || t.userId == userId)
@@ -634,12 +670,13 @@ class DatabaseService {
   }
 
   Future<Expense> insertExpense(Expense expense) async {
+    await _loadWebLedger();
     await _removeDeleteTombstones([expense.createdAt]);
 
     Expense localSaved;
     if (kIsWeb) {
       localSaved = Expense(
-        id: expense.id ?? _nextWebId++,
+        id: expense.id ?? _nextWebId--,
         userId: expense.userId,
         amount: expense.amount,
         category: expense.category,
@@ -652,13 +689,14 @@ class DatabaseService {
         type: expense.type,
       );
       _webExpenses.add(localSaved);
+      await _saveWebLedger();
     } else {
       final db = await instance.database;
       final id = await db.insert('expenses', expense.toMap());
       localSaved = expense.copyWith(id: id);
     }
 
-    final isCloud = await StoragePreferenceService.isCloud();
+    final isCloud = await StoragePreferenceService.isCloud() && await PersonalCloudAccess.allowed();
     final client = _supabaseClient;
     final currentUser = client?.auth.currentUser;
     if (isCloud && currentUser != null && client != null) {
@@ -674,6 +712,7 @@ class DatabaseService {
             await StoragePreferenceService.setBackupDirty(currentUser.id, false);
             await StoragePreferenceService.setLastBackupAt(currentUser.id, DateTime.now());
           }
+          await _saveWebLedger();
           return cloudExpense;
         } catch (e) {
           debugPrint('Cloud insert deferred to local queue: $e');
@@ -686,6 +725,7 @@ class DatabaseService {
 
   /// Fast local path: retrieves all expenses directly from local SQLite or memory cache in <5ms.
   Future<List<Expense>> getLocalExpenses() async {
+    await _loadWebLedger();
     if (kIsWeb) {
       final list = List<Expense>.from(_webExpenses);
       list.sort((a, b) => b.expenseDate.compareTo(a.expenseDate));
@@ -704,7 +744,7 @@ class DatabaseService {
   Future<List<Expense>> getAllExpenses({bool forceCloudRefresh = false}) async {
     final localList = await getLocalExpenses();
 
-    final isCloud = await StoragePreferenceService.isCloud();
+    final isCloud = await StoragePreferenceService.isCloud() && await PersonalCloudAccess.allowed();
     final client = _supabaseClient;
     final currentUser = client?.auth.currentUser;
     if (!isCloud || currentUser == null || client == null) {
@@ -724,7 +764,7 @@ class DatabaseService {
     }
 
     try {
-      await syncAndReconcileCloud(pullFromCloud: true);
+      await syncAndReconcileCloud(pushToCloud: false);
       return await getLocalExpenses();
     } catch (e) {
       debugPrint('Cloud hydration error, using local cache: $e');
@@ -733,6 +773,7 @@ class DatabaseService {
   }
 
   Future<int> updateExpense(Expense expense) async {
+    await _loadWebLedger();
     await _removeDeleteTombstones([expense.createdAt]);
 
     int resultCount;
@@ -745,6 +786,7 @@ class DatabaseService {
       } else {
         _webExpenses.add(expense);
       }
+      await _saveWebLedger();
       resultCount = 1;
     } else {
       final db = await instance.database;
@@ -756,7 +798,7 @@ class DatabaseService {
       );
     }
 
-    final isCloud = await StoragePreferenceService.isCloud();
+    final isCloud = await StoragePreferenceService.isCloud() && await PersonalCloudAccess.allowed();
     final client = _supabaseClient;
     final currentUser = client?.auth.currentUser;
     if (isCloud && currentUser != null && client != null) {
@@ -766,6 +808,7 @@ class DatabaseService {
         try {
           final cloudId = await _updateCloudExpense(client, currentUser.id, expense);
           await _replaceLocalExpenseId(expense.createdAt, cloudId);
+          await _saveWebLedger();
           final pendingDeletes = await getPendingDeleteTombstones(userId: currentUser.id);
           if (pendingDeletes.isEmpty) {
             await StoragePreferenceService.setBackupDirty(currentUser.id, false);
@@ -781,6 +824,7 @@ class DatabaseService {
   }
 
   Future<int> deleteExpense(int id, {int? createdAt}) async {
+    await _loadWebLedger();
     int? resolvedCreatedAt = createdAt;
     int? resolvedCloudId = id > 0 ? id : null;
 
@@ -826,7 +870,7 @@ class DatabaseService {
       );
     }
 
-    final isCloud = await StoragePreferenceService.isCloud();
+    final isCloud = await StoragePreferenceService.isCloud() && await PersonalCloudAccess.allowed();
     final client = _supabaseClient;
     final currentUser = client?.auth.currentUser;
     final hydratedUid = await StoragePreferenceService.getHydratedUserId();
@@ -874,16 +918,24 @@ class DatabaseService {
       }
     }
 
+    await _saveWebLedger();
     return deletedCount;
   }
 
   /// Conflict-free 3-way personal-expense backup & hydration pass using
   /// delete tombstones and `updated_at` comparisons.
-  Future<int> syncAndReconcileCloud({bool pullFromCloud = true}) async {
+  Future<int> syncAndReconcileCloud({bool pullFromCloud = true, bool pushToCloud = true}) async {
     final existing = _personalSyncLock;
-    if (existing != null) return await existing;
+    if (existing != null) {
+      try {
+        await existing;
+      } catch (_) {
+        // The next request can retry independently.
+      }
+      return syncAndReconcileCloud(pullFromCloud: pullFromCloud, pushToCloud: pushToCloud);
+    }
 
-    final future = _runSyncAndReconcileCloud(pullFromCloud: pullFromCloud);
+    final future = _runSyncAndReconcileCloud(pullFromCloud: pullFromCloud, pushToCloud: pushToCloud);
     _personalSyncLock = future;
     try {
       return await future;
@@ -892,7 +944,7 @@ class DatabaseService {
     }
   }
 
-  Future<int> _runSyncAndReconcileCloud({bool pullFromCloud = true}) async {
+  Future<int> _runSyncAndReconcileCloud({bool pullFromCloud = true, bool pushToCloud = true}) async {
     final client = _supabaseClient;
     final currentUser = client?.auth.currentUser;
     if (client == null || currentUser == null) {
@@ -900,12 +952,15 @@ class DatabaseService {
       return 0;
     }
 
+    if (!await PersonalCloudAccess.allowed()) return 0;
     final localList = await getLocalExpenses();
+    if (client.auth.currentUser?.id != currentUser.id) return 0;
     final res = await client
         .from('user_expenses')
         .select('*,type')
         .eq('user_id', currentUser.id)
         .order('expense_date', ascending: false);
+    if (client.auth.currentUser?.id != currentUser.id) return 0;
     final cloudList = (res as List).map((m) => Expense.fromMap(m)).toList();
     final tombstones = await getPendingDeleteTombstones(userId: currentUser.id);
 
@@ -918,31 +973,34 @@ class DatabaseService {
 
     int syncedChanges = 0;
 
-    // 1. Apply confirmed local deletes to cloud first so deleted rows never return
-    final clearedTombstones = <int>[...plan.tombstoneCreatedAtsToClear];
-    for (final tomb in plan.cloudDeletes) {
-      await client
-          .from('user_expenses')
-          .delete()
-          .eq('created_at', tomb.createdAt)
-          .eq('user_id', currentUser.id);
-      clearedTombstones.add(tomb.createdAt);
-      syncedChanges++;
-    }
-    await _removeDeleteTombstones(clearedTombstones);
+    if (pushToCloud) {
+      // 1. Apply confirmed local deletes to cloud first so deleted rows never return
+      final clearedTombstones = <int>[...plan.tombstoneCreatedAtsToClear];
+      for (final tomb in plan.cloudDeletes) {
+        await client
+            .from('user_expenses')
+            .delete()
+            .eq('created_at', tomb.createdAt)
+            .eq('user_id', currentUser.id);
+        clearedTombstones.add(tomb.createdAt);
+        syncedChanges++;
+      }
+      await _removeDeleteTombstones(clearedTombstones);
 
-    // 2. Upload new local-only rows to cloud
-    for (final exp in plan.toUploadToCloud) {
-      final inserted = await _insertCloudExpense(client, currentUser.id, exp);
-      await _replaceLocalExpenseId(exp.createdAt, inserted.id);
-      syncedChanges++;
-    }
+      // 2. Upload new local-only rows to cloud
+      for (final exp in plan.toUploadToCloud) {
+        final inserted = await _insertCloudExpense(client, currentUser.id, exp);
+        await _replaceLocalExpenseId(exp.createdAt, inserted.id);
+        syncedChanges++;
+      }
 
-    // 3. Push newer local edits to cloud
-    for (final exp in plan.toUpdateInCloud) {
-      final cloudId = await _updateCloudExpense(client, currentUser.id, exp);
-      await _replaceLocalExpenseId(exp.createdAt, cloudId);
-      syncedChanges++;
+      // 3. Push newer local edits to cloud
+      for (final exp in plan.toUpdateInCloud) {
+        final cloudId = await _updateCloudExpense(client, currentUser.id, exp);
+        await _replaceLocalExpenseId(exp.createdAt, cloudId);
+        syncedChanges++;
+      }
+
     }
 
     // 4. Mirror new or newer cloud entries into local SQLite / Web store
@@ -960,15 +1018,18 @@ class DatabaseService {
 
     _webHydratedUserId = currentUser.id;
     await StoragePreferenceService.setHydratedUserId(currentUser.id);
-    await StoragePreferenceService.setBackupDirty(currentUser.id, false);
-    await StoragePreferenceService.setLastBackupAt(currentUser.id, DateTime.now());
+    if (pushToCloud) {
+      await StoragePreferenceService.setBackupDirty(currentUser.id, false);
+      await StoragePreferenceService.setLastBackupAt(currentUser.id, DateTime.now());
+    }
+    await _saveWebLedger();
     return syncedChanges;
   }
 
   /// Automatically backs up personal expenses when Weekly / 2-Weekly / Monthly
   /// schedule is due and local changes or delete tombstones exist.
   Future<bool> runScheduledBackupIfDue() async {
-    final isCloud = await StoragePreferenceService.isCloud();
+    final isCloud = await StoragePreferenceService.isCloud() && await PersonalCloudAccess.allowed();
     final client = _supabaseClient;
     final currentUser = client?.auth.currentUser;
     if (!isCloud || currentUser == null || client == null) {
@@ -1014,7 +1075,7 @@ class DatabaseService {
 
   Future<int> syncCloudToLocal() async {
     try {
-      return await syncAndReconcileCloud(pullFromCloud: true);
+      return await syncAndReconcileCloud(pushToCloud: false);
     } catch (e) {
       debugPrint('syncCloudToLocal error: $e');
       return 0;

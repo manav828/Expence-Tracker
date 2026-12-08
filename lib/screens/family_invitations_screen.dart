@@ -1,0 +1,554 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../services/family_finance.dart';
+
+const pendingFamilyInviteKey = 'pending_family_invite';
+const _familyLinkBase = 'https://expencircle.doneone.in/app/';
+
+Future<Map<String, dynamic>> familyInviteAction(
+  String action, {
+  String? token,
+  String? person,
+  String? seat,
+}) async => Map<String, dynamic>.from(
+  await Supabase.instance.client.rpc(
+    'family_invites',
+    params: {
+      'action': action,
+      if (token != null) 'invite_token': token,
+      if (person != null) 'person': person,
+      if (seat != null) 'seat_email': seat,
+    },
+  ),
+);
+
+class FamilyInvitationsScreen extends StatefulWidget {
+  const FamilyInvitationsScreen({super.key});
+  @override
+  State<FamilyInvitationsScreen> createState() =>
+      _FamilyInvitationsScreenState();
+}
+
+class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
+  late Future<Map<String, dynamic>> data = familyInviteAction('status');
+  bool busy = false;
+
+  Future<void> change(String action, {String? person, String? seat}) async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      final result = await familyInviteAction(
+        action,
+        person: person,
+        seat: seat,
+      );
+      if (mounted) setState(() => data = Future.value(result));
+    } on PostgrestException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not update invitations. Try again.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> remove(Map seat) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            title: Text(
+              seat['assigned'] == true
+                  ? 'Remove this member?'
+                  : 'Cancel this invitation?',
+            ),
+            content: const Text(
+              'This frees the paid seat so you can approve someone else.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Keep seat'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Free up seat'),
+              ),
+            ],
+          ),
+    );
+    if (confirmed == true && mounted) {
+      await change('remove', seat: seat['key'] as String);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('Family invitations'),
+      actions: [
+        IconButton(
+          tooltip: 'Refresh requests',
+          onPressed:
+              busy
+                  ? null
+                  : () => setState(() => data = familyInviteAction('status')),
+          icon: const Icon(Icons.refresh),
+        ),
+      ],
+    ),
+    body: FutureBuilder<Map<String, dynamic>>(
+      future: data,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+            child: TextButton(
+              onPressed:
+                  () => setState(() => data = familyInviteAction('status')),
+              child: const Text('Could not load invitations. Retry'),
+            ),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final status = snapshot.data!;
+        if (status['active'] != true) {
+          return const Center(
+            child: Text('An active Family plan is required.'),
+          );
+        }
+        final seats = (status['seats'] as List).cast<Map>();
+        final requests = (status['requests'] as List).cast<Map>();
+        final available =
+            seats
+                .where((s) => s['assigned'] != true && s['reserved'] != true)
+                .length;
+        final token = status['token'] as String?;
+        final link =
+            token == null
+                ? null
+                : Uri.parse(
+                  _familyLinkBase,
+                ).replace(queryParameters: {'familyInvite': token});
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                const FamilyInvitationIllustration(),
+                const SizedBox(height: 16),
+                Text(
+                  'Invite your family',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '$available of ${seats.length} extra seats available. Share a link, then approve requests here.',
+                ),
+                const SizedBox(height: 12),
+                if (link != null) ...[
+                  SelectableText(link.toString()),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        onPressed:
+                            busy
+                                ? null
+                                : () => SharePlus.instance.share(
+                                  ShareParams(uri: link),
+                                ),
+                        icon: const Icon(Icons.share_outlined),
+                        label: const Text('Share link'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          await Clipboard.setData(
+                            ClipboardData(text: link.toString()),
+                          );
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Invitation link copied'),
+                              ),
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.copy),
+                        label: const Text('Copy link'),
+                      ),
+                      TextButton(
+                        onPressed: busy ? null : () => change('link'),
+                        child: const Text('Replace link'),
+                      ),
+                    ],
+                  ),
+                  const Text(
+                    'Links expire after 7 days. Replacing a link disables the previous one.',
+                  ),
+                ] else
+                  FilledButton.icon(
+                    onPressed: busy ? null : () => change('link'),
+                    icon: const Icon(Icons.link),
+                    label: const Text('Create invite link'),
+                  ),
+                const SizedBox(height: 24),
+                Text(
+                  'Join requests',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                if (requests.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Text('No pending requests'),
+                  ),
+                for (final request in requests)
+                  Card(
+                    child: ListTile(
+                      title: Text('${request['name']}'),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (request['contact'] != null)
+                            Text('${request['contact']}'),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              TextButton(
+                                onPressed:
+                                    busy || available == 0
+                                        ? null
+                                        : () => change(
+                                          'approve',
+                                          person: request['id'] as String,
+                                        ),
+                                child: const Text('Approve'),
+                              ),
+                              TextButton(
+                                onPressed:
+                                    busy
+                                        ? null
+                                        : () => change(
+                                          'decline',
+                                          person: request['id'] as String,
+                                        ),
+                                child: const Text('Decline'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 24),
+                Text(
+                  'Paid seats',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                for (final seat in seats)
+                  ListTile(
+                    leading: const Icon(Icons.person_outline),
+                    title: Text(seat['name'] as String? ?? 'Available seat'),
+                    subtitle: Text(
+                      seat['assigned'] == true
+                          ? 'Member'
+                          : seat['reserved'] == true
+                          ? 'Email invite pending'
+                          : 'Ready to assign',
+                    ),
+                    trailing:
+                        seat['assigned'] == true || seat['reserved'] == true
+                            ? TextButton(
+                              onPressed: busy ? null : () => remove(seat),
+                              child: const Text('Remove'),
+                            )
+                            : null,
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class FamilyInvitationIllustration extends StatelessWidget {
+  const FamilyInvitationIllustration({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      image: true,
+      label: 'A shared invitation connects three family members',
+      child: Container(
+        height: 144,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: const LinearGradient(
+            colors: [Color(0xff093d35), Color(0xff127c62)],
+          ),
+        ),
+        child: Center(
+          child: SizedBox(
+            width: 238,
+            height: 130,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 33,
+                  top: 55,
+                  child: Transform.rotate(
+                    angle: -.18,
+                    child: Container(
+                      width: 162,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: const Color(0xffa4f3ce).withValues(alpha: .30),
+                        borderRadius: BorderRadius.circular(35),
+                      ),
+                    ),
+                  ),
+                ),
+                const Positioned(
+                  left: 20,
+                  top: 51,
+                  child: CircleAvatar(
+                    radius: 27,
+                    backgroundColor: Color(0xffa4f3ce),
+                    foregroundColor: Color(0xff093d35),
+                    child: Icon(Icons.person_rounded, size: 32),
+                  ),
+                ),
+                const Positioned(
+                  right: 20,
+                  top: 27,
+                  child: CircleAvatar(
+                    radius: 27,
+                    backgroundColor: Color(0xffffdfa6),
+                    foregroundColor: Color(0xff093d35),
+                    child: Icon(Icons.person_rounded, size: 32),
+                  ),
+                ),
+                Positioned(
+                  left: 86,
+                  top: 35,
+                  child: Transform.rotate(
+                    angle: -.12,
+                    child: Container(
+                      width: 73,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Icon(
+                        Icons.mail_outline_rounded,
+                        size: 34,
+                        color: colors.primary,
+                      ),
+                    ),
+                  ),
+                ),
+                const Positioned(
+                  right: 46,
+                  bottom: 12,
+                  child: Icon(Icons.auto_awesome, color: Color(0xffc4f8dc)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String? parseFamilyInviteToken(String value) {
+  final uri = Uri.tryParse(value.trim());
+  if (uri == null) return null;
+  final String? token;
+  try {
+    token = uri.queryParameters['familyInvite'];
+  } on FormatException {
+    return null;
+  }
+  if (token == null ||
+      !RegExp(
+        r'^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$',
+      ).hasMatch(token)) {
+    return null;
+  }
+  return token;
+}
+
+Future<void> openFamilyInviteFromLink(BuildContext context) async {
+  String value = '';
+  final token = await showDialog<String>(
+    context: context,
+    builder: (ctx) {
+      final form = GlobalKey<FormState>();
+      return AlertDialog(
+        title: const Text('Join with an invitation link'),
+        content: Form(
+          key: form,
+          child: TextFormField(
+            autofocus: true,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(
+              labelText: 'Family invitation link',
+            ),
+            onChanged: (text) => value = text,
+            validator:
+                (_) =>
+                    parseFamilyInviteToken(value) == null
+                        ? 'Paste the full ExpenCircle invitation link'
+                        : null,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (form.currentState!.validate())
+                Navigator.pop(ctx, parseFamilyInviteToken(value));
+            },
+            child: const Text('Continue'),
+          ),
+        ],
+      );
+    },
+  );
+  if (token != null && context.mounted) {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => _FamilyJoinScreen(token: token)),
+    );
+  }
+}
+
+Future<void> showPendingFamilyInvite(BuildContext context) async {
+  final prefs = await SharedPreferences.getInstance();
+  final token = prefs.getString(pendingFamilyInviteKey);
+  if (token == null ||
+      !context.mounted ||
+      Supabase.instance.client.auth.currentUser == null) {
+    return;
+  }
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => _FamilyJoinScreen(token: token)),
+  );
+}
+
+class _FamilyJoinScreen extends StatefulWidget {
+  const _FamilyJoinScreen({required this.token});
+  final String token;
+  @override
+  State<_FamilyJoinScreen> createState() => _FamilyJoinScreenState();
+}
+
+class _FamilyJoinScreenState extends State<_FamilyJoinScreen> {
+  bool busy = false;
+  String? message;
+  bool complete = false;
+
+  Future<void> request() async {
+    setState(() => busy = true);
+    try {
+      final status = await familyInviteAction('request', token: widget.token);
+      await (await SharedPreferences.getInstance()).remove(
+        pendingFamilyInviteKey,
+      );
+      if (status['state'] == 'member') await FamilyFinance.instance.discover();
+      if (mounted) {
+        setState(() {
+          complete = true;
+          message =
+              status['state'] == 'member'
+                  ? 'You already have this Family seat.'
+                  : 'Request sent. The Family owner needs to approve your seat.';
+        });
+      }
+    } on PostgrestException catch (error) {
+      if (mounted) setState(() => message = error.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => message = 'Could not send the request. Try again.');
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Join a Family')),
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(24),
+          children: [
+            const FamilyInvitationIllustration(),
+            const SizedBox(height: 20),
+            Text(
+              'You’re invited',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message ??
+                  'Ask the Family owner to approve your account. You can use ExpenCircle on the web while you wait.',
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed:
+                  busy
+                      ? null
+                      : complete
+                      ? () => Navigator.pop(context)
+                      : request,
+              child: Text(
+                complete
+                    ? 'Done'
+                    : busy
+                    ? 'Sending…'
+                    : 'Request to join',
+              ),
+            ),
+            TextButton(
+              onPressed:
+                  () => launchUrl(
+                    Uri.parse('https://expencircle.doneone.in/'),
+                    mode: LaunchMode.externalApplication,
+                  ),
+              child: const Text('Get the app'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

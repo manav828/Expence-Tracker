@@ -4,6 +4,7 @@ import '../core/theme/app_motion.dart';
 import '../providers/family_app_scope.dart';
 import '../widgets/family_scope_host.dart';
 import 'family_home.dart';
+import 'family_invitations_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -97,6 +98,7 @@ class _MainScreenState extends State<_MainScreenContent>
         _consumeDailyCheckIn();
         return;
       }
+      if (mounted) await showPendingFamilyInvite(context);
       if (mounted) await MembershipAccess.showLaunchMessage(context);
     });
   }
