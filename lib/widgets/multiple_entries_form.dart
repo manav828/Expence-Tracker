@@ -681,8 +681,15 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
       onChanged: (value) => setState(() => entry.amount = value),
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       textInputAction: TextInputAction.next,
-      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-      decoration: _fieldDecoration('Amount', prefixText: '₹ '),
+      style: const TextStyle(
+        fontSize: 14,
+        height: 20 / 14,
+        fontWeight: FontWeight.w700,
+      ),
+      decoration: _fieldDecoration(
+        'Amount',
+        prefixText: '₹ ',
+      ).copyWith(constraints: const BoxConstraints(minHeight: 48)),
       validator:
           (_) => entry.parsedAmount == null ? 'Enter a valid amount' : null,
     );
@@ -708,6 +715,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
       onPressed: _saving ? null : () => _pickDate(entry),
     );
     final note = TextFormField(
+      style: const TextStyle(fontSize: 14, height: 20 / 14),
       initialValue: entry.note,
       enabled: !_saving,
       onChanged: (value) => entry.note = value,
@@ -840,9 +848,17 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
               if (FamilyFinance.instance.contributing)
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Hide this transaction'),
-                  subtitle: const Text(
-                    'Only you see the details. The amount counts in family totals.',
+                  title: const Row(
+                    children: [
+                      Flexible(child: Text('Hide this transaction')),
+                      SizedBox(width: 6),
+                      Tooltip(
+                        message:
+                            'Only you see the details. The amount counts in family totals.',
+                        triggerMode: TooltipTriggerMode.tap,
+                        child: Icon(Icons.info_outline, size: 18),
+                      ),
+                    ],
                   ),
                   value:
                       entry.familyHidden ??
@@ -894,7 +910,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                 ),
               ),
       prefixIconConstraints: const BoxConstraints(minWidth: 34),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
       filled: true,
       fillColor: AppPalette.adapt(
         context,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
 import '../providers/family_app_scope.dart';
@@ -119,9 +120,7 @@ class _MainScreenState extends State<_MainScreenContent>
         _handledWebDeepLinkCode = cleanCode;
 
         if (mounted) {
-          setState(() {
-            _currentIndex = 2;
-          });
+          _selectTab(2);
         }
 
         if (!mounted) return;
@@ -193,7 +192,7 @@ class _MainScreenState extends State<_MainScreenContent>
 
   void _openAnalyticsTab(String mode) {
     _analyticsViewMode.value = mode;
-    setState(() => _currentIndex = 1);
+    _selectTab(1);
   }
 
   void _consumeDailyCheckIn() {
@@ -220,7 +219,7 @@ class _MainScreenState extends State<_MainScreenContent>
 
   void _openPlanTab(int subTab) {
     _planSubTab.value = subTab.clamp(0, 1);
-    setState(() => _currentIndex = 3);
+    _selectTab(3);
   }
 
   void _handleNotificationRoute(String route) {
@@ -236,7 +235,7 @@ class _MainScreenState extends State<_MainScreenContent>
     } else if (normalized == 'analytics:chart' || normalized == 'breakdown') {
       _openAnalyticsTab('chart');
     } else if (normalized == 'split') {
-      setState(() => _currentIndex = 2);
+      _selectTab(2);
     } else if (normalized == 'settings') {
       Navigator.of(
         context,
@@ -246,7 +245,13 @@ class _MainScreenState extends State<_MainScreenContent>
 
   void _openAddExpenseSheet(BuildContext context) {
     if (context.read<FamilyAppScope?>()?.selectedMember != null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Member views are read only. Switch to Personal or Entire family to add an entry.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Member views are read only. Switch to Personal or Entire family to add an entry.',
+          ),
+        ),
+      );
       return;
     }
     AddExpenseSheet.showForNewEntry(context);
@@ -254,6 +259,10 @@ class _MainScreenState extends State<_MainScreenContent>
 
   void _selectTab(int index) {
     if (_currentIndex == index) return;
+    final scope = context.read<FamilyAppScope?>();
+    if (index != 1 && scope?.selectedMember != null) {
+      unawaited(scope!.selectMember(null));
+    }
     setState(() => _currentIndex = index);
     if (index == 2) {
       context.read<SplitProvider>().loadGroups(isBackgroundRefresh: true);

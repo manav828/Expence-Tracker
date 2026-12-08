@@ -36,6 +36,7 @@ class FamilyAppScope extends ChangeNotifier {
   bool loading = false;
   String? error;
   int generation = 0;
+  int memberListRevision = 0;
   String? _identity;
   RealtimeChannel? _channel;
   Timer? _refreshTimer;
@@ -128,6 +129,7 @@ class FamilyAppScope extends ChangeNotifier {
   Future<void> refresh() async {
     if (!active || loading) return;
     final token = generation;
+    memberListRevision++;
     loading = true;
     error = null;
     notifyListeners();

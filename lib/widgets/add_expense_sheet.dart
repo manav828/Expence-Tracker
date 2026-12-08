@@ -1894,9 +1894,17 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
 
                 if (FamilyFinance.instance.contributing)
                   SwitchListTile.adaptive(
-                    title: const Text('Hide this transaction'),
-                    subtitle: const Text(
-                      'Only you see the details. The amount counts in family totals.',
+                    title: const Row(
+                      children: [
+                        Flexible(child: Text('Hide this transaction')),
+                        SizedBox(width: 6),
+                        Tooltip(
+                          triggerMode: TooltipTriggerMode.tap,
+                          message:
+                              'Only you see the details. The amount counts in family totals.',
+                          child: Icon(Icons.info_outline, size: 18),
+                        ),
+                      ],
                     ),
                     value:
                         _familyHidden ??

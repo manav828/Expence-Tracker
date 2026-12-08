@@ -1,3 +1,4 @@
+import '../widgets/family_member_controls.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -649,6 +650,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             return Column(
               children: [
                 _buildHeaderControls(context),
+                if (provider.isFamilyScope) const FamilyMemberFilter(),
                 Expanded(
                   child: Center(
                     child:
@@ -816,6 +818,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             children: [
               // 1. Sleek Sticky Header (Date navigation, month dropdown, select date pill, presets)
               _buildHeaderControls(context),
+              if (provider.isFamilyScope) const FamilyMemberFilter(),
 
               // 2. Main Scrollable Content
               Expanded(

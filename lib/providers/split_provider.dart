@@ -14,6 +14,9 @@ class SplitProvider with ChangeNotifier {
   final Map<String, List<Settlement>> _settlements = {};
   final Map<String, Map<String, double>> _balances = {};
   final Map<String, List<SplitShare>> _shares = {};
+
+  Iterable<SplitShare> sharesForExpense(String groupId, String expenseId) =>
+      (_shares[groupId] ?? const <SplitShare>[]).where((share) => share.expenseId == expenseId);
   final Map<String, List<SplitExpenseGroup>> _expenseGroups = {};
   final Map<String, List<SplitSettlementGroup>> _settlementGroups = {};
   final Map<String, bool> _simplifyDebts = {};

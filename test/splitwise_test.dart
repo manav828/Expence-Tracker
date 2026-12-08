@@ -4,6 +4,44 @@ import 'package:expense_tracker/services/split_service.dart';
 
 void main() {
   group('Splitwise Simplification & Debt Algorithm Tests', () {
+    test('missing shares do not create a receivable and unequal shares do', () {
+      final now = DateTime.now();
+      final members = [
+        SplitMember(id: 'a', groupId: 'g', name: 'A', joinedAt: now),
+        SplitMember(id: 'b', groupId: 'g', name: 'B', joinedAt: now),
+      ];
+      SplitExpense expense(String id) => SplitExpense(
+        id: id,
+        groupId: 'g',
+        title: 'Trip',
+        totalAmount: 600,
+        paidByMemberId: 'a',
+        splitType: SplitType.unequal,
+        addedByMemberId: 'a',
+        createdAt: now,
+      );
+      final balances = SplitService.instance.computeBalancesFromData(
+        members: members,
+        expenses: [expense('complete'), expense('missing')],
+        settlements: [],
+        shares: [
+          SplitShare(
+            id: '1',
+            expenseId: 'complete',
+            memberId: 'a',
+            shareAmount: 500,
+          ),
+          SplitShare(
+            id: '2',
+            expenseId: 'complete',
+            memberId: 'b',
+            shareAmount: 100,
+          ),
+        ],
+      );
+      expect(balances, {'a': 100.0, 'b': -100.0});
+    });
+
     test('simplifyDebts with zero balances returns empty list', () {
       final balances = {'m1': 0.0, 'm2': 0.0, 'm3': 0.0};
       final debts = simplifyDebts(balances);

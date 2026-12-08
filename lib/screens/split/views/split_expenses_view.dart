@@ -1048,9 +1048,11 @@ class SplitExpensesView extends StatelessWidget {
     final canEdit = sp.canManageExpense(expense);
     final fmt = NumberFormat('#,##0.00');
 
-    // Calculate share info for the user
-    final memberCount = members.isNotEmpty ? members.length : 1;
-    final myShareAmount = expense.totalAmount / memberCount;
+    final shares = sp.sharesForExpense(expense.groupId, expense.id).toList();
+    final assigned = shares.fold<double>(0, (sum, share) => sum + share.shareAmount);
+    final incomplete = (assigned - expense.totalAmount).abs() >= 0.005;
+    final myShareAmount = shares.where((share) => share.memberId == currentUserId)
+        .fold<double>(0, (sum, share) => sum + share.shareAmount);
 
     Color themeColor;
     final categoryIcon = CategoryIcons.get(expense.title);
@@ -1358,7 +1360,9 @@ class SplitExpensesView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      if (isPaidByMe)
+                      if (incomplete)
+                        const Text('Split incomplete')
+                      else if (isPaidByMe)
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
@@ -1373,7 +1377,7 @@ class SplitExpensesView extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            'You are owed: ₹${(expense.totalAmount - myShareAmount).toStringAsFixed(0)}',
+                            'You are owed: ₹${fmt.format(assigned - myShareAmount)}',
                             style:  TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
@@ -1396,7 +1400,7 @@ class SplitExpensesView extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            'You owe: ₹${myShareAmount.toStringAsFixed(0)}',
+                            'You owe: ₹${fmt.format(myShareAmount)}',
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,

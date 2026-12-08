@@ -1931,14 +1931,15 @@ class SplitService {
     final memberIds = members.map((m) => m.id).toSet();
     final balances = <String, double>{for (final m in members) m.id: 0.0};
 
-    for (final exp in expenses) {
-      if (memberIds.contains(exp.paidByMemberId)) {
-        balances[exp.paidByMemberId] = (balances[exp.paidByMemberId] ?? 0) + exp.totalAmount;
-      }
-    }
+    final expensesById = {for (final expense in expenses) expense.id: expense};
     for (final share in shares) {
+      final payer = expensesById[share.expenseId]?.paidByMemberId;
+      if (payer == null || payer == share.memberId) continue;
+      if (memberIds.contains(payer)) {
+        balances[payer] = balances[payer]! + share.shareAmount;
+      }
       if (memberIds.contains(share.memberId)) {
-        balances[share.memberId] = (balances[share.memberId] ?? 0) - share.shareAmount;
+        balances[share.memberId] = balances[share.memberId]! - share.shareAmount;
       }
     }
     for (final s in settlements) {

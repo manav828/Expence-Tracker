@@ -66,10 +66,11 @@ class SampleScopeService extends ChangeNotifier implements FamilyFinance {
       ],
     };
     if (action == 'summary') return summary;
-    if (action == 'individual_members') return [
-      {'id': 'owner', 'name': 'You', 'mine': true, 'enabled': false},
-      {'id': 'priya', 'name': 'Priya', 'mine': false, 'enabled': true},
-    ];
+    if (action == 'individual_members')
+      return [
+        {'id': 'owner', 'name': 'You', 'mine': true, 'enabled': false},
+        {'id': 'priya', 'name': 'Priya', 'mine': false, 'enabled': true},
+      ];
     if (action == 'groups' || action == 'bills') return <FamilyMap>[];
     if (action == 'individual_period' && denyMember)
       throw StateError('Member view unavailable');
@@ -259,7 +260,7 @@ void main() {
       await tester.tap(find.text('Plan').last);
       await tester.pumpAndSettle();
       expect(find.textContaining('Groceries'), findsWidgets);
-      await tester.tap(find.text('Home').last);
+      await tester.tap(find.text('Analytics').last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Entire family').first);
       await tester.pumpAndSettle();
@@ -268,6 +269,12 @@ void main() {
       expect(scope.selectedMember, 'priya');
       expect(scope.writable, isFalse);
       expect(find.textContaining('3,000'), findsWidgets);
+      await tester.tap(find.text('Plan').last);
+      await tester.pumpAndSettle();
+      expect(scope.selectedMember, isNull);
+      expect(find.textContaining('Groceries'), findsWidgets);
+      await tester.tap(find.text('Home').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Personal').first);
       await tester.pumpAndSettle();
       expect(

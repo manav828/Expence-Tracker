@@ -23,6 +23,7 @@ import '../widgets/user_profile_avatar.dart';
 import 'payment_reminders_screen.dart';
 import '../core/theme/app_colors.dart';
 import '../widgets/appearance_picker.dart';
+import '../widgets/family_member_controls.dart';
 import '../widgets/daily_check_in_tile.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -122,6 +123,7 @@ class SettingsScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       const AppearanceTile(),
+                      const FamilyIndividualSharingTile(),
                       const DailyCheckInTile(),
                       const _StorageModeTile(),
                       ListTile(
