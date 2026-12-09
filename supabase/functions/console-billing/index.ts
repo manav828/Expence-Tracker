@@ -11,6 +11,12 @@ type GatewayConfig = {
   webhookSecret: string;
 };
 
+class CheckoutPausedError extends Error {
+  constructor() {
+    super("New payments are currently paused.");
+  }
+}
+
 async function getGatewayConfig(
   db: SupabaseClient,
   provider?: string,
@@ -19,6 +25,7 @@ async function getGatewayConfig(
     gateway_provider: provider ?? null,
   });
   if (error) throw new Error("Payment configuration is unavailable");
+  if (data?.paused === true) throw new CheckoutPausedError();
   if (data) return data as GatewayConfig;
 
   // Preserve existing deployments until their owner saves credentials in Admin.
@@ -28,8 +35,9 @@ async function getGatewayConfig(
   }
   const mode = Deno.env.get("BILLING_MODE") === "live" ? "live" : "sandbox";
   const cashfree = legacy === "cashfree";
-  const apiSecret =
-    Deno.env.get(cashfree ? "CASHFREE_SECRET" : "RAZORPAY_SECRET") ?? "";
+  const apiSecret = cashfree
+    ? (Deno.env.get("CASHFREE_SECRET") ?? "")
+    : (Deno.env.get("RAZORPAY_KEY_SECRET") ?? Deno.env.get("RAZORPAY_SECRET") ?? "");
   const keyId =
     Deno.env.get(cashfree ? "CASHFREE_APP_ID" : "RAZORPAY_KEY_ID") ?? "";
   return {
@@ -51,6 +59,7 @@ const env = (name: string) => {
 
 const headers = {
   "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers":
     "authorization, apikey, content-type, x-client-info",
   "Content-Type": "application/json",
@@ -62,6 +71,23 @@ class GatewayHttpError extends Error {
     super(message);
     this.status = status;
   }
+}
+
+async function verifyRazorpaySignature(
+  orderId: string,
+  paymentId: string,
+  signature: string,
+  secret: string,
+): Promise<boolean> {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"],
+  );
+  const bytes = Uint8Array.from(
+    signature.match(/../g) ?? [],
+    (byte) => Number.parseInt(byte, 16),
+  );
+  return crypto.subtle.verify("HMAC", key, bytes, encoder.encode(orderId + "|" + paymentId));
 }
 
 async function gateway(
@@ -461,6 +487,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers });
   const reply = (value: object, status = 200) =>
     new Response(JSON.stringify(value), { status, headers });
+  if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
+  let standardCheckout = false;
   try {
     const url = env("SUPABASE_URL");
     const userDb = createClient(url, env("SUPABASE_ANON_KEY"), {
@@ -476,7 +504,113 @@ Deno.serve(async (req) => {
     if (!user) return reply({ error: "Sign in required" }, 401);
 
     const db = createClient(url, env("SUPABASE_SERVICE_ROLE_KEY"));
-    const input = await req.json();
+    const input = await req.json().catch(() => null);
+    if (!input || typeof input.action !== "string") {
+      return reply({ error: "Invalid billing request" }, 400);
+    }
+    standardCheckout = input.action === "create_order" || input.action === "verify_payment";
+
+    if (input.action === "create_order") {
+      const { amount, currency, term } = input;
+      if (
+        !Number.isInteger(amount) || amount < 100 || amount > 2147483647 ||
+        currency !== "INR" || (term !== "monthly" && term !== "yearly")
+      ) {
+        return reply({ error: "Choose a valid Personal plan in INR (minimum ₹1)." }, 400);
+      }
+      const config = await getGatewayConfig(db);
+      if (config.provider !== "razorpay") {
+        return reply({ error: "Razorpay checkout is currently unavailable." }, 409);
+      }
+      if (!config.apiSecret || !config.keyId.startsWith(config.mode === "sandbox" ? "rzp_test_" : "rzp_live_")) {
+        return reply({ error: "Razorpay credentials do not match the checkout environment." }, 500);
+      }
+
+      // The existing RPC checks the current server price and whether checkout is enabled.
+      const { data: order, error } = await db.rpc("membership_begin_order", {
+        buyer: user.id,
+        gateway: "razorpay",
+        billing_term: term,
+        kind: "personal",
+        invite_emails: [],
+        use_reward: false,
+        expected_amount: amount,
+      });
+      if (error) {
+        if (["PGRST202", "42883"].includes(error.code)) {
+          return reply({ error: "Order checkout is temporarily unavailable." }, 503);
+        }
+        return reply({ error: error.message }, 409);
+      }
+      const created = await gateway(config, "/orders", {
+        amount: order.amount_paise,
+        currency: "INR",
+        receipt: order.id,
+      });
+      if (
+        typeof created.id !== "string" || !created.id.startsWith("order_") ||
+        created.amount !== order.amount_paise || created.currency !== "INR"
+      ) {
+        return reply({ error: "Razorpay returned an invalid order." }, 500);
+      }
+      const { error: save } = await db.from("billing_orders")
+        .update({ gateway_order: created.id }).eq("id", order.id);
+      if (save) return reply({ error: "Could not save the payment order." }, 500);
+      return reply({
+        provider: "razorpay",
+        key: config.keyId,
+        orderId: order.id,
+        order_id: created.id,
+        amount: created.amount,
+        currency: created.currency,
+      });
+    }
+
+    if (input.action === "verify_payment") {
+      const { order, razorpay_order_id, razorpay_payment_id, razorpay_signature } = input;
+      if (
+        typeof order !== "string" || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(order) ||
+        typeof razorpay_order_id !== "string" || !/^order_[a-zA-Z0-9]+$/.test(razorpay_order_id) ||
+        typeof razorpay_payment_id !== "string" || !/^pay_[a-zA-Z0-9]+$/.test(razorpay_payment_id) ||
+        typeof razorpay_signature !== "string" || !/^[a-f0-9]{64}$/i.test(razorpay_signature)
+      ) {
+        return reply({ error: "Complete Razorpay payment details are required." }, 400);
+      }
+      const { data: saved, error } = await db.from("billing_orders")
+        .select("gateway_order, amount_paise, payment_id, status")
+        .eq("id", order).eq("user_id", user.id).eq("provider", "razorpay")
+        .is("subscription_id", null).maybeSingle();
+      if (error) return reply({ error: "Could not load the payment order." }, 500);
+      if (!saved) return reply({ error: "Order unavailable." }, 404);
+      if (saved.gateway_order !== razorpay_order_id) {
+        return reply({ error: "Payment order does not match." }, 400);
+      }
+      const config = await getGatewayConfig(db, "razorpay");
+      if (!config.apiSecret) return reply({ error: "Payment configuration is unavailable." }, 500);
+      if (!await verifyRazorpaySignature(saved.gateway_order, razorpay_payment_id, razorpay_signature, config.apiSecret)) {
+        return reply({ error: "Payment signature did not match." }, 400);
+      }
+      if (saved.status === "paid") {
+        return saved.payment_id === razorpay_payment_id
+          ? reply({ status: "paid" })
+          : reply({ error: "Order is already paid." }, 409);
+      }
+      const payment = await gateway(config, "/payments/" + encodeURIComponent(razorpay_payment_id));
+      if (
+        payment.id !== razorpay_payment_id || payment.order_id !== saved.gateway_order ||
+        payment.currency !== "INR" || payment.amount !== saved.amount_paise
+      ) {
+        return reply({ error: "Payment details do not match the order." }, 400);
+      }
+      if (payment.status !== "captured") return reply({ status: "pending" });
+      const { error: capture } = await db.rpc("billing_capture", {
+        order_key: order,
+        payment_key: razorpay_payment_id,
+        paid_paise: saved.amount_paise,
+      });
+      if (capture) return reply({ error: "Could not record payment. Check Payment history." }, 500);
+      return reply({ status: "paid" });
+    }
     const owner = (await userDb.rpc("console_owner")).data === true;
 
     if (input.action === "checkout" || input.action === "checkout_options") {
@@ -502,6 +636,7 @@ Deno.serve(async (req) => {
           usesAccountPhone: provider === "cashfree" && hasBillingPhone,
           mode: config.mode,
           recurring: true,
+          oneTimePersonal: provider === "razorpay",
           familySeatCheckout: true,
         });
       }
@@ -963,7 +1098,11 @@ Deno.serve(async (req) => {
             ? e.message
             : "Unable to complete billing operation",
       },
-      400,
+      e instanceof CheckoutPausedError
+        ? 409
+        : standardCheckout || e instanceof GatewayHttpError
+          ? 500
+          : 400,
     );
   }
 });

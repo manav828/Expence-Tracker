@@ -358,6 +358,217 @@ label {
   margin: 12px 0;
   font-weight: 600;
 }
+.checkout-one-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.checkout-one-time input {
+  width: auto;
+}
+.gateway-list-title h2,
+.gateway-form-title h2,
+.gateway-webhooks h2 {
+  margin: 0;
+}
+.gateway-list-title p,
+.gateway-activation p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+.gateway-rows {
+  padding: 0;
+  margin: 16px 0 0;
+  list-style: none;
+}
+.gateway-row {
+  display: grid;
+  grid-template-columns: minmax(118px, 1fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+.gateway-identity,
+.gateway-row-details,
+.gateway-row-actions,
+.gateway-form-title,
+.gateway-form-actions,
+.gateway-address,
+.gateway-activation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gateway-row-details {
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+.gateway-row-actions {
+  justify-content: flex-end;
+}
+.gateway-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 9px;
+  min-width: 74px;
+}
+.gateway-switch-track {
+  position: relative;
+  width: 27px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--muted);
+}
+.gateway-switch-track::after {
+  content: "";
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: 10px;
+  background: var(--paper);
+  border-radius: 50%;
+}
+.gateway-switch[aria-checked="true"] .gateway-switch-track {
+  background: var(--accent);
+}
+.gateway-switch[aria-checked="true"] .gateway-switch-track::after {
+  transform: translateX(11px);
+}
+.gateway-switch:disabled {
+  cursor: default;
+}
+.gateway-monogram {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #eae5fc;
+  color: #4a3394;
+  font-weight: 750;
+}
+.gateway-monogram.razorpay {
+  background: #e1ebfe;
+  color: #1a4991;
+}
+.gateway-status {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--canvas);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.gateway-status.active {
+  background: var(--mint);
+  color: var(--ink);
+}
+.gateway-link,
+.gateway-back {
+  color: var(--accent);
+  font-weight: 650;
+}
+.gateway-link {
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.gateway-link:hover {
+  background: var(--canvas);
+}
+.gateway-editor {
+  max-width: 740px;
+}
+.gateway-back {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 7px 0;
+}
+.gateway-form-title,
+.gateway-address,
+.gateway-activation {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.gateway-form label {
+  margin-bottom: 8px;
+}
+.gateway-secret-field:has(button:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 8px;
+}
+.gateway-secret-field button {
+  min-height: 40px;
+  margin-bottom: 8px;
+}
+.gateway-secret-value,
+.gateway-address code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--canvas);
+  font-family: ui-monospace, monospace;
+}
+.gateway-secret-value {
+  display: block;
+  grid-column: 1 / -1;
+  user-select: all;
+}
+.gateway-form-error {
+  color: #b22c39;
+}
+[data-appearance=dark] .gateway-form-error {
+  color: #ff9ba5;
+}
+.gateway-form-error:empty {
+  display: none;
+}
+.gateway-address,
+.gateway-activation {
+  margin-top: 14px;
+}
+.gateway-activation {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.gateway-webhooks details {
+  margin-top: 14px;
+}
+.gateway-webhooks summary {
+  cursor: pointer;
+}
+.gateway-events {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 580px) {
+  .gateway-secret-field:has(button:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gateway-secret-field button {
+    justify-self: start;
+  }
+  .gateway-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+  }
+  .gateway-row-details {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .gateway-row-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
 dialog,
 .login {
   width: min(100%, 450px);

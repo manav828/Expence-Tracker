@@ -54,22 +54,28 @@
 
   async function razorpayCheckout(session) {
     await loadSdk("https://checkout.razorpay.com/v1/checkout.js");
-    await new Promise((resolve) => {
-      new window.Razorpay({
+    return new Promise((resolve) => {
+      let failed = false;
+      const checkout = new window.Razorpay({
         key: session.key,
-        subscription_id: session.subscriptionId,
+        ...(session.order_id
+          ? { order_id: session.order_id, amount: session.amount, currency: session.currency }
+          : { subscription_id: session.subscriptionId }),
         name: "ExpenCircle",
-        handler: resolve,
-        modal: { ondismiss: resolve },
-      }).open();
+        handler: (payment) => resolve({ status: "submitted", payment }),
+        modal: { ondismiss: () => resolve({ status: failed ? "failed" : "dismissed" }) },
+      });
+      checkout.on("payment.failed", () => { failed = true; });
+      checkout.open();
     });
   }
 
   window.expenCircleMembershipCheckout = async (session) => {
     if (session.provider === "cashfree" && session.subsSessionId) {
       await cashfreeCheckout(session);
-    } else if (session.provider === "razorpay" && session.key && session.subscriptionId) {
-      await razorpayCheckout(session);
+    } else if (session.provider === "razorpay" && session.key &&
+               (session.order_id || session.subscriptionId)) {
+      return razorpayCheckout(session);
     } else {
       throw new Error("Payment authorization is unavailable");
     }

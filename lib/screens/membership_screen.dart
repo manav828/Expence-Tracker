@@ -147,9 +147,55 @@ class _MembershipScreenState extends State<MembershipScreen> {
             provider:
                 options['provider'] == 'cashfree' ? 'Cashfree' : 'Razorpay',
             usesAccountPhone: options['usesAccountPhone'] == true,
+            allowOneTime:
+                options['oneTimePersonal'] == true && extra == 0 && !reward,
           ),
     );
     if (inputs == null || !mounted) return;
+    if (inputs['oneTime'] == true) {
+      final order = await billing('create_order', {
+        'term': term,
+        'amount': initial,
+        'currency': 'INR',
+      });
+      if (!mounted) return;
+      final outcome = await openMembershipCheckout(order);
+      final payment = outcome?['payment'];
+      if (outcome?['status'] != 'submitted' || payment is! Map) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                outcome?['status'] == 'failed'
+                    ? 'Payment failed. You can try again.'
+                    : 'Checkout closed.',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+      final verified = await billing('verify_payment', {
+        'order': order['orderId'],
+        'razorpay_order_id': payment['razorpay_order_id'],
+        'razorpay_payment_id': payment['razorpay_payment_id'],
+        'razorpay_signature': payment['razorpay_signature'],
+      });
+      if (!mounted) return;
+      await refresh();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              verified['status'] == 'paid'
+                  ? 'Payment confirmed. Your membership has been updated.'
+                  : 'Payment is awaiting confirmation. If you were charged, wait before trying again.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
     if (reward && access['rewardAvailable'] == true) {
       await client.rpc('membership_launch', params: {'action': 'reveal'});
     }
@@ -221,8 +267,9 @@ class _MembershipScreenState extends State<MembershipScreen> {
     final status = await familyInviteAction('status');
     if (!mounted ||
         status['active'] != true ||
-        status['subscription'] != subscription)
+        status['subscription'] != subscription) {
       return false;
+    }
     final prefs = await SharedPreferences.getInstance();
     final key =
         'family_purchase_celebrated.${client.auth.currentUser?.id}.$subscription';
@@ -725,6 +772,7 @@ class _MandateReview extends StatefulWidget {
     required this.renewal,
     required this.provider,
     required this.usesAccountPhone,
+    required this.allowOneTime,
   });
 
   final bool requiresPhone;
@@ -735,6 +783,7 @@ class _MandateReview extends StatefulWidget {
   final String renewal;
   final String provider;
   final bool usesAccountPhone;
+  final bool allowOneTime;
 
   @override
   State<_MandateReview> createState() => _MandateReviewState();
@@ -743,11 +792,15 @@ class _MandateReview extends StatefulWidget {
 class _MandateReviewState extends State<_MandateReview> {
   final form = GlobalKey<FormState>();
   String? phone;
+  bool oneTime = false;
 
   void continueToPayment() {
     if (!form.currentState!.validate()) return;
     form.currentState!.save();
-    Navigator.pop(context, {if (phone != null) 'phone': phone});
+    Navigator.pop(context, {
+      if (phone != null) 'phone': phone,
+      'oneTime': oneTime,
+    });
   }
 
   @override
@@ -795,12 +848,21 @@ class _MandateReviewState extends State<_MandateReview> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Renews at ${widget.renewal}',
+                      oneTime
+                          ? 'One-time payment · No auto-renewal'
+                          : 'Renews at ${widget.renewal}',
                       style: TextStyle(color: colors.onPrimaryContainer),
                     ),
                   ],
                 ),
               ),
+              if (widget.allowOneTime)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Pay once'),
+                  value: oneTime,
+                  onChanged: (value) => setState(() => oneTime = value),
+                ),
               if (widget.additionalSeats > 0) ...[
                 const SizedBox(height: 12),
                 Text(

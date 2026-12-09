@@ -1,5 +1,6 @@
 import { renderReport, locationPreference } from "./reports.js";
 import { renderMembership } from "./membership.js";
+import { renderPaymentIntegration } from "./payment_integration.js";
 import { supabaseUrl, publicKey } from "./config.js";
 const customer =
   location.pathname.startsWith("/membership") ||
@@ -373,6 +374,17 @@ const pageDescriptions = {
   Settings: "Manage checkout availability and Plus access rules.",
 };
 async function navigate(page) {
+  if (!customer) {
+    const url = new URL(location.href);
+    if (page === "Payment integration") {
+      url.searchParams.set("section", "payment-integration");
+      url.searchParams.delete("gateway");
+    } else if (url.searchParams.get("section") === "payment-integration") {
+      url.searchParams.delete("section");
+      url.searchParams.delete("gateway");
+    }
+    if (url.href !== location.href) history.replaceState(null, "", url);
+  }
   section = page;
   offset = 0;
   await refresh();
@@ -404,7 +416,12 @@ async function enter() {
       return group;
     }),
   );
-  await navigate(navigation[0][1][0]);
+  if (!customer && new URLSearchParams(location.search).get("section") === "payment-integration") {
+    section = "Payment integration";
+    await refresh();
+  } else {
+    await navigate(navigation[0][1][0]);
+  }
 }
 $("#logout").onclick = async () => {
   try {
@@ -480,7 +497,7 @@ async function refresh() {
 async function render(out) {
   const slice = "&limit=50&offset=" + offset;
   if (section === "Payment integration") {
-    await renderPaymentIntegration(out);
+    await renderPaymentIntegration(out, { el, button, rpc, notice, refresh, date, supabaseUrl });
     return;
   }
   if (["Overview", "Sales report", "Geography"].includes(section)) {
@@ -1023,111 +1040,6 @@ async function render(out) {
     pager(list.length),
   );
 }
-async function renderPaymentIntegration(out) {
-  const gateways = await rpc("console_gateway_status");
-  const intro = el("div", null, "card");
-  intro.append(
-    el("h2", "Checkout provider"),
-    el(
-      "p",
-      "Save credentials for either provider, then select which one takes new payments.",
-    ),
-    el("small", "WEBHOOK URL"),
-    el("p", supabaseUrl + "/functions/v1/console-payment-events", "mono"),
-  );
-  const setup = el("details");
-  setup.append(el("summary", "Connect Cashfree & Razorpay webhooks"),
-    el("p", "Gateways send payment, subscription charge, status change, and refund confirmations to the URL above, even when a customer closes checkout."),
-    el("p", "Cashfree: open Payment Gateway → Developers → Webhooks AND Subscriptions → Webhooks. Add this endpoint URL and enable Payment/Refund events plus Subscription events (SUBSCRIPTION_PAYMENT_SUCCESS, SUBSCRIPTION_PAYMENT_FAILED, SUBSCRIPTION_PAYMENT_CANCELLED, SUBSCRIPTION_STATUS_CHANGED, SUBSCRIPTION_AUTH_STATUS)."),
-    el("p", "Razorpay: enable subscription.authenticated, subscription.activated, subscription.charged, subscription.cancelled, subscription.halted, subscription.paused, and refund.processed using your saved webhook secret."),
-    button("Copy webhook URL", async () => {
-      await navigator.clipboard.writeText(supabaseUrl + "/functions/v1/console-payment-events");
-      notice("Webhook URL copied.");
-    }));
-  intro.append(setup);
-  out.append(intro);
-
-  const cards = el("div", null, "grid");
-  for (const [provider, name] of [
-    ["cashfree", "Cashfree"],
-    ["razorpay", "Razorpay"],
-  ]) {
-    const saved = gateways.find((gateway) => gateway.provider === provider);
-    const card = el("div", null, "card");
-    const label = saved?.active
-      ? "Active for new payments"
-      : saved
-        ? "Credentials saved"
-        : "Setup required";
-    card.append(el("small", label), el("h2", name));
-    if (saved)
-      card.append(
-        el(
-          "p",
-          (saved.mode === "live" ? "Live" : "Sandbox") +
-            " · Updated " +
-            date(saved.updated_at),
-        ),
-      );
-    card.append(
-      button(
-        saved ? "Replace credentials" : "Add credentials",
-        () => {
-          const cashfree = provider === "cashfree";
-          const fields = [
-            [
-              "mode",
-              "Environment",
-              ["sandbox", "live"],
-              saved?.mode || "sandbox",
-            ],
-            ["keyId", cashfree ? "App ID" : "Key ID", "text"],
-            ["secret", cashfree ? "Secret key" : "Key secret", "password"],
-          ];
-          if (!cashfree) fields.push(["webhook", "Webhook secret", "password"]);
-          form(name + " credentials", fields, async (values) => {
-            try {
-              await rpc("console_save_gateway", {
-                gateway_provider: provider,
-                gateway_mode: values.mode,
-                key_id: values.keyId,
-                api_secret: values.secret,
-                webhook_secret: values.webhook || null,
-              });
-            } catch (error) {
-              const expected = [
-                "Check the credentials and selected environment",
-                "Use a separate Supabase project to change environments after creating orders",
-                "Owner access required",
-              ];
-              throw Error(
-                expected.includes(error.message)
-                  ? error.message
-                  : "Could not save gateway credentials. Verify the admin setup and try again.",
-              );
-            }
-          });
-        },
-        saved ? "" : "primary",
-      ),
-    );
-    if (saved && !saved.active) {
-      card.append(
-        button("Use for new payments", async () => {
-          if (
-            !confirm("Use " + name + " (" + saved.mode + ") for new payments?")
-          )
-            return;
-          await rpc("console_activate_gateway", { gateway_provider: provider });
-          await refresh();
-        }),
-      );
-    }
-    cards.append(card);
-  }
-  out.append(cards);
-}
-
 async function profile(u) {
   const dbFilter = "&user_id=eq." + encodeURIComponent(u.user_id);
   const [orders, subs, overrides, tickets] = await Promise.all([
@@ -1241,12 +1153,13 @@ async function openCheckout(offer) {
     term + " · " + amount,
     fields,
     (values) => {
+      if (values.oneTime === "on") return checkoutOneTime(offer);
       const invites = Array.from({ length: offer.seats || 0 }, (_, i) =>
         values["seat" + i].trim(),
       );
       return checkout(offer, options.provider, values.phone?.trim(), invites);
     },
-    "Continue to mandate",
+    "Continue to payment",
     false,
   );
   if (isFamily)
@@ -1258,8 +1171,7 @@ async function openCheckout(offer) {
       ),
     );
   const provider = options.provider === "cashfree" ? "Cashfree" : "Razorpay";
-  $("#fields").prepend(
-    el(
+  const paymentTerms = el(
       "p",
       offer.amount_paise < recurringPaise
         ? amount +
@@ -1277,10 +1189,24 @@ async function openCheckout(offer) {
             provider +
             ". Cancel anytime.",
       "checkout-review",
-    ),
   );
+  $("#fields").prepend(paymentTerms);
   if (options.mode === "sandbox")
     $("#fields").prepend(el("p", "Test checkout", "membership-availability"));
+  if (!isFamily && !offer.useReward && options.oneTimePersonal) {
+    const label = el("label", "Pay once", "checkout-one-time");
+    const input = el("input");
+    input.type = "checkbox";
+    input.name = "oneTime";
+    const recurringTerms = paymentTerms.textContent;
+    input.onchange = () => {
+      paymentTerms.textContent = input.checked
+        ? amount + " today for one " + (yearly ? "year" : "month") + " of Personal. No auto-renewal."
+        : recurringTerms;
+    };
+    label.prepend(input);
+    $("#fields").append(label);
+  }
   const phoneInput = $("input[name='phone']");
   if (phoneInput) {
     phoneInput.autocomplete = "tel-national";
@@ -1300,6 +1226,39 @@ async function checkPayment(orderId) {
         : "Payment confirmed."
       : "Payment is awaiting confirmation. If you were charged, check its status in Payment history before trying again.",
   );
+}
+
+async function openRazorpay(session) {
+  if (!window.expenCircleMembershipCheckout) {
+    await sdk("/app/membership_checkout.js");
+  }
+  dialog.close();
+  return window.expenCircleMembershipCheckout(session);
+}
+
+async function checkoutOneTime(offer) {
+  const order = await billing("create_order", {
+    term: offer.term,
+    amount: offer.amount_paise,
+    currency: "INR",
+  });
+  const outcome = await openRazorpay(order);
+  if (outcome.status !== "submitted") {
+    await refresh();
+    notice(outcome.status === "failed" ? "Payment failed. You can try again." : "Checkout closed.");
+    return;
+  }
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = outcome.payment;
+  const result = await billing("verify_payment", {
+    order: order.orderId,
+    razorpay_order_id,
+    razorpay_payment_id,
+    razorpay_signature,
+  });
+  await refresh();
+  notice(result.status === "paid"
+    ? "Payment confirmed. Your membership has been updated."
+    : "Payment is awaiting confirmation. Check Payment history before trying again.");
 }
 
 async function verifySubscription(subscriptionId) {
@@ -1359,24 +1318,12 @@ async function checkout(offer, provider, phone, inviteEmails) {
       });
     await verifySubscription(c.id);
   } else {
-    if (!window.Razorpay)
-      await sdk("https://checkout.razorpay.com/v1/checkout.js");
-    dialog.close();
-    await new Promise((resolve) =>
-      new window.Razorpay({
-        key: c.key,
-        subscription_id: c.subscriptionId,
-        name: "ExpenCircle Plus",
-        description:
-          offer.kind === "family"
-            ? "Family yearly subscription"
-            : offer.term === "yearly"
-              ? "Personal yearly subscription"
-              : "Personal monthly subscription",
-        handler: resolve,
-        modal: { ondismiss: resolve },
-      }).open(),
-    );
+    const outcome = await openRazorpay(c);
+    if (outcome.status !== "submitted") {
+      await refresh();
+      notice(outcome.status === "failed" ? "Payment failed. You can try again." : "Checkout closed.");
+      return;
+    }
     await verifySubscription(c.id);
   }
 }

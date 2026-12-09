@@ -5,6 +5,9 @@ const bool membershipCheckoutAvailable = true;
 @JS('expenCircleMembershipCheckout')
 external JSPromise<JSAny?> _open(JSAny? session);
 
-Future<void> openMembershipCheckout(Map<String, dynamic> session) async {
-  await _open(session.jsify()).toDart;
+Future<Map<String, dynamic>?> openMembershipCheckout(
+  Map<String, dynamic> session,
+) async {
+  final result = (await _open(session.jsify()).toDart).dartify();
+  return result is Map ? Map<String, dynamic>.from(result) : null;
 }

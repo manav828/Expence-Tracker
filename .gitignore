@@ -52,6 +52,8 @@ _flutter/
 .vercel/
 
 # Sensitive API Keys & Config
+.env
+/rzp-key.csv
 lib/config/api_keys.dart
 
 # Local previews, concepts, and feature video renders

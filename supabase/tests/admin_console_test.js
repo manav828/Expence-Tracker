@@ -102,6 +102,10 @@ insert into auth.users(id,email) values ('${a}','a@example.com'),('${b}','b@exam
       "supabase/migrations/20261128000300_gateway_credentials.sql",
     );
     await db.exec(gatewayMigration.replace(/^create extension .*;$/m, ""));
+    await db.exec(await Deno.readTextFile(
+      "supabase/migrations/20261209000200_payment_gateway_switch.sql",
+    ));
+    assert.equal((await db.query("select billing_gateway_config() result")).rows[0].result, null);
     const saveGateway =
       "select console_save_gateway('cashfree','sandbox','fixture-id',$1,null)";
     await db.exec(`set role authenticated; set qa.uid='${b}';`);
@@ -113,6 +117,10 @@ insert into auth.users(id,email) values ('${a}','a@example.com'),('${b}','b@exam
       db.query("select console_gateway_status()"),
       /Owner access required/,
     );
+    await assert.rejects(
+      db.query("select console_set_gateway_active('cashfree',true)"),
+      /Owner access required/,
+    );
     await db.exec(`set qa.uid='${a}'; set qa.aal='aal1';`);
     await db.query(saveGateway, ["fixture-secret"]);
     await assert.rejects(db.query("select billing_gateway_config('cashfree')"));
@@ -121,13 +129,12 @@ insert into auth.users(id,email) values ('${a}','a@example.com'),('${b}','b@exam
     await db.query(
       "select console_save_gateway('razorpay','sandbox','rzp_test_fixture','fixture-key','fixture-webhook')",
     );
-    await db.query("select console_activate_gateway('razorpay')");
+    await db.query("select console_set_gateway_active('razorpay',true)");
+    // Turning off the inactive provider must leave Razorpay active.
+    await db.query("select console_set_gateway_active('cashfree',false)");
     const status = (await db.query("select console_gateway_status() result"))
       .rows[0].result;
-    assert.equal(
-      status.filter((gateway) => gateway.active)[0].provider,
-      "razorpay",
-    );
+    assert.deepEqual(status.filter((gateway) => gateway.active).map((gateway) => gateway.provider), ["razorpay"]);
     assert.equal(status.length, 2);
     assert.doesNotMatch(JSON.stringify(status), /secret|fixture/);
     assert.doesNotMatch(
@@ -148,6 +155,18 @@ insert into auth.users(id,email) values ('${a}','a@example.com'),('${b}','b@exam
       await db.query("select billing_gateway_config('cashfree') result")
     ).rows[0].result;
     assert.equal(old.apiSecret, "replacement-secret");
+    await db.exec("reset role; set role authenticated");
+    await db.query("select console_set_gateway_active('razorpay',false)");
+    await db.exec("reset role; set role service_role");
+    assert.deepEqual((await db.query("select billing_gateway_config() result")).rows[0].result, {paused: true});
+    assert.equal(
+      (await db.query("select billing_gateway_config('razorpay') result")).rows[0].result.webhookSecret,
+      "fixture-webhook",
+    );
+    await db.exec("reset role; set role authenticated");
+    await db.query("select console_set_gateway_active('cashfree',true)");
+    await db.exec("reset role; set role service_role");
+    assert.equal((await db.query("select billing_gateway_config() result")).rows[0].result.provider, "cashfree");
     await db.exec("reset role");
     await db.exec(
       await Deno.readTextFile(

@@ -27,8 +27,9 @@ async function getGatewayConfig(
   }
   const mode = Deno.env.get("BILLING_MODE") === "live" ? "live" : "sandbox";
   const cashfree = legacy === "cashfree";
-  const apiSecret =
-    Deno.env.get(cashfree ? "CASHFREE_SECRET" : "RAZORPAY_SECRET") ?? "";
+  const apiSecret = cashfree
+    ? (Deno.env.get("CASHFREE_SECRET") ?? "")
+    : (Deno.env.get("RAZORPAY_KEY_SECRET") ?? Deno.env.get("RAZORPAY_SECRET") ?? "");
   const keyId =
     Deno.env.get(cashfree ? "CASHFREE_APP_ID" : "RAZORPAY_KEY_ID") ?? "";
   return {
