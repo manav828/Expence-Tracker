@@ -96,6 +96,26 @@ async function gateway(
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) {
+    // Record only gateway classifications. Error text and payloads may contain
+    // customer details or payment identifiers.
+    const failure = await res.json().catch(() => null);
+    const details = failure?.error ?? failure;
+    const safeCode = (value: unknown) =>
+      typeof value === "string" && /^[a-zA-Z][a-zA-Z_]{0,79}$/.test(value)
+        ? value
+        : undefined;
+    console.error("Payment gateway rejected request", {
+      provider: config.provider,
+      mode: config.mode,
+      operation: (body ? "POST " : "GET ") + path.split("/").slice(0, 2).join("/"),
+      status: res.status,
+      code: safeCode(details?.code),
+      type: safeCode(details?.type),
+      reason: safeCode(details?.reason),
+      field: typeof details?.field === "string" && /^[a-zA-Z_][a-zA-Z_.]{0,99}$/.test(details.field)
+        ? details.field
+        : undefined,
+    });
     throw new GatewayHttpError(
       res.status,
       "Gateway request unsuccessful (" +
@@ -471,12 +491,18 @@ Deno.serve(async (req) => {
 
       const config = await getGatewayConfig(db);
       const provider = config.provider;
+      const accountPhone = user.phone_confirmed_at
+        ? (user.phone ?? "").trim().replace(/^\+?91(?=\d{10}$)/, "")
+        : "";
+      const hasBillingPhone = /^\d{10}$/.test(accountPhone);
       if (input.action === "checkout_options") {
         return reply({
           provider,
-          requiresPhone: provider === "cashfree",
+          requiresPhone: provider === "cashfree" && !hasBillingPhone,
+          usesAccountPhone: provider === "cashfree" && hasBillingPhone,
           mode: config.mode,
           recurring: true,
+          familySeatCheckout: true,
         });
       }
 
@@ -489,7 +515,10 @@ Deno.serve(async (req) => {
           409,
         );
       }
-      if (provider === "cashfree" && !/^\d{10}$/.test(input.phone ?? "")) {
+      const billingPhone = typeof input.phone === "string" && input.phone.trim()
+        ? input.phone.trim()
+        : accountPhone;
+      if (provider === "cashfree" && !/^\d{10}$/.test(billingPhone)) {
         throw new Error("Enter a 10-digit phone number for Cashfree checkout");
       }
 
@@ -529,7 +558,13 @@ Deno.serve(async (req) => {
         : await db.rpc("membership_begin_subscription", {
           ...common, kind, invite_emails: inviteEmails, use_reward: input.useReward === true,
         });
-      if (beginError) return reply({ error: beginError.message }, 409);
+      if (beginError) {
+        if (seatCheckout && ["PGRST202", "42883"].includes(beginError.code)) {
+          console.error("Family seat checkout database migration unavailable", beginError.code);
+          return reply({ error: "Family checkout is temporarily unavailable. Please try again later." }, 503);
+        }
+        return reply({ error: beginError.message }, 409);
+      }
 
       const sub = begun.subscription;
       const order = begun.order;
@@ -589,7 +624,7 @@ Deno.serve(async (req) => {
             customer_details: {
               customer_name: customerName,
               customer_email: user.email ?? "member@expencircle.app",
-              customer_phone: input.phone,
+              customer_phone: billingPhone,
             },
             plan_details: {
               plan_id: gatewayPlanId,
@@ -599,7 +634,9 @@ Deno.serve(async (req) => {
                 (sub.initial_amount_paise / 100).toFixed(2),
               ),
               authorization_amount_refund: false,
-              payment_methods: ["upi", "card", "enach"],
+              // The first membership payment is collected during authorization.
+              // Cashfree only accepts zero-amount authorization for eNACH.
+              payment_methods: ["upi", "card"],
             },
             subscription_expiry_time: expiryIso,
             ...(returnUrl

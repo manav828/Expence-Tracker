@@ -10,6 +10,29 @@ import 'package:expense_tracker/widgets/dashboard_shimmer.dart';
 
 void main() {
   group('Instant Load & Notification Expense Merging Tests', () {
+    test('SMS category casing uses the picker label and one spending total', () {
+      final provider = ExpenseProvider(autoFetch: false);
+      addTearDown(provider.dispose);
+      final time = DateTime.now().millisecondsSinceEpoch;
+      Expense entry(String category, double amount, int id) => Expense(
+        id: id,
+        amount: amount,
+        category: category,
+        paymentMethod: 'UPI',
+        expenseDate: time,
+        createdAt: time + id,
+        updatedAt: time + id,
+      );
+      provider.setExpensesForTesting(
+        [entry('uber', 120, 1), entry('Uber', 80, 2), entry(' UBER ', 20, 3)],
+        categories: ['Uber'],
+      );
+      expect(provider.categories, ['Uber']);
+      expect(provider.categoryLabel('uber', TransactionType.expense), 'Uber');
+      expect(provider.categoryTotals, {'Uber': 220.0});
+      expect(provider.expenses.map((expense) => expense.id), [1, 2, 3]);
+    });
+
     test('Local unsynced expense (from SMS / QuickAdd) is preserved during cloud merge', () {
       final now = DateTime.now().millisecondsSinceEpoch;
       

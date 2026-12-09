@@ -36,48 +36,52 @@ class ExpenseProvider with ChangeNotifier {
     }).join(' ');
   }
 
-  List<String> get categories {
-    final raw = _categories.isNotEmpty
-        ? List<String>.from(_categories)
-        : ['Food & Dining', 'Shopping', 'Transport', 'Bills & Utilities', 'Entertainment', 'Health & Wellness', 'Investment', 'General'];
-    final list = <String>[];
-    for (final c in raw) {
-      final formatted = formatDisplayName(c);
-      if (formatted.isNotEmpty && !list.any((x) => x.toLowerCase() == formatted.toLowerCase())) {
-        list.add(formatted);
-      }
+  static String categoryKey(String name) => formatDisplayName(name).toLowerCase();
+
+  static Map<String, String> _categoryLabels(Iterable<String> names) {
+    final labels = <String, String>{};
+    for (final name in names) {
+      final label = formatDisplayName(name);
+      if (label.isNotEmpty) labels.putIfAbsent(label.toLowerCase(), () => label);
     }
-    for (final e in _expenses) {
-      if (e.isExpense && e.category.trim().isNotEmpty) {
-        final cat = formatDisplayName(e.category);
-        if (!list.any((c) => c.toLowerCase() == cat.toLowerCase())) {
-          list.add(cat);
-        }
-      }
-    }
-    return list;
+    return labels;
   }
 
-  List<String> get incomeCategories {
-    final raw = _incomeCategories.isNotEmpty
-        ? List<String>.from(_incomeCategories)
-        : List<String>.from(DatabaseService.defaultIncomeCategories);
-    final list = <String>[];
-    for (final c in raw) {
-      final formatted = formatDisplayName(c);
-      if (formatted.isNotEmpty && !list.any((x) => x.toLowerCase() == formatted.toLowerCase())) {
-        list.add(formatted);
-      }
-    }
-    for (final e in _expenses) {
-      if (e.isIncome && e.category.trim().isNotEmpty) {
-        final cat = formatDisplayName(e.category);
-        if (!list.any((c) => c.toLowerCase() == cat.toLowerCase())) {
-          list.add(cat);
-        }
-      }
-    }
-    return list;
+  Iterable<String> get _expenseCatalog =>
+      _categories.isEmpty ? DatabaseService.defaultCategories : _categories;
+
+  Iterable<String> get _incomeCatalog =>
+      _incomeCategories.isEmpty ? DatabaseService.defaultIncomeCategories : _incomeCategories;
+
+  List<String> get categories => _categoryLabels([
+    ..._expenseCatalog,
+    ..._expenses.where((entry) => entry.isExpense).map((entry) => entry.category),
+  ]).values.toList();
+
+  List<String> get incomeCategories => _categoryLabels([
+    ..._incomeCatalog,
+    ..._expenses.where((entry) => entry.isIncome).map((entry) => entry.category),
+  ]).values.toList();
+
+  String categoryLabel(String name, TransactionType type) {
+    final catalog = type == TransactionType.income ? incomeCategories : categories;
+    final key = categoryKey(name);
+    return catalog.where((label) => categoryKey(label) == key).firstOrNull ??
+        formatDisplayName(name);
+  }
+
+  List<Expense> _normalizeCategories(Iterable<Expense> rows) {
+    final entries = rows.toList();
+    final expense = _categoryLabels(_expenseCatalog);
+    final income = _categoryLabels(_incomeCatalog);
+    return entries.map((entry) {
+      final labels = entry.isIncome ? income : expense;
+      final label = labels.putIfAbsent(
+        categoryKey(entry.category),
+        () => formatDisplayName(entry.category),
+      );
+      return label == entry.category ? entry : entry.copyWith(category: label);
+    }).toList();
   }
 
   List<String> get paymentMethods {
@@ -154,7 +158,6 @@ class ExpenseProvider with ChangeNotifier {
 
   @visibleForTesting
   void setExpensesForTesting(List<Expense> list, {List<String>? categories, List<String>? paymentMethods, List<String>? incomeCategories}) {
-    _expenses = List.from(list);
     if (categories != null) {
       _categories = List.from(categories);
     }
@@ -164,6 +167,7 @@ class ExpenseProvider with ChangeNotifier {
     if (incomeCategories != null) {
       _incomeCategories = List.from(incomeCategories);
     }
+    _expenses = _normalizeCategories(list);
     notifyListeners();
   }
 
@@ -185,9 +189,9 @@ class ExpenseProvider with ChangeNotifier {
       final localPms = await DatabaseService.instance.getPaymentMethods();
 
       if (local.isNotEmpty || localCats.isNotEmpty || localIncCats.isNotEmpty) {
-        _expenses = local;
         _categories = localCats;
         _incomeCategories = localIncCats;
+        _expenses = _normalizeCategories(local);
         _paymentMethods = localPms;
         _isLoading = false;
         notifyListeners(); // Immediate render! Real data displays instantly.
@@ -223,15 +227,15 @@ class ExpenseProvider with ChangeNotifier {
         }
       }
 
-      _expenses = allExpenses;
       _categories = allCats;
       _incomeCategories = allIncCats;
+      _expenses = _normalizeCategories(allExpenses);
       _paymentMethods = allPms;
       _errorMessage = null;
 
       // If user selected Weekly / 2-Weekly / Monthly Cloud Backup, check due schedule silently
       if (await DatabaseService.instance.runScheduledBackupIfDue()) {
-        _expenses = await DatabaseService.instance.getLocalExpenses();
+        _expenses = _normalizeCategories(await DatabaseService.instance.getLocalExpenses());
       }
     } catch (e, st) {
       ErrorHandler.log('ExpenseProvider.fetchExpenses', e, st);
@@ -251,15 +255,15 @@ class ExpenseProvider with ChangeNotifier {
       final localIncCats = await DatabaseService.instance.getIncomeCategories();
       final localPms = await DatabaseService.instance.getPaymentMethods();
 
-      _expenses = local;
       _categories = localCats;
       _incomeCategories = localIncCats;
+      _expenses = _normalizeCategories(local);
       _paymentMethods = localPms;
       notifyListeners();
 
       final ranBackup = await DatabaseService.instance.runScheduledBackupIfDue();
       if (ranBackup) {
-        _expenses = await DatabaseService.instance.getLocalExpenses();
+        _expenses = _normalizeCategories(await DatabaseService.instance.getLocalExpenses());
         notifyListeners();
       }
     } catch (e) {
@@ -303,7 +307,7 @@ class ExpenseProvider with ChangeNotifier {
   Future<void> updateCategory(String oldName, String newName) async {
     await DatabaseService.instance.updateCategory(oldName, newName);
     _categories = await DatabaseService.instance.getCategories();
-    _expenses = await DatabaseService.instance.getAllExpenses();
+    _expenses = _normalizeCategories(await DatabaseService.instance.getAllExpenses());
     notifyListeners();
   }
 
@@ -323,7 +327,7 @@ class ExpenseProvider with ChangeNotifier {
   Future<void> updateIncomeCategory(String oldName, String newName) async {
     await DatabaseService.instance.updateIncomeCategory(oldName, newName);
     _incomeCategories = await DatabaseService.instance.getIncomeCategories();
-    _expenses = await DatabaseService.instance.getAllExpenses();
+    _expenses = _normalizeCategories(await DatabaseService.instance.getAllExpenses());
     notifyListeners();
   }
 
@@ -358,7 +362,7 @@ class ExpenseProvider with ChangeNotifier {
   Future<void> updatePaymentMethod(String oldName, String newName) async {
     await DatabaseService.instance.updatePaymentMethod(oldName, newName);
     _paymentMethods = await DatabaseService.instance.getPaymentMethods();
-    _expenses = await DatabaseService.instance.getAllExpenses();
+    _expenses = _normalizeCategories(await DatabaseService.instance.getAllExpenses());
     notifyListeners();
   }
 
@@ -522,7 +526,8 @@ class ExpenseProvider with ChangeNotifier {
   String? get scopeNotice => null;
 
   Future<void> addExpense(Expense expense, {bool? familyHidden, String? splitPayment}) async {
-    final newExpense = await DatabaseService.instance.insertExpense(expense);
+    final label = categoryLabel(expense.category, expense.type);
+    final newExpense = await DatabaseService.instance.insertExpense(expense.copyWith(category: label));
     _expenses.insert(0, newExpense);
     await FamilyFinance.instance.record(newExpense, hidden: familyHidden, splitPayment: splitPayment);
     
@@ -540,6 +545,7 @@ class ExpenseProvider with ChangeNotifier {
   }
 
   Future<void> updateExpense(Expense expense, {bool? familyHidden, String? splitPayment}) async {
+    expense = expense.copyWith(category: categoryLabel(expense.category, expense.type));
     await DatabaseService.instance.updateExpense(expense);
     await FamilyFinance.instance.record(expense, hidden: familyHidden, splitPayment: splitPayment);
     final index = _expenses.indexWhere((e) => e.id == expense.id || e.createdAt == expense.createdAt);

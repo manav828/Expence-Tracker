@@ -14,6 +14,11 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         private const val TABLE_EXPENSES = "expenses"
         private const val COLUMN_ID = "id"
         private const val COLUMN_AMOUNT = "amount"
+        fun formatCategoryLabel(name: String): String =
+            name.trim().split(Regex("\\s+")).joinToString(" ") { word ->
+                word.replaceFirstChar { it.uppercaseChar() }
+            }
+
         private const val COLUMN_CATEGORY = "category"
         private const val COLUMN_PAYMENT_METHOD = "payment_method"
         private const val COLUMN_COMMENT = "comment"
@@ -242,13 +247,22 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         return type
     }
 
+    fun categoryLabel(name: String?, categories: List<String>, type: String): String {
+        val requested = formatCategoryLabel(name.orEmpty())
+        val fallback = if (type == "income") "Other Income" else "General"
+        return categories.firstOrNull { it.equals(requested, ignoreCase = true) }
+            ?: categories.firstOrNull { it.equals(fallback, ignoreCase = true) }
+            ?: categories.firstOrNull()
+            ?: fallback
+    }
+
     fun getCategories(): List<String> {
         val list = mutableListOf<String>()
         val db = this.writableDatabase
         try {
             val cursor = db.query(TABLE_CATEGORIES, arrayOf(COLUMN_NAME), null, null, null, null, "$COLUMN_ID ASC")
             while (cursor.moveToNext()) {
-                val cat = cursor.getString(0)?.trim()
+                val cat = cursor.getString(0)?.let(::formatCategoryLabel)
                 if (!cat.isNullOrEmpty() && !list.any { it.equals(cat, ignoreCase = true) }) {
                     list.add(cat)
                 }
@@ -261,7 +275,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
                 null
             )
             while (expCursor.moveToNext()) {
-                val cat = expCursor.getString(0)?.trim()
+                val cat = expCursor.getString(0)?.let(::formatCategoryLabel)
                 if (!cat.isNullOrEmpty() && !list.any { it.equals(cat, ignoreCase = true) }) {
                     list.add(cat)
                     val cv = ContentValues().apply { put(COLUMN_NAME, cat) }
@@ -283,7 +297,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         try {
             val cursor = db.query(TABLE_INCOME_CATEGORIES, arrayOf(COLUMN_NAME), null, null, null, null, "$COLUMN_ID ASC")
             while (cursor.moveToNext()) {
-                val cat = cursor.getString(0)?.trim()
+                val cat = cursor.getString(0)?.let(::formatCategoryLabel)
                 if (!cat.isNullOrEmpty() && !list.any { it.equals(cat, ignoreCase = true) }) {
                     list.add(cat)
                 }
@@ -296,7 +310,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
                 null
             )
             while (expCursor.moveToNext()) {
-                val cat = expCursor.getString(0)?.trim()
+                val cat = expCursor.getString(0)?.let(::formatCategoryLabel)
                 if (!cat.isNullOrEmpty() && !list.any { it.equals(cat, ignoreCase = true) }) {
                     list.add(cat)
                     val cv = ContentValues().apply { put(COLUMN_NAME, cat) }

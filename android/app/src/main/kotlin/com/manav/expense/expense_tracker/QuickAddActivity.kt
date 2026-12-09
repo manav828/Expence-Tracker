@@ -123,26 +123,10 @@ class QuickAddActivity : Activity() {
         incomeCategories.clear()
         incomeCategories.addAll(dbHelper.getIncomeCategories())
 
-        if (!incomingCategory.isNullOrBlank()) {
-            val trimmedCat = incomingCategory!!.trim()
-            if (selectedType == "income") {
-                if (!incomeCategories.any { it.equals(trimmedCat, ignoreCase = true) }) {
-                    incomeCategories.add(trimmedCat)
-                    dbHelper.addIncomeCategory(trimmedCat)
-                }
-                selectedCategory = incomeCategories.firstOrNull { it.equals(trimmedCat, ignoreCase = true) } ?: trimmedCat
-            } else {
-                if (!expenseCategories.any { it.equals(trimmedCat, ignoreCase = true) }) {
-                    expenseCategories.add(trimmedCat)
-                    dbHelper.addCategory(trimmedCat)
-                }
-                selectedCategory = expenseCategories.firstOrNull { it.equals(trimmedCat, ignoreCase = true) } ?: trimmedCat
-            }
+        selectedCategory = if (incomingCategory.isNullOrBlank()) {
+            currentCategories.firstOrNull() ?: dbHelper.categoryLabel(null, currentCategories, selectedType)
         } else {
-            val activeCategories = currentCategories
-            if (activeCategories.isNotEmpty()) {
-                selectedCategory = activeCategories[0]
-            }
+            dbHelper.categoryLabel(incomingCategory, currentCategories, selectedType)
         }
 
         paymentMethods.clear()
@@ -650,18 +634,16 @@ class QuickAddActivity : Activity() {
                 val name = input.text.toString().trim()
                 if (name.isNotEmpty()) {
                     if (isCategory) {
-                        if (isIncome) {
-                            dbHelper.addIncomeCategory(name)
-                            if (incomeCategories.none { it.equals(name, ignoreCase = true) }) {
-                                incomeCategories.add(name)
-                            }
-                        } else {
-                            dbHelper.addCategory(name)
-                            if (expenseCategories.none { it.equals(name, ignoreCase = true) }) {
-                                expenseCategories.add(name)
-                            }
+                        val formatted = DatabaseHelper.formatCategoryLabel(name)
+                        val existing = currentCategories.firstOrNull {
+                            it.equals(formatted, ignoreCase = true)
                         }
-                        selectedCategory = name
+                        if (existing == null) {
+                            if (isIncome) dbHelper.addIncomeCategory(formatted)
+                            else dbHelper.addCategory(formatted)
+                            currentCategories.add(formatted)
+                        }
+                        selectedCategory = existing ?: formatted
                         updateCategoryDisplay()
                     } else {
                         dbHelper.addPaymentMethod(name)

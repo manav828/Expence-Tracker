@@ -53,3 +53,19 @@ _flutter/
 
 # Sensitive API Keys & Config
 lib/config/api_keys.dart
+
+# Local previews, concepts, and feature video renders
+/designs/mobile/*.png
+/screen/logos/concepts/
+/output/dark-review/
+/output/guide-review/
+/output/premium-review/
+/output/feature-videos/*.jpg
+/output/feature-videos/*.mp4
+/output/feature-videos/*.srt
+/output/feature-videos/*.vtt
+/output/feature-videos/*-script.txt
+/output/feature-videos/index.html
+/output/feature-videos/source/captures/
+/output/feature-videos/source/narration/
+/output/feature-videos/source/rendered/

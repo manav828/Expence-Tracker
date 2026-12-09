@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'family_invitations_screen.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
@@ -126,6 +127,11 @@ class _MembershipScreenState extends State<MembershipScreen> {
   }) async {
     final options = await billing('checkout_options');
     if (!mounted) return;
+    if (extra > 0 && options['familySeatCheckout'] != true) {
+      throw StateError(
+        'Family checkout is temporarily unavailable. Please try again later.',
+      );
+    }
     final initial = reward ? (recurring * .9).round() : recurring;
     final interval = term == 'yearly' ? 'year' : 'month';
     final inputs = await showDialog<Map<String, dynamic>>(
@@ -134,8 +140,13 @@ class _MembershipScreenState extends State<MembershipScreen> {
           (_) => _MandateReview(
             requiresPhone: options['requiresPhone'] == true,
             test: options['mode'] == 'sandbox',
-            summary:
-                '${money(initial)} for the first $interval, then ${money(recurring)} per $interval with auto-renewal.',
+            plan: extra > 0 ? 'Family' : 'Personal',
+            additionalSeats: extra,
+            firstCharge: money(initial),
+            renewal: '${money(recurring)} / $interval',
+            provider:
+                options['provider'] == 'cashfree' ? 'Cashfree' : 'Razorpay',
+            usesAccountPhone: options['usesAccountPhone'] == true,
           ),
     );
     if (inputs == null || !mounted) return;
@@ -705,15 +716,25 @@ class _MembershipScreenState extends State<MembershipScreen> {
 }
 
 class _MandateReview extends StatefulWidget {
-  final bool requiresPhone;
-  final bool test;
-  final String summary;
-
   const _MandateReview({
     required this.requiresPhone,
     required this.test,
-    required this.summary,
+    required this.plan,
+    required this.additionalSeats,
+    required this.firstCharge,
+    required this.renewal,
+    required this.provider,
+    required this.usesAccountPhone,
   });
+
+  final bool requiresPhone;
+  final bool test;
+  final String plan;
+  final int additionalSeats;
+  final String firstCharge;
+  final String renewal;
+  final String provider;
+  final bool usesAccountPhone;
 
   @override
   State<_MandateReview> createState() => _MandateReviewState();
@@ -723,46 +744,120 @@ class _MandateReviewState extends State<_MandateReview> {
   final form = GlobalKey<FormState>();
   String? phone;
 
+  void continueToPayment() {
+    if (!form.currentState!.validate()) return;
+    form.currentState!.save();
+    Navigator.pop(context, {if (phone != null) 'phone': phone});
+  }
+
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(
-      widget.test ? 'Review test subscription' : 'Review subscription',
-    ),
-    scrollable: true,
-    content: Form(
-      key: form,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(widget.summary),
-          if (widget.requiresPhone)
-            TextFormField(
-              decoration: const InputDecoration(labelText: 'Mobile number'),
-              keyboardType: TextInputType.phone,
-              maxLength: 10,
-              validator:
-                  (value) =>
-                      RegExp(r'^\d{10}$').hasMatch(value?.trim() ?? '')
-                          ? null
-                          : 'Enter a 10-digit mobile number',
-              onSaved: (value) => phone = value?.trim(),
-            ),
-        ],
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return AlertDialog(
+      insetPadding: const EdgeInsets.all(16),
+      title: Text('Review ${widget.plan} plan'),
+      scrollable: true,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: Form(
+          key: form,
+          autovalidateMode: AutovalidateMode.disabled,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.test)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 12),
+                  child: Text('Test checkout'),
+                ),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'First payment',
+                      style: TextStyle(color: colors.onPrimaryContainer),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      widget.firstCharge,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: colors.onPrimaryContainer,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Renews at ${widget.renewal}',
+                      style: TextStyle(color: colors.onPrimaryContainer),
+                    ),
+                  ],
+                ),
+              ),
+              if (widget.additionalSeats > 0) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'Includes ${widget.additionalSeats} extra ${widget.additionalSeats == 1 ? 'seat' : 'seats'}. Share invitations after payment.',
+                ),
+              ],
+              if (widget.requiresPhone) ...[
+                const SizedBox(height: 18),
+                TextFormField(
+                  autovalidateMode: AutovalidateMode.disabled,
+                  decoration: const InputDecoration(
+                    labelText: 'Billing mobile number',
+                    prefixIcon: Icon(Icons.phone_outlined),
+                    prefixText: '+91 ',
+                    border: OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.phone,
+                  autofillHints: const [AutofillHints.telephoneNumberNational],
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(10),
+                  ],
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => continueToPayment(),
+                  validator:
+                      (value) =>
+                          RegExp(r'^\d{10}$').hasMatch(value ?? '')
+                              ? null
+                              : 'Enter your 10-digit billing number',
+                  onSaved: (value) => phone = value,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Cashfree uses your number for recurring payment authorization.',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ] else if (widget.usesAccountPhone) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'Cashfree will use the verified mobile number on your account.',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
-      ),
-      FilledButton(
-        onPressed: () {
-          if (!form.currentState!.validate()) return;
-          form.currentState!.save();
-          Navigator.pop(context, {if (phone != null) 'phone': phone});
-        },
-        child: const Text('Continue to authorization'),
-      ),
-    ],
-  );
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: continueToPayment,
+          child: Text('Continue to ${widget.provider}'),
+        ),
+      ],
+    );
+  }
 }

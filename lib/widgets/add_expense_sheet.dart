@@ -138,7 +138,10 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
       _amountController.text = e.amount.toStringAsFixed(
         e.amount.truncateToDouble() == e.amount ? 0 : 2,
       );
-      _category = e.category;
+      _category = context.read<ExpenseProvider>().categoryLabel(
+        e.category,
+        _type,
+      );
       _paymentMethod = e.paymentMethod;
       _commentController.text = e.comment ?? '';
       _receiptUrl = e.receiptUrl;
@@ -153,7 +156,14 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
         );
       }
       if (widget.initialCategory != null) {
-        _category = widget.initialCategory;
+        final provider = context.read<ExpenseProvider>();
+        final label = provider.categoryLabel(widget.initialCategory!, _type);
+        final available =
+            _type == TransactionType.income
+                ? provider.incomeCategories
+                : provider.categories;
+        _category =
+            !widget.isAutoDetected || available.contains(label) ? label : null;
       }
       if (widget.initialPaymentMethod != null) {
         _paymentMethod = widget.initialPaymentMethod;
@@ -582,7 +592,10 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
               : (provider.categories.isNotEmpty
                   ? provider.categories.first
                   : 'Food & Dining');
-      final finalCategory = _category ?? defaultCategory;
+      final finalCategory = provider.categoryLabel(
+        _category ?? defaultCategory,
+        _type,
+      );
       final finalPaymentMethod =
           _paymentMethod ??
           (provider.paymentMethods.isNotEmpty

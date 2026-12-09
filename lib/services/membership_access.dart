@@ -1,3 +1,4 @@
+import '../widgets/membership_welcome_dialog.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -173,58 +174,39 @@ class MembershipAccess {
     if (!context.mounted) return;
 
     final ends = DateTime.tryParse(status['trialEnds']?.toString() ?? '');
-    final expiry =
+    final accessThrough =
         ends == null
-            ? ''
-            : ' Your access lasts through ${MaterialLocalizations.of(context).formatMediumDate(ends.toLocal())}.';
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
+            ? null
+            : MaterialLocalizations.of(
+              context,
+            ).formatMediumDate(ends.toLocal());
     final explore = await showDialog<bool>(
       context: context,
       builder:
-          (dialogContext) => AlertDialog(
-            icon: TweenAnimationBuilder<double>(
-              tween: Tween(begin: reduceMotion ? 1 : .65, end: 1),
-              duration:
-                  reduceMotion
-                      ? Duration.zero
-                      : const Duration(milliseconds: 450),
-              curve: Curves.easeOutBack,
-              builder:
-                  (_, scale, child) =>
-                      Transform.scale(scale: scale, child: child),
-              child: Icon(
-                welcome
-                    ? Icons.celebration_rounded
-                    : Icons.card_giftcard_rounded,
-                color: AppPalette.adapt(
-                  context,
-                  AppColors.primary,
-                  AppColorRole.accent,
-                ),
-                size: 46,
-              ),
-            ),
-            title: Text(
+          (dialogContext) =>
               welcome
-                  ? 'Your free month is active'
-                  : 'Your thank-you reward is ready',
-            ),
-            content: Text(
-              welcome
-                  ? 'Enjoy Personal for one month. No card required and no automatic charge.$expiry'
-                  : 'Reveal a one-time offer for your next month of Personal.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: Text(welcome ? 'Go to Home' : 'Later'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(dialogContext, true),
-                child: Text(welcome ? 'Explore Personal' : 'Reveal reward'),
-              ),
-            ],
-          ),
+                  ? MembershipWelcomeDialog(accessThrough: accessThrough)
+                  : AlertDialog(
+                    icon: Icon(
+                      Icons.card_giftcard_rounded,
+                      color: Theme.of(dialogContext).colorScheme.primary,
+                      size: 46,
+                    ),
+                    title: const Text('Your thank-you reward is ready'),
+                    content: const Text(
+                      'Reveal a one-time offer for your next month of Personal.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, false),
+                        child: const Text('Later'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(dialogContext, true),
+                        child: const Text('Reveal reward'),
+                      ),
+                    ],
+                  ),
     );
     if (explore == true && context.mounted) await open(context);
   }

@@ -211,6 +211,8 @@ class SmsReceiver : BroadcastReceiver() {
 
         // 6. IMMEDIATELY auto-log into Database with proper transaction type
         val dbHelper = DatabaseHelper(context)
+        val categories = if (txType == "income") dbHelper.getIncomeCategories() else dbHelper.getCategories()
+        suggestedCategory = dbHelper.categoryLabel(suggestedCategory, categories, txType)
         val expenseId = dbHelper.insertExpense(amount, suggestedCategory, paymentMethod, comment, System.currentTimeMillis(), txType)
         if (expenseId != -1L) {
             ExpenseWidgetProvider.sendUpdateBroadcast(context)
