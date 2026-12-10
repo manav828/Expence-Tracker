@@ -42,7 +42,6 @@ jobs:
       - name: Build Web Application Bundle
         run: |
           flutter build web --release --base-href /app/ \
-            --dart-define=ENABLE_FAMILY_FINANCE="${{ vars.ENABLE_FAMILY_FINANCE || 'false' }}" \
             --dart-define=R2_ACCOUNT_ID="${{ secrets.R2_ACCOUNT_ID || 'e8acbf2339145c4be33e745c659773a1' }}" \
             --dart-define=R2_BUCKET_NAME="${{ secrets.R2_BUCKET_NAME || 'expencircle-storage' }}" \
             --dart-define=R2_ACCESS_KEY_ID="${{ secrets.R2_ACCESS_KEY_ID || '0a858b98473475974aa638978a326d68' }}" \

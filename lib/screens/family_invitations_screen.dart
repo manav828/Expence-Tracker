@@ -77,7 +77,7 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
                   : 'Cancel this invitation?',
             ),
             content: const Text(
-              'This frees the paid seat so you can approve someone else.',
+              'This frees the seat so you can approve someone else.',
             ),
             actions: [
               TextButton(
@@ -260,7 +260,7 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
                   ),
                 const SizedBox(height: 24),
                 Text(
-                  'Paid seats',
+                  'Family seats',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 for (final seat in seats)
@@ -442,9 +442,7 @@ Future<void> openFamilyInviteFromLink(BuildContext context) async {
     },
   );
   if (token != null && context.mounted) {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => _FamilyJoinScreen(token: token)),
-    );
+    await _openFamilyJoinScreen(context, token);
   }
 }
 
@@ -456,9 +454,14 @@ Future<void> showPendingFamilyInvite(BuildContext context) async {
       Supabase.instance.client.auth.currentUser == null) {
     return;
   }
+  await _openFamilyJoinScreen(context, token);
+}
+
+Future<void> _openFamilyJoinScreen(BuildContext context, String token) async {
   await Navigator.of(context).push(
     MaterialPageRoute<void>(builder: (_) => _FamilyJoinScreen(token: token)),
   );
+  if (context.mounted) await FamilyFinance.instance.discover();
 }
 
 class _FamilyJoinScreen extends StatefulWidget {

@@ -13,7 +13,10 @@ typedef FamilyMap = Map<String, dynamic>;
 class FamilyFinance extends ChangeNotifier {
   FamilyFinance._();
   static final instance = FamilyFinance._();
-  static const enabled = bool.fromEnvironment('ENABLE_FAMILY_FINANCE');
+  static const enabled = bool.fromEnvironment(
+    'ENABLE_FAMILY_FINANCE',
+    defaultValue: true,
+  );
   final uuid = const Uuid();
   String? _identity;
   List<FamilyMap> _homes = [];

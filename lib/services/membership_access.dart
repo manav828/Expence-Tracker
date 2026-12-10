@@ -7,9 +7,54 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../screens/membership_screen.dart';
 import '../core/theme/app_colors.dart';
 
+enum ProfilePlan {
+  free('Free'),
+  personal('Personal'),
+  trial('Personal · Free trial'),
+  family('Family');
+
+  const ProfilePlan(this.label);
+  final String label;
+}
+
 /// The owner enables the web pilot after configuring and testing checkout.
 class MembershipAccess {
   static bool _showing = false;
+
+  static Future<ProfilePlan?> profilePlan() async {
+    try {
+      final client = Supabase.instance.client;
+      if (client.auth.currentUser == null) return null;
+      try {
+        final periods = await client.rpc('membership_access_period') as Map?;
+        final current = periods?['current'] as Map?;
+        return switch (current?['kind']) {
+          'family' => ProfilePlan.family,
+          'personal' when current?['source'] == 'trial' => ProfilePlan.trial,
+          'personal' => ProfilePlan.personal,
+          _ => periods == null ? null : ProfilePlan.free,
+        };
+      } on PostgrestException catch (error) {
+        if (error.code != 'PGRST202') rethrow;
+      }
+
+      final status = await client.rpc(
+        'membership_launch',
+        params: {'action': 'status'},
+      );
+      if (status['plan'] == 'Free') return ProfilePlan.free;
+      if (status['plan'] != 'Plus') return null;
+      final households =
+          await client.rpc('family_finance', params: {'action': 'discover'})
+              as List;
+      return households.any((home) => home['readOnly'] != true)
+          ? ProfilePlan.family
+          : ProfilePlan.personal;
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<bool> allowPlus(BuildContext context, String feature) async {
     if (!kIsWeb) return true;
     late final String? userId;

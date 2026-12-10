@@ -5,7 +5,7 @@ Deno.test("admin grants Family to a head; only the invited user can accept", asy
  const db = new PGlite();
  await db.exec(`create role anon;create role authenticated;create role service_role;
  create schema auth;
- create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,created_at timestamptz default now(),raw_user_meta_data jsonb default '{}');
+ create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,created_at timestamptz default now(),raw_user_meta_data jsonb default '{}',phone text,is_anonymous boolean default false);
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('qa.uid',true),'')::uuid$$;
  create function public.console_owner() returns boolean language sql stable as $$select auth.uid()='10000000-0000-4000-8000-000000000001'::uuid$$;
  create table public.console_audit(actor uuid,action text,target text,reason text,details jsonb);
@@ -14,6 +14,8 @@ Deno.test("admin grants Family to a head; only the invited user can accept", asy
  create table public.billing_orders(id uuid,user_id uuid,plan_kind text,active boolean,subscription_id uuid,access_until timestamptz);
  create function public.membership_order_usable(uuid,boolean) returns boolean language sql stable as $$select coalesce((select active from public.billing_orders where id=$1),false)$$;
  create table public.family_seats(order_id uuid,member_id uuid,email text,subscription_id uuid,primary key(order_id,email));
+ create table public.billing_subscriptions(id uuid);
+ create table public.finance_households(id uuid primary key,revision int,changed_at timestamptz);
  create table public.finance_members(id uuid,household uuid,account uuid,participating boolean,manager boolean,shares_income boolean,hide_default boolean,joined_at timestamptz);
  create table public.split_shares(id text,expense_id text,member_id text,share_amount numeric);
  create table public.split_expenses(id text,group_id text,created_at timestamptz,category text);
@@ -71,7 +73,59 @@ Deno.test("admin grants Family to a head; only the invited user can accept", asy
  await db.query("insert into billing_orders(id,user_id,plan_kind,active,access_until) values ('50000000-0000-4000-8000-000000000005',$1,'family',true,now()+interval '1 year')",[admin]);
  await db.query("select console_family_add_member($1,'other@example.test','Courtesy seat')",[admin]);
  assert.equal((await db.query("select count(*) n from family_seats where member_id=$1",[other])).rows[0].n,1);
+ await db.exec(await Deno.readTextFile("supabase/migrations/20261208000300_family_invite_links.sql"));
+ await db.exec(await Deno.readTextFile("supabase/migrations/20261210000100_admin_family_invite_links.sql"));
+ const signIn = (id) => db.query("select set_config('qa.uid',$1,false)",[id]);
+ const invite = async (action, token = null, person = null, seat = null) =>
+   (await db.query("select family_invites($1,$2,$3,$4) r",[action,token,person,seat])).rows[0].r;
+ const paid = await invite("status");
+ assert.equal(paid.order,"50000000-0000-4000-8000-000000000005");
+ assert.equal(paid.seats.length,1);
+
+ const applicant = "60000000-0000-4000-8000-000000000006";
+ await db.query("insert into auth.users(id,phone) values($1,'+919001234567')",[applicant]);
+ await signIn(head);
+ const granted = await invite("status");
+ assert.equal(granted.active,true);
+ assert.equal(granted.seats.length,4);
+ assert.equal(granted.seats.filter((seat) => seat.assigned).length,2);
+ const original = await invite("link");
+ const link = await invite("link");
+ await assert.rejects(invite("request",link.token),/family members/);
+
+ await signIn(applicant);
+ assert.equal((await invite("status")).active,false);
+ await assert.rejects(invite("request",original.token),/expired or is invalid/);
+ assert.equal((await invite("request",link.token)).state,"requested");
+ assert.equal((await invite("request",link.token)).state,"requested");
+ await assert.rejects(invite("approve",null,applicant),/active Family plan/);
+ assert.equal((await db.query("select count(*) n from finance_owners()")).rows[0].n,0);
+
+ await signIn(head);
+ assert.equal((await invite("status")).requests.length,1);
+ assert.equal((await invite("decline",null,applicant)).requests.length,0);
+ await assert.rejects(invite("approve",null,applicant),/no longer pending/);
+ await signIn(applicant);
+ await invite("request",link.token);
+ await signIn(head);
+ const approved = await invite("approve",null,applicant);
+ assert.equal(approved.requests.length,0);
+ const seat = approved.seats.find((entry) => entry.name === "+919001234567");
+ assert.ok(seat.assigned);
+
+ await signIn(applicant);
+ assert.equal((await invite("request",link.token)).state,"member");
+ assert.equal((await invite("status")).active,false);
+ assert.equal((await db.query("select * from finance_owners()")).rows[0].finance_owners,head);
+ await signIn(head);
+ assert.equal((await invite("remove",null,null,seat.key)).seats.filter((entry) => entry.assigned).length,2);
+ await signIn(applicant);
+ assert.equal((await db.query("select count(*) n from finance_owners()")).rows[0].n,0);
+ await signIn(admin);
+ assert.equal((await db.query("select count(*) n from billing_orders")).rows[0].n,1);
  await db.query("select console_action('access',$1::jsonb)",[JSON.stringify({id:head,plan:'Free',reason:'Testing'})]);
+ await signIn(applicant);
+ await assert.rejects(invite("request",link.token),/active Family plan/);
  await db.exec(`set qa.uid='${member}'`);
  assert.equal((await db.query("select count(*) n from finance_owners()")).rows[0].n,0);
  assert.equal((await db.query("select console_plan($1) p",[member])).rows[0].p,'Free');

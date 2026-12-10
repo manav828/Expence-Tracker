@@ -69,7 +69,11 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     service.addListener(changed);
-    service.discover();
+    if (!identical(service, context.read<FamilyAppScope?>()?.finance)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(service.discover());
+      });
+    }
   }
 
   @override

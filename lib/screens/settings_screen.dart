@@ -21,16 +21,73 @@ import '../widgets/export_data_sheet.dart';
 import '../widgets/legal_sheets.dart';
 import '../widgets/user_profile_avatar.dart';
 import 'payment_reminders_screen.dart';
+import 'family_invitations_screen.dart';
 import '../core/theme/app_colors.dart';
 import '../widgets/appearance_picker.dart';
 import '../widgets/family_member_controls.dart';
 import '../widgets/daily_check_in_tile.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen>
+    with WidgetsBindingObserver {
+  late Future<(ProfilePlan?, bool)> _membership = _loadMembership();
+
+  Future<bool> _ownsFamilyPlan() async {
+    try {
+      return (await familyInviteAction('status'))['active'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<(ProfilePlan?, bool)> _loadMembership() async {
+    if (!AuthService.instance.isAuthenticated) return (null, false);
+    final plan = MembershipAccess.profilePlan();
+    final ownsFamilyPlan = _ownsFamilyPlan();
+    return (await plan, await ownsFamilyPlan);
+  }
+
+  void _refreshMembership() {
+    if (mounted) setState(() => _membership = _loadMembership());
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshMembership();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _membership,
+    builder: (context, snapshot) {
+      final (plan, ownsFamilyPlan) = snapshot.data ?? (null, false);
+      return _buildSettings(context, plan, ownsFamilyPlan);
+    },
+  );
+
+  Widget _buildSettings(
+    BuildContext context,
+    ProfilePlan? plan,
+    bool ownsFamilyPlan,
+  ) {
     return Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
@@ -86,7 +143,7 @@ class SettingsScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // User Profile Header Card
-                _buildUserProfileHeader(context),
+                _buildUserProfileHeader(context, plan),
                 const SizedBox(height: 20),
 
                 // Section Title
@@ -136,8 +193,28 @@ class SettingsScreen extends StatelessWidget {
                           ),
                         ),
                         title: const Text('Membership'),
-                        onTap: () => MembershipAccess.open(context),
+                        onTap: () async {
+                          await MembershipAccess.open(context);
+                          _refreshMembership();
+                        },
                       ),
+                      if (ownsFamilyPlan)
+                        ListTile(
+                          leading: Icon(
+                            Icons.group_add_outlined,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          title: const Text('Invite family members'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () async {
+                            await Navigator.of(context).push<void>(
+                              MaterialPageRoute(
+                                builder: (_) => const FamilyInvitationsScreen(),
+                              ),
+                            );
+                            _refreshMembership();
+                          },
+                        ),
                       const Divider(height: 1, indent: 56),
                       ListTile(
                         leading: Icon(
@@ -473,9 +550,18 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildUserProfileHeader(BuildContext context) {
+  Widget _buildUserProfileHeader(BuildContext context, ProfilePlan? plan) {
     final auth = AuthService.instance;
     final isGuest = !auth.isAuthenticated;
+    final scheme = Theme.of(context).colorScheme;
+    final planColor = switch (plan) {
+      ProfilePlan.family =>
+        scheme.brightness == Brightness.dark
+            ? const Color(0xFFE9BE76)
+            : const Color(0xFF865A19),
+      ProfilePlan.personal || ProfilePlan.trial => scheme.primary,
+      ProfilePlan.free || null => scheme.onSurfaceVariant,
+    };
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -501,10 +587,22 @@ class SettingsScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              UserProfileAvatar(
-                size: 58,
-                showBorder: true,
-                onTap: () => _showEditProfileDialog(context),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: plan == null ? scheme.outlineVariant : planColor,
+                    width: 2,
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: UserProfileAvatar(
+                    size: 50,
+                    showBorder: false,
+                    onTap: () => _showEditProfileDialog(context),
+                  ),
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -574,6 +672,17 @@ class SettingsScreen extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (plan != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        plan.label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: planColor,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
