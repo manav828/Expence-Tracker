@@ -4,7 +4,17 @@
 > **App Name:** ExpenCircle (`expense_tracker`) • **Version:** `1.0.3+4` (`AppConfig.appVersion`)  
 > **Tech Stack:** Flutter (Dart `^3.7.0`) • Provider • SQLite (`sqflite`) • Supabase (PostgreSQL + Auth + Edge Functions) • Firebase Cloud Messaging (`firebase_messaging`) • Cloudflare R2 • Kotlin (Android Native)  
 > **Platforms:** Android (`com.manav.expense.expense_tracker`), Web (PWA / Vercel), iOS (`ios/Runner`)  
-> **Verification Baseline:** `flutter analyze --no-pub` (0 issues) • `flutter test --no-pub` (189 tests across 28 test suites)
+> **Historical Verification Baseline:** `flutter analyze --no-pub` (0 issues) • `flutter test --no-pub` (189 tests across 28 test suites). See the project status for the latest focused verification.
+
+---
+
+## Project status · 10 December 2026
+
+- **Family Finance.** Eligible accounts see a Personal / Family switch on Home. Family mode consolidates household finances while each transaction stays attributed to the member who recorded it. Hidden transaction details stay private while their amounts contribute to family totals. Viewing another member’s individual ledger requires that member’s permission. Admin can grant Family access and assign members.
+- **Membership and invitations.** Settings shows the current plan below the email, with a plan-specific avatar ring. Owners of purchased and admin-granted Family plans can share a link, approve or decline requests, and remove members. The owner’s invitation screen checks for new requests every five seconds while visible. After approval, the member can tap **Done** and see the switch without signing out.
+- **Android App Links.** Updated builds generate `/family-invite/<token>` URLs. Android opens **Join a Family** directly when the updated app is installed. The web fallback opens `/app/?familyInvite=<token>`, and previously shared web links still work on the website. The production domain association uses the current APK’s signing certificate. A Google Play build signed by a different certificate needs its Play App Signing fingerprint added.
+- **Verification.** The production web flow passed with two accounts after `bcc4809`. After `de06f23`, two Android 15 emulators verified direct opening in a running or closed app, the owner seeing requests automatically, and the member seeing the switch after approval. The final run used Skia after the emulator’s default renderer crashed. Six focused Flutter tests passed. Temporary seats were removed.
+- **Open item.** Opening a link before installation sends the member to the website. The public Android download URL is unset, and the app has no deferred invite handoff across installation. Members can tap the original link again after installing without pasting it. Automatic continuation after install and sign-in remains unimplemented and has not passed end-to-end testing.
 
 ---
 
