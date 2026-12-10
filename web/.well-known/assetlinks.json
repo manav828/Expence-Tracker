@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.manav.expense.expense_tracker",
+      "sha256_cert_fingerprints": [
+        "C1:24:15:5D:A6:37:12:B2:47:F0:F6:D5:6B:DF:41:24:3A:18:20:7F:EF:ED:42:FE:F5:66:7B:23:96:50:D6:C2"
+      ]
+    }
+  }
+]

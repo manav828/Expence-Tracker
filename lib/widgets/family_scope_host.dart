@@ -55,7 +55,7 @@ class _FamilyScopeHostState extends State<FamilyScopeHost> {
               builder: (context) {
                 final next = (
                   scope.active,
-                  scope.finance.selected,
+                  scope.active ? scope.finance.selected : null,
                   scope.selectedMember,
                 );
                 if (_routeScope != next) {

@@ -1,13 +1,14 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/family_finance.dart';
-
-const pendingFamilyInviteKey = 'pending_family_invite';
-const _familyLinkBase = 'https://expencircle.doneone.in/app/';
+import '../services/family_invite_links.dart';
 
 Future<Map<String, dynamic>> familyInviteAction(
   String action, {
@@ -36,6 +37,55 @@ class FamilyInvitationsScreen extends StatefulWidget {
 class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
   late Future<Map<String, dynamic>> data = familyInviteAction('status');
   bool busy = false;
+  bool _refreshing = false;
+  Map<String, dynamic>? _shown;
+  Timer? _refreshTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      final lifecycle = WidgetsBinding.instance.lifecycleState;
+      if (ModalRoute.isCurrentOf(context) == true &&
+          (lifecycle == null || lifecycle == AppLifecycleState.resumed)) {
+        unawaited(_refresh(silent: true));
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refresh({bool silent = false}) async {
+    if (busy || _refreshing) return;
+    _refreshing = true;
+    final previous = data;
+    final request = familyInviteAction('status');
+    if (!silent) {
+      setState(() {
+        data = request;
+      });
+    }
+    try {
+      final status = await request;
+      if (silent &&
+          mounted &&
+          !busy &&
+          identical(data, previous) &&
+          jsonEncode(status) != jsonEncode(_shown)) {
+        setState(() {
+          data = Future.value(status);
+        });
+      }
+    } catch (_) {
+      // Keep the last successful list during background refresh failures.
+    } finally {
+      _refreshing = false;
+    }
+  }
 
   Future<void> change(String action, {String? person, String? seat}) async {
     if (busy) return;
@@ -46,7 +96,11 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
         person: person,
         seat: seat,
       );
-      if (mounted) setState(() => data = Future.value(result));
+      if (mounted) {
+        setState(() {
+          data = Future.value(result);
+        });
+      }
     } on PostgrestException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -103,11 +157,8 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
       actions: [
         IconButton(
           tooltip: 'Refresh requests',
-          onPressed:
-              busy
-                  ? null
-                  : () => setState(() => data = familyInviteAction('status')),
-          icon: const Icon(Icons.refresh),
+          onPressed: busy ? null : _refresh,
+          icon: const Icon(Icons.refresh, semanticLabel: 'Refresh requests'),
         ),
       ],
     ),
@@ -117,8 +168,7 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
         if (snapshot.hasError) {
           return Center(
             child: TextButton(
-              onPressed:
-                  () => setState(() => data = familyInviteAction('status')),
+              onPressed: _refresh,
               child: const Text('Could not load invitations. Retry'),
             ),
           );
@@ -127,6 +177,7 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
           return const Center(child: CircularProgressIndicator());
         }
         final status = snapshot.data!;
+        _shown = status;
         if (status['active'] != true) {
           return const Center(
             child: Text('An active Family plan is required.'),
@@ -139,12 +190,7 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
                 .where((s) => s['assigned'] != true && s['reserved'] != true)
                 .length;
         final token = status['token'] as String?;
-        final link =
-            token == null
-                ? null
-                : Uri.parse(
-                  _familyLinkBase,
-                ).replace(queryParameters: {'familyInvite': token});
+        final link = token == null ? null : FamilyInviteLinks.shareUri(token);
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
@@ -385,20 +431,7 @@ class FamilyInvitationIllustration extends StatelessWidget {
 
 String? parseFamilyInviteToken(String value) {
   final uri = Uri.tryParse(value.trim());
-  if (uri == null) return null;
-  final String? token;
-  try {
-    token = uri.queryParameters['familyInvite'];
-  } on FormatException {
-    return null;
-  }
-  if (token == null ||
-      !RegExp(
-        r'^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$',
-      ).hasMatch(token)) {
-    return null;
-  }
-  return token;
+  return uri == null ? null : FamilyInviteLinks.tokenFrom(uri);
 }
 
 Future<void> openFamilyInviteFromLink(BuildContext context) async {
@@ -447,14 +480,15 @@ Future<void> openFamilyInviteFromLink(BuildContext context) async {
 }
 
 Future<void> showPendingFamilyInvite(BuildContext context) async {
-  final prefs = await SharedPreferences.getInstance();
-  final token = prefs.getString(pendingFamilyInviteKey);
+  final token = FamilyInviteLinks.pending.value;
   if (token == null ||
       !context.mounted ||
       Supabase.instance.client.auth.currentUser == null) {
     return;
   }
-  await _openFamilyJoinScreen(context, token);
+  final route = _openFamilyJoinScreen(context, token);
+  await FamilyInviteLinks.clear(token);
+  await route;
 }
 
 Future<void> _openFamilyJoinScreen(BuildContext context, String token) async {
@@ -480,9 +514,6 @@ class _FamilyJoinScreenState extends State<_FamilyJoinScreen> {
     setState(() => busy = true);
     try {
       final status = await familyInviteAction('request', token: widget.token);
-      await (await SharedPreferences.getInstance()).remove(
-        pendingFamilyInviteKey,
-      );
       if (status['state'] == 'member') await FamilyFinance.instance.discover();
       if (mounted) {
         setState(() {
@@ -523,7 +554,7 @@ class _FamilyJoinScreenState extends State<_FamilyJoinScreen> {
             const SizedBox(height: 8),
             Text(
               message ??
-                  'Ask the Family owner to approve your account. You can use ExpenCircle on the web while you wait.',
+                  'Ask the Family owner to approve your account. You can keep using ExpenCircle while you wait.',
             ),
             const SizedBox(height: 16),
             FilledButton(
@@ -541,14 +572,15 @@ class _FamilyJoinScreenState extends State<_FamilyJoinScreen> {
                     : 'Request to join',
               ),
             ),
-            TextButton(
-              onPressed:
-                  () => launchUrl(
-                    Uri.parse('https://expencircle.doneone.in/'),
-                    mode: LaunchMode.externalApplication,
-                  ),
-              child: const Text('Get the app'),
-            ),
+            if (kIsWeb)
+              TextButton(
+                onPressed:
+                    () => launchUrl(
+                      Uri.parse('https://expencircle.doneone.in/'),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                child: const Text('Get the app'),
+              ),
           ],
         ),
       ),

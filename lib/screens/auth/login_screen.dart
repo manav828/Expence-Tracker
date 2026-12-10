@@ -1,8 +1,9 @@
 import 'package:url_launcher/url_launcher.dart';
-import '../family_invitations_screen.dart';
+import 'package:flutter/foundation.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
+import '../../services/family_invite_links.dart';
 import '../../utils/session_manager.dart';
 import 'register_screen.dart';
 import '../../core/theme/app_colors.dart';
@@ -590,17 +591,26 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                if (parseFamilyInviteToken(Uri.base.toString()) != null) ...[
-                  const Text('Sign in to request your Family seat.'),
-                  TextButton(
-                    onPressed:
-                        () => launchUrl(
-                          Uri.parse('https://expencircle.doneone.in/'),
-                          mode: LaunchMode.externalApplication,
-                        ),
-                    child: const Text('Get the app'),
-                  ),
-                ],
+                ValueListenableBuilder(
+                  valueListenable: FamilyInviteLinks.pending,
+                  builder: (context, token, _) {
+                    if (token == null) return const SizedBox.shrink();
+                    return Column(
+                      children: [
+                        const Text('Sign in to request your Family seat.'),
+                        if (kIsWeb)
+                          TextButton(
+                            onPressed:
+                                () => launchUrl(
+                                  Uri.parse('https://expencircle.doneone.in/'),
+                                  mode: LaunchMode.externalApplication,
+                                ),
+                            child: const Text('Get the app'),
+                          ),
+                      ],
+                    );
+                  },
+                ),
                 // Sign Up Redirection Link
                 Center(
                   child: Wrap(

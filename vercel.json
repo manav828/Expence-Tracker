@@ -45,7 +45,7 @@
       "destination": "/app/manifest.json"
     },
     {
-      "source": "/((?!console/|discover/|app/).*)",
+      "source": "/((?!console/|discover/|app/|\\.well-known/).*)",
       "destination": "/app/index"
     }
   ],
@@ -73,6 +73,11 @@
     {
       "source": "/login",
       "destination": "/app/?login=1",
+      "permanent": false
+    },
+    {
+      "source": "/family-invite/:token",
+      "destination": "/app/?familyInvite=:token",
       "permanent": false
     },
     {

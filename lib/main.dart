@@ -1,5 +1,5 @@
-import 'screens/family_invitations_screen.dart';
 import 'dart:async';
+import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,6 +24,7 @@ import 'screens/auth/onboarding_screen.dart';
 import 'screens/main_screen.dart';
 import 'services/auth_service.dart';
 import 'services/daily_check_in_service.dart';
+import 'services/family_invite_links.dart';
 import 'services/mobile_ads_service.dart';
 import 'services/push_notification_service.dart';
 import 'utils/session_manager.dart';
@@ -35,6 +36,19 @@ String? extractInviteCode(Uri uri) => InviteCodeParser.extractInviteCode(uri);
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await FamilyInviteLinks.restore();
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    final links = AppLinks();
+    Future<void> handle(Uri uri) async {
+      if (FamilyInviteLinks.isAndroidAppLink(uri)) {
+        await FamilyInviteLinks.remember(uri);
+      }
+    }
+
+    final initial = await links.getInitialLink();
+    if (initial != null) await handle(initial);
+    links.uriLinkStream.listen(handle, onError: (Object _) {});
+  }
   await AppearanceController.instance.load();
   await DailyCheckInService.instance.initialize();
   await CategoryIcons.init();
@@ -49,12 +63,7 @@ void main() async {
   );
 
   if (kIsWeb) {
-    final familyInvite = parseFamilyInviteToken(Uri.base.toString());
-    if (familyInvite != null) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(pendingFamilyInviteKey, familyInvite);
-      await prefs.setBool(AppConstants.keyOnboardingCompleted, true);
-    }
+    await FamilyInviteLinks.remember(Uri.base);
     final initialCode = InviteCodeParser.extractInviteCode(Uri.base);
     if (initialCode != null && initialCode.isNotEmpty) {
       try {
@@ -152,6 +161,7 @@ class _AppRootState extends State<AppRoot> {
   @override
   void initState() {
     super.initState();
+    FamilyInviteLinks.pending.addListener(_onFamilyInvite);
     _checkAuthState();
     _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((
       data,
@@ -164,8 +174,16 @@ class _AppRootState extends State<AppRoot> {
 
   @override
   void dispose() {
+    FamilyInviteLinks.pending.removeListener(_onFamilyInvite);
     _authSubscription?.cancel();
     super.dispose();
+  }
+
+  void _onFamilyInvite() {
+    if (FamilyInviteLinks.pending.value != null &&
+        !AuthService.instance.isAuthenticated) {
+      unawaited(_checkAuthState());
+    }
   }
 
   Future<void> _checkAuthState() async {
@@ -225,7 +243,9 @@ class _AppRootState extends State<AppRoot> {
       return const OnboardingScreen();
     }
 
-    if (!_isAuthenticatedOrGuest) {
+    if (!_isAuthenticatedOrGuest ||
+        (_lastSessionIdentity == 'guest' &&
+            FamilyInviteLinks.pending.value != null)) {
       return const LoginScreen();
     }
 

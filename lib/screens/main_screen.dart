@@ -22,6 +22,7 @@ import '../providers/split_provider.dart';
 import '../providers/reminder_provider.dart';
 import '../services/announcement_service.dart';
 import '../services/daily_check_in_service.dart';
+import '../services/family_invite_links.dart';
 import '../services/membership_access.dart';
 import '../services/split_service.dart';
 import '../widgets/add_expense_sheet.dart';
@@ -62,6 +63,8 @@ class _MainScreenState extends State<_MainScreenContent>
   final ValueNotifier<int> _planSubTab = ValueNotifier<int>(0);
   late final List<Widget> _screens;
   static String? _handledWebDeepLinkCode;
+  bool _readyForFamilyInvite = false;
+  bool _openingFamilyInvite = false;
 
   @override
   void initState() {
@@ -79,6 +82,7 @@ class _MainScreenState extends State<_MainScreenContent>
       PlanScreen(subTabNotifier: _planSubTab),
     ];
     WidgetsBinding.instance.addObserver(this);
+    FamilyInviteLinks.pending.addListener(_onFamilyInvite);
     DailyCheckInService.instance.openEntry.addListener(_consumeDailyCheckIn);
     AnnouncementService.instance.refresh();
 
@@ -94,13 +98,31 @@ class _MainScreenState extends State<_MainScreenContent>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await StorageChoiceDialog.showIfNeeded(context);
+      if (!mounted) return;
+      _readyForFamilyInvite = true;
+      await _openPendingFamilyInvite();
       if (mounted && DailyCheckInService.instance.openEntry.value) {
         _consumeDailyCheckIn();
         return;
       }
-      if (mounted) await showPendingFamilyInvite(context);
       if (mounted) await MembershipAccess.showLaunchMessage(context);
     });
+  }
+
+  void _onFamilyInvite() => unawaited(_openPendingFamilyInvite());
+
+  Future<void> _openPendingFamilyInvite() async {
+    if (!_readyForFamilyInvite || _openingFamilyInvite || !mounted) return;
+    _openingFamilyInvite = true;
+    try {
+      while (mounted && FamilyInviteLinks.pending.value != null) {
+        final token = FamilyInviteLinks.pending.value;
+        await showPendingFamilyInvite(context);
+        if (FamilyInviteLinks.pending.value == token) break;
+      }
+    } finally {
+      _openingFamilyInvite = false;
+    }
   }
 
   void _checkWebDeepLink() {
@@ -173,6 +195,7 @@ class _MainScreenState extends State<_MainScreenContent>
 
   @override
   void dispose() {
+    FamilyInviteLinks.pending.removeListener(_onFamilyInvite);
     DailyCheckInService.instance.openEntry.removeListener(_consumeDailyCheckIn);
     _analyticsViewMode.dispose();
     _planSubTab.dispose();

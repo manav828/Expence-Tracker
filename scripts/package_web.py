@@ -17,7 +17,8 @@ def package():
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
     OUTPUT.mkdir(parents=True)
-    shutil.copytree(SOURCE, OUTPUT/'app', ignore=shutil.ignore_patterns('discover','console','robots.txt','vercel.json'))
+    shutil.copytree(SOURCE, OUTPUT/'app', ignore=shutil.ignore_patterns('discover','console','robots.txt','vercel.json','.well-known'))
+    shutil.copytree(ROOT/'web/.well-known', OUTPUT/'.well-known')
     for folder in ['discover','console']:
         shutil.copytree(SOURCE/folder, OUTPUT/folder)
     for filename in ['robots.txt','favicon.png']:
