@@ -18,7 +18,7 @@ with sync_playwright() as p:
             assert stage['width']>min(600,width*.75),(width,stage)
             assert page.locator('.product-device img').evaluate_all('(images)=>images.every(i=>i.naturalWidth>0)')
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
-            assert page.get_by_role('link',name='Login',exact=False).get_attribute('href')=='/app/?login=1'
+            assert page.get_by_role('link',name='Login',exact=False).get_attribute('href')=='/login'
             page.locator('.plans').scroll_into_view_if_needed();page.wait_for_timeout(1200)
             assert page.evaluate('document.getAnimations().every(a=>a.effect.getTiming().iterations!==Infinity)')
             if reduced:

@@ -68,7 +68,7 @@
   min-width: 0;
 }
 .membership-page main {
-  max-width: 1050px;
+  max-width: 1200px;
   padding: 34px 26px 50px;
 }
 .membership-plans .topbar {
@@ -92,8 +92,7 @@
   z-index: 1;
   max-width: 620px;
 }
-.membership-kicker,
-.current-membership {
+.membership-kicker {
   display: inline-flex;
   align-items: center;
   color: #d8fbea;
@@ -117,11 +116,63 @@
   max-width: 405px;
   margin: 12px 0 18px;
 }
-.current-membership {
-  border: 1px solid #a6e8ce56;
-  border-radius: 999px;
-  background: #ffffff13;
-  padding: 5px 10px;
+.membership-overview {
+  display: grid;
+  gap: 16px;
+}
+.membership-current {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid var(--membership-border);
+  border-radius: 26px;
+  background: var(--paper);
+  color: var(--membership-ink);
+}
+.membership-current-label {
+  margin: 0 0 6px;
+  color: var(--membership-muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+.membership-current h2 {
+  margin: 0;
+  font-size: clamp(23px, 3vw, 34px);
+  line-height: 1.15;
+}
+.membership-period-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 16px 0 0;
+}
+.membership-period-dates dt {
+  color: var(--membership-muted);
+  font-size: 12px;
+}
+.membership-period-dates dd {
+  margin: 2px 0 0;
+  font-weight: 650;
+}
+.membership-upcoming {
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid var(--membership-border);
+}
+.membership-upcoming h3,
+.membership-upcoming p {
+  margin: 0;
+}
+.membership-upcoming h3 {
+  font-size: 14px;
+}
+.membership-upcoming p {
+  margin-top: 4px;
+  color: var(--membership-muted);
+}
+:root[data-appearance="dark"] .membership-page {
+  --membership-ink: var(--ink);
+  --membership-muted: var(--muted);
+  --membership-border: var(--line);
 }
 .membership-hero-art {
   position: absolute;
@@ -164,6 +215,34 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 15px;
+}
+@media (min-width: 900px) {
+  .membership-overview {
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+    align-items: stretch;
+  }
+  .membership-current {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .membership-overview .membership-hero {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .membership-overview .membership-hero-copy {
+    max-width: 74%;
+  }
+  .membership-overview .membership-hero h1 {
+    font-size: clamp(37px, 4vw, 54px);
+  }
+  .membership-overview .membership-hero-art {
+    right: 2%;
+    width: clamp(112px, 14vw, 170px);
+    opacity: 0.6;
+  }
+  .membership-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .membership-option {
   display: grid;
@@ -287,8 +366,16 @@
   padding: 10px 13px;
   color: #245343;
 }
-.checkout-review {
-  color: #365d50;
+.membership-billing-phone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.membership-billing-phone label {
+  flex: 1 1 210px;
+  margin: 0;
 }
 @media (max-width: 760px) {
   .membership-page .sidebar {
@@ -348,6 +435,7 @@
     grid-column: 2;
   }
   .membership-cards {
+    grid-template-columns: minmax(0, 1fr);
     gap: 9px;
   }
   .membership-option {
@@ -373,6 +461,11 @@
 }
 .family-offer {
   grid-column: 1 / -1;
+}
+@media (min-width: 900px) {
+  .family-offer {
+    grid-column: auto;
+  }
 }
 .family-offer p {
   margin: 5px 0;

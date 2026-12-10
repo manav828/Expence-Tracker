@@ -195,7 +195,6 @@ class MembershipAccess {
   }
 
   static Future<void> showLaunchMessage(BuildContext context) async {
-    if (!kIsWeb) return;
     late final Map<String, dynamic> status;
     late final bool welcome;
     try {

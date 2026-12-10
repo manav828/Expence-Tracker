@@ -91,7 +91,12 @@ void main() {
 
     expect(find.text('Monthly bills estimate'), findsOneWidget);
     expect(find.text('Broadband Bill'), findsOneWidget);
+    expect(find.text('1 active recurring bill'), findsOneWidget);
     expect(find.text('Add Bill'), findsOneWidget);
+    await tester.tap(find.text('Add Bill'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add Payment Reminder'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Bell icon opens a full Notifications screen with Reminders, Budget Alerts, and Promos', (tester) async {

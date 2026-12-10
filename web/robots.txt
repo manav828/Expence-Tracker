@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /discover/
 
-Sitemap: https://expencircle.doneone.in/discover/sitemap.xml
+Sitemap: https://www.expencircle.com/discover/sitemap.xml

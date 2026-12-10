@@ -31,7 +31,7 @@ for a in ARTICLES:
     assert source.count('<h1>')==1,a['slug']
     title=re.search(r'<title>(.*?)</title>',source)[1];assert title not in titles; titles.add(title)
     description=parser.meta['description'];assert description not in descriptions;descriptions.add(description)
-    assert f'rel="canonical" href="https://expencircle.doneone.in/discover/guides/{a["slug"]}"' in source
+    assert f'rel="canonical" href="https://www.expencircle.com/discover/guides/{a["slug"]}"' in source
     assert {s['@type'] for s in parser.schema[0]['@graph']}=={'Article','BreadcrumbList','VideoObject'}
     for link in parser.links:
         path=unquote(urlsplit(link).path)

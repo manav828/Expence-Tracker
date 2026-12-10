@@ -1,3 +1,4 @@
+import 'dart:async';
 import '../services/transaction_detection_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -17,8 +18,18 @@ class FamilyScopeHost extends StatefulWidget {
 
 class _FamilyScopeHostState extends State<FamilyScopeHost> {
   late final scope = widget.scope ?? FamilyAppScope();
-  GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   (bool, String?, String?)? _routeScope;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        TransactionDetectionService.initialize(_navigatorKey);
+      }
+    });
+  }
+
   @override
   void dispose() {
     scope.dispose();
@@ -59,17 +70,24 @@ class _FamilyScopeHostState extends State<FamilyScopeHost> {
                   scope.selectedMember,
                 );
                 if (_routeScope != next) {
+                  final hadScope = _routeScope != null;
                   _routeScope = next;
-                  _navigatorKey = GlobalKey<NavigatorState>();
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (mounted) {
-                      TransactionDetectionService.initialize(_navigatorKey);
-                    }
-                  });
+                  if (hadScope) {
+                    // Keep the primary shell and its back history mounted while
+                    // unwinding any sub-routes pushed under the prior scope.
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) {
+                        _navigatorKey.currentState?.popUntil(
+                          (route) => route.isFirst,
+                        );
+                      }
+                    });
+                  }
                 }
                 return NavigatorPopHandler(
-                  onPopWithResult:
-                      (result) => _navigatorKey.currentState?.pop(result),
+                  onPopWithResult: (result) {
+                    unawaited(_navigatorKey.currentState?.maybePop(result));
+                  },
                   child: Navigator(
                     key: _navigatorKey,
                     onGenerateRoute:

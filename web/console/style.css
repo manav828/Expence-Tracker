@@ -358,14 +358,6 @@ label {
   margin: 12px 0;
   font-weight: 600;
 }
-.checkout-one-time {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.checkout-one-time input {
-  width: auto;
-}
 .gateway-list-title h2,
 .gateway-form-title h2,
 .gateway-webhooks h2 {

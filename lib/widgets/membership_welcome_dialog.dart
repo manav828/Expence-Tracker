@@ -33,7 +33,7 @@ class MembershipWelcomeDialog extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Enjoy one month of Personal. No card required or automatic charge.',
+                'Try Personal for one month. No card, no auto-renewal.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colors.onSurfaceVariant,
@@ -60,6 +60,37 @@ class MembershipWelcomeDialog extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 20),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Included in your free month',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              const _TrialBenefit(
+                icon: Icons.calendar_month_outlined,
+                title: 'Spending calendar',
+                description: 'See what you spent each day.',
+              ),
+              const _TrialBenefit(
+                icon: Icons.sms_outlined,
+                title: 'Auto-log expenses from bank SMS',
+                description: 'Detect supported bank alerts on Android.',
+              ),
+              const _TrialBenefit(
+                icon: Icons.notifications_active_outlined,
+                title: 'Unlimited recurring reminders',
+                description: 'Keep bills and due dates in one place.',
+              ),
+              const _TrialBenefit(
+                icon: Icons.photo_library_outlined,
+                title: '2 GB per Split group you create',
+                description: 'Share trip and group photos together.',
+              ),
+              const SizedBox(height: 18),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
@@ -74,6 +105,54 @@ class MembershipWelcomeDialog extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _TrialBenefit extends StatelessWidget {
+  const _TrialBenefit({
+    required this.icon,
+    required this.title,
+    required this.description,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Icon(
+                icon,
+                size: 18,
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: theme.textTheme.titleSmall),
+                Text(description, style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -108,7 +187,7 @@ class _CelebrationArt extends StatelessWidget {
                   ? art
                   : TweenAnimationBuilder<double>(
                     tween: Tween(begin: 0, end: 1),
-                    duration: const Duration(milliseconds: 1150),
+                    duration: const Duration(milliseconds: 1450),
                     child: art,
                     builder: (_, progress, child) {
                       final entrance = Curves.easeOutBack.transform(
@@ -153,7 +232,7 @@ class _Confetti extends CustomPainter {
     final spread = Curves.easeOutCubic.transform(progress);
     final fade = 1 - const Interval(.58, 1).transform(progress);
     final paint = Paint();
-    for (var i = 0; i < 24; i++) {
+    for (var i = 0; i < 32; i++) {
       final angle = (i * 2.399963) % (2 * math.pi);
       final distance = (.4 + (i % 5) * .12) * spread;
       final point = Offset(

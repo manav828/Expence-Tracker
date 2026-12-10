@@ -8,6 +8,54 @@ const price = (paise) => {
   const formatted = formatPrice.format(paise / 100);
   return paise % 10 === 0 && paise % 100 !== 0 ? formatted + "0" : formatted;
 };
+const dateOnly = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Kolkata",
+});
+const membershipDate = (value) => value ? dateOnly.format(new Date(value)) : null;
+
+function membershipTitle(period) {
+  if (period.source === "trial") return "Personal · Free month";
+  const plan = period.kind === "family" ? "Family" : "Personal";
+  return period.term ? plan + " " + period.term : plan;
+}
+
+function renderCurrentPlan(access, periods, el) {
+  const card = el("section", null, "membership-current");
+  const trialActive = !periods && access.plan === "Plus" &&
+    access.trialEnds && new Date(access.trialEnds) > new Date();
+  const current = periods?.current ||
+    (trialActive ? { source: "trial", endsAt: access.trialEnds } : null);
+  const upcoming = periods?.upcoming;
+  card.append(
+    el("p", "Current plan", "membership-current-label"),
+    el("h2", current ? membershipTitle(current) : access.plan === "Plus" ? "Personal" : "Free"),
+  );
+  const dates = el("dl", null, "membership-period-dates");
+  function addDate(label, value) {
+    if (!value) return;
+    const row = el("div");
+    row.append(el("dt", label), el("dd", membershipDate(value)));
+    dates.append(row);
+  }
+  addDate("Started", current?.startsAt);
+  addDate(current?.source === "trial" ? "Trial ends"
+    : current?.source === "subscription" ? "Current period ends"
+      : "Access ends", current?.endsAt);
+  if (dates.childElementCount) card.append(dates);
+  if (upcoming?.startsAt) {
+    const next = el("div", null, "membership-upcoming");
+    next.append(
+      el("h3", "Upcoming · " + membershipTitle(upcoming)),
+      el("p", "Starts " + membershipDate(upcoming.startsAt) +
+        (upcoming.endsAt ? " · Ends " + membershipDate(upcoming.endsAt) : "")),
+    );
+    card.append(next);
+  }
+  return card;
+}
 
 const benefits = [
   [
@@ -22,12 +70,15 @@ const benefits = [
   ],
 ];
 
+export const smsBenefit = "Auto-log expenses from bank SMS (Android)";
+
 const comparisons = [
   ["Income, expenses, multi-entry and split groups", "Included", "Included"],
   ["Budgets, one-time reminders and data export", "Included", "Included"],
-  ["Bank SMS logging on Android", "Included", "Included"],
+  [smsBenefit, "Included", "Included"],
   ["Active recurring bill reminders", "Up to 3", "Unlimited"],
-  ["Spending calendar and custom date ranges", "—", "Included"],
+  ["Spending calendar", "—", "Included"],
+  ["Custom date ranges", "Included", "Included"],
   ["Photo space per Split group you create", "1 GB", "2 GB"],
   ["Included group boosts per account", "—", "5 per year"],
 ];
@@ -65,7 +116,7 @@ function subscriptionBadge(sub) {
   }
 }
 
-export function renderMembership(out, { access, family, offers, orders }, ui) {
+export function renderMembership(out, { access, periods, family, offers, orders }, ui) {
   const {
     el,
     button,
@@ -91,6 +142,7 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
   const rewardActive =
     !access.rewardUsed && new Date(access.rewardUntil).getTime() > Date.now();
 
+  const dashboard = el("div", null, "membership-overview");
   const hero = el("section", null, "membership-hero");
   const copy = el("div", null, "membership-hero-copy");
   copy.append(
@@ -100,17 +152,6 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
       "p",
       "Set every recurring reminder you need, see spending by day and review any date range on web.",
     ),
-    el(
-      "span",
-      active
-        ? hasLiveAutoRenew
-          ? "Plus subscription · Auto-renewing"
-          : access.trialEnds && new Date(access.trialEnds) > new Date()
-            ? "Free month through " + date(access.trialEnds)
-            : "Current plan · Plus"
-        : "Current plan · Free",
-      "current-membership",
-    ),
   );
   const art = el("div", null, "membership-hero-art");
   art.setAttribute("aria-hidden", "true");
@@ -119,7 +160,8 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
   logo.alt = "";
   art.append(logo);
   hero.append(copy, art);
-  out.append(hero);
+  dashboard.append(renderCurrentPlan(access, periods, el), hero);
+  out.append(dashboard);
 
   if (sub) {
     const subCard = el("section", null, "membership-detail membership-sub-card");
@@ -323,11 +365,7 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
   pricing.append(
     el(
       "h2",
-      hasLiveAutoRenew
-        ? "Compare subscription plans"
-        : active
-          ? "Switch to auto-renew"
-          : "Choose your subscription",
+      hasLiveAutoRenew ? "Compare subscription plans" : "Explore plans",
     ),
   );
   if (!access.enabled || offers.length === 0) {
@@ -400,7 +438,8 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
           "membership-price-note",
         ),
         highlights([
-          "Spending calendar and custom date ranges",
+          smsBenefit,
+          "Spending calendar",
           "Unlimited recurring bill reminders",
           "2 GB per Split group you create",
           "5 group photo boosts per account each year with paid access",
@@ -462,6 +501,7 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
         seatControl,
         totalLine,
         highlights([
+          smsBenefit,
           "Personal access for each member",
           "2 GB per Split group each member creates",
           "5 group photo boosts per member each year with paid access",
@@ -491,13 +531,14 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
         "p",
         "Log expenses, set budgets, split bills, and share photos with 1 GB per group you create.",
       ),
+      highlights([smsBenefit]),
     );
     pricing.append(
       cards,
       free,
       el(
         "p",
-        "All Personal and Family plans are recurring subscriptions via UPI AutoPay, Cards, or eNACH. Cancel anytime.",
+        "Recurring plans renew on the billing schedule shown at checkout. You can cancel auto-renewal anytime.",
         "membership-billing-note",
       ),
     );
@@ -516,11 +557,11 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
   }
   const sms = el("section", null, "membership-detail sms-preview");
   sms.append(
-    el("span", "Included on Free · Android", "membership-kicker"),
-    el("h2", "Turn a bank text into an entry"),
+    el("span", "Included in every plan · Android", "membership-kicker"),
+    el("h2", "Auto-log expenses from bank SMS"),
     el(
       "p",
-      "Enable bank SMS detection on Android for supported debit and credit messages. Try a sample in Profile & Settings → Bank SMS logging.",
+      "Enable SMS detection on Android to turn supported bank alerts into entries you can review or edit.",
     ),
     el("p", "Sample debit  ·  ₹320 spent via UPI", "sms-example"),
   );
@@ -548,7 +589,8 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
           "Cycle",
           "Amount",
           "Status",
-          "Access through (IST)",
+          "Access starts (IST)",
+          "Access ends (IST)",
           "",
         ],
         orders.map((order) => [
@@ -561,7 +603,8 @@ export function renderMembership(out, { access, family, offers, orders }, ui) {
           order.cycle_number ? "#" + order.cycle_number : "One-time",
           price(order.amount_paise),
           order.status === "paid" ? "Paid" : "Awaiting confirmation",
-          date(order.access_until),
+          membershipDate(order.access_from),
+          membershipDate(order.access_until),
           order.status === "pending"
             ? button("Check payment", () => ui.checkPayment(order.id))
             : "",

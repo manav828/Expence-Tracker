@@ -57,6 +57,8 @@ class _MainScreenContent extends StatefulWidget {
 class _MainScreenState extends State<_MainScreenContent>
     with WidgetsBindingObserver {
   int _currentIndex = 0;
+  final List<int> _tabHistory = <int>[];
+  static const int _maxTabHistoryEntries = 16;
   final ValueNotifier<String> _analyticsViewMode = ValueNotifier<String>(
     'list',
   );
@@ -282,15 +284,41 @@ class _MainScreenState extends State<_MainScreenContent>
     AddExpenseSheet.showForNewEntry(context);
   }
 
-  void _selectTab(int index) {
+  void _selectTab(int index, {bool recordHistory = true}) {
     if (_currentIndex == index) return;
     final scope = context.read<FamilyAppScope?>();
     if (index != 1 && scope?.selectedMember != null) {
       unawaited(scope!.selectMember(null));
     }
-    setState(() => _currentIndex = index);
+    setState(() {
+      if (recordHistory &&
+          (_tabHistory.isEmpty || _tabHistory.last != _currentIndex)) {
+        _tabHistory.add(_currentIndex);
+        if (_tabHistory.length > _maxTabHistoryEntries) {
+          _tabHistory.removeAt(0);
+        }
+      }
+      _currentIndex = index;
+    });
     if (index == 2) {
       context.read<SplitProvider>().loadGroups(isBackgroundRefresh: true);
+    }
+  }
+
+  void _handleBackNavigation(FamilyAppScope? scope) {
+    if (scope?.selectedMember != null) {
+      unawaited(scope!.selectMember(null));
+      return;
+    }
+    while (_tabHistory.isNotEmpty) {
+      final previousTab = _tabHistory.removeLast();
+      if (previousTab != _currentIndex) {
+        _selectTab(previousTab, recordHistory: false);
+        return;
+      }
+    }
+    if (_currentIndex != 0) {
+      _selectTab(0, recordHistory: false);
     }
   }
 
@@ -326,9 +354,16 @@ class _MainScreenState extends State<_MainScreenContent>
   @override
   Widget build(BuildContext context) {
     final useWebRail = Responsive.useWebRail(context);
+    final familyScope = context.watch<FamilyAppScope?>();
+    final canNavigateBack =
+        familyScope?.selectedMember != null ||
+        _tabHistory.isNotEmpty ||
+        _currentIndex != 0;
+
+    final Widget shell;
     if (useWebRail) {
       final isDesktop = Responsive.isDesktop(context);
-      return Scaffold(
+      shell = Scaffold(
         backgroundColor: AppPalette.adapt(
           context,
           AppColors.background,
@@ -359,26 +394,36 @@ class _MainScreenState extends State<_MainScreenContent>
           ),
         ),
       );
+    } else {
+      shell = Scaffold(
+        extendBody: true,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              _buildTopAppBar(context),
+              _buildOverspendBanner(context),
+              Expanded(
+                child: AppPageTransition(
+                  identity: _currentIndex,
+                  child: _screens[_currentIndex],
+                ),
+              ),
+            ],
+          ),
+        ),
+        bottomNavigationBar: _buildCustomBottomNav(context),
+      );
     }
 
-    return Scaffold(
-      extendBody: true,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            _buildTopAppBar(context),
-            _buildOverspendBanner(context),
-            Expanded(
-              child: AppPageTransition(
-                identity: _currentIndex,
-                child: _screens[_currentIndex],
-              ),
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: _buildCustomBottomNav(context),
+    return PopScope(
+      canPop: !canNavigateBack,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          _handleBackNavigation(familyScope);
+        }
+      },
+      child: shell,
     );
   }
 

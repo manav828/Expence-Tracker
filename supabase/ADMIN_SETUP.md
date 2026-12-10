@@ -25,7 +25,7 @@ The web build contains the owner console at `/admin` and customer membership and
 
 ## Admin password recovery
 
-In Supabase **Authentication → URL Configuration → Redirect URLs**, allow `https://expencircle.doneone.in/admin` (or your deployed admin URL). On the admin sign-in page enter the account email and select **Forgot password?**. The email link opens the admin password form. After saving the new password, sign in again.
+In Supabase **Authentication → URL Configuration → Redirect URLs**, allow `https://www.expencircle.com/admin` (or your deployed admin URL). On the admin sign-in page enter the account email and select **Forgot password?**. The email link opens the admin password form. After saving the new password, sign in again.
 
 ## Billing behavior
 

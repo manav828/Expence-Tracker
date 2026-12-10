@@ -498,17 +498,19 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Text(
-                        widget.reminderToEdit == null
-                            ? 'Add Payment Reminder'
-                            : 'Edit Payment Reminder',
-                        style: TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w700,
-                          color: AppPalette.adapt(
-                            context,
-                            AppColors.textPrimary,
-                            AppColorRole.text,
+                      Expanded(
+                        child: Text(
+                          widget.reminderToEdit == null
+                              ? 'Add Payment Reminder'
+                              : 'Edit Payment Reminder',
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.textPrimary,
+                              AppColorRole.text,
+                            ),
                           ),
                         ),
                       ),

@@ -1,5 +1,5 @@
 import { renderReport, locationPreference } from "./reports.js";
-import { renderMembership } from "./membership.js";
+import { renderMembership, smsBenefit } from "./membership.js";
 import { renderPaymentIntegration } from "./payment_integration.js";
 import { supabaseUrl, publicKey } from "./config.js";
 const customer =
@@ -78,7 +78,7 @@ async function request(path, body, method) {
         result?.error ||
         "Request failed (" + r.status + ")",
     );
-    error.code = result?.error_code;
+    error.code = result?.error_code ?? result?.code;
     throw error;
   }
   return result;
@@ -256,7 +256,7 @@ async function signin() {
     $("#description").textContent = "";
     const box = el("section", null, "card login");
     const link = el("a", "Open ExpenCircle", "primary");
-    link.href = "/app/?login=1";
+    link.href = "/login";
     box.append(
       el("h2", "Sign in to ExpenCircle"),
       el("p", "Sign in using the app, then open Membership in Settings."),
@@ -637,16 +637,19 @@ async function render(out) {
     const catalog = el("section", null, "admin-plan-grid");
     const free = el("article", null, "card");
     free.append(el("h2", "Free"), el("p", "₹0", "admin-plan-price"),
-      el("p", "Expense tracking, budgets, split groups and bank SMS logging."),
+      el("p", "Expense tracking, budgets and split groups."),
+      el("p", smsBenefit),
       el("p", "1 GB of photo space per group · Up to 3 recurring reminders"));
     const personal = el("article", null, "card");
     personal.append(el("h2", "Personal"),
       el("p", "Monthly and yearly", "admin-plan-price"),
-      el("p", "Calendar, custom date ranges and unlimited recurring reminders."),
+      el("p", "Spending calendar and unlimited recurring reminders."),
+      el("p", smsBenefit),
       el("p", "2 GB per group · 5 complimentary boosts per paid account each year"));
     const family = el("article", null, "card admin-plan-family");
     family.append(el("h2", "Family"), el("p", "Yearly", "admin-plan-price"),
       el("p", "Each invited member receives Personal access, 2 GB per group and 5 annual boosts."),
+      el("p", smsBenefit),
       el("p", "Invite 1–4 extra members by email. Each person keeps their own ledger."));
     if (yearly) {
       const seats = el("select");
@@ -690,8 +693,15 @@ async function render(out) {
     return;
   }
   if (section === "Membership") {
-    const [access, family, orders, location] = await Promise.all([
-      rpc("membership_launch", { action: "start" }),
+    const [membership, family, orders, location] = await Promise.all([
+      rpc("membership_launch", { action: "start" }).then(async (access) => {
+        try {
+          return { access, periods: await rpc("membership_access_period") };
+        } catch (error) {
+          if (error.code !== "PGRST202") throw error;
+          return { access, periods: null };
+        }
+      }),
       rpc("membership_family"),
       rows("billing_orders", "&order=created_at.desc" + slice),
       locationPreference({ el, rpc, notice }),
@@ -699,7 +709,7 @@ async function render(out) {
     const offers = await rows("plus_prices", "&order=term");
     renderMembership(
       out,
-      { access, family, offers, orders },
+      { ...membership, family, offers, orders },
       {
         el,
         button,
@@ -1134,86 +1144,39 @@ async function sdk(src) {
 }
 async function openCheckout(offer) {
   const options = await billing("checkout_options", {});
-  const yearly = offer.term === "yearly";
-  const isFamily = offer.kind === "family";
-  const term = isFamily
-    ? "Family yearly"
-    : yearly
-      ? "Personal yearly"
-      : "Personal monthly";
-  const recurringPaise = offer.recurring_paise ?? offer.amount_paise;
-  const amount = money(offer.amount_paise);
-  const recurringAmount = money(recurringPaise);
-  const fields = options.requiresPhone
-    ? [["phone", "10-digit mobile number", "tel"]]
-    : [];
-  for (let i = 0; i < (offer.seats || 0); i++)
-    fields.push(["seat" + i, "Family member " + (i + 1) + " email", "email"]);
-  form(
-    term + " · " + amount,
-    fields,
-    (values) => {
-      if (values.oneTime === "on") return checkoutOneTime(offer);
-      const invites = Array.from({ length: offer.seats || 0 }, (_, i) =>
-        values["seat" + i].trim(),
-      );
-      return checkout(offer, options.provider, values.phone?.trim(), invites);
-    },
-    "Continue to payment",
-    false,
-  );
-  if (isFamily)
-    $("#fields").prepend(
-      el(
-        "p",
-        "After authorization, each invited person can accept from Membership using the email below.",
-        "checkout-review",
-      ),
-    );
-  const provider = options.provider === "cashfree" ? "Cashfree" : "Razorpay";
-  const paymentTerms = el(
-      "p",
-      offer.amount_paise < recurringPaise
-        ? amount +
-            " today for your first month (10% off), then auto-renews monthly at " +
-            recurringAmount +
-            " through " +
-            provider +
-            ". Cancel anytime."
-        : amount +
-            " today, then auto-renews " +
-            (yearly ? "yearly" : "monthly") +
-            " at " +
-            recurringAmount +
-            " through " +
-            provider +
-            ". Cancel anytime.",
-      "checkout-review",
-  );
-  $("#fields").prepend(paymentTerms);
-  if (options.mode === "sandbox")
-    $("#fields").prepend(el("p", "Test checkout", "membership-availability"));
-  if (!isFamily && !offer.useReward && options.oneTimePersonal) {
-    const label = el("label", "Pay once", "checkout-one-time");
-    const input = el("input");
-    input.type = "checkbox";
-    input.name = "oneTime";
-    const recurringTerms = paymentTerms.textContent;
-    input.onchange = () => {
-      paymentTerms.textContent = input.checked
-        ? amount + " today for one " + (yearly ? "year" : "month") + " of Personal. No auto-renewal."
-        : recurringTerms;
-    };
-    label.prepend(input);
-    $("#fields").append(label);
-  }
-  const phoneInput = $("input[name='phone']");
-  if (phoneInput) {
-    phoneInput.autocomplete = "tel-national";
-    phoneInput.inputMode = "numeric";
-    phoneInput.pattern = "[0-9]{10}";
-    phoneInput.maxLength = 10;
-  }
+  if (!options.requiresPhone) return checkout(offer, options.provider);
+
+  const existing = $(".membership-billing-phone");
+  const phoneValue = existing?.querySelector("input").value || "";
+  existing?.remove();
+  if (/^\d{10}$/.test(phoneValue)) return checkout(offer, options.provider, phoneValue);
+
+  const form = el("form", null, "card membership-billing-phone");
+  const label = el("label", "Billing mobile number");
+  const phone = el("input");
+  phone.type = "tel";
+  phone.autocomplete = "tel-national";
+  phone.inputMode = "numeric";
+  phone.pattern = "[0-9]{10}";
+  phone.maxLength = 10;
+  phone.required = true;
+  phone.value = phoneValue;
+  label.append(phone);
+  const submit = el("button", "Continue to payment", "primary");
+  form.append(label, submit);
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    submit.disabled = true;
+    try {
+      await checkout(offer, options.provider, phone.value);
+    } catch (error) {
+      notice(error.message);
+    } finally {
+      submit.disabled = false;
+    }
+  };
+  $(".membership-pricing").prepend(form);
+  phone.focus();
 }
 
 async function checkPayment(orderId) {
@@ -1232,33 +1195,7 @@ async function openRazorpay(session) {
   if (!window.expenCircleMembershipCheckout) {
     await sdk("/app/membership_checkout.js");
   }
-  dialog.close();
   return window.expenCircleMembershipCheckout(session);
-}
-
-async function checkoutOneTime(offer) {
-  const order = await billing("create_order", {
-    term: offer.term,
-    amount: offer.amount_paise,
-    currency: "INR",
-  });
-  const outcome = await openRazorpay(order);
-  if (outcome.status !== "submitted") {
-    await refresh();
-    notice(outcome.status === "failed" ? "Payment failed. You can try again." : "Checkout closed.");
-    return;
-  }
-  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = outcome.payment;
-  const result = await billing("verify_payment", {
-    order: order.orderId,
-    razorpay_order_id,
-    razorpay_payment_id,
-    razorpay_signature,
-  });
-  await refresh();
-  notice(result.status === "paid"
-    ? "Payment confirmed. Your membership has been updated."
-    : "Payment is awaiting confirmation. Check Payment history before trying again.");
 }
 
 async function verifySubscription(subscriptionId) {
@@ -1288,7 +1225,7 @@ async function cancelSubscription(subscriptionId, reason) {
   );
 }
 
-async function checkout(offer, provider, phone, inviteEmails) {
+async function checkout(offer, provider, phone) {
   const returnUrl =
     location.origin +
     location.pathname +
@@ -1303,13 +1240,12 @@ async function checkout(offer, provider, phone, inviteEmails) {
     expectedRecurring: offer.recurring_paise ?? offer.amount_paise,
     kind: offer.kind || "personal",
     useReward: offer.useReward === true,
-    inviteEmails,
+    ...(offer.kind === "family" ? { extraSeats: offer.seats } : {}),
     returnUrl,
   });
   if (c.provider === "cashfree") {
     if (!window.Cashfree)
       await sdk("https://sdk.cashfree.com/js/v3/cashfree.js");
-    dialog.close();
     await window
       .Cashfree({ mode: c.gatewayMode })
       .subscriptionsCheckout({

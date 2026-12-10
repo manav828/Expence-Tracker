@@ -602,7 +602,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextButton(
                             onPressed:
                                 () => launchUrl(
-                                  Uri.parse('https://expencircle.doneone.in/'),
+                                  Uri.parse('https://www.expencircle.com/'),
                                   mode: LaunchMode.externalApplication,
                                 ),
                             child: const Text('Get the app'),

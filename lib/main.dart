@@ -27,6 +27,7 @@ import 'services/daily_check_in_service.dart';
 import 'services/family_invite_links.dart';
 import 'services/mobile_ads_service.dart';
 import 'services/push_notification_service.dart';
+import 'utils/app_launch_uri.dart';
 import 'utils/session_manager.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
@@ -236,9 +237,9 @@ class _AppRootState extends State<AppRoot> {
       );
     }
 
-    // The public website's Login link opens our existing sign-in screen.
+    // The public website's /login link opens our existing sign-in screen.
     // Existing sessions still open their dashboard without signing in again.
-    final requestedLogin = kIsWeb && Uri.base.queryParameters['login'] == '1';
+    final requestedLogin = kIsWeb && isLoginEntryUri(Uri.base);
     if (!_hasSeenOnboarding && !_isAuthenticatedOrGuest && !requestedLogin) {
       return const OnboardingScreen();
     }

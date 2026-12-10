@@ -5,7 +5,7 @@ import '../core/constants/app_constants.dart';
 
 class FamilyInviteLinks {
   static const _key = 'pending_family_invite';
-  static const host = 'expencircle.doneone.in';
+  static const host = 'www.expencircle.com';
   static const _path = 'family-invite';
   static final _uuid = RegExp(
     r'^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$',

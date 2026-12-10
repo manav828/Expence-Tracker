@@ -26,13 +26,13 @@ void main() {
       expect(FamilyInviteLinks.tokenFrom(uri), token);
       expect(
         parseFamilyInviteToken(
-          'https://expencircle.doneone.in/app/?familyInvite=$token',
+          'https://www.expencircle.com/app/?familyInvite=$token',
         ),
         token,
       );
       expect(
         parseFamilyInviteToken(
-          'https://expencircle.doneone.in/family-invite/invalid',
+          'https://www.expencircle.com/family-invite/invalid',
         ),
         isNull,
       );

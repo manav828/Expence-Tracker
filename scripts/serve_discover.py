@@ -15,7 +15,7 @@ class Handler(SimpleHTTPRequestHandler):
         if route in ['/admin','/membership']:return str(ROOT/'console/index.html')
         if route.startswith('/assets/'):return str(ROOT/'app'/route.lstrip('/'))
         if route=='/manifest.json':return str(ROOT/'app/manifest.json')
-        if route.startswith('/app/'):return str(ROOT/'app/index.html')
+        if route in ['/login','/login/'] or route.startswith('/app/'):return str(ROOT/'app/index.html')
         return str(target)
     def send_head(self):
         self.remaining=None

@@ -200,108 +200,129 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
   }
 
   Widget _buildMonthlySummary(double amount, int recurringCount) {
+    final palette = AppPalette.of(context);
+    final typography = Theme.of(context).textTheme;
+    final recurringLabel = switch (recurringCount) {
+      0 => 'No active recurring bills',
+      1 => '1 active recurring bill',
+      _ => '$recurringCount active recurring bills',
+    };
+    final addBill = FilledButton.icon(
+      onPressed: _openAddSheet,
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: typography.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+      ),
+      icon: const Icon(Icons.add_rounded, size: 17),
+      label: const Text('Add Bill'),
+    );
+
     return Container(
+      key: const ValueKey('monthly-bills-summary'),
       width: double.infinity,
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
       decoration: BoxDecoration(
-        color: AppPalette.adapt(
-          context,
-          AppColors.surface,
-          AppColorRole.surface,
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [
+            Color.lerp(palette.surface, palette.accentFill, .55)!,
+            palette.surface,
+          ],
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppPalette.adapt(
-            context,
-            AppColors.primaryBorder,
-            AppColorRole.accentBorder,
-          ),
-        ),
+        border: Border.all(color: palette.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+          final actionInHeader =
+              widget.embedded && constraints.maxWidth >= 300 * textScale;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CircleAvatar(
-                radius: 18,
-                backgroundColor: AppPalette.adapt(
-                  context,
-                  AppColors.primaryLight,
-                  AppColorRole.accentFill,
-                ),
-                child: Icon(
-                  Icons.calendar_month_outlined,
-                  color: AppPalette.adapt(
-                    context,
-                    AppColors.primary,
-                    AppColorRole.accent,
+              Row(
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: palette.accentFill,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Icon(
+                        Icons.calendar_month_outlined,
+                        color: palette.accent,
+                        size: 18,
+                      ),
+                    ),
                   ),
-                  size: 19,
-                ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      'Monthly bills estimate',
+                      style: typography.titleSmall?.copyWith(
+                        color: palette.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (actionInHeader) ...[const SizedBox(width: 12), addBill],
+                ],
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Monthly bills estimate',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 12,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    _currencyFmt.format(amount),
+                    style: typography.headlineMedium?.copyWith(
+                      color: palette.textPrimary,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -.8,
+                      height: 1.05,
+                    ),
+                  ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: palette.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 5,
+                      ),
+                      child: Text(
+                        recurringLabel,
+                        style: typography.labelMedium?.copyWith(
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            _currencyFmt.format(amount),
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: AppColors.primaryDark,
-              height: 1.1,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 14,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
+              const SizedBox(height: 7),
               Text(
-                '$recurringCount recurring ${recurringCount == 1 ? 'bill' : 'bills'} active',
-                style: TextStyle(
-                  color: AppPalette.adapt(
-                    context,
-                    AppColors.textMuted,
-                    AppColorRole.muted,
-                  ),
-                  fontSize: 13,
-                ),
+                'Recurring bills plus one-time bills due this month',
+                style: typography.bodySmall?.copyWith(color: palette.textMuted),
               ),
-              if (widget.embedded)
-                FilledButton.icon(
-                  onPressed: () => _openAddSheet(),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(88, 44),
-                  ),
-                  icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Add Bill'),
+              if (widget.embedded && !actionInHeader) ...[
+                const SizedBox(height: 10),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: addBill,
                 ),
+              ],
             ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Includes recurring bills and one-time bills due this month.',
-            style: TextStyle(
-              color: AppPalette.adapt(
-                context,
-                AppColors.textMuted,
-                AppColorRole.muted,
-              ),
-              fontSize: 12,
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -756,10 +777,25 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                         onPressed: () async {
                           final expenseProvider =
                               context.read<ExpenseProvider>();
-                          final paid = await provider.markAsPaid(
-                            reminder.id,
-                            expenseProvider: expenseProvider,
-                          );
+                          PaymentReminder? paid;
+                          try {
+                            paid = await provider.markAsPaid(
+                              reminder.id,
+                              expenseProvider: expenseProvider,
+                            );
+                          } catch (error) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Could not mark this bill paid. Please try again.',
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            }
+                            return;
+                          }
                           if (context.mounted && paid != null) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(

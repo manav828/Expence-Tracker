@@ -71,11 +71,6 @@
   ],
   "redirects": [
     {
-      "source": "/login",
-      "destination": "/app/?login=1",
-      "permanent": false
-    },
-    {
       "source": "/family-invite/:token",
       "destination": "/app/?familyInvite=:token",
       "permanent": false

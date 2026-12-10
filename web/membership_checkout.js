@@ -54,6 +54,8 @@
 
   async function razorpayCheckout(session) {
     await loadSdk("https://checkout.razorpay.com/v1/checkout.js");
+    const mobile = navigator.userAgentData?.mobile ||
+      /Android|iPhone|iPod/i.test(navigator.userAgent);
     return new Promise((resolve) => {
       let failed = false;
       const checkout = new window.Razorpay({
@@ -62,6 +64,12 @@
           ? { order_id: session.order_id, amount: session.amount, currency: session.currency }
           : { subscription_id: session.subscriptionId }),
         name: "ExpenCircle",
+        theme: { color: "#006948" },
+        ...(mobile ? {
+          config: {
+            display: { hide: [{ method: "upi", flows: ["qr", "collect"] }] },
+          },
+        } : {}),
         handler: (payment) => resolve({ status: "submitted", payment }),
         modal: { ondismiss: () => resolve({ status: failed ? "failed" : "dismissed" }) },
       });

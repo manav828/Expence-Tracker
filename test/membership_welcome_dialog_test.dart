@@ -50,6 +50,11 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.text('Access through Sat, Jan 9'), findsOneWidget);
+        expect(find.byType(Image), findsOneWidget);
+        expect(find.text('Spending calendar'), findsOneWidget);
+        expect(find.text('Auto-log expenses from bank SMS'), findsOneWidget);
+        expect(find.text('Unlimited recurring reminders'), findsOneWidget);
+        expect(find.text('2 GB per Split group you create'), findsOneWidget);
         expect(tester.takeException(), isNull);
         final action = find.text(
           reducedMotion ? 'Go to Home' : 'Explore Personal',

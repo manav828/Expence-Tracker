@@ -17,8 +17,8 @@ with sync_playwright() as p:
         assert page.locator('#opening-title').is_visible()
         assert all(a.get_attribute('href').startswith('/#') for a in page.locator('#primary-links a').all() if a.get_attribute('href').startswith(('#','/#')))
         login=page.get_by_role('link',name='Login',exact=False)
-        assert login.get_attribute('href')=='/app/?login=1'
-        assert page.locator('link[rel=canonical]').get_attribute('href')=='https://expencircle.doneone.in/'
+        assert login.get_attribute('href')=='/login'
+        assert page.locator('link[rel=canonical]').get_attribute('href')=='https://www.expencircle.com/'
         page.evaluate('window.scrollTo(0,1500)');page.wait_for_timeout(300)
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         page.evaluate('window.scrollTo(0,0)');page.screenshot(path=str(OUT/f'public-home-{width}.png'))
@@ -35,7 +35,7 @@ with sync_playwright() as p:
         route.fulfill(path=str(file)) if file.is_file() else route.continue_()
     page.route('**/canvaskit/**',canvas)
     page.goto(URL+'/');page.get_by_role('link',name='Login',exact=False).click()
-    page.wait_for_url('**/app/?login=1');page.wait_for_timeout(8000)
+    page.wait_for_url('**/login');page.wait_for_timeout(8000)
     placeholder=page.locator('flt-semantics-placeholder')
     if placeholder.count():placeholder.evaluate('(el)=>el.click()')
     page.wait_for_timeout(1000)

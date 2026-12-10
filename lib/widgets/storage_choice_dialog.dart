@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../services/family_finance.dart';
 import '../services/personal_cloud_access.dart';
@@ -19,7 +20,14 @@ class StorageChoiceDialog extends StatefulWidget {
     this.checkCloudAccess,
   });
 
-  static Future<void> showIfNeeded(BuildContext context) async {
+  static Future<void>? _initialPrompt;
+
+  static Future<void> showIfNeeded(BuildContext context) =>
+      _initialPrompt ??= _showInitialPrompt(context).whenComplete(() {
+        _initialPrompt = null;
+      });
+
+  static Future<void> _showInitialPrompt(BuildContext context) async {
     // Ask users who haven't explicitly selected a personal-expense storage mode yet.
     // Never auto-enable Cloud storage without explicit user consent.
     final hasChosen = await StoragePreferenceService.hasChosenMode();
@@ -50,20 +58,43 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
   DateTime? _lastBackupAt;
   bool _isBackingUpNow = false;
   bool _isLoading = false;
-  bool _cloudAllowed = false;
+  var _eligibility = CloudEligibility.unavailable;
+  bool _checkingAccess = true;
+  String? _error;
+  bool get _cloudAllowed => _eligibility == CloudEligibility.allowed;
+  bool get _familyRequiresRealTime => FamilyFinance.instance.contributing;
+  CloudBackupSchedule get _effectiveSchedule =>
+      _familyRequiresRealTime
+          ? CloudBackupSchedule.onEveryChange
+          : _selectedSchedule;
 
-  Future<bool> _checkCloudAccess() =>
-      widget.checkCloudAccess?.call() ??
-      PersonalCloudAccess.allowed(refresh: true);
+  Future<CloudEligibility> _checkCloudAccess() async {
+    final check = widget.checkCloudAccess;
+    if (check != null) {
+      return await check()
+          ? CloudEligibility.allowed
+          : CloudEligibility.paidPlanRequired;
+    }
+    return PersonalCloudAccess.eligibility(refresh: true);
+  }
 
   @override
   void initState() {
     super.initState();
+    FamilyFinance.instance.addListener(_onFamilyChanged);
     _loadCurrent();
   }
 
+  void _onFamilyChanged() => setState(() {});
+
+  @override
+  void dispose() {
+    FamilyFinance.instance.removeListener(_onFamilyChanged);
+    super.dispose();
+  }
+
   Future<void> _loadCurrent() async {
-    final allowed = await _checkCloudAccess();
+    final eligibility = await _checkCloudAccess();
     final mode = await StoragePreferenceService.getMode();
     final schedule = await StoragePreferenceService.getBackupSchedule();
     final uid = AuthService.instance.currentUser?.id;
@@ -73,8 +104,12 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
             : null;
     if (mounted) {
       setState(() {
-        _cloudAllowed = allowed;
-        _selectedMode = allowed ? mode : StorageMode.local;
+        _eligibility = eligibility;
+        _checkingAccess = false;
+        _selectedMode =
+            eligibility == CloudEligibility.paidPlanRequired
+                ? StorageMode.local
+                : mode;
         _selectedSchedule = schedule;
         _lastBackupAt = lastBackup;
       });
@@ -82,15 +117,17 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
   }
 
   Future<void> _handleBackupNow() async {
-    if (!await _checkCloudAccess() || !mounted) return;
+    final eligibility = await _checkCloudAccess();
+    if (!mounted) return;
+    if (eligibility != CloudEligibility.allowed) {
+      setState(() => _eligibility = eligibility);
+      _showError('Cloud access could not be verified. Try again.');
+      return;
+    }
     setState(() => _isBackingUpNow = true);
     try {
       await StoragePreferenceService.setMode(StorageMode.cloud);
-      await StoragePreferenceService.setBackupSchedule(
-        FamilyFinance.instance.contributing
-            ? CloudBackupSchedule.onEveryChange
-            : _selectedSchedule,
-      );
+      await StoragePreferenceService.setBackupSchedule(_effectiveSchedule);
       if (!mounted) return;
       final provider = Provider.of<ExpenseProvider>(context, listen: false);
       final synced = await provider.syncAndReconcileCloud();
@@ -120,67 +157,79 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
     } catch (_) {
       if (mounted) {
         setState(() => _isBackingUpNow = false);
+        _showError('Backup could not finish. Try Back up now again.');
       }
     }
   }
 
   Future<void> _handleConfirm() async {
-    if (FamilyFinance.instance.contributing &&
-        (_selectedMode != StorageMode.cloud ||
-            _selectedSchedule != CloudBackupSchedule.onEveryChange)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Family Finance requires Cloud storage with backup on every change.',
-          ),
-        ),
-      );
+    if (_familyRequiresRealTime &&
+        _cloudAllowed &&
+        _selectedMode != StorageMode.cloud) {
+      _showError('Select Cloud Storage to keep Family Finance up to date.');
       return;
     }
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
 
-    if (_selectedMode == StorageMode.cloud && !await _checkCloudAccess()) {
-      if (mounted) {
+    final mode = _selectedMode;
+    if (mode == StorageMode.cloud) {
+      final eligibility = await _checkCloudAccess();
+      if (!mounted) return;
+      if (eligibility != CloudEligibility.allowed) {
         setState(() {
           _isLoading = false;
-          _cloudAllowed = false;
-          _selectedMode = StorageMode.local;
+          _eligibility = eligibility;
         });
+        _showError(
+          eligibility == CloudEligibility.paidPlanRequired
+              ? 'Cloud backup requires an active paid plan.'
+              : 'Could not verify Cloud access. Try again.',
+        );
+        return;
       }
-      return;
     }
 
+    final schedule = _effectiveSchedule;
     final previousMode = await StoragePreferenceService.getMode();
-    await StoragePreferenceService.setMode(_selectedMode);
-    if (_selectedMode == StorageMode.cloud) {
-      await StoragePreferenceService.setBackupSchedule(_selectedSchedule);
+    if (mode == StorageMode.cloud) {
+      await StoragePreferenceService.setBackupSchedule(schedule);
     }
+    await StoragePreferenceService.setMode(mode);
+    if (!mounted) return;
 
-    if (mounted) {
-      final provider = Provider.of<ExpenseProvider>(context, listen: false);
-      final navigator = Navigator.of(context);
-      final messenger = ScaffoldMessenger.of(context);
-      if (_selectedMode == StorageMode.cloud &&
-          previousMode != StorageMode.cloud) {
+    final provider = context.read<ExpenseProvider>();
+    try {
+      if (mode == StorageMode.cloud && previousMode != StorageMode.cloud) {
         await provider.syncAndReconcileCloud();
       } else {
         await provider.reloadForStorageMode();
       }
-      navigator.pop();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            _selectedMode == StorageMode.cloud
-                ? 'Cloud backup activated (${_selectedSchedule.shortLabel})!'
-                : 'Device local storage activated!',
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          backgroundColor: AppColors.primary,
-          behavior: SnackBarBehavior.floating,
-        ),
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _showError(
+        'Storage preference saved. The backup could not finish. Try Back up now.',
       );
+      return;
     }
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.pop(context);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          mode == StorageMode.cloud
+              ? 'Cloud backup saved · ${schedule.shortLabel}'
+              : 'Local storage saved',
+        ),
+      ),
+    );
   }
+
+  void _showError(String text) => setState(() => _error = text);
 
   @override
   Widget build(BuildContext context) {
@@ -192,321 +241,360 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
         AppColorRole.surface,
       ),
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.table_chart,
-                    color: AppPalette.adapt(
-                      context,
-                      AppColors.primary,
-                      AppColorRole.accent,
+      child: SizedBox(
+        key: const ValueKey('storage-choice-content'),
+        width: 520,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
                     ),
-                    size: 24,
+                    child: Icon(
+                      Icons.table_chart,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.primary,
+                        AppColorRole.accent,
+                      ),
+                      size: 24,
+                    ),
                   ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Data Storage Choice',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF17211D),
+                              AppColorRole.text,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          'Where should your personal expenses live?',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF6D7A72),
+                              AppColorRole.muted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (widget.isDismissible)
+                    IconButton(
+                      icon: const Icon(Icons.close, size: 20),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              // Option 1: Cloud Storage
+              _buildOptionTile(
+                mode: StorageMode.cloud,
+                title: 'Cloud Storage',
+                subtitle:
+                    _cloudAllowed
+                        ? _familyRequiresRealTime
+                            ? 'Family Finance uses real-time backup.'
+                            : 'Choose a backup schedule, or back up immediately.'
+                        : _checkingAccess
+                        ? 'Checking plan access…'
+                        : _eligibility == CloudEligibility.unavailable
+                        ? 'Could not verify Cloud access. Reopen to retry.'
+                        : 'Requires a paid plan. Free trials use Local storage.',
+                icon: Icons.cloud_upload_outlined,
+                iconColor: AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
+                badge: _cloudAllowed ? 'BACKUP' : 'PAID',
+              ),
+              if (_selectedMode == StorageMode.cloud) ...[
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Data Storage Choice',
+                        'Backup Frequency',
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: 11.5,
                           fontWeight: FontWeight.w700,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF17211D),
-                            AppColorRole.text,
+                            Color(0xFF3D4A42),
+                            AppColorRole.secondaryText,
                           ),
                         ),
                       ),
-                      Text(
-                        'Where should your personal expenses live?',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppPalette.adapt(
-                            context,
-                            Color(0xFF6D7A72),
-                            AppColorRole.muted,
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children:
+                            (_familyRequiresRealTime
+                                    ? const [CloudBackupSchedule.onEveryChange]
+                                    : CloudBackupSchedule.values)
+                                .map((sched) {
+                                  final selected = _effectiveSchedule == sched;
+                                  return ChoiceChip(
+                                    label: Text(
+                                      sched.shortLabel,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color:
+                                            selected
+                                                ? Colors.white
+                                                : AppPalette.adapt(
+                                                  context,
+                                                  const Color(0xFF3D4A42),
+                                                  AppColorRole.secondaryText,
+                                                ),
+                                      ),
+                                    ),
+                                    selected: selected,
+                                    selectedColor: AppColors.primary,
+                                    backgroundColor: AppPalette.adapt(
+                                      context,
+                                      const Color(0xFFF2F4F7),
+                                      AppColorRole.subtle,
+                                    ),
+                                    side: BorderSide.none,
+                                    showCheckmark: false,
+                                    onSelected:
+                                        _familyRequiresRealTime ||
+                                                _isLoading ||
+                                                _isBackingUpNow
+                                            ? null
+                                            : (_) => setState(
+                                              () => _selectedSchedule = sched,
+                                            ),
+                                  );
+                                })
+                                .toList(),
+                      ),
+                      if (widget.isDismissible &&
+                          AuthService.instance.isAuthenticated) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppPalette.adapt(
+                              context,
+                              const Color(0xFFF8FAFC),
+                              AppColorRole.subtle,
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: AppPalette.adapt(
+                                context,
+                                const Color(0xFFE2E8F0),
+                                AppColorRole.subtle,
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _lastBackupAt != null
+                                      ? 'Last backup: ${DateFormat('MMM d, h:mm a').format(_lastBackupAt!)}'
+                                      : 'Not backed up yet',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppPalette.adapt(
+                                      context,
+                                      Color(0xFF475569),
+                                      AppColorRole.secondaryText,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              TextButton.icon(
+                                onPressed:
+                                    _isBackingUpNow || _isLoading
+                                        ? null
+                                        : _handleBackupNow,
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                icon:
+                                    _isBackingUpNow
+                                        ? const SizedBox(
+                                          width: 12,
+                                          height: 12,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: AppColors.primary,
+                                          ),
+                                        )
+                                        : Icon(
+                                          Icons.sync_rounded,
+                                          size: 15,
+                                          color: AppPalette.adapt(
+                                            context,
+                                            AppColors.primary,
+                                            AppColorRole.accent,
+                                          ),
+                                        ),
+                                label: Text(
+                                  'Back Up Now',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppPalette.adapt(
+                                      context,
+                                      AppColors.primary,
+                                      AppColorRole.accent,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
-                if (widget.isDismissible)
-                  IconButton(
-                    icon: const Icon(Icons.close, size: 20),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
               ],
-            ),
-            const SizedBox(height: 18),
-            // Option 1: Cloud Storage
-            _buildOptionTile(
-              mode: StorageMode.cloud,
-              title: 'Cloud Storage',
-              subtitle:
-                  _cloudAllowed
-                      ? 'Weekly uploads changes after 7 days when the app is open. Back up now uploads immediately.'
-                      : 'Available with an active paid plan.',
-              icon: Icons.cloud_upload_outlined,
-              iconColor: AppPalette.adapt(
-                context,
-                AppColors.primary,
-                AppColorRole.accent,
+              const SizedBox(height: 12),
+              // Option 2: Local Storage Only
+              _buildOptionTile(
+                mode: StorageMode.local,
+                title: 'Local Storage',
+                subtitle:
+                    _familyRequiresRealTime && _cloudAllowed
+                        ? 'Unavailable while Family Finance is active.'
+                        : kIsWeb
+                        ? 'Stored locally in this browser.'
+                        : 'Stored locally on this device.',
+                icon: Icons.phone_android,
+                iconColor: const Color(0xFF4B41E1),
+                badge: 'OFFLINE',
               ),
-              badge: _cloudAllowed ? 'BACKUP' : 'PAID',
-            ),
-            if (_selectedMode == StorageMode.cloud) ...[
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFF2F3FF),
+                    AppColorRole.subtle,
+                  ),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
                   children: [
-                    Text(
-                      'Backup Frequency',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFF3D4A42),
-                          AppColorRole.secondaryText,
-                        ),
+                    Icon(
+                      Icons.info_outline,
+                      size: 14,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF4B41E1),
+                        AppColorRole.secondary,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children:
-                          CloudBackupSchedule.values.map((sched) {
-                            final selected = _selectedSchedule == sched;
-                            return ChoiceChip(
-                              label: Text(
-                                sched.shortLabel,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color:
-                                      selected
-                                          ? Colors.white
-                                          : AppPalette.adapt(
-                                            context,
-                                            const Color(0xFF3D4A42),
-                                            AppColorRole.secondaryText,
-                                          ),
-                                ),
-                              ),
-                              selected: selected,
-                              selectedColor: AppColors.primary,
-                              backgroundColor: AppPalette.adapt(
-                                context,
-                                const Color(0xFFF2F4F7),
-                                AppColorRole.subtle,
-                              ),
-                              side: BorderSide.none,
-                              showCheckmark: false,
-                              onSelected:
-                                  (_) =>
-                                      setState(() => _selectedSchedule = sched),
-                            );
-                          }).toList(),
-                    ),
-                    if (widget.isDismissible &&
-                        AuthService.instance.isAuthenticated) ...[
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Applies to personal expenses only. You can change storage & schedule anytime in Settings.',
+                        style: TextStyle(
+                          fontSize: 11,
                           color: AppPalette.adapt(
                             context,
-                            const Color(0xFFF8FAFC),
-                            AppColorRole.subtle,
+                            Color(0xFF3D4A42),
+                            AppColorRole.secondaryText,
                           ),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: AppPalette.adapt(
-                              context,
-                              const Color(0xFFE2E8F0),
-                              AppColorRole.subtle,
-                            ),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                _lastBackupAt != null
-                                    ? 'Last backup: ${DateFormat('MMM d, h:mm a').format(_lastBackupAt!)}'
-                                    : 'Not backed up yet',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppPalette.adapt(
-                                    context,
-                                    Color(0xFF475569),
-                                    AppColorRole.secondaryText,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            TextButton.icon(
-                              onPressed:
-                                  _isBackingUpNow || _isLoading
-                                      ? null
-                                      : _handleBackupNow,
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              icon:
-                                  _isBackingUpNow
-                                      ? const SizedBox(
-                                        width: 12,
-                                        height: 12,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: AppColors.primary,
-                                        ),
-                                      )
-                                      : Icon(
-                                        Icons.sync_rounded,
-                                        size: 15,
-                                        color: AppPalette.adapt(
-                                          context,
-                                          AppColors.primary,
-                                          AppColorRole.accent,
-                                        ),
-                                      ),
-                              label: Text(
-                                'Back Up Now',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppPalette.adapt(
-                                    context,
-                                    AppColors.primary,
-                                    AppColorRole.accent,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
+              if (_error case final message?) ...[
+                const SizedBox(height: 12),
+                Text(
+                  message,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    elevation: 0,
+                  ),
+                  onPressed:
+                      _isLoading || _checkingAccess || _isBackingUpNow
+                          ? null
+                          : _handleConfirm,
+                  child:
+                      _isLoading
+                          ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                          : Text(
+                            widget.isDismissible
+                                ? 'Save storage settings'
+                                : 'Continue',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                ),
+              ),
             ],
-            const SizedBox(height: 12),
-            // Option 2: Local Storage Only
-            _buildOptionTile(
-              mode: StorageMode.local,
-              title: 'Local Storage',
-              subtitle:
-                  'Stored offline on this phone. 100% private, never leaves your device.',
-              icon: Icons.phone_android,
-              iconColor: const Color(0xFF4B41E1),
-              badge: 'OFFLINE',
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppPalette.adapt(
-                  context,
-                  const Color(0xFFF2F3FF),
-                  AppColorRole.subtle,
-                ),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    size: 14,
-                    color: AppPalette.adapt(
-                      context,
-                      Color(0xFF4B41E1),
-                      AppColorRole.secondary,
-                    ),
-                  ),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Applies to personal expenses only. You can change storage & schedule anytime in Settings.',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFF3D4A42),
-                          AppColorRole.secondaryText,
-                        ),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  elevation: 0,
-                ),
-                onPressed: _isLoading ? null : _handleConfirm,
-                child:
-                    _isLoading
-                        ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                        : const Text(
-                          'Continue',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -522,11 +610,19 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
   }) {
     final isSelected = _selectedMode == mode;
 
+    final disabled =
+        _checkingAccess ||
+        _isLoading ||
+        _isBackingUpNow ||
+        (mode == StorageMode.cloud && !_cloudAllowed) ||
+        (mode == StorageMode.local && _familyRequiresRealTime && _cloudAllowed);
+    void select() => setState(() {
+      _selectedMode = mode;
+      _error = null;
+    });
+
     return InkWell(
-      onTap:
-          mode == StorageMode.cloud && !_cloudAllowed
-              ? null
-              : () => setState(() => _selectedMode = mode),
+      onTap: disabled ? null : select,
       borderRadius: BorderRadius.circular(16),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
@@ -636,9 +732,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                 AppColors.primary,
                 AppColorRole.accent,
               ),
-              onChanged: (val) {
-                if (val != null) setState(() => _selectedMode = val);
-              },
+              onChanged: disabled ? null : (_) => select(),
             ),
           ],
         ),

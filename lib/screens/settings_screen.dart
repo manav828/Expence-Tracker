@@ -1,6 +1,5 @@
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import '../services/membership_access.dart';
 import '../services/mobile_ads_service.dart';
 import 'package:flutter/material.dart';
@@ -142,7 +141,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // User Profile Header Card
+                if (Responsive.isDesktop(context)) const SizedBox(height: 20),
                 _buildUserProfileHeader(context, plan),
                 const SizedBox(height: 20),
 
@@ -498,7 +497,10 @@ class _SettingsScreenState extends State<SettingsScreen>
                           await AuthService.instance.signOut();
                           if (context.mounted) {
                             SessionManager.clearAllProviders(context);
-                            Navigator.of(context).pushNamedAndRemoveUntil(
+                            Navigator.of(
+                              context,
+                              rootNavigator: true,
+                            ).pushNamedAndRemoveUntil(
                               '/login',
                               (route) => false,
                             );
@@ -699,6 +701,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 onPressed: () {
                   Navigator.of(
                     context,
+                    rootNavigator: true,
                   ).pushNamedAndRemoveUntil('/login', (route) => false);
                 },
                 style: ElevatedButton.styleFrom(
@@ -1140,12 +1143,15 @@ class _StorageModeTileState extends State<_StorageModeTile> {
 
   Future<void> _load() async {
     final m = await StoragePreferenceService.getMode();
-    final allowed =
-        m == StorageMode.cloud && await PersonalCloudAccess.allowed();
+    final eligibility =
+        m == StorageMode.cloud ? await PersonalCloudAccess.eligibility() : null;
     final sched = await StoragePreferenceService.getBackupSchedule();
     if (mounted) {
       setState(() {
-        _mode = allowed ? m : StorageMode.local;
+        _mode =
+            eligibility == CloudEligibility.paidPlanRequired
+                ? StorageMode.local
+                : m;
         _schedule = sched;
       });
     }

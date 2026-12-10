@@ -2,6 +2,9 @@ import 'dart:js_interop';
 
 const bool membershipCheckoutAvailable = true;
 
+bool membershipCheckoutSupports(Object? provider) =>
+    provider == 'razorpay' || provider == 'cashfree';
+
 @JS('expenCircleMembershipCheckout')
 external JSPromise<JSAny?> _open(JSAny? session);
 
