@@ -194,6 +194,11 @@ class AppTheme {
       canvasColor: p.surface,
       cardColor: p.surface,
       dividerColor: p.border,
+      disabledColor: p.textMuted.withValues(alpha: 0.7),
+      hintColor: p.textMuted,
+      hoverColor: Colors.white.withValues(alpha: 0.05),
+      highlightColor: Colors.white.withValues(alpha: 0.08),
+      splashColor: Colors.white.withValues(alpha: 0.08),
       shadowColor: Colors.black.withValues(alpha: .3),
       textTheme: base.textTheme.apply(
         bodyColor: p.textPrimary,

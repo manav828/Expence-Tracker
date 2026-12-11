@@ -29,6 +29,7 @@ import 'services/mobile_ads_service.dart';
 import 'services/push_notification_service.dart';
 import 'utils/app_launch_uri.dart';
 import 'utils/session_manager.dart';
+import 'utils/web_history.dart';
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -198,6 +199,7 @@ class _AppRootState extends State<AppRoot> {
             : (isGuest ? 'guest' : null);
 
     if (isAuth) {
+      await AuthService.instance.completeOnboarding();
       unawaited(PushNotificationService.instance.syncDeviceToken());
     }
 
@@ -250,6 +252,9 @@ class _AppRootState extends State<AppRoot> {
       return const LoginScreen();
     }
 
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => syncBrowserUrl(showLogin: false),
+    );
     return KeyedSubtree(
       key: ValueKey(_lastSessionIdentity ?? 'session'),
       child: MainScreen(navigatorKey: appNavigatorKey),

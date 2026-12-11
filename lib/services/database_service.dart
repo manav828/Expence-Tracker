@@ -205,7 +205,9 @@ class DatabaseService {
           expense_date INTEGER NOT NULL,
           created_at INTEGER NOT NULL,
           updated_at INTEGER NOT NULL,
-          type TEXT NOT NULL DEFAULT 'expense'
+          type TEXT NOT NULL DEFAULT 'expense',
+          family_hidden INTEGER NOT NULL DEFAULT 0,
+          split_payment_id TEXT
       )
     ''');
     await db.execute('CREATE INDEX idx_expense_date ON expenses(expense_date)');
@@ -229,6 +231,16 @@ class DatabaseService {
     }
     try {
       await db.execute("ALTER TABLE expenses ADD COLUMN type TEXT NOT NULL DEFAULT 'expense'");
+    } catch (_) {
+      // Column already exists
+    }
+    try {
+      await db.execute('ALTER TABLE expenses ADD COLUMN family_hidden INTEGER NOT NULL DEFAULT 0');
+    } catch (_) {
+      // Column already exists
+    }
+    try {
+      await db.execute('ALTER TABLE expenses ADD COLUMN split_payment_id TEXT');
     } catch (_) {
       // Column already exists
     }
@@ -559,13 +571,22 @@ class DatabaseService {
     Future<T> Function(Map<String, dynamic>) write,
     Map<String, dynamic> payload,
   ) async {
-    try {
-      return await write(payload);
-    } on PostgrestException catch (error) {
-      if (error.code != 'PGRST204' || !error.message.contains("'receipt_url'")) {
-        rethrow;
+    var candidate = Map<String, dynamic>.of(payload);
+    while (true) {
+      try {
+        return await write(candidate);
+      } on PostgrestException catch (error) {
+        if (error.code != 'PGRST204') rethrow;
+        String? missing;
+        for (final col in const ['receipt_url', 'family_hidden', 'split_payment_id']) {
+          if (candidate.containsKey(col) && error.message.contains("'$col'")) {
+            missing = col;
+            break;
+          }
+        }
+        if (missing == null) rethrow;
+        candidate = Map<String, dynamic>.of(candidate)..remove(missing);
       }
-      return write(Map<String, dynamic>.of(payload)..remove('receipt_url'));
     }
   }
 
@@ -656,13 +677,13 @@ class DatabaseService {
     if (existing.isEmpty) {
       await db.insert(
         'expenses',
-        expense.toMap(),
+        expense.toMap(forSqlite: true),
         conflictAlgorithm: sqflite.ConflictAlgorithm.replace,
       );
     } else {
       await db.update(
         'expenses',
-        expense.toMap(),
+        expense.toMap(forSqlite: true),
         where: 'created_at = ?',
         whereArgs: [expense.createdAt],
       );
@@ -675,24 +696,12 @@ class DatabaseService {
 
     Expense localSaved;
     if (kIsWeb) {
-      localSaved = Expense(
-        id: expense.id ?? _nextWebId--,
-        userId: expense.userId,
-        amount: expense.amount,
-        category: expense.category,
-        paymentMethod: expense.paymentMethod,
-        comment: expense.comment,
-        receiptUrl: expense.receiptUrl,
-        expenseDate: expense.expenseDate,
-        createdAt: expense.createdAt,
-        updatedAt: expense.updatedAt,
-        type: expense.type,
-      );
+      localSaved = expense.copyWith(id: expense.id ?? _nextWebId--);
       _webExpenses.add(localSaved);
       await _saveWebLedger();
     } else {
       final db = await instance.database;
-      final id = await db.insert('expenses', expense.toMap());
+      final id = await db.insert('expenses', expense.toMap(forSqlite: true));
       localSaved = expense.copyWith(id: id);
     }
 
@@ -792,7 +801,7 @@ class DatabaseService {
       final db = await instance.database;
       resultCount = await db.update(
         'expenses',
-        expense.toMap(),
+        expense.toMap(forSqlite: true),
         where: 'id = ? OR created_at = ?',
         whereArgs: [expense.id ?? -1, expense.createdAt],
       );

@@ -81,8 +81,6 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
   void initState() {
     super.initState();
     final editingEntry = widget.expenseToEdit;
-    if (editingEntry != null && context.read<ExpenseProvider>().isFamilyScope)
-      _familyHidden = false;
     if (editingEntry != null &&
         !context.read<ExpenseProvider>().canEditExpense(editingEntry)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -121,16 +119,9 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
             .catchError((_) {});
       }
     }
-    if (editing != null &&
-        FamilyFinance.instance.contributing &&
-        !context.read<ExpenseProvider>().isFamilyScope) {
-      FamilyFinance.instance
-          .visibility(editing.createdAt)
-          .then((value) {
-            if (mounted && _familyHidden == null)
-              setState(() => _familyHidden = value);
-          })
-          .catchError((_) {});
+    if (editing != null) {
+      _familyHidden = editing.familyHidden;
+      _splitPayment = editing.splitPaymentId;
     }
     if (widget.expenseToEdit != null) {
       final e = widget.expenseToEdit!;
@@ -617,6 +608,9 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
             expenseDate: _selectedDate.millisecondsSinceEpoch,
             updatedAt: DateTime.now().millisecondsSinceEpoch,
             type: _type,
+            familyHidden: _familyHidden ?? widget.expenseToEdit!.familyHidden,
+            splitPaymentId: _splitPayment,
+            clearSplitPaymentId: _splitPayment == null,
           );
 
           await provider.updateExpense(
@@ -709,6 +703,8 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
             createdAt: DateTime.now().millisecondsSinceEpoch,
             updatedAt: DateTime.now().millisecondsSinceEpoch,
             type: _type,
+            familyHidden: _familyHidden ?? false,
+            splitPaymentId: _splitPayment,
           );
 
           await provider.addExpense(

@@ -1,4 +1,3 @@
-import '../services/family_finance.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -527,10 +526,14 @@ class ExpenseProvider with ChangeNotifier {
 
   Future<void> addExpense(Expense expense, {bool? familyHidden, String? splitPayment}) async {
     final label = categoryLabel(expense.category, expense.type);
-    final newExpense = await DatabaseService.instance.insertExpense(expense.copyWith(category: label));
+    final enriched = expense.copyWith(
+      category: label,
+      familyHidden: familyHidden ?? expense.familyHidden,
+      splitPaymentId: splitPayment ?? expense.splitPaymentId,
+    );
+    final newExpense = await DatabaseService.instance.insertExpense(enriched);
     _expenses.insert(0, newExpense);
-    await FamilyFinance.instance.record(newExpense, hidden: familyHidden, splitPayment: splitPayment);
-    
+
     // Maintain descending date order
     _expenses.sort((a, b) => b.expenseDate.compareTo(a.expenseDate));
     notifyListeners();
@@ -545,9 +548,12 @@ class ExpenseProvider with ChangeNotifier {
   }
 
   Future<void> updateExpense(Expense expense, {bool? familyHidden, String? splitPayment}) async {
-    expense = expense.copyWith(category: categoryLabel(expense.category, expense.type));
+    expense = expense.copyWith(
+      category: categoryLabel(expense.category, expense.type),
+      familyHidden: familyHidden ?? expense.familyHidden,
+      splitPaymentId: splitPayment ?? expense.splitPaymentId,
+    );
     await DatabaseService.instance.updateExpense(expense);
-    await FamilyFinance.instance.record(expense, hidden: familyHidden, splitPayment: splitPayment);
     final index = _expenses.indexWhere((e) => e.id == expense.id || e.createdAt == expense.createdAt);
     if (index != -1) {
       _expenses[index] = expense;
@@ -571,8 +577,6 @@ class ExpenseProvider with ChangeNotifier {
       id,
       createdAt: resolvedCreatedAt,
     );
-    final removed = _expenses.where((e) => e.createdAt == resolvedCreatedAt).firstOrNull;
-    if (removed != null) await FamilyFinance.instance.record(removed, remove: true);
     _expenses.removeWhere(
       (e) =>
           e.id == id ||
@@ -583,13 +587,7 @@ class ExpenseProvider with ChangeNotifier {
   }
 
   Future<void> clearAll() async {
-    final removed = List<Expense>.of(_expenses);
     await DatabaseService.instance.clearAllExpenses();
-    if (FamilyFinance.enabled) {
-      for (final expense in removed) {
-        await FamilyFinance.instance.record(expense, remove: true);
-      }
-    }
     _expenses.clear();
     notifyListeners();
     _notifyWidgetUpdate();

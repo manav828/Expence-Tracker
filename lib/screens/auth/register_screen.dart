@@ -2,6 +2,7 @@ import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
+import '../../core/errors/error_handler.dart';
 import '../../utils/session_manager.dart';
 import '../../widgets/legal_sheets.dart';
 import '../../widgets/common/google_logo_icon.dart';
@@ -84,9 +85,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
         Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
       }
     } catch (e) {
-      setState(() {
-        _errorMessage = e.toString().replaceAll('Exception:', '').trim();
-      });
+      if (mounted) {
+        setState(() {
+          _errorMessage = ErrorHandler.getAuthMessage(e);
+        });
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -107,8 +110,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
       }
     } catch (e) {
-      final msg = e.toString().replaceAll('Exception:', '').trim();
-      if (!msg.toLowerCase().contains('cancelled') &&
+      final msg = ErrorHandler.getAuthMessage(e);
+      if (mounted &&
+          !msg.toLowerCase().contains('cancelled') &&
           !msg.toLowerCase().contains('canceled')) {
         setState(() {
           _errorMessage = msg;

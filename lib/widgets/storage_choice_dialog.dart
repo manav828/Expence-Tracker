@@ -13,11 +13,13 @@ import '../core/theme/app_colors.dart';
 class StorageChoiceDialog extends StatefulWidget {
   final bool isDismissible;
   final Future<bool> Function()? checkCloudAccess;
+  final bool? familyRequiresCloud;
 
   const StorageChoiceDialog({
     super.key,
     this.isDismissible = false,
     this.checkCloudAccess,
+    this.familyRequiresCloud,
   });
 
   static Future<void>? _initialPrompt;
@@ -62,7 +64,8 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
   bool _checkingAccess = true;
   String? _error;
   bool get _cloudAllowed => _eligibility == CloudEligibility.allowed;
-  bool get _familyRequiresRealTime => FamilyFinance.instance.contributing;
+  bool get _familyRequiresRealTime =>
+      widget.familyRequiresCloud ?? FamilyFinance.instance.contributing;
   CloudBackupSchedule get _effectiveSchedule =>
       _familyRequiresRealTime
           ? CloudBackupSchedule.onEveryChange
@@ -85,7 +88,16 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
     _loadCurrent();
   }
 
-  void _onFamilyChanged() => setState(() {});
+  void _onFamilyChanged() {
+    setState(() {
+      if (_familyRequiresRealTime && _cloudAllowed) {
+        _selectedMode = StorageMode.cloud;
+        if (_error == 'Select Cloud Storage to keep Family Finance up to date.') {
+          _error = null;
+        }
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -109,7 +121,10 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
         _selectedMode =
             eligibility == CloudEligibility.paidPlanRequired
                 ? StorageMode.local
-                : mode;
+                : (_familyRequiresRealTime &&
+                        eligibility == CloudEligibility.allowed)
+                    ? StorageMode.cloud
+                    : mode;
         _selectedSchedule = schedule;
         _lastBackupAt = lastBackup;
       });

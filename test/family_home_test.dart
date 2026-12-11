@@ -17,10 +17,6 @@ class _ExpiredFamily extends ChangeNotifier implements FamilyFinance {
   @override
   bool get contributing => false;
   @override
-  int get pending => 0;
-  @override
-  bool get conflict => false;
-  @override
   Future<void> discover() async {}
   @override
   Future<dynamic> rpc(

@@ -17,6 +17,7 @@ import 'package:expense_tracker/widgets/add_expense_sheet.dart';
 
 class SampleScopeService extends ChangeNotifier implements FamilyFinance {
   bool denyMember = false;
+  final List<String> rpcActions = <String>[];
   @override
   String? selected = 'household';
   @override
@@ -30,8 +31,6 @@ class SampleScopeService extends ChangeNotifier implements FamilyFinance {
   @override
   bool get contributing => false;
   @override
-  int get pending => 0;
-  @override
   Future<void> discover() async {}
   @override
   Future<dynamic> rpc(
@@ -39,6 +38,7 @@ class SampleScopeService extends ChangeNotifier implements FamilyFinance {
     FamilyMap p = const {},
     String? household,
   }) async {
+    rpcActions.add(action);
     final now = DateTime.now();
     final day = FamilyFinance.date(DateTime(now.year, now.month, 2));
     final month = FamilyFinance.date(DateTime(now.year, now.month));
@@ -283,6 +283,69 @@ void main() {
       );
       expect(personal.totalExpenses, 100);
       await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  test(
+    'Expense carries single-source familyHidden & splitPaymentId across SQLite and Supabase maps',
+    () {
+      final exp = Expense(
+        id: 7,
+        userId: 'u1',
+        amount: 450.5,
+        category: 'Groceries',
+        paymentMethod: 'UPI',
+        expenseDate: 1733800000000,
+        createdAt: 1733800000000,
+        updatedAt: 1733800000000,
+        familyHidden: true,
+        splitPaymentId: 'split-9',
+      );
+      final cloudMap = exp.toMap();
+      expect(cloudMap['family_hidden'], isTrue);
+      expect(cloudMap['split_payment_id'], 'split-9');
+
+      final sqliteMap = exp.toMap(forSqlite: true);
+      expect(sqliteMap['family_hidden'], 1);
+      expect(sqliteMap['split_payment_id'], 'split-9');
+
+      expect(Expense.fromMap(cloudMap).familyHidden, isTrue);
+      expect(Expense.fromMap(sqliteMap).familyHidden, isTrue);
+      expect(Expense.fromMap(sqliteMap).splitPaymentId, 'split-9');
+    },
+  );
+
+  test(
+    'FamilyExpenses reads normalized sourceKind without issuing duplicate save RPCs',
+    () async {
+      final service = SampleScopeService();
+      final personal = ExpenseProvider(autoFetch: false);
+      final scope =
+          FamilyAppScope(service: service)..personalExpenses = personal;
+      await scope.select(true);
+
+      final entry = FamilyEntry(
+        {
+          'id': '1b3ba930-5472-4561-823a-13f2b178ce20',
+          'author': 'owner',
+          'member': 'owner',
+          'day': FamilyFinance.date(DateTime.now()),
+          'kind': 'expense',
+          'paise': 25000,
+          'category': 'Food',
+          'version': 1,
+          'source_split': false,
+          'source_kind': 'personal',
+          'personal_created_at': 1733800000123,
+        },
+        {'owner': 'You'},
+        10,
+      );
+      expect(entry.sourceKind, 'personal');
+      expect(entry.personalCreatedAt, 1733800000123);
+      expect(entry.createdAt, 1733800000123);
+      expect(service.rpcActions.contains('save'), isFalse);
+      scope.dispose();
     },
   );
 }

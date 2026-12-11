@@ -4,7 +4,9 @@ import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import '../../services/family_invite_links.dart';
+import '../../core/errors/error_handler.dart';
 import '../../utils/session_manager.dart';
+import '../../utils/web_history.dart';
 import 'register_screen.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
@@ -26,6 +28,12 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   bool _isLoading = false;
   String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    syncBrowserUrl(showLogin: true);
+  }
 
   @override
   void dispose() {
@@ -55,9 +63,11 @@ class _LoginScreenState extends State<LoginScreen> {
         Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
       }
     } catch (e) {
-      setState(() {
-        _errorMessage = e.toString().replaceAll('Exception:', '').trim();
-      });
+      if (mounted) {
+        setState(() {
+          _errorMessage = ErrorHandler.getAuthMessage(e);
+        });
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -78,8 +88,9 @@ class _LoginScreenState extends State<LoginScreen> {
         Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
       }
     } catch (e) {
-      final msg = e.toString().replaceAll('Exception:', '').trim();
-      if (!msg.toLowerCase().contains('cancelled') &&
+      final msg = ErrorHandler.getAuthMessage(e);
+      if (mounted &&
+          !msg.toLowerCase().contains('cancelled') &&
           !msg.toLowerCase().contains('canceled')) {
         setState(() {
           _errorMessage = msg;

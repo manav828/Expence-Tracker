@@ -1,6 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../core/theme/app_colors.dart';
+import '../core/theme/app_palette.dart';
+import '../screens/family_invitations_screen.dart';
 import '../services/family_finance.dart';
 import '../providers/family_app_scope.dart';
 
@@ -41,8 +45,11 @@ class FamilyMemberAvatar extends StatelessWidget {
 
 Future<void> showFamilyMembers(
   BuildContext context,
-  FamilyFinance finance,
-) async {
+  FamilyFinance finance, {
+  Future<bool> Function()? canInvite,
+  VoidCallback? onInvite,
+}) async {
+  final parentNavigator = Navigator.of(context);
   await showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -51,62 +58,146 @@ Future<void> showFamilyMembers(
     builder:
         (_) => SizedBox(
           height: MediaQuery.sizeOf(context).height * .55,
-          child: _FamilyMembers(finance: finance),
+          child: _FamilyMembers(
+            finance: finance,
+            parentNavigator: parentNavigator,
+            canInvite: canInvite,
+            onInvite: onInvite,
+          ),
         ),
   );
 }
 
 class _FamilyMembers extends StatefulWidget {
-  const _FamilyMembers({required this.finance});
+  const _FamilyMembers({
+    required this.finance,
+    required this.parentNavigator,
+    this.canInvite,
+    this.onInvite,
+  });
   final FamilyFinance finance;
+  final NavigatorState parentNavigator;
+  final Future<bool> Function()? canInvite;
+  final VoidCallback? onInvite;
   @override
   State<_FamilyMembers> createState() => _FamilyMembersState();
 }
 
 class _FamilyMembersState extends State<_FamilyMembers> {
   late Future<dynamic> rows = widget.finance.rpc('individual_members');
+  late Future<bool> inviteAllowed = _checkCanInvite();
+
+  Future<bool> _checkCanInvite() async {
+    if (widget.canInvite != null) {
+      try {
+        return await widget.canInvite!();
+      } catch (_) {
+        return false;
+      }
+    }
+    if (!identical(widget.finance, FamilyFinance.instance)) {
+      return false;
+    }
+    try {
+      return (await familyInviteAction('status'))['active'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _openInvite() {
+    Navigator.of(context).pop();
+    if (widget.onInvite != null) {
+      widget.onInvite!();
+      return;
+    }
+    unawaited(
+      widget.parentNavigator
+          .push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => const FamilyInvitationsScreen(),
+            ),
+          )
+          .then((_) => widget.finance.discover()),
+    );
+  }
+
+  Widget _buildInviteButton() => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+    child: SizedBox(
+      width: double.infinity,
+      child: FilledButton.tonalIcon(
+        onPressed: _openInvite,
+        icon: const Icon(Icons.person_add_alt_1_outlined),
+        label: const Text('Invite new member'),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => Column(
     children: [
       Text('Family members', style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 12),
       Expanded(
-        child: FutureBuilder<dynamic>(
-          future: rows,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return Center(
-                child: TextButton(
-                  onPressed:
-                      () => setState(
-                        () => rows = widget.finance.rpc('individual_members'),
+        child: FutureBuilder<bool>(
+          future: inviteAllowed,
+          builder: (context, inviteSnap) {
+            final allowInvite = inviteSnap.data == true;
+            return FutureBuilder<dynamic>(
+              future: rows,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextButton(
+                          onPressed:
+                              () => setState(() {
+                                rows = widget.finance.rpc('individual_members');
+                                inviteAllowed = _checkCanInvite();
+                              }),
+                          child: const Text('Could not load members. Retry'),
+                        ),
+                        if (allowInvite) _buildInviteButton(),
+                      ],
+                    ),
+                  );
+                }
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final members = List<FamilyMap>.from(snapshot.data as List);
+                if (members.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('No family members yet'),
+                        if (allowInvite) _buildInviteButton(),
+                      ],
+                    ),
+                  );
+                }
+                return ListView(
+                  children: [
+                    for (final member in members)
+                      ListTile(
+                        leading: FamilyMemberAvatar(member: member),
+                        title: Text(
+                          '${member['name']}${member['mine'] == true ? ' (You)' : ''}',
+                        ),
+                        subtitle: Text(
+                          member['enabled'] == true
+                              ? 'Individual view shared'
+                              : 'Individual view private',
+                        ),
                       ),
-                  child: const Text('Could not load members. Retry'),
-                ),
-              );
-            }
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final members = List<FamilyMap>.from(snapshot.data as List);
-            if (members.isEmpty) {
-              return const Center(child: Text('No family members yet'));
-            }
-            return ListView(
-              children: [
-                for (final member in members)
-                  ListTile(
-                    leading: FamilyMemberAvatar(member: member),
-                    title: Text(
-                      '${member['name']}${member['mine'] == true ? ' (You)' : ''}',
-                    ),
-                    subtitle: Text(
-                      member['enabled'] == true
-                          ? 'Individual view shared'
-                          : 'Individual view private',
-                    ),
-                  ),
-              ],
+                    if (allowInvite) _buildInviteButton(),
+                  ],
+                );
+              },
             );
           },
         ),
@@ -210,24 +301,44 @@ class _FamilyIndividualSharingTileState
   @override
   Widget build(BuildContext context) {
     if (!finance.contributing) return const SizedBox.shrink();
+    final iconColor = AppPalette.adapt(
+      context,
+      AppColors.primary,
+      AppColorRole.accent,
+    );
     if (error != null) {
-      return ListTile(
-        title: const Text('Individual view access'),
-        subtitle: Text(error!),
-        onTap: load,
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Divider(height: 1, indent: 56),
+          ListTile(
+            leading: Icon(Icons.manage_accounts_outlined, color: iconColor),
+            title: const Text(
+              'Individual view access',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            subtitle: Text(error!),
+            trailing: const Icon(Icons.refresh_rounded),
+            onTap: load,
+          ),
+        ],
       );
     }
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
+        const Divider(height: 1, indent: 56),
         SwitchListTile(
-          secondary: const Icon(Icons.manage_accounts_outlined),
-          title: const Text('Individual view access'),
+          secondary: Icon(Icons.manage_accounts_outlined, color: iconColor),
+          title: const Text(
+            'Individual view access',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
           subtitle: Text(
             limitedHistory
                 ? 'Sharing is on for newer transactions only.'
                 : 'Let family members see your past and future synced transactions. Hidden transactions stay private.',
           ),
-
           value: enabled ?? false,
           onChanged: busy || enabled == null ? null : save,
         ),

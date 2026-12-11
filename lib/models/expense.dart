@@ -53,6 +53,13 @@ class Expense {
   /// Transaction flow type (expense/debit or income/credit). Defaults to expense.
   final TransactionType type;
 
+  /// Whether this transaction's details stay private from other Family members.
+  final bool familyHidden;
+
+  /// Optional Split expense ID paid by this personal transaction so household
+  /// totals count only the household members' Split shares instead of double-counting.
+  final String? splitPaymentId;
+
   Expense({
     this.id,
     this.userId,
@@ -65,6 +72,8 @@ class Expense {
     required this.createdAt,
     required this.updatedAt,
     this.type = TransactionType.expense,
+    this.familyHidden = false,
+    this.splitPaymentId,
   });
 
   bool get isAggregate => false;
@@ -80,7 +89,7 @@ class Expense {
   bool get isIncome => type == TransactionType.income;
 
   /// Serializes the transaction to a key-value Map for SQLite or Supabase database operations.
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toMap({bool forSqlite = false}) {
     final map = <String, dynamic>{
       'id': id,
       'amount': amount,
@@ -92,6 +101,8 @@ class Expense {
       'created_at': createdAt,
       'updated_at': updatedAt,
       'type': type.toDbValue(),
+      'family_hidden': forSqlite ? (familyHidden ? 1 : 0) : familyHidden,
+      'split_payment_id': splitPaymentId,
     };
     if (userId != null) {
       map['user_id'] = userId;
@@ -111,6 +122,7 @@ class Expense {
             ? (map['updated_at'] as num).toInt()
             : created;
     final txType = TransactionType.fromDbValue(map['type'] as String?);
+    final rawHidden = map['family_hidden'];
 
     return Expense(
       id:
@@ -127,6 +139,8 @@ class Expense {
       createdAt: created,
       updatedAt: updated,
       type: txType,
+      familyHidden: rawHidden == true || rawHidden == 1,
+      splitPaymentId: map['split_payment_id'] as String?,
     );
   }
 
@@ -146,6 +160,9 @@ class Expense {
     int? createdAt,
     int? updatedAt,
     TransactionType? type,
+    bool? familyHidden,
+    String? splitPaymentId,
+    bool clearSplitPaymentId = false,
   }) {
     return Expense(
       id: id ?? this.id,
@@ -159,6 +176,11 @@ class Expense {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       type: type ?? this.type,
+      familyHidden: familyHidden ?? this.familyHidden,
+      splitPaymentId:
+          clearSplitPaymentId
+              ? null
+              : (splitPaymentId ?? this.splitPaymentId),
     );
   }
 }

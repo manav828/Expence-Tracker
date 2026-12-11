@@ -190,6 +190,7 @@ class AuthService {
     required String password,
   }) async {
     await _clearCachedProfilePrefs();
+    await completeOnboarding();
     await setGuestMode(false);
     final response = await _client.auth.signInWithPassword(
       email: email.trim(),
@@ -207,6 +208,7 @@ class AuthService {
     required String fullName,
   }) async {
     await _clearCachedProfilePrefs();
+    await completeOnboarding();
     await setGuestMode(false);
     final response = await _client.auth.signUp(
       email: email.trim(),
@@ -232,6 +234,7 @@ class AuthService {
   Future<dynamic> signInWithGoogle() async {
     try {
       await _clearCachedProfilePrefs();
+      await completeOnboarding();
       await setGuestMode(false);
 
       if (kIsWeb) {
@@ -304,6 +307,8 @@ class AuthService {
   }
 
   Future<void> signOut() async {
+    await completeOnboarding();
+    await setGuestMode(false);
     await PushNotificationService.instance.removeCurrentDeviceToken();
     try {
       await _client.auth.signOut();
@@ -343,7 +348,6 @@ class AuthService {
       ErrorHandler.log('AuthService.signOut.clearSplitDatabase', e, st);
     }
 
-    await setGuestMode(false);
     await StoragePreferenceService.setMode(StorageMode.local);
   }
 }

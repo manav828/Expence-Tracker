@@ -1,7 +1,9 @@
+import '../services/database_service.dart';
 import '../services/split_service.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 import '../models/expense.dart';
 import '../models/budget.dart';
 import '../models/payment_reminder.dart';
@@ -227,6 +229,10 @@ class FamilyEntry extends Expense {
     : memberId = row['member'],
       memberName = names[row['member']] ?? 'Member',
       fromSplit = row['source_split'] == true,
+      sourceKind =
+          row['source_kind'] as String? ??
+          (row['source_split'] == true ? 'split' : 'household'),
+      personalCreatedAt = (row['personal_created_at'] as num?)?.toInt(),
       kind = row['kind'],
       exactTime = row['occurred_at'] != null,
       familyId = row['id'],
@@ -236,6 +242,7 @@ class FamilyEntry extends Expense {
       super(
         id: localId,
         createdAt:
+            (row['personal_created_at'] as num?)?.toInt() ??
             DateTime.parse(
               row['occurred_at'] ?? row['day'],
             ).millisecondsSinceEpoch,
@@ -264,6 +271,7 @@ class FamilyEntry extends Expense {
             row['kind'] == 'income'
                 ? TransactionType.income
                 : TransactionType.expense,
+        familyHidden: row['hidden'] == true,
       );
   final String familyId;
   final String? author;
@@ -280,6 +288,8 @@ class FamilyEntry extends Expense {
   final String memberName;
   final String memberId;
   final bool fromSplit;
+  final String sourceKind;
+  final int? personalCreatedAt;
   final int version;
   final String day;
 }
@@ -663,9 +673,12 @@ class FamilyExpenses extends ExpenseProvider {
     return result;
   }
 
+  static const _uuid = Uuid();
+
   FamilyMap _payload(Expense e, {bool? hidden, FamilyEntry? old}) => {
-    'id': old?.familyId ?? scope.finance.source(e.createdAt),
-    'operation': scope.finance.uuid.v4(),
+    'household_only': true,
+    'id': old?.familyId ?? _uuid.v4(),
+    'operation': _uuid.v4(),
     'version': old?.version ?? 0,
     if (old != null) 'member': old.memberId,
     'month': FamilyFinance.date(e.dateTime),
@@ -696,7 +709,6 @@ class FamilyExpenses extends ExpenseProvider {
       familyHidden: familyHidden,
       splitPayment: splitPayment,
     );
-    await scope.finance.retry();
     await reload();
   }
 
@@ -715,27 +727,48 @@ class FamilyExpenses extends ExpenseProvider {
     if (old == null || !canEditExpense(old)) {
       throw StateError('Only the author can edit this family entry');
     }
-    final personal = scope.personalExpenses;
-    final original =
-        personal?.expenses
-            .where((e) => scope.finance.source(e.createdAt) == old.familyId)
-            .firstOrNull;
-    if (original != null) {
-      await scope.finance.rememberVersion(original.createdAt, old.version);
-      await personal!.updateExpense(
-        original.copyWith(
-          amount: expense.amount,
-          category: expense.category,
-          paymentMethod: expense.paymentMethod,
-          comment: expense.comment,
-          receiptUrl: expense.receiptUrl,
-          expenseDate: expense.expenseDate,
-          type: expense.type,
-          updatedAt: DateTime.now().millisecondsSinceEpoch,
-        ),
-        familyHidden: familyHidden,
-      );
-      await scope.finance.retry();
+    if (old.sourceKind == 'personal') {
+      final targetCreatedAt = old.personalCreatedAt ?? old.createdAt;
+      final personal = scope.personalExpenses;
+      final original =
+          personal?.expenses
+              .where((e) => e.createdAt == targetCreatedAt)
+              .firstOrNull;
+      final effectiveHidden = familyHidden ?? expense.familyHidden;
+      final effectiveSplit = splitPayment ?? expense.splitPaymentId;
+      if (original != null && personal != null) {
+        await personal.updateExpense(
+          original.copyWith(
+            amount: expense.amount,
+            category: expense.category,
+            paymentMethod: expense.paymentMethod,
+            comment: expense.comment,
+            receiptUrl: expense.receiptUrl,
+            expenseDate: expense.expenseDate,
+            type: expense.type,
+            updatedAt: DateTime.now().millisecondsSinceEpoch,
+            familyHidden: effectiveHidden,
+            splitPaymentId: effectiveSplit,
+            clearSplitPaymentId: effectiveSplit == null,
+          ),
+          familyHidden: effectiveHidden,
+          splitPayment: effectiveSplit,
+        );
+      } else {
+        await DatabaseService.instance.updateExpense(
+          expense.copyWith(
+            userId: scope.finance.uid,
+            createdAt: targetCreatedAt,
+            updatedAt: DateTime.now().millisecondsSinceEpoch,
+            familyHidden: effectiveHidden,
+            splitPaymentId: effectiveSplit,
+            clearSplitPaymentId: effectiveSplit == null,
+          ),
+        );
+        if (personal != null) {
+          unawaited(personal.fetchExpenses(showLoading: false));
+        }
+      }
     } else {
       await scope.call(
         'save',
@@ -759,22 +792,31 @@ class FamilyExpenses extends ExpenseProvider {
     if (old == null || !canEditExpense(old)) {
       throw StateError('Only the author can delete this family entry');
     }
-    final personal = scope.personalExpenses;
-    final original =
-        personal?.expenses
-            .where((e) => scope.finance.source(e.createdAt) == old.familyId)
-            .firstOrNull;
-    if (original?.id != null) {
-      await scope.finance.rememberVersion(original!.createdAt, old.version);
-      await personal!.deleteExpense(
-        original.id!,
-        createdAt: original.createdAt,
-      );
-      await scope.finance.retry();
+    if (old.sourceKind == 'personal') {
+      final targetCreatedAt = old.personalCreatedAt ?? old.createdAt;
+      final personal = scope.personalExpenses;
+      final original =
+          personal?.expenses
+              .where((e) => e.createdAt == targetCreatedAt)
+              .firstOrNull;
+      if (original?.id != null && personal != null) {
+        await personal.deleteExpense(
+          original!.id!,
+          createdAt: original.createdAt,
+        );
+      } else {
+        await DatabaseService.instance.deleteExpense(
+          0,
+          createdAt: targetCreatedAt,
+        );
+        if (personal != null) {
+          unawaited(personal.fetchExpenses(showLoading: false));
+        }
+      }
     } else {
       await scope.call('delete', {
         'id': old.familyId,
-        'operation': scope.finance.uuid.v4(),
+        'operation': _uuid.v4(),
         'version': old.version,
       });
     }

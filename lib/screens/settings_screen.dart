@@ -181,7 +181,9 @@ class _SettingsScreenState extends State<SettingsScreen>
                       const AppearanceTile(),
                       const FamilyIndividualSharingTile(),
                       const DailyCheckInTile(),
+                      const Divider(height: 1, indent: 56),
                       const _StorageModeTile(),
+                      const Divider(height: 1, indent: 56),
                       ListTile(
                         leading: Icon(
                           Icons.account_circle_outlined,
@@ -191,19 +193,27 @@ class _SettingsScreenState extends State<SettingsScreen>
                             AppColorRole.accent,
                           ),
                         ),
-                        title: const Text('Membership'),
+                        title: const Text(
+                          'Membership',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
                         onTap: () async {
                           await MembershipAccess.open(context);
                           _refreshMembership();
                         },
                       ),
-                      if (ownsFamilyPlan)
+                      if (ownsFamilyPlan) ...[
+                        const Divider(height: 1, indent: 56),
                         ListTile(
                           leading: Icon(
                             Icons.group_add_outlined,
                             color: Theme.of(context).colorScheme.primary,
                           ),
-                          title: const Text('Invite family members'),
+                          title: const Text(
+                            'Invite family members',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () async {
                             await Navigator.of(context).push<void>(
@@ -214,6 +224,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                             _refreshMembership();
                           },
                         ),
+                      ],
                       const Divider(height: 1, indent: 56),
                       ListTile(
                         leading: Icon(
@@ -494,13 +505,14 @@ class _SettingsScreenState extends State<SettingsScreen>
                           color: Color(0xFFF43F5E),
                         ),
                         onTap: () async {
+                          final navigator = Navigator.of(
+                            context,
+                            rootNavigator: true,
+                          );
+                          SessionManager.clearAllProviders(context);
                           await AuthService.instance.signOut();
-                          if (context.mounted) {
-                            SessionManager.clearAllProviders(context);
-                            Navigator.of(
-                              context,
-                              rootNavigator: true,
-                            ).pushNamedAndRemoveUntil(
+                          if (navigator.mounted) {
+                            navigator.pushNamedAndRemoveUntil(
                               '/login',
                               (route) => false,
                             );

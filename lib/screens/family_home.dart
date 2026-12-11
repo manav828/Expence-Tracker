@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/family_app_scope.dart';
 import '../widgets/family_member_controls.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -165,7 +166,7 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Text(
-                          'From today, recorded expenses count toward household spending. Hidden details stay private. Other members may infer amounts from changes in totals.',
+                          'Your synced personal expenses count toward household spending. Hidden details stay private. Other members may infer amounts from changes in totals.',
                         ),
                         if (join)
                           const Padding(
@@ -437,9 +438,11 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
       return;
     }
     final day = FamilyFinance.date(entryDate);
+    const uuid = Uuid();
     await perform('save', {
-      'operation': service.uuid.v4(),
-      'id': service.uuid.v4(),
+      'household_only': true,
+      'operation': uuid.v4(),
+      'id': uuid.v4(),
       'version': 0,
       'day': day,
       'month': day,

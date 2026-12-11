@@ -44,6 +44,16 @@ void main() {
 
       // Retained clean tiles without descriptions
       expect(find.text('Personal Expense Storage'), findsOneWidget);
+      expect(find.text('Membership'), findsOneWidget);
+      expect(
+        tester.widget<ListTile>(
+          find.ancestor(
+            of: find.text('Membership'),
+            matching: find.byType(ListTile),
+          ),
+        ).trailing,
+        isNotNull,
+      );
       expect(find.text('Categories & Payment Methods'), findsOneWidget);
       expect(find.text('Payment Reminders & Bills'), findsOneWidget);
       expect(find.text('Export Ledger Data'), findsOneWidget);

@@ -1214,8 +1214,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             const SizedBox(width: 4),
                             Text(
                               isShowingFiltered
-                                  ? '$filteredCount of $totalCount items'
-                                  : '$totalCount transactions',
+                                  ? '$filteredCount of $totalCount ${totalCount == 1 ? 'item' : 'items'}'
+                                  : '$totalCount ${totalCount == 1 ? 'transaction' : 'transactions'}',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,

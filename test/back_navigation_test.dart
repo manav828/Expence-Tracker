@@ -31,8 +31,6 @@ class _TestFamilyFinance extends ChangeNotifier implements FamilyFinance {
   @override
   bool get contributing => false;
   @override
-  int get pending => 0;
-  @override
   Future<void> discover() async {}
   @override
   Future<dynamic> rpc(

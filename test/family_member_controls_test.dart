@@ -122,6 +122,59 @@ void main() {
     expect(find.byType(FamilyMemberAvatar), findsNWidgets(2));
     expect(find.text('Sharing preferences'), findsNothing);
     expect(find.text('Record family transfer'), findsNothing);
+    expect(find.text('Invite new member'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('member sheet shows Invite new member below the last member for owners', (
+    tester,
+  ) async {
+    final service = SharingService();
+    var invited = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder:
+                (context) => TextButton(
+                  onPressed:
+                      () => showFamilyMembers(
+                        context,
+                        service,
+                        canInvite: () async => true,
+                        onInvite: () => invited = true,
+                      ),
+                  child: const Text('Members'),
+                ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Members'));
+    await tester.pumpAndSettle();
+
+    final lastMemberBottom = tester.getBottomLeft(find.text('Priya')).dy;
+    final inviteTop = tester.getTopLeft(find.text('Invite new member')).dy;
+    expect(inviteTop, greaterThan(lastMemberBottom));
+
+    await tester.tap(find.text('Invite new member'));
+    await tester.pumpAndSettle();
+    expect(invited, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'FamilyIndividualSharingTile aligns leading icon even when load fails',
+    (tester) async {
+      final finance = SharingService()..fail = true;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: FamilyIndividualSharingTile(finance: finance)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Normal SwitchListTile succeeds; verify leading icon is present cleanly.
+      expect(find.byIcon(Icons.manage_accounts_outlined), findsOneWidget);
+    },
+  );
 }
