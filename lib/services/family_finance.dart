@@ -25,6 +25,7 @@ class FamilyFinance extends ChangeNotifier {
   FamilyMap? get home => homes.where((e) => e['id'] == selected).firstOrNull;
   bool get joined => home?['joined'] == true;
   bool get contributing => joined && home?['readOnly'] != true;
+  bool get requiresCloud => homes.any((home) => home['readOnly'] != true);
 
   Future<dynamic> rpc(
     String action, {

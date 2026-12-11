@@ -16,6 +16,7 @@ import '../services/cloudflare_r2_service.dart';
 import '../utils/category_icons.dart';
 import 'receipt_attachment_sheet.dart';
 import 'expense_receipt_section.dart';
+import 'transaction_details_expander.dart';
 import 'searchable_selection_sheet.dart';
 
 class _AddAnotherEntryButton extends StatelessWidget {
@@ -273,7 +274,12 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
         type: entry.type,
       );
       try {
-        await provider.addExpense(expense, familyHidden: entry.familyHidden);
+        await provider.addExpense(
+          expense,
+          familyHidden:
+              entry.familyHidden ??
+              (FamilyFinance.instance.home?['hidden'] == true),
+        );
       } catch (error) {
         debugPrint('Could not save entry: $error');
         break;
@@ -587,22 +593,31 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                                       child: _buildEntry(entry, index),
                                     ),
                                     const SizedBox(height: 10),
-                                    ExpenseReceiptSection(
-                                      receiptUrl: entry.receiptUrl,
-                                      title:
-                                          entry.note.trim().isEmpty
-                                              ? '${entry.category} Bill'
-                                              : entry.note.trim(),
-                                      onAttach:
-                                          _saving
-                                              ? null
-                                              : () => _attachReceipt(entry),
-                                      onRemove:
-                                          _saving
-                                              ? null
-                                              : () => setState(
-                                                () => _discardReceipt(entry),
-                                              ),
+                                    TransactionDetailsExpander(
+                                      key: _EntryDetailsKey(entry),
+                                      hidden: entry.familyHidden,
+                                      onHiddenChanged:
+                                          (value) => setState(
+                                            () => entry.familyHidden = value,
+                                          ),
+                                      hasReceipt: entry.receiptUrl != null,
+                                      receipt: ExpenseReceiptSection(
+                                        receiptUrl: entry.receiptUrl,
+                                        title:
+                                            entry.note.trim().isEmpty
+                                                ? '${entry.category} Bill'
+                                                : entry.note.trim(),
+                                        onAttach:
+                                            _saving
+                                                ? null
+                                                : () => _attachReceipt(entry),
+                                        onRemove:
+                                            _saving
+                                                ? null
+                                                : () => setState(
+                                                  () => _discardReceipt(entry),
+                                                ),
+                                      ),
                                     ),
                                     const SizedBox(height: 8),
                                   ],
@@ -845,27 +860,6 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                 ],
               ),
               const SizedBox(height: 6),
-              if (FamilyFinance.instance.contributing)
-                SwitchListTile.adaptive(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Row(
-                    children: [
-                      Flexible(child: Text('Hide this transaction')),
-                      SizedBox(width: 6),
-                      Tooltip(
-                        message:
-                            'Only you see the details. The amount counts in family totals.',
-                        triggerMode: TooltipTriggerMode.tap,
-                        child: Icon(Icons.info_outline, size: 18),
-                      ),
-                    ],
-                  ),
-                  value:
-                      entry.familyHidden ??
-                      (FamilyFinance.instance.home?['hidden'] == true),
-                  onChanged:
-                      (value) => setState(() => entry.familyHidden = value),
-                ),
               if (pairDateAndNote)
                 Row(
                   children: [
@@ -1006,6 +1000,10 @@ class _EntrySelector extends StatelessWidget {
       ),
     );
   }
+}
+
+class _EntryDetailsKey extends ObjectKey {
+  const _EntryDetailsKey(super.value);
 }
 
 class _EntryDraft {

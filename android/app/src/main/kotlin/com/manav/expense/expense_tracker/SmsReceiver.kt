@@ -213,7 +213,8 @@ class SmsReceiver : BroadcastReceiver() {
         val dbHelper = DatabaseHelper(context)
         val categories = if (txType == "income") dbHelper.getIncomeCategories() else dbHelper.getCategories()
         suggestedCategory = dbHelper.categoryLabel(suggestedCategory, categories, txType)
-        val expenseId = dbHelper.insertExpense(amount, suggestedCategory, paymentMethod, comment, System.currentTimeMillis(), txType)
+        val expenseDate = System.currentTimeMillis()
+        val expenseId = dbHelper.insertExpense(amount, suggestedCategory, paymentMethod, comment, expenseDate, txType)
         if (expenseId != -1L) {
             ExpenseWidgetProvider.sendUpdateBroadcast(context)
             Log.d("SmsReceiver", "Auto-logged transaction with ID: $expenseId, type: $txType")
@@ -222,20 +223,11 @@ class SmsReceiver : BroadcastReceiver() {
         val notificationId = (System.currentTimeMillis() % 100000).toInt()
 
         // 7. Intent to EDIT the auto-logged expense
-        val editIntent = Intent(context, QuickAddActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or 
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP or 
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+        val editIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("EXTRA_EXPENSE_ID", expenseId)
-            putExtra("EXTRA_AMOUNT", amount)
-            putExtra("EXTRA_PAYMENT_METHOD", paymentMethod)
-            putExtra("EXTRA_COMMENT", comment)
-            putExtra("EXTRA_CATEGORY", suggestedCategory)
-            putExtra("EXTRA_IS_AUTO_DETECTED", true)
-            putExtra("EXTRA_IS_EDIT_MODE", true)
+            putExtra("EXTRA_SMS_EXPENSE_DATE", expenseDate)
             putExtra("EXTRA_NOTIFICATION_ID", notificationId)
-            putExtra("EXTRA_TYPE", txType)
         }
 
         val editPendingIntent = PendingIntent.getActivity(

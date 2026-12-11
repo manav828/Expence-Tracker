@@ -30,6 +30,8 @@ class StorageChoiceDialog extends StatefulWidget {
       });
 
   static Future<void> _showInitialPrompt(BuildContext context) async {
+    await FamilyFinance.instance.discover();
+    if (FamilyFinance.instance.requiresCloud) return;
     // Ask users who haven't explicitly selected a personal-expense storage mode yet.
     // Never auto-enable Cloud storage without explicit user consent.
     final hasChosen = await StoragePreferenceService.hasChosenMode();
@@ -43,6 +45,7 @@ class StorageChoiceDialog extends StatefulWidget {
   }
 
   static Future<void> showForChange(BuildContext context) async {
+    if (FamilyFinance.instance.requiresCloud) return;
     await showDialog(
       context: context,
       barrierDismissible: true,
@@ -92,7 +95,8 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
     setState(() {
       if (_familyRequiresRealTime && _cloudAllowed) {
         _selectedMode = StorageMode.cloud;
-        if (_error == 'Select Cloud Storage to keep Family Finance up to date.') {
+        if (_error ==
+            'Select Cloud Storage to keep Family Finance up to date.') {
           _error = null;
         }
       }
@@ -122,9 +126,9 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
             eligibility == CloudEligibility.paidPlanRequired
                 ? StorageMode.local
                 : (_familyRequiresRealTime &&
-                        eligibility == CloudEligibility.allowed)
-                    ? StorageMode.cloud
-                    : mode;
+                    eligibility == CloudEligibility.allowed)
+                ? StorageMode.cloud
+                : mode;
         _selectedSchedule = schedule;
         _lastBackupAt = lastBackup;
       });

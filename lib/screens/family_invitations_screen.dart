@@ -205,7 +205,7 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '$available of ${seats.length} extra seats available. Share a link, then approve requests here.',
+                  '$available/${seats.length} seats remaining. Share a link, then approve requests here.',
                 ),
                 const SizedBox(height: 12),
                 if (link != null) ...[
@@ -309,7 +309,10 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
                   'Family seats',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                for (final seat in seats)
+                for (final seat in seats.where(
+                  (seat) =>
+                      seat['assigned'] == true || seat['reserved'] == true,
+                ))
                   ListTile(
                     leading: const Icon(Icons.person_outline),
                     title: Text(seat['name'] as String? ?? 'Available seat'),

@@ -117,7 +117,20 @@ class MainActivity : FlutterActivity() {
         val txChan = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TX_CHANNEL)
         transactionChannel = txChan
         txChan.setMethodCallHandler { call, result ->
-            result.notImplemented()
+            if (call.method == "takeSmsEdit") {
+                val id = intent.getLongExtra("EXTRA_EXPENSE_ID", -1L)
+                val date = intent.getLongExtra("EXTRA_SMS_EXPENSE_DATE", -1L)
+                if (id > 0 && date > 0) {
+                    intent.removeExtra("EXTRA_SMS_EXPENSE_DATE")
+                    val notificationId = intent.getIntExtra("EXTRA_NOTIFICATION_ID", -1)
+                    if (notificationId >= 0) getSystemService(NotificationManager::class.java).cancel(notificationId)
+                    result.success(mapOf("id" to id, "date" to date))
+                } else {
+                    result.success(null)
+                }
+            } else {
+                result.notImplemented()
+            }
         }
 
         ensurePushNotificationChannel()
@@ -177,6 +190,9 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (intent.hasExtra("EXTRA_SMS_EXPENSE_DATE")) {
+            transactionChannel?.invokeMethod("onSmsEdit", null)
+        }
         if (intent.getBooleanExtra("DAILY_CHECK_IN", false)) {
             dailyCheckInChannel?.invokeMethod("openEntry", null)
             intent.removeExtra("DAILY_CHECK_IN")

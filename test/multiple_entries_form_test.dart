@@ -193,7 +193,10 @@ void main() {
     await _openEntrySheet(tester, provider);
 
     expect(find.text('Entries (1)'), findsOneWidget);
+    expect(find.text('Attach Bill or Invoice'), findsNothing);
+    await _tapVisible(tester, find.text('Receipt'));
     expect(find.text('Attach Bill or Invoice'), findsOneWidget);
+    await _tapVisible(tester, find.text('Receipt'));
     await _enterVisible(tester, _input('Amount'), '450');
     await tester.tap(find.text('Save Entry'));
     await tester.pumpAndSettle();

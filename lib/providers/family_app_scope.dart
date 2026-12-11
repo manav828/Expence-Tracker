@@ -42,9 +42,17 @@ class FamilyAppScope extends ChangeNotifier {
   String? _identity;
   RealtimeChannel? _channel;
   Timer? _refreshTimer;
+  String? _familySyncedUser;
 
   bool get writable => finance.contributing && selectedMember == null;
   void _accessChanged() {
+    final cloudUser = finance.requiresCloud ? finance.uid : null;
+    if (cloudUser != _familySyncedUser) {
+      _familySyncedUser = cloudUser;
+      if (cloudUser != null && identical(finance, FamilyFinance.instance)) {
+        unawaited(_syncFamilyCloud(cloudUser));
+      }
+    }
     final identity = '${finance.uid}/${finance.selected}';
     if (_identity != identity || !finance.joined) {
       selectedMember = null;
@@ -64,6 +72,15 @@ class FamilyAppScope extends ChangeNotifier {
         const Duration(milliseconds: 250),
         () => unawaited(refresh()),
       );
+    }
+  }
+
+  Future<void> _syncFamilyCloud(String user) async {
+    try {
+      await (personalExpenses?.syncAndReconcileCloud() ??
+          DatabaseService.instance.syncAndReconcileCloud());
+    } catch (_) {
+      if (_familySyncedUser == user) _familySyncedUser = null;
     }
   }
 

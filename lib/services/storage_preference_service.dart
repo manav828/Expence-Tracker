@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'family_finance.dart';
 
 enum StorageMode { local, cloud }
 
@@ -88,6 +89,7 @@ class StoragePreferenceService {
   static const String _dirtyPrefix = 'personal_sync_dirty_';
 
   static Future<StorageMode> getMode() async {
+    if (FamilyFinance.instance.requiresCloud) return StorageMode.cloud;
     final prefs = await SharedPreferences.getInstance();
     final val = prefs.getString(_modeKey);
     return val == 'cloud' ? StorageMode.cloud : StorageMode.local;
@@ -95,7 +97,10 @@ class StoragePreferenceService {
 
   static Future<void> setMode(StorageMode mode) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_modeKey, mode == StorageMode.cloud ? 'cloud' : 'local');
+    await prefs.setString(
+      _modeKey,
+      mode == StorageMode.cloud ? 'cloud' : 'local',
+    );
     await prefs.setBool(_chosenKey, true);
   }
 
@@ -114,6 +119,9 @@ class StoragePreferenceService {
   }
 
   static Future<CloudBackupSchedule> getBackupSchedule() async {
+    if (FamilyFinance.instance.requiresCloud) {
+      return CloudBackupSchedule.onEveryChange;
+    }
     final prefs = await SharedPreferences.getInstance();
     return CloudBackupSchedule.fromStorageValue(
       prefs.getString(_backupScheduleKey),
@@ -156,7 +164,10 @@ class StoragePreferenceService {
   static Future<void> setLastBackupAt(String userId, DateTime time) async {
     if (userId.isEmpty) return;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('$_lastBackupPrefix$userId', time.millisecondsSinceEpoch);
+    await prefs.setInt(
+      '$_lastBackupPrefix$userId',
+      time.millisecondsSinceEpoch,
+    );
   }
 
   static Future<bool> isBackupDirty(String userId) async {

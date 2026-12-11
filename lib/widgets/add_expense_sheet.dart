@@ -14,6 +14,7 @@ import 'searchable_selection_sheet.dart';
 import 'category_icon_picker_dialog.dart';
 import 'receipt_attachment_sheet.dart';
 import 'expense_receipt_section.dart';
+import 'transaction_details_expander.dart';
 import 'multiple_entries_form.dart';
 import '../core/theme/app_colors.dart';
 
@@ -1901,25 +1902,6 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                 ),
                 const SizedBox(height: 16),
 
-                if (FamilyFinance.instance.contributing)
-                  SwitchListTile.adaptive(
-                    title: const Row(
-                      children: [
-                        Flexible(child: Text('Hide this transaction')),
-                        SizedBox(width: 6),
-                        Tooltip(
-                          triggerMode: TooltipTriggerMode.tap,
-                          message:
-                              'Only you see the details. The amount counts in family totals.',
-                          child: Icon(Icons.info_outline, size: 18),
-                        ),
-                      ],
-                    ),
-                    value:
-                        _familyHidden ??
-                        (FamilyFinance.instance.home?['hidden'] == true),
-                    onChanged: (v) => setState(() => _familyHidden = v),
-                  ),
                 if (_type == TransactionType.expense &&
                     double.tryParse(_amountController.text) ==
                         (widget.expenseToEdit?.amount ?? widget.initialAmount))
@@ -1954,8 +1936,13 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                         child: const Text('Match'),
                       ),
                     ),
-                // Bill & Receipt Attachment
-                _buildReceiptSection(),
+                TransactionDetailsExpander(
+                  hidden: _familyHidden,
+                  onHiddenChanged:
+                      (value) => setState(() => _familyHidden = value),
+                  hasReceipt: _receiptUrl != null,
+                  receipt: _buildReceiptSection(),
+                ),
                 const SizedBox(height: 24),
 
                 // Cancel + Submit Buttons
