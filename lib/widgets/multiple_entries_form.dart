@@ -764,6 +764,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
               constraints.maxWidth >= 330 &&
               MediaQuery.textScalerOf(context).scale(14) <= 17;
           final pairDateAndNote = constraints.maxWidth >= 315;
+          final amountWidth = (constraints.maxWidth - 12) * .3;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -851,7 +852,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (wide) ...[
-                    Expanded(flex: 3, child: amount),
+                    SizedBox(width: amountWidth, child: amount),
                     const SizedBox(width: 6),
                   ],
                   Expanded(flex: wide ? 4 : 1, child: category),
@@ -863,7 +864,10 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
               if (pairDateAndNote)
                 Row(
                   children: [
-                    Expanded(flex: 2, child: date),
+                    if (wide)
+                      SizedBox(width: amountWidth, child: date)
+                    else
+                      Expanded(flex: 2, child: date),
                     const SizedBox(width: 6),
                     Expanded(flex: 3, child: note),
                   ],

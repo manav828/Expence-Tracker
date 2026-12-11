@@ -12,7 +12,7 @@ class Handler(SimpleHTTPRequestHandler):
         target=Path(super().translate_path(path))
         if target.exists() or '--site' not in sys.argv:return str(target)
         route=path.split('?',1)[0]
-        if route in ['/admin','/membership']:return str(ROOT/'console/index.html')
+        if route in ['/admin','/admin/','/membership','/membership/'] or route.startswith('/admin/'):return str(ROOT/'console/index.html')
         if route.startswith('/assets/'):return str(ROOT/'app'/route.lstrip('/'))
         if route=='/manifest.json':return str(ROOT/'app/manifest.json')
         if route in ['/login','/login/','/app'] or route.startswith('/app/'):return str(ROOT/'app/index.html')

@@ -264,7 +264,7 @@ void main() {
 
       expect(find.text('Add Payment Reminder'), findsOneWidget);
       expect(find.text('Bill / Reminder Name'), findsOneWidget);
-      expect(find.text('Amount (₹)'), findsOneWidget);
+      expect(find.text('Amount (optional)'), findsOneWidget);
       expect(find.text('One-Time'), findsOneWidget);
       expect(find.text('Monthly'), findsOneWidget);
       expect(find.text('Weekly'), findsOneWidget);

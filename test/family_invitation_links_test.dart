@@ -72,7 +72,12 @@ void main() {
           expect(jsonDecode(request.body), {'action': 'status'});
           statusReads++;
           return http.Response(
-            jsonEncode({'active': true, 'seats': [], 'requests': requests}),
+            jsonEncode({
+              'active': true,
+              'token': token,
+              'seats': [{'assigned': false}],
+              'requests': requests,
+            }),
             200,
             request: request,
             headers: {'content-type': 'application/json'},
@@ -84,6 +89,10 @@ void main() {
 
     await tester.pumpWidget(const MaterialApp(home: FamilyInvitationsScreen()));
     await tester.pumpAndSettle();
+    expect(find.text('Share link'), findsOneWidget);
+    expect(find.text('Copy link'), findsOneWidget);
+    expect(find.text(FamilyInviteLinks.shareUri(token).toString()), findsNothing);
+    expect(find.text('Available seat'), findsNothing);
     expect(
       find.text('No pending requests'),
       findsOneWidget,

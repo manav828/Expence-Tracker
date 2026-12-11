@@ -1,5 +1,5 @@
 import { renderReport, locationPreference } from "./reports.js";
-import { renderMembership, smsBenefit } from "./membership.js";
+import { renderMembership } from "./membership.js";
 import { renderPaymentIntegration } from "./payment_integration.js";
 import { supabaseUrl, publicKey } from "./config.js";
 const customer =
@@ -139,8 +139,10 @@ function metric(title, value) {
 function select(values, chosen, change) {
   const s = el("select");
   for (const x of values) {
-    const o = el("option", x);
-    o.value = x;
+    const val = typeof x === "object" && x !== null ? x.value : x;
+    const label = typeof x === "object" && x !== null ? x.label : x;
+    const o = el("option", label);
+    o.value = val;
     s.append(o);
   }
   s.value = chosen;
@@ -153,24 +155,38 @@ function form(title, fields, save, label = "Save", reload = true) {
   $("#fields").replaceChildren();
   $("#formError").textContent = "";
   $("#submit").textContent = label;
-  for (const [key, name, type, val] of fields) {
+  for (const [key, name, type, val, options] of fields) {
     const l = el("label", name);
     let i;
-    if (Array.isArray(type)) i = select(type, val || type[0], () => {});
-    else {
+    if (Array.isArray(type)) {
+      const firstVal = typeof type[0] === "object" && type[0] !== null ? type[0].value : type[0];
+      i = select(type, val ?? firstVal, () => {});
+    } else {
       i = el(type === "textarea" ? "textarea" : "input");
       if (type !== "textarea") i.type = type;
       if (type === "password") i.autocomplete = "new-password";
       i.value = val ?? "";
       if (type === "number") {
-        i.min = ["fees", "deposit"].includes(key) ? "0" : "0.01";
-        i.step = "0.01";
+        i.min = options?.min != null ? String(options.min) : ["fees", "deposit"].includes(key) ? "0" : "0.01";
+        i.step = options?.step != null ? String(options.step) : "0.01";
       }
     }
     i.name = key;
-    i.required = true;
+    i.required = !options?.optional;
     l.append(i);
+    if (options?.helper) l.append(el("small", options.helper, "field-help"));
     $("#fields").append(l);
+  }
+  const plan = $("#fields [name=plan]");
+  const seatLimit = $("#fields [name=extra_member_limit]");
+  if (plan && seatLimit) {
+    const update = () => {
+      const family = plan.value === "Family";
+      seatLimit.disabled = !family;
+      seatLimit.closest("label").hidden = !family;
+    };
+    plan.addEventListener("change", update);
+    update();
   }
   $("#editor").onsubmit = async (e) => {
     e.preventDefault();
@@ -359,7 +375,7 @@ const pageDescriptions = {
   "Sales report": "Review payment performance across plans and gateways.",
   Geography: "See where new accounts and paid orders are coming from.",
   Users: "Find an account and manage its membership access.",
-  "Plans & pricing": "Set the Plus price for new purchases.",
+  "Plans & pricing": "Manage Personal and Family prices for new purchases.",
   Subscriptions:
     "Track active auto-renewing plans and recurring billing mandates.",
   Payments: "Review checkout and renewal cycle orders.",
@@ -373,22 +389,27 @@ const pageDescriptions = {
   Activity: "Review changes made by workspace administrators.",
   Settings: "Manage checkout availability and Plus access rules.",
 };
-async function navigate(page) {
-  if (!customer) {
-    const url = new URL(location.href);
-    if (page === "Payment integration") {
-      url.searchParams.set("section", "payment-integration");
-      url.searchParams.delete("gateway");
-    } else if (url.searchParams.get("section") === "payment-integration") {
-      url.searchParams.delete("section");
-      url.searchParams.delete("gateway");
+const adminSlug = (page) => page.toLowerCase().replace(/ & /g, "-").replace(/ /g, "-");
+const adminPages = new Map(navigation.flatMap(([, pages]) => pages.map(page => [adminSlug(page), page])));
+function adminSection() {
+  const slug = location.pathname.split("/").filter(Boolean)[1];
+  return adminPages.get(slug ?? new URLSearchParams(location.search).get("section")) ?? "Overview";
+}
+async function navigate(page, historyMode = "push") {
+  if (!customer && historyMode !== "none") {
+    const url = "/admin/" + adminSlug(page);
+    if (url !== location.pathname + location.search) {
+      if (historyMode === "replace") history.replaceState(null, "", url + location.search);
+      else history.pushState(null, "", url);
     }
-    if (url.href !== location.href) history.replaceState(null, "", url);
   }
   section = page;
   offset = 0;
   await refresh();
 }
+window.addEventListener("popstate", () => {
+  if (!customer && adminVerified) void navigate(adminSection(), "none");
+});
 async function enter() {
   if (!customer) {
     if (!(await rpc("console_owner")))
@@ -404,11 +425,19 @@ async function enter() {
   $("#workspace").textContent = customer ? "ACCOUNT" : "ADMIN WORKSPACE";
   $("nav").replaceChildren(
     ...navigation.map(([title, pages]) => {
-      const group = el("div", null, "nav-group");
+      const group = el(customer ? "div" : "details", null, "nav-group");
       group.append(
-        el("span", title, "nav-caption"),
+        el(customer ? "span" : "summary", title, "nav-caption"),
         ...pages.map((page) => {
-          const link = button(page, () => navigate(page), "nav-link");
+          const link = customer ? button(page, () => navigate(page), "nav-link") : el("a", page, "nav-link");
+          if (!customer) {
+            link.href = "/admin/" + adminSlug(page);
+            link.onclick = (event) => {
+              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+              event.preventDefault();
+              void navigate(page);
+            };
+          }
           link.dataset.page = page;
           return link;
         }),
@@ -416,12 +445,7 @@ async function enter() {
       return group;
     }),
   );
-  if (!customer && new URLSearchParams(location.search).get("section") === "payment-integration") {
-    section = "Payment integration";
-    await refresh();
-  } else {
-    await navigate(navigation[0][1][0]);
-  }
+  await navigate(customer ? navigation[0][1][0] : adminSection(), "replace");
 }
 $("#logout").onclick = async () => {
   try {
@@ -470,7 +494,11 @@ async function refresh() {
     : pageDescriptions[section] || "";
   for (const b of $("nav").querySelectorAll("[data-page]")) {
     b.classList.toggle("active", b.dataset.page === section);
-    if (b.dataset.page === section) b.setAttribute("aria-current", "page");
+    if (b.dataset.page === section) {
+      b.setAttribute("aria-current", "page");
+      const group = b.closest("details");
+      if (group) group.open = true;
+    }
     else b.removeAttribute("aria-current");
   }
   for (const card of content.querySelectorAll(".report-panel"))
@@ -493,6 +521,56 @@ async function refresh() {
       notice(e.message);
     }
   }
+}
+const familySeatOptions = [
+  { value: "0", label: "0 additional members (owner only)" },
+  { value: "1", label: "1 additional member (2 people total)" },
+  { value: "2", label: "2 additional members (3 people total)" },
+  { value: "3", label: "3 additional members (4 people total)" },
+  { value: "4", label: "4 additional members (5 people total)" },
+];
+async function openAccessForm(u, onDone) {
+  let capacity = 4;
+  if (u.plan === "Family") {
+    capacity = await rpc("console_family_grant_limit", { head: u.user_id }).catch((error) => {
+      if (error.code === "PGRST202") return 4;
+      throw error;
+    });
+  }
+  return form(
+    u.email,
+    [
+      ["plan", "Access", ["Plus", "Free", "Family"], u.plan],
+      [
+        "extra_member_limit",
+        "Additional Family members allowed",
+        familySeatOptions,
+        String(capacity),
+        { helper: "Applies when Family access is selected (0 to 4 extra seats)." },
+      ],
+      ["until", "Override expires", "datetime-local", future(30)],
+      ["reason", "Reason", "textarea"],
+    ],
+    async (f) => {
+      if (f.plan === "Family") {
+        await rpc("console_grant_family", {
+          head: u.user_id,
+          until_at: new Date(f.until).toISOString(),
+          reason: f.reason,
+          extra_member_limit: Number(f.extra_member_limit),
+        });
+      } else {
+        await action("access", {
+          ...f,
+          until: new Date(f.until).toISOString(),
+          id: u.user_id,
+        });
+      }
+      if (onDone) await onDone();
+    },
+    "Apply override",
+    !onDone,
+  );
 }
 async function render(out) {
   const slice = "&limit=50&offset=" + offset;
@@ -576,32 +654,7 @@ async function render(out) {
               head: u.user_id, member_email: f.email, reason: f.reason,
             }), "Add member"),
           ) : el("span", "—"),
-          button("Change access", () =>
-            form(
-              u.email,
-              [
-                ["plan", "Access", ["Plus", "Free", "Family"], u.plan],
-                ["until", "Override expires", "datetime-local", future(30)],
-                ["reason", "Reason", "textarea"],
-              ],
-              async (f) => {
-                if (f.plan === "Family") {
-                  await rpc("console_grant_family", {
-                    head: u.user_id,
-                    until_at: new Date(f.until).toISOString(),
-                    reason: f.reason,
-                  });
-                } else {
-                  await action("access", {
-                    ...f,
-                    until: new Date(f.until).toISOString(),
-                    id: u.user_id,
-                  });
-                }
-              },
-              "Apply override",
-            ),
-          ),
+          button("Change access", () => openAccessForm(u)),
         ]),
       ),
       pager(list.length),
@@ -609,87 +662,139 @@ async function render(out) {
     return;
   }
   if (section === "Plans & pricing") {
-    const [plans, access] = await Promise.all([
-      rows("plus_prices", "&order=term"),
-      rpc("membership_launch", { action: "status" }),
-    ]);
-    out.append(
-      button(
-        access.launchOffer
-          ? "End yearly launch offer"
-          : "Enable yearly launch offer",
-        async () => {
-          const activate = !access.launchOffer;
-          if (
-            !confirm(
-              "Set the yearly price for new purchases to " +
-                (activate ? "₹399" : "₹599") +
-                "?",
-            )
-          )
-            return;
-          await rpc("membership_launch_offer", { activate });
-          await refresh();
-        },
-      ),
-    );
-    const yearly = plans.find((plan) => plan.term === "yearly");
-    const catalog = el("section", null, "admin-plan-grid");
-    const free = el("article", null, "card");
-    free.append(el("h2", "Free"), el("p", "₹0", "admin-plan-price"),
-      el("p", "Expense tracking, budgets and split groups."),
-      el("p", smsBenefit),
-      el("p", "1 GB of photo space per group · Up to 3 recurring reminders"));
-    const personal = el("article", null, "card");
-    personal.append(el("h2", "Personal"),
-      el("p", "Monthly and yearly", "admin-plan-price"),
-      el("p", "Spending calendar and unlimited recurring reminders."),
-      el("p", smsBenefit),
-      el("p", "2 GB per group · 5 complimentary boosts per paid account each year"));
-    const family = el("article", null, "card admin-plan-family");
-    family.append(el("h2", "Family"), el("p", "Yearly", "admin-plan-price"),
-      el("p", "Each invited member receives Personal access, 2 GB per group and 5 annual boosts."),
-      el("p", smsBenefit),
-      el("p", "Invite 1–4 extra members by email. Each person keeps their own ledger."));
-    if (yearly) {
-      const seats = el("select");
-      seats.setAttribute("aria-label", "Extra Family members");
-      for (let count = 1; count <= 4; count++) {
-        const option = el("option", count + (count === 1 ? " extra member" : " extra members"));
-        option.value = String(count);
-        seats.append(option);
+    let dynamicReady = true;
+    const plans = await rpc("membership_pricing").catch((error) => {
+      if (error.code !== "PGRST202") throw error;
+      dynamicReady = false;
+      return rows("plus_prices", "&order=term");
+    });
+    const labels = {
+      monthly: "Personal monthly",
+      yearly: "Personal yearly",
+      family_base: "Family yearly base",
+      family_member: "Additional Family member per year",
+    };
+    const compareNode = (originalPaise, currentPaise) => {
+      if (originalPaise > currentPaise) {
+        const box = el("span", null, "price-compare");
+        const off = Math.round(((originalPaise - currentPaise) / originalPaise) * 100);
+        box.append(
+          el("del", money(originalPaise), "price-strike"),
+          el("strong", money(currentPaise)),
+        );
+        if (off > 0) box.append(el("span", off + "% off", "promo-badge"));
+        return box;
       }
-      const total = el("p", null, "admin-plan-price");
-      const updateTotal = () => {
-        total.textContent = money(yearly.amount_paise + Number(seats.value) * 34900) + " / year total";
-      };
-      seats.onchange = updateTotal;
-      updateTotal();
-      family.append(el("p", money(yearly.amount_paise) + " base + ₹349 per extra member per year"), seats, total,
-        el("p", "The base follows Personal yearly pricing. The extra-member rate is fixed at ₹349."));
+      return el("strong", money(currentPaise));
+    };
+    if (!dynamicReady) {
+      out.append(
+        el(
+          "p",
+          "Run migration 20261211000400_admin_pricing_and_family_limits.sql in Supabase to enable promotional prices and Family pricing controls.",
+          "card",
+        ),
+      );
     }
-    catalog.append(free, personal, family);
-    out.append(catalog);
+    const planRows = Object.entries(labels)
+      .map(([term, label]) => {
+        const plan = plans.find((entry) => entry.term === term);
+        if (!plan) return null;
+        const original = Math.max(plan.original_paise ?? 0, plan.amount_paise);
+        const promoted = original > plan.amount_paise;
+        return [
+          label,
+          promoted ? el("del", money(original), "price-strike") : money(original),
+          promoted
+            ? (() => {
+                const cell = el("span", money(plan.amount_paise));
+                const off = Math.round(((original - plan.amount_paise) / original) * 100);
+                if (off > 0) cell.append(el("span", off + "% off", "promo-badge"));
+                return cell;
+              })()
+            : "—",
+          compareNode(original, plan.amount_paise),
+          dynamicReady
+            ? button("Edit price", () =>
+                form(
+                  label,
+                  [
+                    [
+                      "original",
+                      "Original price (₹)",
+                      "number",
+                      original / 100,
+                      { min: 1, helper: "Shown crossed out when a promotional price is set." },
+                    ],
+                    [
+                      "promotion",
+                      "Promotional / discounted price (₹)",
+                      "number",
+                      promoted ? plan.amount_paise / 100 : "",
+                      {
+                        optional: true,
+                        min: 1,
+                        helper: "Optional. Must be lower than the original price. Leave blank to remove any promotion.",
+                      },
+                    ],
+                  ],
+                  (f) => {
+                    const origPaise = Math.round(Number(f.original) * 100);
+                    const hasPromo = String(f.promotion ?? "").trim() !== "";
+                    const promoPaise = hasPromo ? Math.round(Number(f.promotion) * 100) : null;
+                    if (!Number.isFinite(origPaise) || origPaise < 100) {
+                      throw Error("Enter an original price of at least ₹1.");
+                    }
+                    if (promoPaise !== null && (!Number.isFinite(promoPaise) || promoPaise < 100 || promoPaise >= origPaise)) {
+                      throw Error("Promotional price must be at least ₹1 and lower than the original price.");
+                    }
+                    return rpc("console_set_membership_price", {
+                      price_key: term,
+                      original_price: origPaise,
+                      promotion_price: promoPaise,
+                    });
+                  },
+                ),
+              )
+            : button("Edit price", () =>
+                form(
+                  "Price for new purchases",
+                  [["amount", "Price in rupees", "number", plan.amount_paise / 100, { min: 1 }]],
+                  (f) => action("price", { id: term, paise: Math.round(Number(f.amount) * 100) }),
+                ),
+              ),
+        ];
+      })
+      .filter(Boolean);
     out.append(
+      el("p", "Manage original and promotional pricing for Personal and Family plans. New checkouts and pricing pages reflect these rates immediately."),
       table(
-        ["Personal billing period", "Price for new purchases", ""],
-        plans.map((p) => [
-          p.term,
-          money(p.amount_paise),
-          button("Edit price", () =>
-            form(
-              "Price for new purchases",
-              [["amount", "Price in rupees", "number", p.amount_paise / 100]],
-              (f) =>
-                action("price", {
-                  id: p.term,
-                  paise: Math.round(f.amount * 100),
-                }),
-            ),
-          ),
-        ]),
+        ["Plan / Rate", "Original price", "Promotional price", "Customer display & checkout", ""],
+        planRows,
       ),
     );
+    const basePlan = plans.find((p) => p.term === "family_base") ?? plans.find((p) => p.term === "yearly");
+    const memberPlan = plans.find((p) => p.term === "family_member");
+    if (basePlan && memberPlan) {
+      const baseOrig = Math.max(basePlan.original_paise ?? 0, basePlan.amount_paise);
+      const memberOrig = Math.max(memberPlan.original_paise ?? 0, memberPlan.amount_paise);
+      out.append(
+        el("h2", "Family yearly totals"),
+        table(
+          ["Household size", "Additional members", "Yearly price", "Breakdown"],
+          [1, 2, 3, 4].map((extra) => {
+            const origTotal = baseOrig + extra * memberOrig;
+            const curTotal = basePlan.amount_paise + extra * memberPlan.amount_paise;
+            return [
+              extra + 1 + " people",
+              extra + (extra === 1 ? " extra member" : " extra members"),
+              compareNode(origTotal, curTotal),
+              money(basePlan.amount_paise) + " base + " + extra + " × " + money(memberPlan.amount_paise),
+            ];
+          }),
+        ),
+      );
+    }
     return;
   }
   if (section === "Membership") {
@@ -706,7 +811,10 @@ async function render(out) {
       rows("billing_orders", "&order=created_at.desc" + slice),
       locationPreference({ el, rpc, notice }),
     ]);
-    const offers = await rows("plus_prices", "&order=term");
+    const offers = await rpc("membership_pricing").catch((error) => {
+      if (error.code !== "PGRST202") throw error;
+      return rows("plus_prices", "&order=term");
+    });
     renderMembership(
       out,
       { ...membership, family, offers, orders },
@@ -1052,19 +1160,60 @@ async function render(out) {
 }
 async function profile(u) {
   const dbFilter = "&user_id=eq." + encodeURIComponent(u.user_id);
-  const [orders, subs, overrides, tickets] = await Promise.all([
+  const [orders, subs, overrides, tickets, familyGrant] = await Promise.all([
     rows("billing_orders", dbFilter + "&order=created_at.desc&limit=25"),
     rows("billing_subscriptions", dbFilter + "&order=created_at.desc&limit=25"),
     rows("plan_overrides", dbFilter),
     rows("support_tickets", dbFilter + "&order=created_at.desc&limit=25"),
+    rpc("console_user_family", { head: u.user_id }).catch((error) => {
+      if (error.code === "PGRST202") return null;
+      throw error;
+    }),
   ]);
   $("#title").textContent = u.email;
   const out = el("div");
-  out.append(
+  const bar = el("div", null, "toolbar");
+  bar.append(
     button("Back to users", refresh),
+    button("Change access", async () => {
+      await openAccessForm(u, async () => {
+        const latest = await rpc("console_users_filtered", {
+          search_text: u.user_id,
+          page_offset: 0,
+          plan_filter: "All plans",
+        }).catch(() => []);
+        await profile(latest[0] ?? u);
+      });
+    }),
+  );
+  out.append(
+    bar,
     el("p", u.user_id, "mono"),
     metric("Current access", u.plan),
   );
+  if (familyGrant) {
+    const seats = Array.isArray(familyGrant.seats) ? familyGrant.seats : [];
+    out.append(
+      el(
+        "p",
+        "Family grant through " +
+          date(familyGrant.endsAt) +
+          " · Additional members allowed: " +
+          familyGrant.seatLimit +
+          " (" +
+          seats.length +
+          " used)",
+      ),
+    );
+    if (seats.length) {
+      out.append(
+        table(
+          ["Member email", "Status"],
+          seats.map((seat) => [seat.email, seat.accepted ? "Accepted" : "Invited"]),
+        ),
+      );
+    }
+  }
   if (overrides.length) {
     const o = overrides[0];
     out.append(

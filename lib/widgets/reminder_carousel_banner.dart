@@ -1,3 +1,4 @@
+import 'reminder_payment_amount.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
@@ -234,28 +235,52 @@ class _ReminderCard extends StatelessWidget {
       );
   }
 
-  Future<void> _markPaid(BuildContext context, String amount) async {
+  Future<void> _markPaid(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     final expenseProvider = context.read<ExpenseProvider>();
-    final paid = await provider.markAsPaid(
-      reminder.id,
-      expenseProvider: expenseProvider,
+    final paidAmount = await resolveReminderPaymentAmount(
+      context,
+      title: reminder.title,
+      amount: reminder.amount,
     );
-    if (!messenger.mounted || paid == null) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text('Logged $amount for ${reminder.title}.')),
+    if (paidAmount == null || !context.mounted) return;
+    final amount = NumberFormat.currency(
+      locale: 'en_IN',
+      symbol: '₹',
+    ).format(paidAmount);
+    try {
+      final paid = await provider.markAsPaid(
+        reminder.id,
+        expenseProvider: expenseProvider,
+        paidAmount: paidAmount,
       );
+      if (!messenger.mounted || paid == null) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('Logged $amount for ${reminder.title}.')),
+        );
+    } catch (_) {
+      if (messenger.mounted) {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Could not mark this bill paid. Please try again.'),
+          ),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final amount = NumberFormat.currency(
-      locale: 'en_IN',
-      symbol: '₹',
-      decimalDigits: 0,
-    ).format(reminder.amount);
+    final amount =
+        reminder.amount <= 0
+            ? 'Amount pending'
+            : NumberFormat.currency(
+              locale: 'en_IN',
+              symbol: '₹',
+              decimalDigits: 0,
+            ).format(reminder.amount);
     final dueLabel =
         reminder.isDueToday
             ? 'Due today'
@@ -297,7 +322,7 @@ class _ReminderCard extends StatelessWidget {
             );
 
     final paid = FilledButton.icon(
-      onPressed: () => _markPaid(context, amount),
+      onPressed: () => _markPaid(context),
       icon: const Icon(Icons.check_rounded, size: 16),
       label: const Text('Mark Paid'),
       style: FilledButton.styleFrom(

@@ -74,6 +74,33 @@ class SampleScopeService extends ChangeNotifier implements FamilyFinance {
     if (action == 'groups' || action == 'bills') return <FamilyMap>[];
     if (action == 'individual_period' && denyMember)
       throw StateError('Member view unavailable');
+    if (action == 'individual_period' && p['member'] == 'arun') {
+      return {
+        'summary': summary,
+        'daily': [
+          {
+            'day': day,
+            'kind': 'income',
+            'category': 'Salary',
+            'paise': 50000,
+            'quantity': 1,
+          },
+        ],
+        'private': [],
+        'ledger': [
+          {
+            'id': '2b3ba930-5472-4561-823a-13f2b178ce18',
+            'author': 'arun',
+            'member': 'arun',
+            'day': day,
+            'kind': 'income',
+            'category': 'Salary',
+            'paise': 50000,
+            'version': 1,
+          },
+        ],
+      };
+    }
     if (action == 'period' || action == 'individual_period')
       return {
         'summary': summary,
@@ -117,6 +144,25 @@ void main() {
     () => SharedPreferences.setMockInitialValues({
       'storage_mode_has_chosen_v1': true,
     }),
+  );
+  test(
+    'multiple shared members combine expense and income without private totals',
+    () async {
+      final scope = FamilyAppScope(service: SampleScopeService());
+      await scope.select(true);
+      await scope.selectMembers({'priya', 'arun'});
+      expect(scope.writable, isFalse);
+      expect(scope.expenses.expensesThisMonth, 3000);
+      expect(
+        scope.expenses.analysisExpenses.where((e) => e.isIncome).single.amount,
+        500,
+      );
+      expect(scope.expenses.expenses.map((e) => (e as FamilyEntry).memberId), [
+        'arun',
+        'priya',
+      ]);
+      scope.dispose();
+    },
   );
   test(
     'individual view is read only, excludes private aggregates and clears on revoked access',
@@ -266,6 +312,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Priya').last);
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
       expect(scope.selectedMember, 'priya');
       expect(scope.writable, isFalse);
       expect(find.textContaining('3,000'), findsWidgets);
@@ -320,8 +368,8 @@ void main() {
     () async {
       final service = SampleScopeService();
       final personal = ExpenseProvider(autoFetch: false);
-      final scope =
-          FamilyAppScope(service: service)..personalExpenses = personal;
+      final scope = FamilyAppScope(service: service)
+        ..personalExpenses = personal;
       await scope.select(true);
 
       final entry = FamilyEntry(

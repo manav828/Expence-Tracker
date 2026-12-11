@@ -67,7 +67,7 @@ class _FamilyScopeHostState extends State<FamilyScopeHost> {
                 final next = (
                   scope.active,
                   scope.active ? scope.finance.selected : null,
-                  scope.selectedMember,
+                  scope.selectedMembers.join(','),
                 );
                 if (_routeScope != next) {
                   final hadScope = _routeScope != null;

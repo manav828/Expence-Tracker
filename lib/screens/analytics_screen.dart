@@ -3710,7 +3710,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 padding: const EdgeInsets.all(28),
                 alignment: Alignment.center,
                 child: Text(
-                  'No income recorded for this period',
+                  context.read<ExpenseProvider>().isFamilyScope
+                      ? 'No shared income for this period. Members can enable income sharing in Settings.'
+                      : 'No income recorded for this period',
                   style: TextStyle(
                     color: AppPalette.adapt(
                       context,

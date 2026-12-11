@@ -4,9 +4,8 @@ const providers = {
 };
 
 function pageUrl(provider) {
-  const query = new URLSearchParams({ section: "payment-integration" });
-  if (provider) query.set("gateway", provider);
-  return location.pathname + "?" + query.toString();
+  return "/admin/payment-integration" +
+    (provider ? "?gateway=" + encodeURIComponent(provider) : "");
 }
 
 const environmentLabel = (mode) => (mode === "live" ? "Live" : "Sandbox");

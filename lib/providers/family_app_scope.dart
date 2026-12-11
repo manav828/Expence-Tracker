@@ -33,7 +33,9 @@ class FamilyAppScope extends ChangeNotifier {
   late final FamilyReminders reminders;
   late final FamilySplits split;
   bool active = false;
-  String? selectedMember;
+  Set<String> _selectedMembers = const {};
+  Set<String> get selectedMembers => _selectedMembers;
+  String? get selectedMember => _selectedMembers.firstOrNull;
   bool _disposed = false;
   bool loading = false;
   String? error;
@@ -55,7 +57,7 @@ class FamilyAppScope extends ChangeNotifier {
     }
     final identity = '${finance.uid}/${finance.selected}';
     if (_identity != identity || !finance.joined) {
-      selectedMember = null;
+      _selectedMembers = const {};
       generation++;
       loading = false;
       _identity = identity;
@@ -89,7 +91,7 @@ class FamilyAppScope extends ChangeNotifier {
       throw StateError('Choose family sharing preferences first');
     }
     active = family;
-    selectedMember = null;
+    _selectedMembers = const {};
     loading = false;
     generation++;
     error = null;
@@ -98,11 +100,14 @@ class FamilyAppScope extends ChangeNotifier {
     if (family) await refresh();
   }
 
-  Future<void> selectMember(String? member) async {
+  Future<void> selectMember(String? member) =>
+      selectMembers({if (member != null) member});
+
+  Future<void> selectMembers(Set<String> members) async {
     if (!active || !finance.joined)
       throw StateError('Family view is unavailable');
-    if (selectedMember == member) return;
-    selectedMember = member;
+    if (setEquals(_selectedMembers, members)) return;
+    _selectedMembers = Set.unmodifiable(members);
     generation++;
     loading = false;
     error = null;
@@ -180,13 +185,38 @@ class FamilyAppScope extends ChangeNotifier {
     }
     final member = selectedMember;
     if (member != null) {
-      if (action == 'period')
-        return finance.rpc('individual_period', p: {...p, 'member': member});
+      if (action == 'period') {
+        if (_selectedMembers.length == 1) {
+          return finance.rpc('individual_period', p: {...p, 'member': member});
+        }
+        return _memberPeriod(p);
+      }
       if (action == 'bills' || action == 'groups')
         return Future.value(<dynamic>[]);
       throw StateError('Member view is read only');
     }
     return finance.rpc(action, p: p);
+  }
+
+  Future<FamilyMap> _memberPeriod(FamilyMap p) async {
+    final results = await Future.wait([
+      for (final member in _selectedMembers)
+        finance.rpc('individual_period', p: {...p, 'member': member}),
+    ]);
+    final ledger = [
+      for (final result in results) ...List<FamilyMap>.from(result['ledger']),
+    ]..sort((a, b) {
+      final day = (b['day'] as String).compareTo(a['day'] as String);
+      return day == 0 ? (b['id'] as String).compareTo(a['id'] as String) : day;
+    });
+    return {
+      'ledger': ledger.take(25).toList(),
+      if (p['ledger_only'] != true) ...{
+        'summary': results.first['summary'],
+        'daily': [for (final result in results) ...result['daily'] as List],
+        'private': [],
+      },
+    };
   }
 
   void requireWrite() {
@@ -1028,10 +1058,19 @@ class FamilyReminders extends ReminderProvider {
     String reminderId, {
     DateTime? paidDate,
     String? paymentMethod,
+    double? paidAmount,
     ExpenseProvider? expenseProvider,
   }) async {
     scope.requireWrite();
     final old = reminders.firstWhere((r) => r.id == reminderId);
+    final amount = paidAmount ?? old.amount;
+    if (!amount.isFinite || amount <= 0 || amount > 9999999999.99) {
+      throw ArgumentError.value(
+        amount,
+        'paidAmount',
+        'Enter a valid payment amount',
+      );
+    }
     final now = paidDate ?? DateTime.now();
     final updated = old.copyWith(
       lastPaidDate: now,
@@ -1045,6 +1084,7 @@ class FamilyReminders extends ReminderProvider {
       'occurrence': old.nextDueDate.millisecondsSinceEpoch.toString(),
       'day': FamilyFinance.date(now),
       'payment_method': paymentMethod ?? old.paymentMethod,
+      if (old.amount == 0) 'paid_amount': amount,
       'occurred_at': now.toUtc().toIso8601String(),
       'bill': updated.toMap(),
     });

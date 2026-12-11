@@ -108,7 +108,11 @@ class ReminderProvider extends ChangeNotifier {
   /// Completed or archived reminders
   List<PaymentReminder> get completedReminders {
     final list = _reminders.where((r) => r.isCompleted).toList();
-    list.sort((a, b) => (b.lastPaidDate ?? b.updatedAt).compareTo(a.lastPaidDate ?? a.updatedAt));
+    list.sort(
+      (a, b) => (b.lastPaidDate ?? b.updatedAt).compareTo(
+        a.lastPaidDate ?? a.updatedAt,
+      ),
+    );
     return list;
   }
 
@@ -118,7 +122,9 @@ class ReminderProvider extends ChangeNotifier {
 
   /// Count of urgent reminders (Overdue + Due Today + Due Tomorrow) for app bar notification bell
   int get notificationBadgeCount =>
-      activeReminders.where((r) => r.isOverdue || r.isDueToday || r.isDueTomorrow).length;
+      activeReminders
+          .where((r) => r.isOverdue || r.isDueToday || r.isDueTomorrow)
+          .length;
 
   /// Total normalized monthly fixed financial commitment for recurring bills
   double get totalMonthlyCommittedAmount {
@@ -128,7 +134,8 @@ class ReminderProvider extends ChangeNotifier {
         case ReminderFrequency.oneTime:
           // One-time bills only count if due in the current calendar month
           final now = DateTime.now();
-          if (r.nextDueDate.year == now.year && r.nextDueDate.month == now.month) {
+          if (r.nextDueDate.year == now.year &&
+              r.nextDueDate.month == now.month) {
             total += r.amount;
           }
           break;
@@ -145,9 +152,10 @@ class ReminderProvider extends ChangeNotifier {
           total += r.amount / 12.0;
           break;
         case ReminderFrequency.customDays:
-          final days = (r.customIntervalDays != null && r.customIntervalDays! > 0)
-              ? r.customIntervalDays!
-              : 30;
+          final days =
+              (r.customIntervalDays != null && r.customIntervalDays! > 0)
+                  ? r.customIntervalDays!
+                  : 30;
           total += (r.amount / days) * 30.0;
           break;
       }
@@ -171,7 +179,9 @@ class ReminderProvider extends ChangeNotifier {
       if (revision != _homeRevision) return;
       final stored = prefs.getString(key);
       final decoded =
-          stored == null ? <String, String>{} : Map<String, String>.from(jsonDecode(stored) as Map);
+          stored == null
+              ? <String, String>{}
+              : Map<String, String>.from(jsonDecode(stored) as Map);
       _homeDismissals
         ..clear()
         ..addAll(decoded);
@@ -182,7 +192,8 @@ class ReminderProvider extends ChangeNotifier {
     PaymentReminder reminder, {
     bool untilTomorrow = false,
   }) {
-    _homeDismissals[_occurrenceKey(reminder)] = untilTomorrow ? _todayKey : 'hidden';
+    _homeDismissals[_occurrenceKey(reminder)] =
+        untilTomorrow ? _todayKey : 'hidden';
     return _saveHomeDismissals();
   }
 
@@ -195,8 +206,10 @@ class ReminderProvider extends ChangeNotifier {
     final key = _homePreferenceKey;
     final today = _todayKey;
     final activeKeys = activeReminders.map(_occurrenceKey).toSet();
-    _homeDismissals.removeWhere((key, value) =>
-        !activeKeys.contains(key) || (value != 'hidden' && value != today));
+    _homeDismissals.removeWhere(
+      (key, value) =>
+          !activeKeys.contains(key) || (value != 'hidden' && value != today),
+    );
     final stored = jsonEncode(_homeDismissals);
     _homeRevision++;
     notifyListeners();
@@ -208,7 +221,7 @@ class ReminderProvider extends ChangeNotifier {
 
   @protected
   void replaceScopeReminders(List<PaymentReminder> rows) {
-    _reminders=List.of(rows);
+    _reminders = List.of(rows);
     notifyListeners();
   }
 
@@ -279,7 +292,10 @@ class ReminderProvider extends ChangeNotifier {
     final idx = _reminders.indexWhere((r) => r.id == id);
     if (idx != -1) {
       final r = _reminders[idx];
-      final updated = r.copyWith(isActive: !r.isActive, updatedAt: DateTime.now());
+      final updated = r.copyWith(
+        isActive: !r.isActive,
+        updatedAt: DateTime.now(),
+      );
       _reminders[idx] = updated;
       notifyListeners();
       try {
@@ -300,19 +316,28 @@ class ReminderProvider extends ChangeNotifier {
     String reminderId, {
     DateTime? paidDate,
     String? paymentMethod,
+    double? paidAmount,
     ExpenseProvider? expenseProvider,
   }) async {
     final idx = _reminders.indexWhere((r) => r.id == reminderId);
     if (idx == -1) return null;
     final reminder = _reminders[idx];
 
+    final amount = paidAmount ?? reminder.amount;
+    if (!amount.isFinite || amount <= 0 || amount > 9999999999.99) {
+      throw ArgumentError.value(
+        amount,
+        'paidAmount',
+        'Enter a valid payment amount',
+      );
+    }
     final now = DateTime.now();
     final effectivePaidDate = paidDate ?? now;
     final effectiveMethod = paymentMethod ?? reminder.paymentMethod;
 
     // 1. Auto-log personal expense
     final personalExpense = Expense(
-      amount: reminder.amount,
+      amount: amount,
       category: reminder.category,
       paymentMethod: effectiveMethod,
       comment: 'Auto-logged from reminder: ${reminder.title}',
@@ -338,7 +363,8 @@ class ReminderProvider extends ChangeNotifier {
         // Find my member record in this group
         SplitMember? myMember;
         if (currentUser?.id != null) {
-          myMember = members.where((m) => m.userId == currentUser!.id).firstOrNull;
+          myMember =
+              members.where((m) => m.userId == currentUser!.id).firstOrNull;
         }
         myMember ??= members.firstOrNull;
 
@@ -350,18 +376,22 @@ class ReminderProvider extends ChangeNotifier {
               groupId: groupId,
               fromMemberId: myMember.id,
               toMemberId: reminder.splitTargetMemberId!,
-              amount: reminder.amount,
+              amount: amount,
               note: 'Settled bill: ${reminder.title}',
             );
           } else {
             // Split expense equally across group members
-            final equalShare = double.parse((reminder.amount / members.length).toStringAsFixed(2));
+            final equalShare = double.parse(
+              (amount / members.length).toStringAsFixed(2),
+            );
             final shares = <String, double>{};
             double distributed = 0.0;
             for (int i = 0; i < members.length; i++) {
               if (i == members.length - 1) {
                 // Assign remainder cents to last member
-                final remainder = double.parse((reminder.amount - distributed).toStringAsFixed(2));
+                final remainder = double.parse(
+                  (amount - distributed).toStringAsFixed(2),
+                );
                 shares[members[i].id] = remainder;
               } else {
                 shares[members[i].id] = equalShare;
@@ -372,7 +402,7 @@ class ReminderProvider extends ChangeNotifier {
             await SplitService.instance.addExpense(
               groupId: groupId,
               title: reminder.title,
-              totalAmount: reminder.amount,
+              totalAmount: amount,
               paidByMemberId: myMember.id,
               splitType: SplitType.equal,
               shares: shares,
@@ -401,7 +431,7 @@ class ReminderProvider extends ChangeNotifier {
         nextDueDate: nextCycle,
         lastPaidDate: effectivePaidDate,
         notifiedDayBeforeAt: null, // Reset Day -1 notification for new cycle
-        notifiedDueDayAt: null,    // Reset Day 0 notification for new cycle
+        notifiedDueDayAt: null, // Reset Day 0 notification for new cycle
         updatedAt: now,
       );
     }
@@ -436,10 +466,7 @@ class ReminderProvider extends ChangeNotifier {
       // Rule 1: 1 Day Before Due Date (Day -1)
       if (daysUntil == 1 && r.notifiedDayBeforeAt == null) {
         newlyAlerted.add(r);
-        final updated = r.copyWith(
-          notifiedDayBeforeAt: now,
-          updatedAt: now,
-        );
+        final updated = r.copyWith(notifiedDayBeforeAt: now, updatedAt: now);
         _reminders[i] = updated;
         await DatabaseService.instance.updateReminderNotificationTimestamps(
           r.id,
@@ -449,10 +476,7 @@ class ReminderProvider extends ChangeNotifier {
       // Rule 2: On Due Date / Overdue (Day 0+)
       else if (daysUntil <= 0 && r.notifiedDueDayAt == null) {
         newlyAlerted.add(r);
-        final updated = r.copyWith(
-          notifiedDueDayAt: now,
-          updatedAt: now,
-        );
+        final updated = r.copyWith(notifiedDueDayAt: now, updatedAt: now);
         _reminders[i] = updated;
         await DatabaseService.instance.updateReminderNotificationTimestamps(
           r.id,

@@ -185,9 +185,23 @@ class _SettingsScreenState extends State<SettingsScreen>
                     children: [
                       const AppearanceTile(),
                       const FamilyIndividualSharingTile(),
+                      const FamilyIncomeSharingTile(),
                       const DailyCheckInTile(),
-                      const Divider(height: 1, indent: 56),
-                      _StorageModeTile(locked: plan == ProfilePlan.family),
+                      if (plan != ProfilePlan.family)
+                        ListenableBuilder(
+                          listenable: FamilyFinance.instance,
+                          builder:
+                              (context, _) =>
+                                  FamilyFinance.instance.requiresCloud
+                                      ? const SizedBox.shrink()
+                                      : const Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Divider(height: 1, indent: 56),
+                                          _StorageModeTile(),
+                                        ],
+                                      ),
+                        ),
                       const Divider(height: 1, indent: 56),
                       ListTile(
                         leading: Icon(
@@ -1143,8 +1157,7 @@ class _SettingsScreenState extends State<SettingsScreen>
 }
 
 class _StorageModeTile extends StatefulWidget {
-  const _StorageModeTile({required this.locked});
-  final bool locked;
+  const _StorageModeTile();
   @override
   State<_StorageModeTile> createState() => _StorageModeTileState();
 }
@@ -1182,14 +1195,8 @@ class _StorageModeTileState extends State<_StorageModeTile> {
 
   @override
   Widget build(BuildContext context) {
-    final locked = widget.locked || FamilyFinance.instance.requiresCloud;
-    final isCloud = locked || _mode == StorageMode.cloud;
-    final badgeText =
-        locked
-            ? 'Cloud • Real-time'
-            : isCloud
-            ? 'Cloud • ${_schedule.shortLabel}'
-            : 'Local';
+    final isCloud = _mode == StorageMode.cloud;
+    final badgeText = isCloud ? 'Cloud • ${_schedule.shortLabel}' : 'Local';
     return ListTile(
       leading: Icon(
         isCloud ? Icons.cloud_done_outlined : Icons.sd_storage_outlined,
@@ -1211,8 +1218,8 @@ class _StorageModeTileState extends State<_StorageModeTile> {
         style: TextStyle(fontWeight: FontWeight.w600),
       ),
       subtitle: Text(badgeText, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: Icon(locked ? Icons.lock_outline : Icons.chevron_right),
-      onTap: locked ? null : () => _showStorageDialog(context),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => _showStorageDialog(context),
     );
   }
 }

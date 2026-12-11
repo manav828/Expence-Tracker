@@ -677,9 +677,15 @@ Deno.serve(async (req) => {
       if (seatCheckout && (!Number.isInteger(extraSeats) || extraSeats < 1 || extraSeats > 4)) {
         return reply({error: "Choose one to four extra seats"}, 400);
       }
-      const fallbackRecurring = kind === "family"
-        ? price.amount_paise + (seatCheckout ? extraSeats : inviteEmails.length) * 34900
-        : price.amount_paise;
+      let fallbackRecurring = price.amount_paise;
+      if (kind === "family") {
+        const { data: familyPrice, error: familyPriceError } = await db.rpc(
+          "family_checkout_price",
+          { extra_seats: seatCheckout ? extraSeats : inviteEmails.length },
+        );
+        if (familyPriceError) throw familyPriceError;
+        fallbackRecurring = familyPrice;
+      }
       const common = {
         buyer: user.id,
         gateway: provider,

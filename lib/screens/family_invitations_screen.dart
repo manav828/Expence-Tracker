@@ -191,80 +191,123 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
                 .length;
         final token = status['token'] as String?;
         final link = token == null ? null : FamilyInviteLinks.shareUri(token);
+        final expiry = DateTime.tryParse(status['expiresAt']?.toString() ?? '');
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                const FamilyInvitationIllustration(),
-                const SizedBox(height: 16),
-                Text(
-                  'Invite your family',
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  '$available/${seats.length} seats remaining. Share a link, then approve requests here.',
-                ),
-                const SizedBox(height: 12),
-                if (link != null) ...[
-                  SelectableText(link.toString()),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      FilledButton.icon(
-                        onPressed:
-                            busy
-                                ? null
-                                : () => SharePlus.instance.share(
-                                  ShareParams(uri: link),
-                                ),
-                        icon: const Icon(Icons.share_outlined),
-                        label: const Text('Share link'),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () async {
-                          await Clipboard.setData(
-                            ClipboardData(text: link.toString()),
-                          );
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Invitation link copied'),
+                Card(
+                  margin: EdgeInsets.zero,
+                  elevation: 0,
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.group_add_outlined,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Invite your family',
+                                style: Theme.of(context).textTheme.titleMedium,
                               ),
-                            );
-                          }
-                        },
-                        icon: const Icon(Icons.copy),
-                        label: const Text('Copy link'),
-                      ),
-                      TextButton(
-                        onPressed: busy ? null : () => change('link'),
-                        child: const Text('Replace link'),
-                      ),
-                    ],
+                            ),
+                            if (link != null)
+                              PopupMenuButton<String>(
+                                tooltip: 'Link options',
+                                enabled: !busy,
+                                onSelected: (_) => change('link'),
+                                itemBuilder:
+                                    (_) => const [
+                                      PopupMenuItem(
+                                        value: 'replace',
+                                        child: Text('Replace link'),
+                                      ),
+                                    ],
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text('$available of ${seats.length} seats available'),
+                        const SizedBox(height: 14),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            FilledButton.icon(
+                              onPressed:
+                                  busy
+                                      ? null
+                                      : link == null
+                                      ? () => change('link')
+                                      : () => SharePlus.instance.share(
+                                        ShareParams(uri: link),
+                                      ),
+                              icon: Icon(
+                                link == null
+                                    ? Icons.link
+                                    : Icons.share_outlined,
+                              ),
+                              label: Text(
+                                link == null
+                                    ? 'Create invite link'
+                                    : 'Share link',
+                              ),
+                            ),
+                            if (link != null)
+                              TextButton.icon(
+                                onPressed:
+                                    busy
+                                        ? null
+                                        : () async {
+                                          await Clipboard.setData(
+                                            ClipboardData(
+                                              text: link.toString(),
+                                            ),
+                                          );
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                  'Invitation link copied',
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        },
+                                icon: const Icon(Icons.copy_outlined, size: 18),
+                                label: const Text('Copy link'),
+                              ),
+                          ],
+                        ),
+                        if (link != null && expiry != null)
+                          Text(
+                            'Link expires ${MaterialLocalizations.of(context).formatMediumDate(expiry.toLocal())}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                      ],
+                    ),
                   ),
-                  const Text(
-                    'Links expire after 7 days. Replacing a link disables the previous one.',
-                  ),
-                ] else
-                  FilledButton.icon(
-                    onPressed: busy ? null : () => change('link'),
-                    icon: const Icon(Icons.link),
-                    label: const Text('Create invite link'),
-                  ),
-                const SizedBox(height: 24),
-                Text(
-                  'Join requests',
-                  style: Theme.of(context).textTheme.titleLarge,
                 ),
+                const SizedBox(height: 20),
                 if (requests.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Text('No pending requests'),
+                  Text(
+                    'No pending requests',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  )
+                else
+                  Text(
+                    'Join requests',
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
                 for (final request in requests)
                   Card(
@@ -305,10 +348,7 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
                     ),
                   ),
                 const SizedBox(height: 24),
-                Text(
-                  'Family seats',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
+                Text('Members', style: Theme.of(context).textTheme.titleMedium),
                 for (final seat in seats.where(
                   (seat) =>
                       seat['assigned'] == true || seat['reserved'] == true,
@@ -323,13 +363,18 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
                           ? 'Email invite pending'
                           : 'Ready to assign',
                     ),
-                    trailing:
-                        seat['assigned'] == true || seat['reserved'] == true
-                            ? TextButton(
-                              onPressed: busy ? null : () => remove(seat),
-                              child: const Text('Remove'),
-                            )
-                            : null,
+                    trailing: PopupMenuButton<String>(
+                      tooltip: 'Member options',
+                      enabled: !busy,
+                      onSelected: (_) => remove(seat),
+                      itemBuilder:
+                          (_) => const [
+                            PopupMenuItem(
+                              value: 'remove',
+                              child: Text('Remove'),
+                            ),
+                          ],
+                    ),
                   ),
               ],
             ),

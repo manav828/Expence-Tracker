@@ -138,7 +138,12 @@ export function renderMembership(out, { access, periods, family, offers, orders 
   );
   const monthly = offers.find((p) => p.term === "monthly");
   const yearly = offers.find((p) => p.term === "yearly");
+  const familyBase = offers.find((p) => p.term === "family_base") ?? yearly;
+  const familyMember = offers.find((p) => p.term === "family_member") ?? {amount_paise: 34900};
+  const originalPrice = (offer) => Math.max(offer.original_paise ?? 0, offer.amount_paise);
   const launch = Boolean(access.launchOffer && yearly?.amount_paise === 39900);
+  const familyTotal = (seats) => familyBase.amount_paise + seats * familyMember.amount_paise;
+  const regularFamilyTotal = (seats) => originalPrice(familyBase) + seats * originalPrice(familyMember);
   const rewardActive =
     !access.rewardUsed && new Date(access.rewardUntil).getTime() > Date.now();
 
@@ -396,8 +401,8 @@ export function renderMembership(out, { access, periods, family, offers, orders 
       );
       const name = el("div", null, "membership-option-heading");
       name.append(el("h3", annual ? "Personal yearly" : "Personal monthly"));
-      if (annual && launch)
-        name.append(el("span", "Launch offer", "membership-saving"));
+      if (originalPrice(offer) > offer.amount_paise || (annual && launch))
+        name.append(el("span", "Promotion", "membership-saving"));
       if (discounted)
         name.append(el("span", "First month · 10% off", "membership-saving"));
       const amount = el("p", null, "membership-price");
@@ -405,9 +410,9 @@ export function renderMembership(out, { access, periods, family, offers, orders 
         amount.append(
           el("del", price(offer.amount_paise), "membership-reference"),
         );
-      if (annual && launch) {
-        const reference = el("del", "₹599", "membership-reference");
-        reference.setAttribute("aria-label", "Regular yearly price ₹599");
+      if (!discounted && (originalPrice(offer) > offer.amount_paise || (annual && launch))) {
+        const regularPrice = originalPrice(offer) > offer.amount_paise ? originalPrice(offer) : 59900;
+        const reference = el("del", price(regularPrice), "membership-reference");
         const regular = el("span", "Regular ", "membership-reference-label");
         regular.append(reference);
         amount.append(regular);
@@ -478,25 +483,35 @@ export function renderMembership(out, { access, periods, family, offers, orders 
         option.value = String(i);
         seatControl.append(option);
       }
-      const initialFamilyTotal = yearly.amount_paise + 34900;
+      const heading = el("div", null, "membership-option-heading");
+      heading.append(el("h3", "Family yearly"));
+      const promoBadge = el("span", "Promotion", "membership-saving");
+      heading.append(promoBadge);
+      const initialFamilyTotal = familyTotal(1);
       const total = el("strong", price(initialFamilyTotal));
       const totalLine = el("p", null, "membership-price");
-      totalLine.append(total, el("span", " / year subscription"));
+      const regular = el("del", "", "membership-reference");
+      totalLine.append(regular, total, el("span", " / year subscription"));
       seatControl.onchange = () => {
-        total.textContent = price(
-          yearly.amount_paise + Number(seatControl.value) * 34900,
-        );
+        const seats = Number(seatControl.value);
+        const current = familyTotal(seats);
+        const original = regularFamilyTotal(seats);
+        const hasPromo = original > current;
+        promoBadge.hidden = !hasPromo;
+        total.textContent = price(current);
+        regular.hidden = !hasPromo;
+        regular.textContent = price(original);
       };
+      seatControl.onchange();
       familyCard.append(
-        el("h3", "Family yearly"),
+        heading,
         el(
           "p",
           "Personal access for each person, with separate private ledgers. Auto-renews yearly.",
         ),
         el(
           "p",
-          price(yearly.amount_paise) +
-            " for you + ₹349 per extra member per year",
+          price(familyBase.amount_paise) + " for you + " + price(familyMember.amount_paise) + " per extra member per year",
         ),
         seatControl,
         totalLine,
@@ -510,7 +525,7 @@ export function renderMembership(out, { access, periods, family, offers, orders 
           "Subscribe Family",
           () => {
             const totalPaise =
-              yearly.amount_paise + Number(seatControl.value) * 34900;
+              familyTotal(Number(seatControl.value));
             return openCheckout({
               term: "yearly",
               kind: "family",

@@ -1,3 +1,4 @@
+import '../widgets/reminder_payment_amount.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../core/utils/responsive.dart';
@@ -618,7 +619,9 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          _currencyFmt.format(reminder.amount),
+                          reminder.amount > 0
+                              ? _currencyFmt.format(reminder.amount)
+                              : 'Amount pending',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -777,11 +780,18 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                         onPressed: () async {
                           final expenseProvider =
                               context.read<ExpenseProvider>();
+                          final paidAmount = await resolveReminderPaymentAmount(
+                            context,
+                            title: reminder.title,
+                            amount: reminder.amount,
+                          );
+                          if (paidAmount == null || !context.mounted) return;
                           PaymentReminder? paid;
                           try {
                             paid = await provider.markAsPaid(
                               reminder.id,
                               expenseProvider: expenseProvider,
+                              paidAmount: paidAmount,
                             );
                           } catch (error) {
                             if (context.mounted) {
@@ -800,7 +810,7 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  'Paid ${_currencyFmt.format(reminder.amount)} for ${reminder.title}! Logged to expenses.',
+                                  'Paid ${_currencyFmt.format(paidAmount)} for ${reminder.title}. Logged to expenses.',
                                 ),
                                 backgroundColor: AppColors.primary,
                                 behavior: SnackBarBehavior.floating,

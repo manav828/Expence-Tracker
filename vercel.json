@@ -25,6 +25,10 @@
       "destination": "/console/index"
     },
     {
+      "source": "/admin/:path*",
+      "destination": "/console/index"
+    },
+    {
       "source": "/membership",
       "destination": "/console/index"
     },

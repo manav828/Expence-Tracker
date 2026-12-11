@@ -7,6 +7,7 @@ import '../core/theme/app_palette.dart';
 import '../screens/family_invitations_screen.dart';
 import '../services/family_finance.dart';
 import '../providers/family_app_scope.dart';
+import 'common/responsive_layout.dart';
 
 class FamilyMemberAvatar extends StatelessWidget {
   const FamilyMemberAvatar({super.key, required this.member});
@@ -352,6 +353,61 @@ class _FamilyIndividualSharingTileState
   }
 }
 
+class FamilyIncomeSharingTile extends StatefulWidget {
+  const FamilyIncomeSharingTile({super.key});
+
+  @override
+  State<FamilyIncomeSharingTile> createState() =>
+      _FamilyIncomeSharingTileState();
+}
+
+class _FamilyIncomeSharingTileState extends State<FamilyIncomeSharingTile> {
+  bool _saving = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final finance = FamilyFinance.instance;
+    return ListenableBuilder(
+      listenable: finance,
+      builder: (context, _) {
+        if (!finance.contributing) return const SizedBox.shrink();
+        return SwitchListTile(
+          title: const Text('Share income with family'),
+          subtitle: const Text('Include your income in Family analytics.'),
+          secondary: const Icon(Icons.south_west_rounded),
+          value: finance.home?['income'] == true,
+          onChanged:
+              _saving
+                  ? null
+                  : (value) async {
+                    setState(() => _saving = true);
+                    try {
+                      await finance.rpc(
+                        'preferences',
+                        p: {
+                          'income': value,
+                          'hidden': finance.home?['hidden'] == true,
+                        },
+                      );
+                      await finance.discover();
+                    } catch (_) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Could not update income sharing.'),
+                          ),
+                        );
+                      }
+                    } finally {
+                      if (mounted) setState(() => _saving = false);
+                    }
+                  },
+        );
+      },
+    );
+  }
+}
+
 class FamilyMemberFilter extends StatefulWidget {
   const FamilyMemberFilter({super.key});
   @override
@@ -398,41 +454,120 @@ class _FamilyMemberFilterState extends State<FamilyMemberFilter> {
             members
                 .where((m) => m['enabled'] == true && m['mine'] != true)
                 .toList();
-        final valid = available.any((m) => m['id'] == scope.selectedMember);
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: DropdownButtonFormField<String>(
-            key: ValueKey('${scope.selectedMember}/$valid'),
-            value:
-                scope.selectedMember == null
-                    ? ''
-                    : valid
-                    ? scope.selectedMember
-                    : '__unavailable',
-            decoration: const InputDecoration(
-              labelText: 'View transactions',
-              border: OutlineInputBorder(),
-              isDense: true,
+        final selected =
+            available
+                .where((m) => scope.selectedMembers.contains(m['id']))
+                .toList();
+        final label =
+            scope.selectedMembers.isEmpty
+                ? 'Entire family'
+                : selected.length != scope.selectedMembers.length
+                ? 'Member access unavailable'
+                : selected.length == 1
+                ? selected.single['name'] as String
+                : '${selected.length} members selected';
+        return ResponsiveCenter(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 340),
+              child: SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed:
+                      snapshot.hasData
+                          ? () async {
+                            final draft = {
+                              for (final member in selected)
+                                member['id'] as String,
+                            };
+                            final picked = await showDialog<Set<String>>(
+                              context: context,
+                              builder:
+                                  (dialog) => StatefulBuilder(
+                                    builder:
+                                        (context, update) => AlertDialog(
+                                          title: const Text(
+                                            'View transactions',
+                                          ),
+                                          content: SizedBox(
+                                            width: 370,
+                                            child: SingleChildScrollView(
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  CheckboxListTile(
+                                                    title: const Text(
+                                                      'Entire family',
+                                                    ),
+                                                    value: draft.isEmpty,
+                                                    onChanged:
+                                                        (_) =>
+                                                            update(draft.clear),
+                                                  ),
+                                                  for (final member
+                                                      in available)
+                                                    CheckboxListTile(
+                                                      title: Text(
+                                                        member['name']
+                                                            as String,
+                                                      ),
+                                                      value: draft.contains(
+                                                        member['id'],
+                                                      ),
+                                                      onChanged:
+                                                          (value) => update(() {
+                                                            final id =
+                                                                member['id']
+                                                                    as String;
+                                                            if (value == true) {
+                                                              draft.add(id);
+                                                            } else {
+                                                              draft.remove(id);
+                                                            }
+                                                          }),
+                                                    ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed:
+                                                  () => Navigator.pop(dialog),
+                                              child: const Text('Cancel'),
+                                            ),
+                                            FilledButton(
+                                              onPressed:
+                                                  () => Navigator.pop(
+                                                    dialog,
+                                                    draft,
+                                                  ),
+                                              child: const Text('Apply'),
+                                            ),
+                                          ],
+                                        ),
+                                  ),
+                            );
+                            if (context.mounted && picked != null) {
+                              await scope.selectMembers(picked);
+                            }
+                          }
+                          : null,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.group_outlined, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(label, overflow: TextOverflow.ellipsis),
+                      ),
+                      const Icon(Icons.expand_more, size: 18),
+                    ],
+                  ),
+                ),
+              ),
             ),
-            isExpanded: true,
-            items: [
-              const DropdownMenuItem(value: '', child: Text('Entire family')),
-              if (!valid && scope.selectedMember != null)
-                const DropdownMenuItem(
-                  value: '__unavailable',
-                  enabled: false,
-                  child: Text('Member access unavailable'),
-                ),
-              for (final m in available)
-                DropdownMenuItem(
-                  value: m['id'] as String,
-                  child: Text(m['name'] as String),
-                ),
-            ],
-            onChanged:
-                snapshot.hasData
-                    ? (value) => scope.selectMember(value == '' ? null : value)
-                    : null,
           ),
         );
       },

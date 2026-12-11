@@ -47,12 +47,6 @@ if (downloadUrl.startsWith("https://")) {
     link.firstChild.textContent = "Download for Android ";
   }
 }
-const memberCount = document.querySelector("#family-count");
-memberCount.addEventListener("change", () => {
-  document.querySelector("#family-price").value = rupees.format(
-    399 + Number(memberCount.value) * 349,
-  );
-});
 const tour = document.querySelector("#tour");
 if (matchMedia("(max-width:600px)").matches) tour.poster = "record-entries.webp";
 const chapters = [...document.querySelectorAll(".film-chapters button")];

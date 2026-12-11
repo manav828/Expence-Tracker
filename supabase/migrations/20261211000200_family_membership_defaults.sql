@@ -2,7 +2,7 @@ begin;
 
 -- Plan seats and ledger participation use the same eligible accounts.
 -- Preserve existing members' sharing choices and explicitly left households.
-create function public.finance_enroll_family_accounts(head uuid)
+create or replace function public.finance_enroll_family_accounts(head uuid)
 returns void language plpgsql security definer set search_path='' as $$
 begin
   if not exists (
@@ -34,7 +34,7 @@ begin
   end if;
 end $$;
 
-create function public.finance_enroll_from_seat()
+create or replace function public.finance_enroll_from_seat()
 returns trigger language plpgsql security definer set search_path='' as $$
 declare head uuid;
 begin
@@ -48,15 +48,22 @@ begin
   return null;
 end $$;
 
+drop trigger if exists finance_enroll_paid_seat on public.family_seats;
+drop trigger if exists finance_enroll_granted_seat on public.admin_family_invitations;
 create trigger finance_enroll_paid_seat after insert or update of member_id
   on public.family_seats for each row execute function public.finance_enroll_from_seat();
 create trigger finance_enroll_granted_seat after insert or update of member_id
   on public.admin_family_invitations for each row execute function public.finance_enroll_from_seat();
 
 -- Discovery also covers newly activated orders and heads with no extra seats assigned yet.
-alter function public.family_finance(text,uuid,jsonb) rename to family_finance_unified;
+do $$
+begin
+  if to_regprocedure('public.family_finance_unified(text,uuid,jsonb)') is null then
+    alter function public.family_finance(text,uuid,jsonb) rename to family_finance_unified;
+  end if;
+end $$;
 revoke all on function public.family_finance_unified(text,uuid,jsonb) from public,anon,authenticated;
-create function public.family_finance(action text,h uuid default null,p jsonb default '{}')
+create or replace function public.family_finance(action text,h uuid default null,p jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare head uuid; result jsonb;
 begin

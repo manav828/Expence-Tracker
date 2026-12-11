@@ -39,7 +39,7 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
     final rem = widget.reminderToEdit;
     _titleController = TextEditingController(text: rem?.title ?? '');
     _amountController = TextEditingController(
-      text: rem != null ? rem.amount.toStringAsFixed(0) : '',
+      text: rem != null && rem.amount > 0 ? rem.amount.toString() : '',
     );
     _customDaysController = TextEditingController(
       text: rem?.customIntervalDays?.toString() ?? '30',
@@ -202,29 +202,16 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
   }
 
   Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final earliest = now.subtract(const Duration(days: 365));
+    final latest = now.add(const Duration(days: 365 * 5));
     final picked = await showDatePicker(
       context: context,
       initialDate: _selectedDueDate,
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 5)),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
-              primary: AppColors.primary,
-              onPrimary: Colors.white,
-              onSurface: AppPalette.adapt(
-                context,
-                AppColors.textPrimary,
-                AppColorRole.text,
-              ),
-            ),
-          ),
-          child: child!,
-        );
-      },
+      firstDate: _selectedDueDate.isBefore(earliest) ? _selectedDueDate : earliest,
+      lastDate: _selectedDueDate.isAfter(latest) ? _selectedDueDate : latest,
     );
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() {
         _selectedDueDate = picked;
         _dueDay = picked.day;
@@ -249,13 +236,6 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
 
     final title = _titleController.text.trim();
     final amount = double.tryParse(_amountController.text.trim()) ?? 0.0;
-    if (amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid bill amount')),
-      );
-      return;
-    }
-
     final customDays =
         _selectedFrequency == ReminderFrequency.customDays
             ? int.tryParse(_customDaysController.text.trim())
@@ -543,18 +523,24 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                       decimal: true,
                     ),
                     decoration: InputDecoration(
-                      labelText: 'Amount (₹)',
+                      labelText: 'Amount (optional)',
                       hintText: '15000',
                       prefixIcon: const Icon(Icons.currency_rupee_rounded),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
                     ),
-                    validator:
-                        (v) =>
-                            v == null || v.trim().isEmpty
-                                ? 'Enter amount'
-                                : null,
+                    validator: (value) {
+                      final input = value?.trim() ?? '';
+                      if (input.isEmpty) return null;
+                      final amount = double.tryParse(input);
+                      return amount == null ||
+                              !amount.isFinite ||
+                              amount <= 0 ||
+                              amount > 9999999999.99
+                          ? 'Enter a valid amount'
+                          : null;
+                    },
                   ),
                   const SizedBox(height: 18),
 

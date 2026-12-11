@@ -47,6 +47,33 @@ class _MembershipScreenState extends State<MembershipScreen> {
   String money(int paise) =>
       paise % 100 == 0 ? '₹${paise ~/ 100}' : currency.format(paise / 100);
 
+  int originalPrice(Map<String, dynamic> offer) {
+    final current = offer['amount_paise'] as int;
+    final original = offer['original_paise'] as int?;
+    return original != null && original > current ? original : current;
+  }
+
+  int familyPrice(int seats, {bool original = false}) {
+    int priceFor(String component, int fallback) {
+      final offer =
+          prices.where((price) => price['term'] == component).firstOrNull;
+      if (offer == null) return fallback;
+      return original ? originalPrice(offer) : offer['amount_paise'] as int;
+    }
+
+    return priceFor('family_base', priceFor('yearly', 39900)) +
+        seats * priceFor('family_member', 34900);
+  }
+
+  Future<dynamic> _loadPrices() async {
+    try {
+      return await client.rpc('membership_pricing');
+    } on PostgrestException catch (error) {
+      if (error.code != 'PGRST202') rethrow;
+      return client.from('plus_prices').select('term,amount_paise');
+    }
+  }
+
   Future<void> load() async {
     final uid = client.auth.currentUser?.id;
     if (uid == null) throw StateError('Sign in to view your membership.');
@@ -54,10 +81,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
       client
           .rpc('membership_launch', params: {'action': 'start'})
           .then((value) => value),
-      client
-          .from('plus_prices')
-          .select('term,amount_paise')
-          .then((value) => value),
+      _loadPrices(),
       client
           .from('billing_subscriptions')
           .select('id,plan_kind,term,status')
@@ -643,13 +667,15 @@ class _MembershipScreenState extends State<MembershipScreen> {
                             ? 'first month'
                             : '/ month',
                     badge:
-                        term == 'yearly' && access['launchOffer'] == true
-                            ? 'Launch offer'
+                        originalPrice(item) > (item['amount_paise'] as int)
+                            ? 'Promotion'
                             : term == 'monthly' && reward
                             ? '10% off'
                             : null,
                     regular:
-                        term == 'yearly' &&
+                        originalPrice(item) > (item['amount_paise'] as int)
+                            ? money(originalPrice(item))
+                            : term == 'yearly' &&
                                 access['launchOffer'] == true &&
                                 item['amount_paise'] == 39900
                             ? '₹599'
@@ -670,13 +696,23 @@ class _MembershipScreenState extends State<MembershipScreen> {
                             )
                             : null,
                   ),
-              for (final item in prices.where((p) => p['term'] == 'yearly'))
+              if (prices.any(
+                (p) => p['term'] == 'family_base' || p['term'] == 'yearly',
+              ))
                 plan(
                   title: 'Family yearly',
-                  price: money((item['amount_paise'] as int) + 34900 * seats),
+                  price: money(familyPrice(seats)),
                   period: '/ year',
+                  badge:
+                      familyPrice(seats, original: true) > familyPrice(seats)
+                          ? 'Promotion'
+                          : null,
+                  regular:
+                      familyPrice(seats, original: true) > familyPrice(seats)
+                          ? money(familyPrice(seats, original: true))
+                          : null,
                   note:
-                      'Personal yearly + ₹349 per extra member. Auto-renews yearly.',
+                      'Includes the owner and $seats additional ${seats == 1 ? 'member' : 'members'}. Auto-renews yearly.',
                   benefits: const [
                     smsBenefit,
                     'Private ledger for every member',
@@ -702,7 +738,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                           ? () => run(
                             () => checkout(
                               'yearly',
-                              (item['amount_paise'] as int) + 34900 * seats,
+                              familyPrice(seats),
                               extra: seats,
                             ),
                           )

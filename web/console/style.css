@@ -100,8 +100,10 @@ nav {
   display: none;
 }
 .nav-group {
-  display: grid;
-  gap: 2px;
+  display: block;
+}
+.nav-group:not([open]) > :not(summary) {
+  display: none;
 }
 .nav-caption {
   margin: 0 12px 4px;
@@ -110,6 +112,43 @@ nav {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
+}
+.nav-group > summary.nav-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  cursor: pointer;
+  margin: 0 0 4px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: #a4c9bb;
+}
+.nav-group > summary.nav-caption::-webkit-details-marker {
+  display: none;
+}
+.nav-group > summary.nav-caption::after {
+  content: "▾";
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0.78;
+  transition: transform 0.16s ease;
+}
+.nav-group:not([open]) > summary.nav-caption::after {
+  transform: rotate(-90deg);
+}
+.nav-group > summary.nav-caption:hover {
+  background: #25493d;
+}
+.nav-group > a.nav-link {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 9px;
+  text-decoration: none;
+  font-weight: 600;
+}
+.nav-group > .nav-link + .nav-link {
+  margin-top: 2px;
 }
 button,
 input,
@@ -815,16 +854,15 @@ summary {
     gap: 10px;
   }
   nav {
-    display: flex;
-    overflow: auto;
-    gap: 12px;
+    display: grid;
+    gap: 8px;
   }
   .nav-group {
-    display: flex;
-    white-space: nowrap;
+    display: block;
   }
-  .nav-caption {
-    display: none;
+  .nav-group > summary.nav-caption {
+    display: flex;
+    padding-inline: 10px;
   }
   .signout {
     align-self: flex-start;
@@ -850,13 +888,41 @@ summary {
 
 .admin-plan-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 20px 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+  margin: 16px 0;
 }
 .admin-plan-grid .card { margin: 0; }
 .admin-plan-price { font-size: 22px; font-weight: 750; letter-spacing: -.6px; }
 .admin-plan-family { background: #edf8f1; border-color: #9bd9bb; }
+.price-compare {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.price-strike {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.promo-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e1f4ea;
+  color: #0b654b;
+  font-size: 11px;
+  font-weight: 700;
+}
+.field-help {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}
 @media (max-width: 1000px) {
   .admin-plan-grid { grid-template-columns: 1fr; }
 }

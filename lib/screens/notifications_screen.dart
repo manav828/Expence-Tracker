@@ -1,3 +1,4 @@
+import '../widgets/reminder_payment_amount.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -432,7 +433,9 @@ class NotificationsScreen extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          fmt.format(reminder.amount),
+                          reminder.amount > 0
+                              ? fmt.format(reminder.amount)
+                              : 'Amount pending',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -469,10 +472,29 @@ class NotificationsScreen extends StatelessWidget {
               const SizedBox(width: 8),
               ElevatedButton(
                 onPressed: () async {
-                  await remProvider.markAsPaid(
-                    reminder.id,
-                    expenseProvider: expProvider,
+                  final paidAmount = await resolveReminderPaymentAmount(
+                    context,
+                    title: reminder.title,
+                    amount: reminder.amount,
                   );
+                  if (paidAmount == null || !context.mounted) return;
+                  try {
+                    await remProvider.markAsPaid(
+                      reminder.id,
+                      expenseProvider: expProvider,
+                      paidAmount: paidAmount,
+                    );
+                  } catch (_) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Could not mark this bill paid. Please try again.',
+                          ),
+                        ),
+                      );
+                    }
+                  }
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,

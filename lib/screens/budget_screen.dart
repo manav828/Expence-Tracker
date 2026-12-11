@@ -140,32 +140,40 @@ class BudgetScreen extends StatelessWidget {
           AppColors.background,
           AppColorRole.background,
         ),
-        body: ListView(
-          padding: Responsive.pagePadding(
-            context,
-            bottomMobile: 110,
-            bottomWeb: 32,
-          ),
-          children: [
-            ResponsiveCenter(
-              maxWidth: 1120,
-              padding: EdgeInsets.zero,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildCycleHeader(
+        body: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: Responsive.pagePadding(
+                context,
+                bottomMobile: 16,
+                bottomWeb: 16,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: ResponsiveCenter(
+                  maxWidth: 1120,
+                  padding: EdgeInsets.zero,
+                  child: _buildCycleHeader(
                     context,
                     currentMonthStr,
                     daysRemaining,
                     showAdd: false,
                   ),
-                  const SizedBox(height: 16),
-                  ResponsiveCenter(
-                    maxWidth: 580,
-                    padding: EdgeInsets.zero,
-                    child: _buildNoBudgetsPlaceholder(context),
-                  ),
-                ],
+                ),
+              ),
+            ),
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: Responsive.pagePadding(
+                  context,
+                  bottomMobile: 110,
+                  bottomWeb: 32,
+                ).copyWith(top: 0),
+                child: ResponsiveCenter(
+                  maxWidth: 1120,
+                  padding: EdgeInsets.zero,
+                  child: _buildNoBudgetsPlaceholder(context),
+                ),
               ),
             ),
           ],
@@ -1144,6 +1152,7 @@ class BudgetScreen extends StatelessWidget {
 
   Widget _buildNoBudgetsPlaceholder(BuildContext context) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
         color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
@@ -1164,6 +1173,7 @@ class BudgetScreen extends StatelessWidget {
         ],
       ),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Image.asset(
             'assets/illustrations/first-budget.webp',

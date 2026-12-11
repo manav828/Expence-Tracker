@@ -16,6 +16,7 @@ import 'package:expense_tracker/screens/main_screen.dart';
 import 'package:expense_tracker/screens/plan_screen.dart';
 import 'package:expense_tracker/screens/notifications_screen.dart';
 import 'package:expense_tracker/services/announcement_service.dart';
+import 'package:expense_tracker/widgets/reminder_payment_amount.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -23,6 +24,32 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({'storage_mode_has_chosen_v1': true});
     AnnouncementService.instance.setAnnouncementsForTesting([]);
+  });
+
+  testWidgets('An unknown bill amount is collected at payment', (tester) async {
+    double? paid;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Builder(builder: (context) => TextButton(
+          onPressed: () async {
+            paid = await resolveReminderPaymentAmount(
+              context, title: 'Credit card', amount: 0,
+            );
+          },
+          child: const Text('Pay bill'),
+        )),
+      ),
+    ));
+    await tester.tap(find.text('Pay bill'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mark Paid'));
+    await tester.pumpAndSettle();
+    expect(paid, isNull);
+    expect(find.text('Enter a valid payment amount'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), '125.50');
+    await tester.tap(find.text('Mark Paid'));
+    await tester.pumpAndSettle();
+    expect(paid, 125.50);
   });
 
   Widget wrapWithProviders({

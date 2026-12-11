@@ -35,6 +35,9 @@
 /* Admin tables and standard controls use the same base/elevated hierarchy. */
 [data-appearance=dark] .sidebar{background:#15231b;color:var(--ink);border-color:var(--line)}
 [data-appearance=dark] :is(.nav-caption,.sidebar .brand small){color:#9eada2}
+[data-appearance=dark] .nav-group>summary.nav-caption{color:#9eada2}
+[data-appearance=dark] .nav-group>summary.nav-caption:hover{background:#193829;color:#f2f6f3}
+[data-appearance=dark] .promo-badge{background:#193829;color:#78dfab}
 [data-appearance=dark] :is(.nav-link,.signout){color:#c0ccc3}
 [data-appearance=dark] :is(.nav-link:hover,.signout:hover,.nav-link.active){background:#193829;color:#78dfab;border-color:#39674c}
 [data-appearance=dark] :is(.card,.sheet,.metric,.stat,.loading-panel,dialog,.login,.account,.date-popover,.custom-dates summary,.report-empty,.customer-top){background:#1c231f;color:var(--ink);border-color:var(--line)}
