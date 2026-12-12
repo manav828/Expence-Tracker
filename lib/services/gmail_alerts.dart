@@ -118,7 +118,20 @@ class GmailAlerts extends ChangeNotifier {
   List<BankDebit> get items => enabled ? _items : [];
   DateTime? lastCheck;
 
-  Future<void> stop() async {
+  // The old "offered" flag also covered dismissals and failed sign-ins.
+  static Future<bool> shouldOffer(String owner) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool('gmail.enabled.$owner') != true &&
+        prefs.getBool('gmail.declined.$owner') != true;
+  }
+
+  static Future<void> recordChoice(String owner, bool? choice) async {
+    if (choice == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('gmail.declined.$owner', !choice);
+  }
+
+  Future<void> stop({bool declined = false}) async {
     final owner = _owner;
     _owner = null;
     _enabled = false;
@@ -127,6 +140,7 @@ class GmailAlerts extends ChangeNotifier {
     lastCheck = null;
     notifyListeners();
     if (owner != null) {
+      if (declined) await recordChoice(owner, false);
       await (await SharedPreferences.getInstance()).remove(
         'gmail.enabled.$owner',
       );

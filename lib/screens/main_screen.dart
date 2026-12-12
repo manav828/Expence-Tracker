@@ -108,15 +108,30 @@ class _MainScreenState extends State<_MainScreenContent>
       _readyForFamilyInvite = true;
       await _openPendingFamilyInvite();
       if (mounted && DailyCheckInService.instance.openEntry.value) {
+        _gmailReady = true;
         _consumeDailyCheckIn();
         return;
       }
       if (mounted) await MembershipAccess.showLaunchMessage(context);
+      _gmailReady = true;
       if (mounted) await _offerGmail();
     });
   }
 
+  bool _gmailReady = false;
+  bool _gmailPromptActive = false;
+
   Future<void> _offerGmail() async {
+    if (!_gmailReady || _gmailPromptActive || !mounted) return;
+    _gmailPromptActive = true;
+    try {
+      await _requestGmailConsent();
+    } finally {
+      _gmailPromptActive = false;
+    }
+  }
+
+  Future<void> _requestGmailConsent() async {
     final alerts = GmailAlerts.instance;
     final owner = alerts.user;
     if (!GmailAlerts.supported ||
@@ -124,10 +139,7 @@ class _MainScreenState extends State<_MainScreenContent>
         AuthService.instance.currentUser?.email == null) {
       return;
     }
-    final prefs = await SharedPreferences.getInstance();
-    final key = 'gmail.offered.$owner';
-    if (prefs.containsKey('gmail.enabled.$owner') ||
-        prefs.getBool(key) == true ||
+    if (!await GmailAlerts.shouldOffer(owner) ||
         !mounted ||
         alerts.user != owner ||
         ModalRoute.of(context)?.isCurrent != true) {
@@ -137,7 +149,7 @@ class _MainScreenState extends State<_MainScreenContent>
       context,
       AuthService.instance.currentUser!.email!,
     );
-    await prefs.setBool(key, true);
+    await GmailAlerts.recordChoice(owner, connect);
     if (connect != true || !mounted || alerts.user != owner) return;
     await alerts.check(connect: true);
     if (!mounted || alerts.user != owner) return;
@@ -258,6 +270,11 @@ class _MainScreenState extends State<_MainScreenContent>
         if (family != null) unawaited(family.finance.discover());
         unawaited(context.read<ExpenseProvider>().syncLocalOnResume());
         unawaited(GmailAlerts.instance.check());
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!DailyCheckInService.instance.openEntry.value) {
+            unawaited(_offerGmail());
+          }
+        });
       }
     }
   }

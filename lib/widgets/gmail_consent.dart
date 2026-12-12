@@ -102,7 +102,7 @@ class GmailConsent extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Not now'),
+                child: const Text('No, thanks'),
               ),
               Text(
                 'Change this anytime in Settings → Bank alerts from Gmail.',

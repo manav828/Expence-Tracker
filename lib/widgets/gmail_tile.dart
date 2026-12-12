@@ -213,6 +213,7 @@ class _InboxState extends State<_Inbox> {
                             context,
                             email,
                           );
+                          await GmailAlerts.recordChoice(owner, accepted);
                           if (accepted == true &&
                               context.mounted &&
                               alerts.user == owner) {
@@ -230,7 +231,8 @@ class _InboxState extends State<_Inbox> {
                     child: const Text('Check now'),
                   ),
                   TextButton(
-                    onPressed: locked ? null : alerts.stop,
+                    onPressed:
+                        locked ? null : () => alerts.stop(declined: true),
                     child: const Text('Stop checking'),
                   ),
                 ],
