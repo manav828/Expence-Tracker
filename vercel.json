@@ -5,6 +5,14 @@
   },
   "rewrites": [
     {
+      "source": "/privacy-policy",
+      "destination": "/discover/privacy-policy"
+    },
+    {
+      "source": "/terms-of-service",
+      "destination": "/discover/terms-of-service"
+    },
+    {
       "source": "/",
       "destination": "/discover/index"
     },

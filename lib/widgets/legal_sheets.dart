@@ -2,85 +2,30 @@ import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../core/theme/app_colors.dart';
 
-class LegalSheets {
-  static void showPrivacyPolicy(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder:
-          (_) => _buildLegalModal(
-            context: context,
-            title: 'Privacy Policy',
-            lastUpdated: 'November 2026',
-            sections: [
-              _LegalSection(
-                title: '1. Hybrid Data Storage & Privacy',
-                content:
-                    'ExpenCircle gives you complete control over your data. When you select Local Storage mode, 100% of your financial transactions remain exclusively on your device in secure local storage. In Cloud Storage mode, your data is securely stored with encrypted cloud backup to enable cross-device sync and restore.',
-              ),
-              _LegalSection(
-                title: '2. On-Device SMS Transaction Parsing',
-                content:
-                    'SMS permissions are used strictly on-device to detect and parse financial debit/credit alerts from verified banks. Your raw SMS messages are NEVER transmitted to external servers, uploaded, sold, or shared with third parties.',
-              ),
-              _LegalSection(
-                title: '3. Group Bill Sharing (Splitwise)',
-                content:
-                    'Shared group bills, member names, and settlement balances are shared only with members who possess the specific group invite code or link. Personal expenses outside of groups remain completely confidential.',
-              ),
-              _LegalSection(
-                title: '4. Mobile Advertising',
-                content:
-                    'Some Free accounts may see a sponsored card at the end of the mobile Breakdown report. Google AdMob may process device identifiers, IP address and ad interactions to deliver and measure ads. ExpenCircle does not send your financial entries, SMS messages or account email in ad requests. We store the times of up to three recent ad placements on your account to limit how often ads appear. Where available, you can update your ad privacy choices in Settings.',
-              ),
-              _LegalSection(
-                title: '5. Data Deletion & Export',
-                content:
-                    'You may export your complete financial records as CSV or JSON at any time. You can also wipe your local records or delete your cloud account instantly from the app settings.',
-              ),
-            ],
-          ),
-    );
-  }
+part 'legal_content.dart';
 
-  static void showTermsOfService(BuildContext context) {
-    showModalBottomSheet(
+class LegalSheets {
+  static void showPrivacyPolicy(BuildContext context) =>
+      _show(context, 'Privacy Policy', _privacy);
+
+  static void showTermsOfService(BuildContext context) =>
+      _show(context, 'Terms of Service', _terms);
+
+  static void _show(
+    BuildContext context,
+    String title,
+    List<_LegalSection> sections,
+  ) {
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder:
-          (_) => _buildLegalModal(
+          (context) => _buildLegalModal(
             context: context,
-            title: 'Terms of Service',
-            lastUpdated: 'October 2026',
-            sections: [
-              _LegalSection(
-                title: '1. Acceptance of Terms',
-                content:
-                    'By accessing or using ExpenCircle, you agree to these Terms of Service. If you do not agree, you can discontinue use or utilize the app in guest offline mode.',
-              ),
-              _LegalSection(
-                title: '2. Nature of the Application',
-                content:
-                    'ExpenCircle is a personal bookkeeping and informal group split utility. It is not a bank, certified financial advisor, tax consultant, or debt-collection agency.',
-              ),
-              _LegalSection(
-                title: '3. Group Splitting & Debt Settlements',
-                content:
-                    'The application provides mathematical balance calculations and settlement logs for shared expenses. All monetary exchanges and debt settlements are private agreements between group members.',
-              ),
-              _LegalSection(
-                title: '4. Account Security',
-                content:
-                    'You are responsible for maintaining the confidentiality of your device and login credentials. You are responsible for all activity under your authenticated session.',
-              ),
-              _LegalSection(
-                title: '5. Limitation of Liability',
-                content:
-                    'ExpenCircle is provided "as is". While we strive for 100% precision in currency and calculations, we are not liable for any discrepancies resulting from device issues or third-party bank notification formats.',
-              ),
-            ],
+            title: title,
+            lastUpdated: _legalDate,
+            sections: sections,
           ),
     );
   }
@@ -133,7 +78,7 @@ class LegalSheets {
                       ),
                     ),
                     Text(
-                      'Effective: $lastUpdated',
+                      'Updated $lastUpdated',
                       style: TextStyle(
                         fontSize: 11,
                         color: AppPalette.adapt(
@@ -191,7 +136,7 @@ class LegalSheets {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    SelectableText(
                       s.content,
                       style: TextStyle(
                         fontSize: 12,
@@ -224,7 +169,7 @@ class LegalSheets {
                 ),
                 onPressed: () => Navigator.of(context).pop(),
                 child: const Text(
-                  'I Understand & Agree',
+                  'Close',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),
