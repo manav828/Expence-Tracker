@@ -33,6 +33,9 @@ class TransactionDetectionService {
         return;
       }
       if (call.method == 'onTransactionDetected') {
+        if (FamilyFinance.instance.requiresCloud) {
+          unawaited(DatabaseService.instance.runScheduledBackupIfDue());
+        }
         final data = Map<String, dynamic>.from(call.arguments as Map);
         final amount = (data['amount'] as num?)?.toDouble() ?? 0.0;
         final category = data['category'] as String?;

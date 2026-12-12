@@ -602,7 +602,7 @@ class _FamilyJoinScreenState extends State<_FamilyJoinScreen> {
             const SizedBox(height: 8),
             Text(
               message ??
-                  'Ask the Family owner to approve your account. You can keep using ExpenCircle while you wait.',
+                  'Once approved, your synced income and expenses count toward family totals. Members can view your shared transactions by default. Hidden details stay private. You can change individual view access in Settings.',
             ),
             const SizedBox(height: 16),
             FilledButton(

@@ -1,3 +1,4 @@
+import 'settings_heading.dart';
 import 'package:flutter/material.dart';
 import '../core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
@@ -14,8 +15,10 @@ class AppearanceTile extends StatelessWidget {
             Icons.contrast_rounded,
             color: AppPalette.of(context).accent,
           ),
-          title: const Text('Appearance'),
-          subtitle: Text(AppearanceController.instance.label),
+          title: SettingsHeading(
+            'Appearance',
+            AppearanceController.instance.label,
+          ),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap:
               () => showModalBottomSheet<void>(

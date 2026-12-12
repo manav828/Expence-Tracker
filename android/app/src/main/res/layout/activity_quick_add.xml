@@ -322,6 +322,16 @@
                 android:layout_marginBottom="22dp" />
 
             <!-- Bottom Action Buttons -->
+            <Button
+                android:id="@+id/moreOptions"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Save and open receipt &amp; privacy"
+                android:textAllCaps="false"
+                android:textColor="#315B46"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

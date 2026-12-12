@@ -149,8 +149,7 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
   }
 
   Future<void> settings({bool join = false}) async {
-    var income = service.home?['income'] == true,
-        hidden = service.home?['hidden'] == true;
+    var hidden = service.home?['hidden'] == true;
     String name = '';
     final ok = await showDialog<bool>(
       context: context,
@@ -166,7 +165,7 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Text(
-                          'Your synced personal expenses count toward household spending. Hidden details stay private. Other members may infer amounts from changes in totals.',
+                          'Your synced income and expenses count toward family totals. Hidden details stay private. Other members may infer amounts from changes in totals.',
                         ),
                         if (join)
                           const Padding(
@@ -175,12 +174,6 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
                               'Family Finance requires personal expenses to sync to the cloud on every change.',
                             ),
                           ),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Share income with family'),
-                          value: income,
-                          onChanged: (value) => update(() => income = value),
-                        ),
                         if (join)
                           TextField(
                             decoration: const InputDecoration(
@@ -208,7 +201,7 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
       if (join && !await enableFamilyCloud()) return;
       await perform(join ? 'join' : 'preferences', {
         'label': name,
-        'income': income,
+        'income': join || service.home?['income'] == true,
         'hidden': hidden,
       });
     }

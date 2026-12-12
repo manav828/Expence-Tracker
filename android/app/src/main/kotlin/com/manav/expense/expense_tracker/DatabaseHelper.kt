@@ -201,6 +201,12 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         return count
     }
 
+    fun matchesSms(id: Long, date: Long): Boolean =
+        readableDatabase.rawQuery(
+            "SELECT 1 FROM $TABLE_EXPENSES WHERE $COLUMN_ID = ? AND $COLUMN_EXPENSE_DATE = ? AND $COLUMN_CREATED_AT = $COLUMN_UPDATED_AT",
+            arrayOf(id.toString(), date.toString())
+        ).use { it.moveToFirst() }
+
     fun updateExpense(
         id: Long,
         amount: Double,
@@ -208,7 +214,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         paymentMethod: String,
         comment: String?,
         expenseDate: Long,
-        type: String = "expense"
+        type: String = "expense", originalDate: Long
     ): Int {
         val db = this.writableDatabase
         val normalizedType = if (type.equals("income", ignoreCase = true)) "income" else "expense"
@@ -221,7 +227,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
             put(COLUMN_UPDATED_AT, System.currentTimeMillis())
             put(COLUMN_TYPE, normalizedType)
         }
-        val count = db.update(TABLE_EXPENSES, values, "$COLUMN_ID = ?", arrayOf(id.toString()))
+        val count = db.update(TABLE_EXPENSES, values, "$COLUMN_ID = ? AND $COLUMN_EXPENSE_DATE = ? AND $COLUMN_CREATED_AT = $COLUMN_UPDATED_AT", arrayOf(id.toString(), originalDate.toString()))
         db.close()
         Log.d("DatabaseHelper", "Updated expense: ID=$id, count=$count, type=$normalizedType")
         return count

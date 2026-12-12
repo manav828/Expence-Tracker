@@ -79,7 +79,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Individual view access'), findsOneWidget);
-      expect(find.byType(SwitchListTile), findsOneWidget);
+      expect(find.byType(Switch), findsOneWidget);
+      expect(find.textContaining('Hidden details stay private'), findsNothing);
+      await tester.tap(find.byTooltip('About Individual view access'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Hidden details stay private'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
       expect(find.text('From today'), findsNothing);
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
@@ -173,7 +179,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // Normal SwitchListTile succeeds; verify leading icon is present cleanly.
+      // Normal ListTile succeeds; verify leading icon is present cleanly.
       expect(find.byIcon(Icons.manage_accounts_outlined), findsOneWidget);
     },
   );

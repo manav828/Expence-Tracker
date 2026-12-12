@@ -33,7 +33,9 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-class QuickAddActivity : Activity() {
+class SmsEditActivity : QuickAddActivity()
+
+open class QuickAddActivity : Activity() {
 
     private lateinit var dbHelper: DatabaseHelper
     private val selectedCalendar = Calendar.getInstance()
@@ -80,19 +82,21 @@ class QuickAddActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Wake screen and show over lock screen if phone is locked
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-            setShowWhenLocked(true)
-            setTurnScreenOn(true)
-        } else {
-            @Suppress("DEPRECATION")
-            window.addFlags(
-                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
-                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
-                WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
-            )
-        }
+        if (this !is SmsEditActivity) {
+            // Wake screen and show over lock screen if phone is locked
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                setShowWhenLocked(true)
+                setTurnScreenOn(true)
+            } else {
+                @Suppress("DEPRECATION")
+                window.addFlags(
+                    WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+                    WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
+                )
+            }
 
+        }
         // Window & Dialog Setup
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         setFinishOnTouchOutside(true)
@@ -104,7 +108,16 @@ class QuickAddActivity : Activity() {
 
         // Parse incoming intent extras
         expenseId = intent.getLongExtra("EXTRA_EXPENSE_ID", -1L)
-        isEditMode = intent.getBooleanExtra("EXTRA_IS_EDIT_MODE", false) && expenseId != -1L
+        isEditMode = this is SmsEditActivity
+        val originalDate = intent.getLongExtra("EXTRA_SMS_EXPENSE_DATE", -1L)
+        if (isEditMode) {
+            if (!dbHelper.matchesSms(expenseId, originalDate)) {
+                Toast.makeText(this, "Transaction changed or removed. Check the ledger.", Toast.LENGTH_SHORT).show()
+                finish()
+                return
+            }
+            selectedCalendar.timeInMillis = originalDate
+        }
         isAutoDetected = intent.getBooleanExtra("EXTRA_IS_AUTO_DETECTED", false)
         incomingAmount = intent.getDoubleExtra("EXTRA_AMOUNT", 0.0)
         incomingCategory = intent.getStringExtra("EXTRA_CATEGORY")
@@ -176,10 +189,15 @@ class QuickAddActivity : Activity() {
         // Configure UI according to mode and type
         updateTypeUI()
 
+        val more = findViewById<Button>(R.id.moreOptions)
+        var openDetails = false
         if (isEditMode) {
-            btnCancel.text = "DISCARD"
-        } else {
-            btnCancel.text = "CANCEL"
+            more.visibility = android.view.View.VISIBLE
+            more.setOnClickListener {
+                openDetails = true
+                btnSave.performClick()
+                openDetails = false
+            }
         }
 
         // Prefill amount and comments
@@ -272,21 +290,7 @@ class QuickAddActivity : Activity() {
             }
         }
 
-        // Cancel / Discard Handler
-        btnCancel.setOnClickListener {
-            dismissNotificationIfPresent()
-            if (isEditMode) {
-                // Discard deletes the auto-logged record
-                val deleted = dbHelper.deleteExpense(expenseId)
-                if (deleted > 0) {
-                    ExpenseWidgetProvider.sendUpdateBroadcast(this)
-                    Toast.makeText(this, "Transaction discarded & removed", Toast.LENGTH_SHORT).show()
-                }
-            } else {
-                Toast.makeText(this, "Transaction discarded", Toast.LENGTH_SHORT).show()
-            }
-            finish()
-        }
+        btnCancel.setOnClickListener { finish() }
 
         // Focus keyboard if amount is empty
         if (incomingAmount <= 0) {
@@ -318,9 +322,16 @@ class QuickAddActivity : Activity() {
 
             if (isEditMode) {
                 // Update the existing auto-logged entry with selectedType
-                val rows = dbHelper.updateExpense(expenseId, amount, selectedCategory, selectedPaymentMethod, comment, expenseDate, selectedType)
+                val rows = dbHelper.updateExpense(expenseId, amount, selectedCategory, selectedPaymentMethod, comment, expenseDate, selectedType, originalDate)
                 if (rows > 0) {
                     ExpenseWidgetProvider.sendUpdateBroadcast(this)
+                    if (openDetails) {
+                        startActivity(Intent(this, MainActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                            putExtra("EXTRA_EXPENSE_ID", expenseId)
+                            putExtra("EXTRA_SMS_EXPENSE_DATE", expenseDate)
+                        })
+                    }
                     val actionWord = if (selectedType == "income") "income" else "spend"
                     Toast.makeText(this, "Updated $actionWord in $selectedCategory!", Toast.LENGTH_SHORT).show()
                     finish()

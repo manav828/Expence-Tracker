@@ -1,3 +1,4 @@
+import 'family_finance.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -625,10 +626,10 @@ class DatabaseService {
       },
       map,
     );
-    var rows = expense.id == null
+    var rows = !kIsWeb || expense.id == null
         ? await updateMatchingRows()
         : await updateMatchingRows(id: expense.id);
-    if (rows.isEmpty && expense.id != null) {
+    if (rows.isEmpty && kIsWeb && expense.id != null) {
       rows = await updateMatchingRows();
     }
     if (rows.isEmpty) {
@@ -648,13 +649,8 @@ class DatabaseService {
       }
       return;
     }
-    final db = await instance.database;
-    await db.update(
-      'expenses',
-      {'id': cloudId},
-      where: 'created_at = ?',
-      whereArgs: [createdAt],
-    );
+    // Keep SQLite row IDs stable. Android notifications reference them,
+    // and a server ID can belong to a different pending local entry.
   }
 
   Future<void> _upsertLocalExpense(Expense expense) async {
@@ -674,20 +670,20 @@ class DatabaseService {
       where: 'created_at = ?',
       whereArgs: [expense.createdAt],
     );
+    final values = expense.toMap(forSqlite: true)..remove('id');
     if (existing.isEmpty) {
-      await db.insert(
-        'expenses',
-        expense.toMap(forSqlite: true),
-        conflictAlgorithm: sqflite.ConflictAlgorithm.replace,
-      );
+      await db.insert('expenses', values);
     } else {
-      await db.update(
-        'expenses',
-        expense.toMap(forSqlite: true),
-        where: 'created_at = ?',
-        whereArgs: [expense.createdAt],
-      );
+      await db.update('expenses', values,
+        where: 'created_at = ?', whereArgs: [expense.createdAt]);
     }
+  }
+
+  // Record pending work before any network check, including while offline.
+  Future<bool> _queueCloudWrite(String user) async {
+    final pending = await StoragePreferenceService.isBackupDirty(user);
+    await StoragePreferenceService.setBackupDirty(user, true);
+    return pending;
   }
 
   Future<Expense> insertExpense(Expense expense) async {
@@ -705,11 +701,13 @@ class DatabaseService {
       localSaved = expense.copyWith(id: id);
     }
 
-    final isCloud = await StoragePreferenceService.isCloud() && await PersonalCloudAccess.allowed();
     final client = _supabaseClient;
     final currentUser = client?.auth.currentUser;
+    final cloudRequested = await StoragePreferenceService.isCloud();
+    final pendingBeforeWrite = cloudRequested && currentUser != null
+        ? await _queueCloudWrite(currentUser.id) : false;
+    final isCloud = cloudRequested && await PersonalCloudAccess.allowed();
     if (isCloud && currentUser != null && client != null) {
-      await StoragePreferenceService.setBackupDirty(currentUser.id, true);
       final schedule = await StoragePreferenceService.getBackupSchedule();
       if (schedule == CloudBackupSchedule.onEveryChange) {
         try {
@@ -717,12 +715,12 @@ class DatabaseService {
           await _replaceLocalExpenseId(localSaved.createdAt, cloudExpense.id);
           await StoragePreferenceService.setHydratedUserId(currentUser.id);
           final pendingDeletes = await getPendingDeleteTombstones(userId: currentUser.id);
-          if (pendingDeletes.isEmpty) {
+          if (!pendingBeforeWrite && pendingDeletes.isEmpty) {
             await StoragePreferenceService.setBackupDirty(currentUser.id, false);
             await StoragePreferenceService.setLastBackupAt(currentUser.id, DateTime.now());
           }
           await _saveWebLedger();
-          return cloudExpense;
+          return kIsWeb ? cloudExpense : localSaved;
         } catch (e) {
           debugPrint('Cloud insert deferred to local queue: $e');
         }
@@ -801,17 +799,19 @@ class DatabaseService {
       final db = await instance.database;
       resultCount = await db.update(
         'expenses',
-        expense.toMap(forSqlite: true),
-        where: 'id = ? OR created_at = ?',
-        whereArgs: [expense.id ?? -1, expense.createdAt],
+        expense.toMap(forSqlite: true)..remove('id'),
+        where: 'created_at = ?',
+        whereArgs: [expense.createdAt],
       );
     }
 
-    final isCloud = await StoragePreferenceService.isCloud() && await PersonalCloudAccess.allowed();
     final client = _supabaseClient;
     final currentUser = client?.auth.currentUser;
+    final cloudRequested = await StoragePreferenceService.isCloud();
+    final pendingBeforeWrite = cloudRequested && currentUser != null
+        ? await _queueCloudWrite(currentUser.id) : false;
+    final isCloud = cloudRequested && await PersonalCloudAccess.allowed();
     if (isCloud && currentUser != null && client != null) {
-      await StoragePreferenceService.setBackupDirty(currentUser.id, true);
       final schedule = await StoragePreferenceService.getBackupSchedule();
       if (schedule == CloudBackupSchedule.onEveryChange) {
         try {
@@ -819,7 +819,7 @@ class DatabaseService {
           await _replaceLocalExpenseId(expense.createdAt, cloudId);
           await _saveWebLedger();
           final pendingDeletes = await getPendingDeleteTombstones(userId: currentUser.id);
-          if (pendingDeletes.isEmpty) {
+          if (!pendingBeforeWrite && pendingDeletes.isEmpty) {
             await StoragePreferenceService.setBackupDirty(currentUser.id, false);
             await StoragePreferenceService.setLastBackupAt(currentUser.id, DateTime.now());
           }
@@ -874,17 +874,20 @@ class DatabaseService {
       final db = await instance.database;
       deletedCount = await db.delete(
         'expenses',
-        where: 'id = ? OR created_at = ?',
-        whereArgs: [id, resolvedCreatedAt ?? -1],
+        where: resolvedCreatedAt == null ? 'id = ?' : 'created_at = ?',
+        whereArgs: [resolvedCreatedAt ?? id],
       );
     }
 
-    final isCloud = await StoragePreferenceService.isCloud() && await PersonalCloudAccess.allowed();
     final client = _supabaseClient;
     final currentUser = client?.auth.currentUser;
+    final cloudRequested = await StoragePreferenceService.isCloud();
+    final pendingBeforeWrite = cloudRequested && currentUser != null
+        ? await _queueCloudWrite(currentUser.id) : false;
+    final isCloud = cloudRequested && await PersonalCloudAccess.allowed();
     final hydratedUid = await StoragePreferenceService.getHydratedUserId();
 
-    if ((isCloud || (currentUser != null && hydratedUid == currentUser.id)) &&
+    if ((cloudRequested || (currentUser != null && hydratedUid == currentUser.id)) &&
         resolvedCreatedAt != null) {
       final tombstone = ExpenseDeleteTombstone(
         createdAt: resolvedCreatedAt,
@@ -896,28 +899,17 @@ class DatabaseService {
     }
 
     if (isCloud && currentUser != null && client != null) {
-      await StoragePreferenceService.setBackupDirty(currentUser.id, true);
       final schedule = await StoragePreferenceService.getBackupSchedule();
       if (schedule == CloudBackupSchedule.onEveryChange) {
         try {
-          final res = await client
-              .from('user_expenses')
-              .delete()
-              .eq('id', id)
-              .eq('user_id', currentUser.id)
-              .select('id');
-          if (res.isEmpty && resolvedCreatedAt != null) {
-            await client
-                .from('user_expenses')
-                .delete()
+          if (resolvedCreatedAt != null) {
+            await client.from('user_expenses').delete()
                 .eq('created_at', resolvedCreatedAt)
                 .eq('user_id', currentUser.id);
-          }
-          if (resolvedCreatedAt != null) {
             await _removeDeleteTombstones([resolvedCreatedAt]);
           }
           final remaining = await getPendingDeleteTombstones(userId: currentUser.id);
-          if (remaining.isEmpty) {
+          if (!pendingBeforeWrite && remaining.isEmpty) {
             await StoragePreferenceService.setBackupDirty(currentUser.id, false);
             await StoragePreferenceService.setLastBackupAt(currentUser.id, DateTime.now());
           }
@@ -961,16 +953,31 @@ class DatabaseService {
       return 0;
     }
 
-    if (!await PersonalCloudAccess.allowed()) return 0;
-    final localList = await getLocalExpenses();
+    if (!await PersonalCloudAccess.allowed()) {
+      if (FamilyFinance.instance.requiresCloud && pushToCloud) {
+        await StoragePreferenceService.setBackupDirty(currentUser.id, true);
+        throw StateError('Family cloud access could not be verified');
+      }
+      return 0;
+    }
+    final startedAt = DateTime.now();
+    final localList = (await getLocalExpenses())
+        .where((row) => row.userId == null || row.userId == currentUser.id)
+        .toList();
     if (client.auth.currentUser?.id != currentUser.id) return 0;
-    final res = await client
-        .from('user_expenses')
-        .select('*,type')
-        .eq('user_id', currentUser.id)
-        .order('expense_date', ascending: false);
-    if (client.auth.currentUser?.id != currentUser.id) return 0;
-    final cloudList = (res as List).map((m) => Expense.fromMap(m)).toList();
+    // A capped Supabase response must never turn older cloud entries into
+    // apparently local-only rows. Continue until the keyset is exhausted.
+    final cloudList = <Expense>[];
+    int? cursor;
+    while (true) {
+      var query = client.from('user_expenses').select().eq('user_id', currentUser.id);
+      if (cursor != null) query = query.gt('id', cursor);
+      final rows = await query.order('id').limit(1000);
+      if (client.auth.currentUser?.id != currentUser.id) return 0;
+      if (rows.isEmpty) break;
+      cloudList.addAll(rows.map((row) => Expense.fromMap(row)));
+      cursor = cloudList.last.id!;
+    }
     final tombstones = await getPendingDeleteTombstones(userId: currentUser.id);
 
     final plan = ExpenseSyncReconciler.plan(
@@ -1021,15 +1028,18 @@ class DatabaseService {
       await _upsertLocalExpense(exp);
       syncedChanges++;
     }
-    for (final exp in plan.localIdAlignments) {
-      await _replaceLocalExpenseId(exp.createdAt, exp.id);
+    if (kIsWeb) {
+      for (final exp in plan.localIdAlignments) {
+        await _replaceLocalExpenseId(exp.createdAt, exp.id);
+      }
     }
 
+    if (client.auth.currentUser?.id != currentUser.id) return 0;
     _webHydratedUserId = currentUser.id;
     await StoragePreferenceService.setHydratedUserId(currentUser.id);
     if (pushToCloud) {
       await StoragePreferenceService.setBackupDirty(currentUser.id, false);
-      await StoragePreferenceService.setLastBackupAt(currentUser.id, DateTime.now());
+      await StoragePreferenceService.setLastBackupAt(currentUser.id, startedAt);
     }
     await _saveWebLedger();
     return syncedChanges;
@@ -1048,7 +1058,15 @@ class DatabaseService {
     final schedule = await StoragePreferenceService.getBackupSchedule();
     final isDirty = await StoragePreferenceService.isBackupDirty(currentUser.id);
     final tombstones = await getPendingDeleteTombstones(userId: currentUser.id);
-    final hasPendingChanges = isDirty || tombstones.isNotEmpty;
+    var hasPendingChanges = isDirty || tombstones.isNotEmpty;
+    if (!hasPendingChanges && !kIsWeb && FamilyFinance.instance.requiresCloud) {
+      // Android's SMS receiver and quick editor write SQLite outside Flutter.
+      final last = await StoragePreferenceService.getLastBackupAt(currentUser.id);
+      final db = await database;
+      hasPendingChanges = (await db.query('expenses', columns: ['id'],
+        where: 'updated_at > ?', whereArgs: [last?.millisecondsSinceEpoch ?? 0],
+        limit: 1)).isNotEmpty;
+    }
 
     final bool shouldSync;
     if (schedule == CloudBackupSchedule.onEveryChange) {

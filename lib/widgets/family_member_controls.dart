@@ -1,3 +1,4 @@
+import 'settings_heading.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -316,7 +317,7 @@ class _FamilyIndividualSharingTileState
             leading: Icon(Icons.manage_accounts_outlined, color: iconColor),
             title: const Text(
               'Individual view access',
-              style: TextStyle(fontWeight: FontWeight.w600),
+              style: TextStyle(fontWeight: FontWeight.w700),
             ),
             subtitle: Text(error!),
             trailing: const Icon(Icons.refresh_rounded),
@@ -329,19 +330,18 @@ class _FamilyIndividualSharingTileState
       mainAxisSize: MainAxisSize.min,
       children: [
         const Divider(height: 1, indent: 56),
-        SwitchListTile(
-          secondary: Icon(Icons.manage_accounts_outlined, color: iconColor),
-          title: const Text(
+        ListTile(
+          leading: Icon(Icons.manage_accounts_outlined, color: iconColor),
+          title: SettingsHeading(
             'Individual view access',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-          subtitle: Text(
             limitedHistory
                 ? 'Sharing is on for newer transactions only.'
-                : 'Let family members see your past and future synced transactions. Hidden transactions stay private.',
+                : 'Let family members see your past and future synced transactions. Hidden details stay private. Income and spending count toward family totals.',
           ),
-          value: enabled ?? false,
-          onChanged: busy || enabled == null ? null : save,
+          trailing: Switch(
+            value: enabled ?? false,
+            onChanged: busy || enabled == null ? null : save,
+          ),
         ),
         if (limitedHistory)
           TextButton(
@@ -349,61 +349,6 @@ class _FamilyIndividualSharingTileState
             child: const Text('Share all synced history'),
           ),
       ],
-    );
-  }
-}
-
-class FamilyIncomeSharingTile extends StatefulWidget {
-  const FamilyIncomeSharingTile({super.key});
-
-  @override
-  State<FamilyIncomeSharingTile> createState() =>
-      _FamilyIncomeSharingTileState();
-}
-
-class _FamilyIncomeSharingTileState extends State<FamilyIncomeSharingTile> {
-  bool _saving = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final finance = FamilyFinance.instance;
-    return ListenableBuilder(
-      listenable: finance,
-      builder: (context, _) {
-        if (!finance.contributing) return const SizedBox.shrink();
-        return SwitchListTile(
-          title: const Text('Share income with family'),
-          subtitle: const Text('Include your income in Family analytics.'),
-          secondary: const Icon(Icons.south_west_rounded),
-          value: finance.home?['income'] == true,
-          onChanged:
-              _saving
-                  ? null
-                  : (value) async {
-                    setState(() => _saving = true);
-                    try {
-                      await finance.rpc(
-                        'preferences',
-                        p: {
-                          'income': value,
-                          'hidden': finance.home?['hidden'] == true,
-                        },
-                      );
-                      await finance.discover();
-                    } catch (_) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Could not update income sharing.'),
-                          ),
-                        );
-                      }
-                    } finally {
-                      if (mounted) setState(() => _saving = false);
-                    }
-                  },
-        );
-      },
     );
   }
 }
@@ -570,6 +515,74 @@ class _FamilyMemberFilterState extends State<FamilyMemberFilter> {
             ),
           ),
         );
+      },
+    );
+  }
+}
+
+// Earlier versions stored the same false value for defaults and explicit
+// opt-outs. Only the member can authorize sharing their existing history.
+class LegacyIncomeConsent extends StatelessWidget {
+  const LegacyIncomeConsent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = context.watch<FamilyAppScope?>();
+    if (scope == null ||
+        !scope.active ||
+        !scope.writable ||
+        scope.finance.home?['income'] != false) {
+      return const SizedBox.shrink();
+    }
+    final finance = scope.finance;
+    final household = finance.selected;
+    final user = finance.uid;
+    return TextButton(
+      child: const Text('Include my previously excluded income'),
+      onPressed: () async {
+        final allow = await showDialog<bool>(
+          context: context,
+          builder:
+              (dialog) => AlertDialog(
+                title: const Text('Include income in Family?'),
+                content: const Text(
+                  'Your past and future synced income will count toward family totals. Your family can see shared entries. Hidden transaction details stay private.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialog),
+                    child: const Text('Cancel'),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(dialog, true),
+                    child: const Text('Include income'),
+                  ),
+                ],
+              ),
+        );
+        if (allow != true ||
+            !context.mounted ||
+            household != finance.selected ||
+            user != finance.uid) {
+          return;
+        }
+        try {
+          await finance.rpc(
+            'preferences',
+            household: household,
+            p: {'income': true, 'hidden': finance.home?['hidden'] == true},
+          );
+          await finance.discover();
+          if (context.mounted && scope.active) await scope.refresh();
+        } catch (_) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Could not include income. Please retry.'),
+              ),
+            );
+          }
+        }
       },
     );
   }

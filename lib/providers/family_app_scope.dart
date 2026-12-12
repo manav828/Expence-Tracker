@@ -1,3 +1,4 @@
+import '../services/personal_cloud_access.dart';
 import '../services/database_service.dart';
 import '../services/split_service.dart';
 import 'dart:async';
@@ -79,6 +80,8 @@ class FamilyAppScope extends ChangeNotifier {
 
   Future<void> _syncFamilyCloud(String user) async {
     try {
+      await PersonalCloudAccess.eligibility(refresh: true);
+      if (_disposed || finance.uid != user || !finance.requiresCloud) return;
       await (personalExpenses?.syncAndReconcileCloud() ??
           DatabaseService.instance.syncAndReconcileCloud());
       // The first household query can finish before personal uploads arrive.
@@ -461,7 +464,10 @@ class FamilyExpenses extends ExpenseProvider {
   @override
   Future<void> refreshFromPull() => scope.refresh();
   @override
-  Future<void> syncLocalOnResume() => scope.refresh();
+  Future<void> syncLocalOnResume() async {
+    await scope.personalExpenses?.syncLocalOnResume();
+    if (!scope._disposed && scope.active) await scope.refresh();
+  }
   @override
   void clearStateOnLogout() {
     _request++;
@@ -752,9 +758,6 @@ class FamilyExpenses extends ExpenseProvider {
     scope.requireWrite();
     final personal = scope.personalExpenses;
     if (personal == null) throw StateError('Personal ledger unavailable');
-    if (expense.isIncome && scope.finance.home?['income'] != true) {
-      throw StateError('Enable income sharing in Family preferences first');
-    }
     await personal.addExpense(
       expense,
       familyHidden: familyHidden,

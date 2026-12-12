@@ -1,3 +1,5 @@
+import 'gmail_consent.dart';
+import 'settings_heading.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/expense.dart';
@@ -22,8 +24,8 @@ class GmailTile extends StatelessWidget {
       builder:
           (context, _) => ListTile(
             leading: const Icon(Icons.mark_email_read_outlined),
-            title: const Text('Bank alerts from Gmail'),
-            subtitle: Text(
+            title: SettingsHeading(
+              'Bank alerts from Gmail',
               alerts.enabled
                   ? 'Review expenses (${alerts.items.length})'
                   : 'Connect Gmail to find missed expenses',
@@ -200,7 +202,23 @@ class _InboxState extends State<_Inbox> {
             if (alerts.error != null) Text(alerts.error!),
             if (!alerts.enabled || alerts.error != null)
               FilledButton(
-                onPressed: locked ? null : () => alerts.check(connect: true),
+                onPressed:
+                    locked
+                        ? null
+                        : () async {
+                          final owner = alerts.user;
+                          final email = AuthService.instance.currentUser?.email;
+                          if (email == null || owner == null) return;
+                          final accepted = await GmailConsent.show(
+                            context,
+                            email,
+                          );
+                          if (accepted == true &&
+                              context.mounted &&
+                              alerts.user == owner) {
+                            await alerts.check(connect: true);
+                          }
+                        },
                 child: const Text('Connect Gmail'),
               ),
             if (alerts.enabled) ...[

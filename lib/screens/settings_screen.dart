@@ -1,3 +1,4 @@
+import '../widgets/settings_heading.dart';
 import '../widgets/gmail_tile.dart';
 import '../widgets/feedback_dialog.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
@@ -187,7 +188,6 @@ class _SettingsScreenState extends State<SettingsScreen>
                     children: [
                       const AppearanceTile(),
                       const FamilyIndividualSharingTile(),
-                      const FamilyIncomeSharingTile(),
                       const DailyCheckInTile(),
                       const GmailTile(),
                       if (plan != ProfilePlan.family)
@@ -217,7 +217,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         ),
                         title: const Text(
                           'Membership',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () async {
@@ -234,7 +234,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                           ),
                           title: const Text(
                             'Invite family members',
-                            style: TextStyle(fontWeight: FontWeight.w600),
+                            style: TextStyle(fontWeight: FontWeight.w700),
                           ),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () async {
@@ -259,7 +259,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         ),
                         title: const Text(
                           'Categories & Payment Methods',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () {
@@ -283,7 +283,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         ),
                         title: const Text(
                           'Payment Reminders & Bills',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () {
@@ -306,7 +306,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         ),
                         title: const Text(
                           'Export Ledger Data',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () {
@@ -326,7 +326,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         ),
                         title: const Text(
                           'Currency & Formatting',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => _showCurrencyDialog(context),
@@ -344,7 +344,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         title: Text(
                           'Clear All Expenses',
                           style: TextStyle(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                             color: AppPalette.adapt(
                               context,
                               Color(0xFFA63832),
@@ -443,8 +443,10 @@ class _SettingsScreenState extends State<SettingsScreen>
                     children: [
                       ListTile(
                         leading: const Icon(Icons.feedback_outlined),
-                        title: const Text('Send feedback'),
-                        subtitle: const Text('Report an issue or suggest a feature'),
+                        title: const SettingsHeading(
+                          'Send feedback',
+                          'Report an issue or suggest a feature',
+                        ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () async {
                           final sent = await showDialog<bool>(
@@ -470,7 +472,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         ),
                         title: const Text(
                           'Privacy Policy',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => LegalSheets.showPrivacyPolicy(context),
@@ -490,7 +492,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                                   AppColorRole.accent,
                                 ),
                               ),
-                              title: const Text('Ad privacy choices'),
+                              title: const Text('Ad privacy choices', style: TextStyle(fontWeight: FontWeight.w700)),
                               onTap: () async {
                                 final opened =
                                     await MobileAdsService.instance
@@ -520,7 +522,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         ),
                         title: const Text(
                           'Terms of Service',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => LegalSheets.showTermsOfService(context),
@@ -536,7 +538,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                               ? 'Sign Out'
                               : 'Sign In / Exit Guest Mode',
                           style: const TextStyle(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                             color: Color(0xFFF43F5E),
                           ),
                         ),
@@ -734,7 +736,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         plan.label,
                         style: TextStyle(
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           color: planColor,
                         ),
                       ),
@@ -1236,11 +1238,7 @@ class _StorageModeTileState extends State<_StorageModeTile> {
                   AppColorRole.secondary,
                 ),
       ),
-      title: const Text(
-        'Personal Expense Storage',
-        style: TextStyle(fontWeight: FontWeight.w600),
-      ),
-      subtitle: Text(badgeText, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: SettingsHeading('Personal Expense Storage', 'Current storage: $badgeText'),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => _showStorageDialog(context),
     );

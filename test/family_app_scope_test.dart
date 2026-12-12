@@ -138,6 +138,15 @@ class SampleScopeService extends ChangeNotifier implements FamilyFinance {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class ResumeLedger extends ExpenseProvider {
+  ResumeLedger() : super(autoFetch: false);
+  int resumes = 0;
+  @override
+  Future<void> syncLocalOnResume() async {
+    resumes++;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(
@@ -145,6 +154,19 @@ void main() {
       'storage_mode_has_chosen_v1': true,
     }),
   );
+  test('Family resume processes personal changes before refreshing shared data', () async {
+    final service = SampleScopeService();
+    final personal = ResumeLedger();
+    final scope = FamilyAppScope(service: service)..personalExpenses = personal;
+    addTearDown(personal.dispose);
+    addTearDown(scope.dispose);
+    await scope.select(true);
+    service.rpcActions.clear();
+    await scope.expenses.syncLocalOnResume();
+    expect(personal.resumes, 1);
+    expect(service.rpcActions, contains('period'));
+  });
+
   test(
     'multiple shared members combine expense and income without private totals',
     () async {

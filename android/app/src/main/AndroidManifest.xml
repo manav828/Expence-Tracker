@@ -53,6 +53,14 @@
         </activity>
 
         <activity
+            android:name=".SmsEditActivity"
+            android:exported="false"
+            android:theme="@style/TransparentDialog"
+            android:excludeFromRecents="true"
+            android:taskAffinity="com.manav.expense.smsedit"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
             android:name=".QuickAddActivity"
             android:exported="true"
             android:theme="@style/TransparentDialog"

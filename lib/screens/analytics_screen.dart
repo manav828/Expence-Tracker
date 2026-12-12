@@ -3711,7 +3711,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
             ),
             if (context.read<ExpenseProvider>().isFamilyScope)
-              const FamilyIncomeSharingTile(),
+              const LegacyIncomeConsent(),
             if (categoryIncomeMap.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(20),

@@ -223,10 +223,17 @@ class SmsReceiver : BroadcastReceiver() {
         val notificationId = (System.currentTimeMillis() % 100000).toInt()
 
         // 7. Intent to EDIT the auto-logged expense
-        val editIntent = Intent(context, MainActivity::class.java).apply {
+        val editIntent = Intent(context, SmsEditActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("EXTRA_EXPENSE_ID", expenseId)
             putExtra("EXTRA_SMS_EXPENSE_DATE", expenseDate)
+            putExtra("EXTRA_IS_EDIT_MODE", true)
+            putExtra("EXTRA_IS_AUTO_DETECTED", true)
+            putExtra("EXTRA_TYPE", txType)
+            putExtra("EXTRA_AMOUNT", amount)
+            putExtra("EXTRA_CATEGORY", suggestedCategory)
+            putExtra("EXTRA_PAYMENT_METHOD", paymentMethod)
+            putExtra("EXTRA_COMMENT", comment)
             putExtra("EXTRA_NOTIFICATION_ID", notificationId)
         }
 

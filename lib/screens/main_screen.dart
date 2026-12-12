@@ -1,3 +1,5 @@
+import '../widgets/gmail_consent.dart';
+import '../services/auth_service.dart';
 import '../services/gmail_alerts.dart';
 import 'dart:async';
 import 'package:expense_tracker/core/theme/app_palette.dart';
@@ -110,7 +112,45 @@ class _MainScreenState extends State<_MainScreenContent>
         return;
       }
       if (mounted) await MembershipAccess.showLaunchMessage(context);
+      if (mounted) await _offerGmail();
     });
+  }
+
+  Future<void> _offerGmail() async {
+    final alerts = GmailAlerts.instance;
+    final owner = alerts.user;
+    if (!GmailAlerts.supported ||
+        owner == null ||
+        AuthService.instance.currentUser?.email == null) {
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final key = 'gmail.offered.$owner';
+    if (prefs.containsKey('gmail.enabled.$owner') ||
+        prefs.getBool(key) == true ||
+        !mounted ||
+        alerts.user != owner ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    final connect = await GmailConsent.show(
+      context,
+      AuthService.instance.currentUser!.email!,
+    );
+    await prefs.setBool(key, true);
+    if (connect != true || !mounted || alerts.user != owner) return;
+    await alerts.check(connect: true);
+    if (!mounted || alerts.user != owner) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          alerts.error ??
+              (alerts.enabled
+                  ? 'Gmail connected. Review alerts in Settings → Bank alerts from Gmail.'
+                  : 'Connect later in Settings → Bank alerts from Gmail.'),
+        ),
+      ),
+    );
   }
 
   void _onFamilyInvite() => unawaited(_openPendingFamilyInvite());
@@ -214,7 +254,9 @@ class _MainScreenState extends State<_MainScreenContent>
         (_) => _consumeDailyCheckIn(),
       );
       if (mounted) {
-        context.read<ExpenseProvider>().syncLocalOnResume();
+        final family = context.read<FamilyAppScope?>();
+        if (family != null) unawaited(family.finance.discover());
+        unawaited(context.read<ExpenseProvider>().syncLocalOnResume());
         unawaited(GmailAlerts.instance.check());
       }
     }
@@ -1266,12 +1308,19 @@ class _MainScreenState extends State<_MainScreenContent>
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: AppPalette.of(context).isDark
-                            ? const [Color(0xFFD1E19D), Color(0xFFB4C87C)]
-                            : const [Color(0xFF68762C), AppColors.primaryDark],
+                        colors:
+                            AppPalette.of(context).isDark
+                                ? const [Color(0xFFD1E19D), Color(0xFFB4C87C)]
+                                : const [
+                                  Color(0xFF68762C),
+                                  AppColors.primaryDark,
+                                ],
                       ),
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppPalette.of(context).surface, width: 3),
+                      border: Border.all(
+                        color: AppPalette.of(context).surface,
+                        width: 3,
+                      ),
                       boxShadow: const [
                         BoxShadow(
                           color: Color(0x29414C1B),
