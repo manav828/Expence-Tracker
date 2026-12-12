@@ -298,7 +298,9 @@ void main() {
             .isFamilyScope,
         isTrue,
       );
-      Navigator.of(tester.element(find.byType(AddExpenseSheet))).pop();
+      Navigator.of(
+        tester.element(find.byType(AddExpenseSheet)),
+      ).popUntil((route) => route.isFirst);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Analytics').last);
       await tester.pumpAndSettle();

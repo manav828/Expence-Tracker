@@ -1406,16 +1406,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return InkWell(
       onTap:
-          !canEdit
-              ? null
-              : () {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (_) => AddExpenseSheet(expenseToEdit: expense),
-                );
-              },
+          !canEdit ? null : () => AddExpenseSheet.showToEdit(context, expense),
       borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),

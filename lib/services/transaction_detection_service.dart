@@ -84,15 +84,14 @@ class TransactionDetectionService {
           context.read<FamilyAppScope?>()?.personalExpenses ??
           context.read<ExpenseProvider>();
       opened = true;
-      await showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder:
-            (_) => ChangeNotifierProvider<ExpenseProvider>.value(
-              value: provider,
-              child: AddExpenseSheet(expenseToEdit: expense),
-            ),
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder:
+              (_) => ChangeNotifierProvider<ExpenseProvider>.value(
+                value: provider,
+                child: AddExpenseSheet(expenseToEdit: expense),
+              ),
+        ),
       );
     } on MissingPluginException {
       // Older Android builds do not expose the notification edit channel.

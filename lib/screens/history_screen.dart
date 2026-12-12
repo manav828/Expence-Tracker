@@ -22,12 +22,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   TransactionType? _typeFilter;
 
   void _openEditSheet(BuildContext context, Expense expense) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => AddExpenseSheet(expenseToEdit: expense),
-    );
+    AddExpenseSheet.showToEdit(context, expense);
   }
 
   @override

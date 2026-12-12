@@ -1,7 +1,7 @@
+import 'dart:async';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
 import '../services/family_finance.dart';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -14,6 +14,8 @@ import '../providers/expense_provider.dart';
 import '../services/auth_service.dart';
 import '../services/cloudflare_r2_service.dart';
 import '../utils/category_icons.dart';
+import '../utils/haptics.dart';
+import 'common/responsive_layout.dart';
 import 'receipt_attachment_sheet.dart';
 import 'expense_receipt_section.dart';
 import 'transaction_details_expander.dart';
@@ -62,6 +64,7 @@ class MultipleEntriesForm extends StatefulWidget {
     required this.firstAmountText,
     required this.addCustomOption,
     required this.onInitialReceiptSaved,
+    this.autoOpenSelection = false,
   });
 
   final Expense firstEntry;
@@ -69,6 +72,7 @@ class MultipleEntriesForm extends StatefulWidget {
   final Future<String?> Function(bool isCategory, bool isIncome, String? query)
   addCustomOption;
   final VoidCallback onInitialReceiptSaved;
+  final bool autoOpenSelection;
 
   @override
   State<MultipleEntriesForm> createState() => _MultipleEntriesFormState();
@@ -84,6 +88,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
   late final List<_EntryDraft> _entries;
   final _draftReceipts = <String>{};
   bool _saving = false;
+  bool _hasStartedGuidedFlow = false;
   String? _saveError;
 
   @override
@@ -100,14 +105,55 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
       receiptUrl: first.receiptUrl,
     );
     _entries = [entry];
+    if (widget.autoOpenSelection) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _runInitialSelectionFlow(entry);
+      });
+    }
   }
 
   @override
   void dispose() {
+    for (final entry in _entries) {
+      entry.dispose();
+    }
     for (final url in _draftReceipts) {
       CloudflareR2Service.instance.deleteByUrl(url);
     }
     super.dispose();
+  }
+
+  Future<void> _runInitialSelectionFlow(_EntryDraft entry) async {
+    if (_hasStartedGuidedFlow || !mounted || !_entries.contains(entry)) return;
+    _hasStartedGuidedFlow = true;
+    final selectedCategory = await _pickOption(entry, isCategory: true);
+    if (!mounted || !_entries.contains(entry) || selectedCategory == null) {
+      return;
+    }
+    final selectedPayment = await _pickOption(entry, isCategory: false);
+    if (!mounted || !_entries.contains(entry) || selectedPayment == null) {
+      return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 220));
+    if (!mounted || !_entries.contains(entry)) return;
+    entry.amountFocus.requestFocus();
+    _scrollTo(entry);
+  }
+
+  void _moveFromAmountToNote(_EntryDraft entry) {
+    if (!mounted || !_entries.contains(entry)) return;
+    entry.noteFocus.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_entries.contains(entry)) return;
+      final target = entry.noteField.currentContext;
+      if (target != null) {
+        Scrollable.ensureVisible(
+          target,
+          duration: AppMotion.duration(context),
+          alignment: 0.25,
+        );
+      }
+    });
   }
 
   Future<void> _attachReceipt(_EntryDraft entry) async {
@@ -165,12 +211,13 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
           ? provider.incomeCategories
           : provider.categories;
 
-  Future<void> _pickOption(
+  Future<String?> _pickOption(
     _EntryDraft entry, {
     required bool isCategory,
   }) async {
     final provider = context.read<ExpenseProvider>();
     final isIncome = entry.type == TransactionType.income;
+    String? chosen;
     final selected = await SearchableSelectionSheet.show(
       context,
       title:
@@ -191,10 +238,17 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
           isIncome,
           query,
         );
-        if (created != null) _setOption(entry, created, isCategory: isCategory);
+        if (created != null) {
+          chosen = created;
+          _setOption(entry, created, isCategory: isCategory);
+        }
       },
     );
-    if (selected != null) _setOption(entry, selected, isCategory: isCategory);
+    if (selected != null) {
+      chosen = selected;
+      _setOption(entry, selected, isCategory: isCategory);
+    }
+    return chosen;
   }
 
   void _setOption(
@@ -305,6 +359,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
           exceededCategories.isEmpty
               ? ''
               : ' Budget exceeded for ${exceededCategories.join(', ')}.';
+      unawaited(AppHaptics.selectionPulse());
       navigator.pop();
       messenger.showSnackBar(
         SnackBar(content: Text('Saved $savedCount $noun.$budgetNotice')),
@@ -407,280 +462,249 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    final keyboard = media.viewInsets.bottom;
     final total = _entries.fold(
       0.0,
       (sum, entry) => sum + (entry.parsedAmount ?? 0),
     );
+    final surfaceColor = AppPalette.adapt(
+      context,
+      AppColors.surface,
+      AppColorRole.surface,
+    );
+    final bgColor = AppPalette.adapt(
+      context,
+      AppColors.background,
+      AppColorRole.background,
+    );
+    final title =
+        _entries.length > 1
+            ? 'Add Transactions'
+            : _entries.single.type == TransactionType.income
+            ? 'Add Income'
+            : 'Add Spend';
+    final subtitle =
+        _entries.length > 1
+            ? 'Record transactions in your personal ledger'
+            : _entries.single.type == TransactionType.income
+            ? 'Record an inflow into your personal ledger'
+            : 'Record an outflow into your personal ledger';
+
     return PopScope(
       canPop: !_saving,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: keyboard),
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          heightFactor: 1,
-          child: SizedBox(
-            width: double.infinity,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: math.max(0.0, media.size.height * .92 - keyboard),
+      child: Scaffold(
+        backgroundColor: bgColor,
+        appBar: AppBar(
+          backgroundColor: surfaceColor,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            tooltip: 'Close entries',
+            onPressed: _saving ? null : () => Navigator.of(context).pop(),
+            icon: Icon(
+              Icons.arrow_back_rounded,
+              color: AppPalette.adapt(
+                context,
+                AppColors.textPrimary,
+                AppColorRole.text,
               ),
-              child: Material(
-                color: AppPalette.adapt(
-                  context,
-                  AppColors.surface,
-                  AppColorRole.surface,
+            ),
+          ),
+          titleSpacing: 4,
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.textPrimary,
+                    AppColorRole.text,
+                  ),
+                  letterSpacing: -.3,
                 ),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(24),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: SafeArea(
-                  top: false,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(
-                        child: Container(
-                          margin: const EdgeInsets.only(top: 10),
-                          width: 44,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: Colors.black12,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 8, 4),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _entries.length > 1
-                                        ? 'Add Transactions'
-                                        : _entries.single.type ==
-                                            TransactionType.income
-                                        ? 'Add Income'
-                                        : 'Add Spend',
-                                    style: TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppPalette.adapt(
-                                        context,
-                                        AppColors.textPrimary,
-                                        AppColorRole.text,
-                                      ),
-                                      letterSpacing: -.4,
-                                    ),
-                                  ),
-                                  Text(
-                                    _entries.length > 1
-                                        ? 'Record transactions in your personal ledger'
-                                        : _entries.single.type ==
-                                            TransactionType.income
-                                        ? 'Record an inflow into your personal ledger'
-                                        : 'Record an outflow into your personal ledger',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppPalette.adapt(
-                                        context,
-                                        AppColors.textMuted,
-                                        AppColorRole.muted,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: 'Close entries',
-                              onPressed:
-                                  _saving
-                                      ? null
-                                      : () => Navigator.of(context).pop(),
-                              icon: CircleAvatar(
-                                radius: 12,
-                                backgroundColor: AppPalette.adapt(
-                                  context,
-                                  AppColors.surfaceSubtle,
-                                  AppColorRole.subtle,
-                                ),
-                                child: Icon(
-                                  Icons.close,
-                                  size: 18,
-                                  color: AppPalette.adapt(
-                                    context,
-                                    AppColors.textPrimary,
-                                    AppColorRole.text,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppPalette.adapt(
-                            context,
-                            AppColors.primaryLight,
-                            AppColorRole.accentFill,
-                          ),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 12,
-                          runSpacing: 4,
-                          children: [
-                            Text(
-                              'Entries (${_entries.length})',
-                              style: TextStyle(
-                                color: AppPalette.adapt(
-                                  context,
-                                  AppColors.primaryDark,
-                                  AppColorRole.accent,
-                                ),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            Semantics(
-                              label: 'Entry total',
-                              child: Text(
-                                _currency.format(total),
-                                style: TextStyle(
-                                  color: AppPalette.adapt(
-                                    context,
-                                    AppColors.primaryDark,
-                                    AppColorRole.accent,
-                                  ),
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Flexible(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                          child: AbsorbPointer(
-                            absorbing: _saving,
-                            child: Form(
-                              key: _formKey,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  if (_entries.length == 1)
-                                    _typeToggle(_entries.single),
-                                  for (final (index, entry)
-                                      in _entries.indexed) ...[
-                                    AppReveal(
-                                      key: ObjectKey(entry),
-                                      child: _buildEntry(entry, index),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    TransactionDetailsExpander(
-                                      key: _EntryDetailsKey(entry),
-                                      hidden: entry.familyHidden,
-                                      onHiddenChanged:
-                                          (value) => setState(
-                                            () => entry.familyHidden = value,
-                                          ),
-                                      hasReceipt: entry.receiptUrl != null,
-                                      receipt: ExpenseReceiptSection(
-                                        receiptUrl: entry.receiptUrl,
-                                        title:
-                                            entry.note.trim().isEmpty
-                                                ? '${entry.category} Bill'
-                                                : entry.note.trim(),
-                                        onAttach:
-                                            _saving
-                                                ? null
-                                                : () => _attachReceipt(entry),
-                                        onRemove:
-                                            _saving
-                                                ? null
-                                                : () => setState(
-                                                  () => _discardReceipt(entry),
-                                                ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                  ],
-                                  _AddAnotherEntryButton(
-                                    onPressed: _saving ? null : _addEntry,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Divider(
-                        height: 1,
-                        color: AppPalette.adapt(
-                          context,
-                          AppColors.borderSubtle,
-                          AppColorRole.border,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (_saveError != null)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: Semantics(
-                                  liveRegion: true,
-                                  child: Text(
-                                    _saveError!,
-                                    style: TextStyle(
-                                      color: AppPalette.adapt(
-                                        context,
-                                        AppColors.error,
-                                        AppColorRole.danger,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            FilledButton(
-                              onPressed: _saving ? null : _saveEntries,
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size(0, 48),
-                              ),
-                              child: Text(
-                                _saving
-                                    ? 'Saving…'
-                                    : _entries.length == 1
-                                    ? 'Save Entry'
-                                    : 'Save ${_entries.length} Entries',
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+              ),
+              Text(
+                subtitle,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.textMuted,
+                    AppColorRole.muted,
                   ),
                 ),
               ),
-            ),
+            ],
+          ),
+        ),
+        body: ResponsiveCenter(
+          maxWidth: 680,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: AppPalette.adapt(
+                    context,
+                    AppColors.primaryLight,
+                    AppColorRole.accentFill,
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 4,
+                  children: [
+                    Text(
+                      'Entries (${_entries.length})',
+                      style: TextStyle(
+                        color: AppPalette.adapt(
+                          context,
+                          AppColors.primaryDark,
+                          AppColorRole.accent,
+                        ),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Semantics(
+                      label: 'Entry total',
+                      child: Text(
+                        _currency.format(total),
+                        style: TextStyle(
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primaryDark,
+                            AppColorRole.accent,
+                          ),
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  child: AbsorbPointer(
+                    absorbing: _saving,
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_entries.length == 1) _typeToggle(_entries.single),
+                          for (final (index, entry) in _entries.indexed) ...[
+                            AppReveal(
+                              key: ObjectKey(entry),
+                              child: _buildEntry(entry, index),
+                            ),
+                            const SizedBox(height: 10),
+                            TransactionDetailsExpander(
+                              key: _EntryDetailsKey(entry),
+                              hidden: entry.familyHidden,
+                              onHiddenChanged:
+                                  (value) => setState(
+                                    () => entry.familyHidden = value,
+                                  ),
+                              hasReceipt: entry.receiptUrl != null,
+                              receipt: ExpenseReceiptSection(
+                                receiptUrl: entry.receiptUrl,
+                                title:
+                                    entry.note.trim().isEmpty
+                                        ? '${entry.category} Bill'
+                                        : entry.note.trim(),
+                                onAttach:
+                                    _saving
+                                        ? null
+                                        : () => _attachReceipt(entry),
+                                onRemove:
+                                    _saving
+                                        ? null
+                                        : () => setState(
+                                          () => _discardReceipt(entry),
+                                        ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+                          _AddAnotherEntryButton(
+                            onPressed: _saving ? null : _addEntry,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  color: surfaceColor,
+                  border: Border(
+                    top: BorderSide(
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.borderSubtle,
+                        AppColorRole.border,
+                      ),
+                    ),
+                  ),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_saveError != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                _saveError!,
+                                style: TextStyle(
+                                  color: AppPalette.adapt(
+                                    context,
+                                    AppColors.error,
+                                    AppColorRole.danger,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        FilledButton(
+                          onPressed: _saving ? null : _saveEntries,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 50),
+                          ),
+                          child: Text(
+                            _saving
+                                ? 'Saving…'
+                                : _entries.length == 1
+                                ? 'Save Entry'
+                                : 'Save ${_entries.length} Entries',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -691,36 +715,72 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
     final isIncome = entry.type == TransactionType.income;
     final amount = TextFormField(
       key: entry.amountField,
+      focusNode: entry.amountFocus,
       initialValue: entry.amount,
       enabled: !_saving,
       onChanged: (value) => setState(() => entry.amount = value),
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       textInputAction: TextInputAction.next,
-      style: const TextStyle(
-        fontSize: 14,
-        height: 20 / 14,
+      onFieldSubmitted: (_) => _moveFromAmountToNote(entry),
+      style: TextStyle(
+        fontSize: 16,
+        height: 22 / 16,
         fontWeight: FontWeight.w700,
+        color:
+            isIncome
+                ? AppPalette.adapt(
+                  context,
+                  AppColors.primary,
+                  AppColorRole.accent,
+                )
+                : AppPalette.adapt(
+                  context,
+                  AppColors.textPrimary,
+                  AppColorRole.text,
+                ),
       ),
       decoration: _fieldDecoration(
         'Amount',
-        prefixText: '₹ ',
-      ).copyWith(constraints: const BoxConstraints(minHeight: 48)),
+        prefixText: isIncome ? '+ ₹ ' : '₹ ',
+      ).copyWith(
+        constraints: const BoxConstraints(minHeight: 50),
+        suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+        suffixIcon: Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: TextButton(
+            key: ValueKey<String>('entry_amount_next_$index'),
+            onPressed: _saving ? null : () => _moveFromAmountToNote(entry),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text(
+              'Next',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+            ),
+          ),
+        ),
+      ),
       validator:
           (_) => entry.parsedAmount == null ? 'Enter a valid amount' : null,
     );
     final category = _EntrySelector(
+      caption: 'Category',
       label: entry.category,
       tooltip: 'Category for entry ${index + 1}',
       icon: CategoryIcons.get(entry.category),
       onPressed: _saving ? null : () => _pickOption(entry, isCategory: true),
     );
     final payment = _EntrySelector(
+      caption: isIncome ? 'Received In' : 'Payment Method',
       label: entry.paymentMethod,
       tooltip: 'Payment method for entry ${index + 1}',
       icon: CategoryIcons.getPaymentMethodIcon(entry.paymentMethod),
       onPressed: _saving ? null : () => _pickOption(entry, isCategory: false),
     );
     final date = _EntrySelector(
+      caption: 'Date',
       label:
           DateUtils.isSameDay(entry.date, DateTime.now())
               ? 'Today, ${DateFormat('d MMM').format(entry.date)}'
@@ -730,11 +790,14 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
       onPressed: _saving ? null : () => _pickDate(entry),
     );
     final note = TextFormField(
+      key: entry.noteField,
+      focusNode: entry.noteFocus,
       style: const TextStyle(fontSize: 14, height: 20 / 14),
       initialValue: entry.note,
       enabled: !_saving,
       onChanged: (value) => entry.note = value,
-      textInputAction: TextInputAction.next,
+      textInputAction: TextInputAction.done,
+      onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
       decoration: _fieldDecoration(
         'Note (optional)',
         icon: Icons.notes_rounded,
@@ -742,7 +805,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
     );
     return Container(
       key: ObjectKey(entry),
-      padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       decoration: BoxDecoration(
         color: AppPalette.adapt(
           context,
@@ -760,11 +823,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final wide =
-              constraints.maxWidth >= 330 &&
-              MediaQuery.textScalerOf(context).scale(14) <= 17;
-          final pairDateAndNote = constraints.maxWidth >= 315;
-          final amountWidth = (constraints.maxWidth - 12) * .3;
+          final pairAmountAndNote = constraints.maxWidth >= 460;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -840,6 +899,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                               : () {
                                 setState(() {
                                   _discardReceipt(entry);
+                                  entry.dispose();
                                   _entries.remove(entry);
                                 });
                               },
@@ -847,36 +907,31 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                     ),
                   ],
                 ),
-              if (!wide) ...[amount, const SizedBox(height: 6)],
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (wide) ...[
-                    SizedBox(width: amountWidth, child: amount),
-                    const SizedBox(width: 6),
-                  ],
-                  Expanded(flex: wide ? 4 : 1, child: category),
-                  const SizedBox(width: 6),
-                  Expanded(flex: wide ? 3 : 1, child: payment),
+                  Expanded(child: category),
+                  const SizedBox(width: 8),
+                  Expanded(child: payment),
                 ],
               ),
-              const SizedBox(height: 6),
-              if (pairDateAndNote)
+              const SizedBox(height: 8),
+              if (pairAmountAndNote)
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (wide)
-                      SizedBox(width: amountWidth, child: date)
-                    else
-                      Expanded(flex: 2, child: date),
-                    const SizedBox(width: 6),
+                    Expanded(flex: 2, child: amount),
+                    const SizedBox(width: 8),
                     Expanded(flex: 3, child: note),
                   ],
                 )
               else ...[
-                date,
-                const SizedBox(height: 6),
+                amount,
+                const SizedBox(height: 8),
                 note,
               ],
+              const SizedBox(height: 8),
+              date,
             ],
           );
         },
@@ -934,12 +989,14 @@ OutlineInputBorder _fieldBorder(BuildContext context) => OutlineInputBorder(
 
 class _EntrySelector extends StatelessWidget {
   const _EntrySelector({
+    required this.caption,
     required this.label,
     required this.tooltip,
     required this.icon,
     required this.onPressed,
   });
 
+  final String caption;
   final String label;
   final String tooltip;
   final IconData icon;
@@ -952,8 +1009,8 @@ class _EntrySelector extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          minimumSize: const Size(0, 52),
           backgroundColor: AppPalette.adapt(
             context,
             AppColors.surfaceSubtle,
@@ -979,20 +1036,51 @@ class _EntrySelector extends StatelessWidget {
           children: [
             Icon(
               icon,
-              size: 16,
+              size: 18,
               color: AppPalette.adapt(
                 context,
                 AppColors.primary,
                 AppColorRole.accent,
               ),
             ),
-            const SizedBox(width: 5),
+            const SizedBox(width: 7),
             Expanded(
-              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      height: 1.1,
+                      fontWeight: FontWeight.w600,
+                      color: AppPalette.adapt(
+                        context,
+                        AppColors.textMuted,
+                        AppColorRole.muted,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      height: 1.2,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
             ),
             Icon(
               Icons.expand_more,
-              size: 15,
+              size: 16,
               color: AppPalette.adapt(
                 context,
                 AppColors.textMuted,
@@ -1023,6 +1111,9 @@ class _EntryDraft {
   });
 
   final amountField = GlobalKey<FormFieldState<String>>();
+  final amountFocus = FocusNode();
+  final noteField = GlobalKey();
+  final noteFocus = FocusNode();
   String amount;
   String note;
   DateTime date;
@@ -1034,5 +1125,10 @@ class _EntryDraft {
   double? get parsedAmount {
     final value = double.tryParse(amount.trim().replaceAll(',', ''));
     return value != null && value.isFinite && value > 0 ? value : null;
+  }
+
+  void dispose() {
+    amountFocus.dispose();
+    noteFocus.dispose();
   }
 }

@@ -1,5 +1,5 @@
+import 'dart:async';
 import 'package:expense_tracker/core/theme/app_palette.dart';
-import '../core/theme/app_motion.dart';
 import '../services/family_finance.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -9,7 +9,9 @@ import '../providers/expense_provider.dart';
 import '../providers/budget_provider.dart';
 import '../providers/split_provider.dart';
 import '../utils/category_icons.dart';
+import '../utils/haptics.dart';
 import '../services/cloudflare_r2_service.dart';
+import 'common/responsive_layout.dart';
 import 'searchable_selection_sheet.dart';
 import 'category_icon_picker_dialog.dart';
 import 'receipt_attachment_sheet.dart';
@@ -27,6 +29,7 @@ class AddExpenseSheet extends StatefulWidget {
   final bool isAutoDetected;
   final bool autoSaveOnDismiss;
   final TransactionType? initialType;
+  final bool autoOpenSelection;
 
   const AddExpenseSheet({
     super.key,
@@ -38,19 +41,23 @@ class AddExpenseSheet extends StatefulWidget {
     this.isAutoDetected = false,
     this.autoSaveOnDismiss = false,
     this.initialType,
+    this.autoOpenSelection = false,
   });
 
-  static Future<void> showForNewEntry(BuildContext context) =>
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        sheetAnimationStyle: AnimationStyle(
-          duration: AppMotion.duration(context, AppMotion.page),
-          reverseDuration: AppMotion.duration(context),
+  static Future<void> showForNewEntry(
+    BuildContext context, {
+    bool autoOpenSelection = true,
+  }) => Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => AddExpenseSheet(autoOpenSelection: autoOpenSelection),
+    ),
+  );
+
+  static Future<void> showToEdit(BuildContext context, Expense expense) =>
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => AddExpenseSheet(expenseToEdit: expense),
         ),
-        enableDrag: false,
-        backgroundColor: Colors.transparent,
-        builder: (_) => const AddExpenseSheet(),
       );
 
   @override
@@ -61,6 +68,8 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
   final _formKey = GlobalKey<FormState>();
   final _amountController = TextEditingController();
   final _commentController = TextEditingController();
+  final _amountFocusNode = FocusNode();
+  final _noteFocusNode = FocusNode();
 
   String? _category;
   String? _paymentMethod;
@@ -69,6 +78,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
   bool _isSaved = false;
   bool _routeToActiveTrip = true;
   bool _entryCardsOpened = false;
+  bool _hasStartedGuidedFlow = false;
   late DateTime _selectedDate;
   List<FamilyMap> _transferMatches = [];
   String? _splitPayment;
@@ -174,6 +184,8 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
     }
     _amountController.dispose();
     _commentController.dispose();
+    _amountFocusNode.dispose();
+    _noteFocusNode.dispose();
     super.dispose();
   }
 
@@ -626,6 +638,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
             await provider.addIncomeCategory(finalCategory);
           }
           _isSaved = true;
+          unawaited(AppHaptics.selectionPulse());
           if (!mounted) return;
           if (_type == TransactionType.expense) {
             context.read<BudgetProvider>().checkForOverspend(
@@ -668,6 +681,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
               receiptUrl: _receiptUrl,
             );
             _isSaved = true;
+            if (success) unawaited(AppHaptics.selectionPulse());
             if (!mounted) return;
             Navigator.of(context).pop();
             ScaffoldMessenger.of(context).showSnackBar(
@@ -720,6 +734,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
             await provider.addIncomeCategory(finalCategory);
           }
           _isSaved = true;
+          unawaited(AppHaptics.selectionPulse());
           if (!mounted) return;
           final overspendWarning =
               _type == TransactionType.expense
@@ -801,6 +816,96 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
     }
   }
 
+  Future<String?> _pickCategoryOption(
+    List<String> categories,
+    String currentCategory,
+  ) async {
+    final isIncome = _type == TransactionType.income;
+    String? chosen;
+    final selected = await SearchableSelectionSheet.show(
+      context,
+      title: isIncome ? 'Select Income Category' : 'Select Category',
+      items: categories,
+      selectedItem: currentCategory,
+      isCategory: true,
+      isIncomeCategory: isIncome,
+      onAddNew: (query) async {
+        final created = await _promptAddCustom(
+          context,
+          true,
+          isIncome: isIncome,
+          initialText: query,
+        );
+        if (created != null && mounted) {
+          chosen = created;
+          setState(() => _category = created);
+        }
+      },
+    );
+    if (selected != null && mounted) {
+      chosen = selected;
+      setState(() => _category = selected);
+    }
+    return chosen;
+  }
+
+  Future<String?> _pickPaymentOption(
+    List<String> paymentMethods,
+    String currentPayment,
+  ) async {
+    String? chosen;
+    final selected = await SearchableSelectionSheet.show(
+      context,
+      title:
+          _type == TransactionType.income
+              ? 'Select Received In'
+              : 'Select Payment Method',
+      items: paymentMethods,
+      selectedItem: currentPayment,
+      isCategory: false,
+      onAddNew: () async {
+        final created = await _promptAddCustom(context, false);
+        if (created != null && mounted) {
+          chosen = created;
+          setState(() => _paymentMethod = created);
+        }
+      },
+    );
+    if (selected != null && mounted) {
+      chosen = selected;
+      setState(() => _paymentMethod = selected);
+    }
+    return chosen;
+  }
+
+  Future<void> _runSingleGuidedFlow(
+    List<String> categories,
+    String effectiveCategory,
+    List<String> paymentMethods,
+    String effectivePayment,
+  ) async {
+    if (_hasStartedGuidedFlow || !mounted) return;
+    _hasStartedGuidedFlow = true;
+    final pickedCategory = await _pickCategoryOption(
+      categories,
+      effectiveCategory,
+    );
+    if (!mounted || pickedCategory == null) return;
+    final pickedPayment = await _pickPaymentOption(
+      paymentMethods,
+      effectivePayment,
+    );
+    if (!mounted || pickedPayment == null) return;
+    await Future<void>.delayed(const Duration(milliseconds: 220));
+    if (!mounted) return;
+    _amountFocusNode.requestFocus();
+  }
+
+  void _moveFromAmountToNote() {
+    if (!mounted) return;
+    _noteFocusNode.requestFocus();
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<ExpenseProvider>(context);
@@ -862,116 +967,127 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
               updateSelection: false,
             ),
         onInitialReceiptSaved: () => _isSaved = true,
+        autoOpenSelection: widget.autoOpenSelection,
       );
     }
 
-    return PopScope(
-      canPop: true,
-      onPopInvokedWithResult: (didPop, result) {
-        // Discard without logging on cancel or dismiss
-      },
-      child: Container(
-        padding: EdgeInsets.only(
-          left: 24,
-          right: 24,
-          top: 24,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-        ),
-        decoration: BoxDecoration(
-          color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x1F0F172A),
-              blurRadius: 28,
-              offset: Offset(0, -6),
-            ),
-          ],
-        ),
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.black12,
-                      borderRadius: BorderRadius.circular(2),
+    if (widget.autoOpenSelection &&
+        !isEditing &&
+        !widget.isAutoDetected &&
+        !_hasStartedGuidedFlow) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _runSingleGuidedFlow(
+          categories,
+          effectiveCategory,
+          paymentMethods,
+          effectivePayment,
+        );
+      });
+    }
+
+    final headerTitle =
+        isEditing
+            ? (_type == TransactionType.income ? 'Edit Income' : 'Edit Expense')
+            : widget.isAutoDetected
+            ? (_type == TransactionType.income
+                ? 'Income Detected'
+                : 'Spend Detected')
+            : (_type == TransactionType.income ? 'Add Income' : 'Add Spend');
+    final headerSubtitle =
+        isEditing
+            ? 'Modify or update transaction details'
+            : widget.isAutoDetected
+            ? (_type == TransactionType.income
+                ? 'Auto-filled from credit SMS'
+                : 'Auto-filled from debit SMS')
+            : (_type == TransactionType.income
+                ? 'Record an inflow into your personal ledger'
+                : 'Record an outflow into your personal ledger');
+
+    final formFields = _buildSingleFormFields(
+      provider: provider,
+      categories: categories,
+      paymentMethods: paymentMethods,
+      effectiveCategory: effectiveCategory,
+      effectivePayment: effectivePayment,
+    );
+
+    if (widget.isAutoDetected) {
+      return PopScope(
+        canPop: true,
+        onPopInvokedWithResult: (didPop, result) {
+          // Discard without logging on cancel or dismiss
+        },
+        child: Container(
+          padding: EdgeInsets.only(
+            left: 24,
+            right: 24,
+            top: 24,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+          ),
+          decoration: BoxDecoration(
+            color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x1F0F172A),
+                blurRadius: 28,
+                offset: Offset(0, -6),
+              ),
+            ],
+          ),
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.black12,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            isEditing
-                                ? (_type == TransactionType.income
-                                    ? 'Edit Income'
-                                    : 'Edit Expense')
-                                : widget.isAutoDetected
-                                ? (_type == TransactionType.income
-                                    ? 'Income Detected'
-                                    : 'Spend Detected')
-                                : (_type == TransactionType.income
-                                    ? 'Add Income'
-                                    : 'Add Spend'),
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
-                              color: AppPalette.adapt(
-                                context,
-                                Color(0xFF212510),
-                                AppColorRole.text,
-                              ),
-                              letterSpacing: -0.4,
-                            ),
-                          ),
-                          Text(
-                            isEditing
-                                ? 'Modify or update transaction details'
-                                : widget.isAutoDetected
-                                ? (_type == TransactionType.income
-                                    ? 'Auto-filled from credit SMS'
-                                    : 'Auto-filled from debit SMS')
-                                : (_type == TransactionType.income
-                                    ? 'Record an inflow into your personal ledger'
-                                    : 'Record an outflow into your personal ledger'),
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppPalette.adapt(
-                                context,
-                                Color(0xFF6D7A72),
-                                AppColorRole.muted,
+                  const SizedBox(height: 18),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              headerTitle,
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                                color: AppPalette.adapt(
+                                  context,
+                                  const Color(0xFF212510),
+                                  AppColorRole.text,
+                                ),
+                                letterSpacing: -0.4,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (isEditing)
-                      IconButton(
-                        icon: Icon(
-                          Icons.delete_outline,
-                          color: AppPalette.adapt(
-                            context,
-                            Color(0xFFA63832),
-                            AppColorRole.danger,
-                          ),
+                            Text(
+                              headerSubtitle,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppPalette.adapt(
+                                  context,
+                                  const Color(0xFF6D7A72),
+                                  AppColorRole.muted,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        tooltip: 'Delete transaction',
-                        onPressed: _confirmDelete,
                       ),
-                    if (!isEditing)
                       IconButton(
                         icon: Container(
                           padding: const EdgeInsets.all(4),
@@ -988,19 +1104,128 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                             size: 18,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF212510),
+                              const Color(0xFF212510),
                               AppColorRole.text,
                             ),
                           ),
                         ),
                         tooltip: 'Discard',
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        },
+                        onPressed: () => Navigator.of(context).pop(),
                       ),
-                  ],
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  ...formFields,
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return PopScope(
+      canPop: true,
+      onPopInvokedWithResult: (didPop, result) {
+        // Discard without logging on cancel or dismiss
+      },
+      child: Scaffold(
+        backgroundColor: AppPalette.adapt(
+          context,
+          AppColors.background,
+          AppColorRole.background,
+        ),
+        appBar: AppBar(
+          backgroundColor: AppPalette.adapt(
+            context,
+            AppColors.surface,
+            AppColorRole.surface,
+          ),
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            icon: Icon(
+              Icons.arrow_back_rounded,
+              color: AppPalette.adapt(
+                context,
+                const Color(0xFF212510),
+                AppColorRole.text,
+              ),
+            ),
+            tooltip: isEditing ? 'Back' : 'Discard',
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          titleSpacing: 4,
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                headerTitle,
+                style: TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFF212510),
+                    AppColorRole.text,
+                  ),
+                  letterSpacing: -0.3,
                 ),
-                const SizedBox(height: 16),
+              ),
+              Text(
+                headerSubtitle,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFF6D7A72),
+                    AppColorRole.muted,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            if (isEditing)
+              IconButton(
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: AppPalette.adapt(
+                    context,
+                    const Color(0xFFA63832),
+                    AppColorRole.danger,
+                  ),
+                ),
+                tooltip: 'Delete transaction',
+                onPressed: _confirmDelete,
+              ),
+          ],
+        ),
+        body: ResponsiveCenter(
+          maxWidth: 680,
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: formFields,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildSingleFormFields({
+    required ExpenseProvider provider,
+    required List<String> categories,
+    required List<String> paymentMethods,
+    required String effectiveCategory,
+    required String effectivePayment,
+  }) => [
 
                 // Trip Mode Auto-Route Card
                 Builder(
@@ -1372,13 +1597,227 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                 ),
                 const SizedBox(height: 16),
 
-                // Amount Field
+                // Side-by-Side Category and Payment Method
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Category Dropdown
+                    Expanded(
+                      child: InkWell(
+                        onTap:
+                            () => _pickCategoryOption(
+                              categories,
+                              effectiveCategory,
+                            ),
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppPalette.adapt(
+                              context,
+                              const Color(0xFFF8FAFC),
+                              AppColorRole.subtle,
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: AppPalette.adapt(
+                                context,
+                                const Color(0xFFE2E8F0),
+                                AppColorRole.subtle,
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.15,
+                                  ),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  CategoryIcons.get(effectiveCategory),
+                                  size: 18,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    AppColors.primary,
+                                    AppColorRole.accent,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Category',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: AppPalette.adapt(
+                                          context,
+                                          const Color(0xFF6D7A72),
+                                          AppColorRole.muted,
+                                        ),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      effectiveCategory,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppPalette.adapt(
+                                          context,
+                                          const Color(0xFF212510),
+                                          AppColorRole.text,
+                                        ),
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_drop_down,
+                                size: 20,
+                                color: AppPalette.adapt(
+                                  context,
+                                  const Color(0xFF6D7A72),
+                                  AppColorRole.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    // Payment Method / Received In Dropdown
+                    Expanded(
+                      child: InkWell(
+                        onTap:
+                            () => _pickPaymentOption(
+                              paymentMethods,
+                              effectivePayment,
+                            ),
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppPalette.adapt(
+                              context,
+                              const Color(0xFFF8FAFC),
+                              AppColorRole.subtle,
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: AppPalette.adapt(
+                                context,
+                                const Color(0xFFE2E8F0),
+                                AppColorRole.subtle,
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  CategoryIcons.getPaymentMethodIcon(
+                                    effectivePayment,
+                                  ),
+                                  size: 18,
+                                  color: AppPalette.adapt(
+                                    context,
+                                    AppColors.primary,
+                                    AppColorRole.accent,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _type == TransactionType.income
+                                          ? 'Received In'
+                                          : 'Payment',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: AppPalette.adapt(
+                                          context,
+                                          const Color(0xFF6D7A72),
+                                          AppColorRole.muted,
+                                        ),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      effectivePayment,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppPalette.adapt(
+                                          context,
+                                          const Color(0xFF212510),
+                                          AppColorRole.text,
+                                        ),
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_drop_down,
+                                size: 20,
+                                color: AppPalette.adapt(
+                                  context,
+                                  const Color(0xFF6D7A72),
+                                  AppColorRole.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                // Amount Field (placed right before Note)
                 TextFormField(
                   controller: _amountController,
+                  focusNode: _amountFocusNode,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  autofocus: !isEditing,
+                  textInputAction: TextInputAction.next,
+                  onFieldSubmitted: (_) => _moveFromAmountToNote(),
+                  autofocus: !isEditing && !widget.autoOpenSelection,
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.w700,
@@ -1420,7 +1859,81 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                     labelStyle: TextStyle(
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF6D7A72),
+                        const Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
+                    ),
+                    suffixIconConstraints: const BoxConstraints(
+                      minWidth: 0,
+                      minHeight: 0,
+                    ),
+                    suffixIcon: Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: TextButton(
+                        onPressed: _moveFromAmountToNote,
+                        child: const Text(
+                          'Next',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                    filled: true,
+                    fillColor: AppPalette.adapt(
+                      context,
+                      const Color(0xFFF8FAFC),
+                      AppColorRole.subtle,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: AppPalette.adapt(
+                          context,
+                          const Color(0xFFE2E8F0),
+                          AppColorRole.border,
+                        ),
+                      ),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: AppPalette.adapt(
+                          context,
+                          const Color(0xFFE2E8F0),
+                          AppColorRole.border,
+                        ),
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(
+                        color: AppColors.primary,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                  validator: (val) {
+                    if (val == null || val.trim().isEmpty) {
+                      return 'Enter amount';
+                    }
+                    final num = double.tryParse(val.trim());
+                    if (num == null || num <= 0) return 'Enter a valid amount';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                // Note / Payee
+                TextFormField(
+                  controller: _commentController,
+                  focusNode: _noteFocusNode,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
+                  decoration: InputDecoration(
+                    labelText: 'Note / Payee (Optional)',
+                    labelStyle: TextStyle(
+                      color: AppPalette.adapt(
+                        context,
+                        const Color(0xFF6D7A72),
                         AppColorRole.muted,
                       ),
                     ),
@@ -1435,7 +1948,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                       borderSide: BorderSide(
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFFE2E8F0),
+                          const Color(0xFFE2E8F0),
                           AppColorRole.border,
                         ),
                       ),
@@ -1445,7 +1958,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                       borderSide: BorderSide(
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFFE2E8F0),
+                          const Color(0xFFE2E8F0),
                           AppColorRole.border,
                         ),
                       ),
@@ -1454,17 +1967,10 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                       borderRadius: BorderRadius.circular(16),
                       borderSide: const BorderSide(
                         color: AppColors.primary,
-                        width: 2,
+                        width: 1.5,
                       ),
                     ),
                   ),
-                  validator: (val) {
-                    if (val == null || val.trim().isEmpty)
-                      return 'Enter amount';
-                    final num = double.tryParse(val.trim());
-                    if (num == null || num <= 0) return 'Enter a valid amount';
-                    return null;
-                  },
                 ),
                 const SizedBox(height: 16),
 
@@ -1527,7 +2033,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                         fontSize: 11,
                                         color: AppPalette.adapt(
                                           context,
-                                          Color(0xFF6D7A72),
+                                          const Color(0xFF6D7A72),
                                           AppColorRole.muted,
                                         ),
                                         fontWeight: FontWeight.w600,
@@ -1541,7 +2047,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                         fontWeight: FontWeight.w700,
                                         color: AppPalette.adapt(
                                           context,
-                                          Color(0xFF212510),
+                                          const Color(0xFF212510),
                                           AppColorRole.text,
                                         ),
                                       ),
@@ -1587,7 +2093,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                   ),
                                 ),
                               ),
-                              SizedBox(width: 2),
+                              const SizedBox(width: 2),
                               Icon(
                                 Icons.arrow_drop_down,
                                 size: 18,
@@ -1601,302 +2107,6 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                           ),
                         ),
                       ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Side-by-Side Category and Payment Method
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Category Dropdown
-                    Expanded(
-                      child: InkWell(
-                        onTap: () async {
-                          final isIncome = _type == TransactionType.income;
-                          final selected = await SearchableSelectionSheet.show(
-                            context,
-                            title:
-                                isIncome
-                                    ? 'Select Income Category'
-                                    : 'Select Category',
-                            items: categories,
-                            selectedItem: effectiveCategory,
-                            isCategory: true,
-                            isIncomeCategory: isIncome,
-                            onAddNew: (query) async {
-                              final created = await _promptAddCustom(
-                                context,
-                                true,
-                                isIncome: isIncome,
-                                initialText: query,
-                              );
-                              if (created != null && mounted) {
-                                setState(() => _category = created);
-                              }
-                            },
-                          );
-                          if (selected != null && mounted) {
-                            setState(() => _category = selected);
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppPalette.adapt(
-                              context,
-                              const Color(0xFFF8FAFC),
-                              AppColorRole.subtle,
-                            ),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: AppPalette.adapt(
-                                context,
-                                const Color(0xFFE2E8F0),
-                                AppColorRole.subtle,
-                              ),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary.withValues(
-                                    alpha: 0.15,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Icon(
-                                  CategoryIcons.get(effectiveCategory),
-                                  size: 18,
-                                  color: AppPalette.adapt(
-                                    context,
-                                    AppColors.primary,
-                                    AppColorRole.accent,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      _type == TransactionType.income
-                                          ? 'Category'
-                                          : 'Category',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: AppPalette.adapt(
-                                          context,
-                                          Color(0xFF6D7A72),
-                                          AppColorRole.muted,
-                                        ),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      effectiveCategory,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppPalette.adapt(
-                                          context,
-                                          Color(0xFF212510),
-                                          AppColorRole.text,
-                                        ),
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Icon(
-                                Icons.arrow_drop_down,
-                                size: 20,
-                                color: AppPalette.adapt(
-                                  context,
-                                  Color(0xFF6D7A72),
-                                  AppColorRole.muted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    // Payment Method / Received In Dropdown
-                    Expanded(
-                      child: InkWell(
-                        onTap: () async {
-                          final selected = await SearchableSelectionSheet.show(
-                            context,
-                            title:
-                                _type == TransactionType.income
-                                    ? 'Select Received In'
-                                    : 'Select Payment Method',
-                            items: paymentMethods,
-                            selectedItem: effectivePayment,
-                            isCategory: false,
-                            onAddNew: () => _promptAddCustom(context, false),
-                          );
-                          if (selected != null && mounted) {
-                            setState(() => _paymentMethod = selected);
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppPalette.adapt(
-                              context,
-                              const Color(0xFFF8FAFC),
-                              AppColorRole.subtle,
-                            ),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: AppPalette.adapt(
-                                context,
-                                const Color(0xFFE2E8F0),
-                                AppColorRole.subtle,
-                              ),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary.withValues(
-                                    alpha: 0.12,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Icon(
-                                  CategoryIcons.getPaymentMethodIcon(
-                                    effectivePayment,
-                                  ),
-                                  size: 18,
-                                  color: AppPalette.adapt(
-                                    context,
-                                    AppColors.primary,
-                                    AppColorRole.accent,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      _type == TransactionType.income
-                                          ? 'Received In'
-                                          : 'Payment',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: AppPalette.adapt(
-                                          context,
-                                          Color(0xFF6D7A72),
-                                          AppColorRole.muted,
-                                        ),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      effectivePayment,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppPalette.adapt(
-                                          context,
-                                          Color(0xFF212510),
-                                          AppColorRole.text,
-                                        ),
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Icon(
-                                Icons.arrow_drop_down,
-                                size: 20,
-                                color: AppPalette.adapt(
-                                  context,
-                                  Color(0xFF6D7A72),
-                                  AppColorRole.muted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // Note / Payee
-                TextFormField(
-                  controller: _commentController,
-                  decoration: InputDecoration(
-                    labelText: 'Note / Payee (Optional)',
-                    labelStyle: TextStyle(
-                      color: AppPalette.adapt(
-                        context,
-                        Color(0xFF6D7A72),
-                        AppColorRole.muted,
-                      ),
-                    ),
-                    filled: true,
-                    fillColor: AppPalette.adapt(
-                      context,
-                      const Color(0xFFF8FAFC),
-                      AppColorRole.subtle,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFFE2E8F0),
-                          AppColorRole.border,
-                        ),
-                      ),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide(
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFFE2E8F0),
-                          AppColorRole.border,
-                        ),
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
-                      ),
                     ),
                   ),
                 ),
@@ -2096,13 +2306,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                     ),
                   ],
                 ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+              ];
 
   Widget _buildReceiptSection() => ExpenseReceiptSection(
     receiptUrl: _receiptUrl,

@@ -1415,14 +1415,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     final dateStr = DateFormat('dd MMM, hh:mm a').format(expense.dateTime);
 
     return GestureDetector(
-      onTap: () {
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (_) => AddExpenseSheet(expenseToEdit: expense),
-        );
-      },
+      onTap: () => AddExpenseSheet.showToEdit(context, expense),
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

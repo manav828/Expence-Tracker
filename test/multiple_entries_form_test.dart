@@ -1,8 +1,10 @@
 import 'package:expense_tracker/models/expense.dart';
 import 'package:expense_tracker/providers/expense_provider.dart';
 import 'package:expense_tracker/widgets/add_expense_sheet.dart';
+import 'package:expense_tracker/widgets/multiple_entries_form.dart';
 import 'package:expense_tracker/widgets/searchable_selection_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -15,7 +17,11 @@ class _RecordingExpenseProvider extends ExpenseProvider {
   bool _failed = false;
 
   @override
-  Future<void> addExpense(Expense expense, {bool? familyHidden, String? splitPayment}) async {
+  Future<void> addExpense(
+    Expense expense, {
+    bool? familyHidden,
+    String? splitPayment,
+  }) async {
     if (!_failed && expense.amount == failOnceOn) {
       _failed = true;
       throw StateError('Simulated storage failure');
@@ -29,10 +35,13 @@ Finder _input(String label) => find.byWidgetPredicate(
   (widget) => widget is TextField && widget.decoration?.labelText == label,
 );
 
-Future<void> _openEntrySheet(
+Future<void> _openEntryScreen(
   WidgetTester tester,
-  ExpenseProvider provider,
-) async {
+  ExpenseProvider provider, {
+  bool completeGuidedPickers = true,
+  String category = 'Food & Dining',
+  String payment = 'UPI',
+}) async {
   await tester.pumpWidget(
     ChangeNotifierProvider<ExpenseProvider>.value(
       value: provider,
@@ -42,15 +51,25 @@ Future<void> _openEntrySheet(
             builder:
                 (context) => TextButton(
                   onPressed: () => AddExpenseSheet.showForNewEntry(context),
-                  child: const Text('Open entry sheet'),
+                  child: const Text('Open entry screen'),
                 ),
           ),
         ),
       ),
     ),
   );
-  await tester.tap(find.text('Open entry sheet'));
+  await tester.tap(find.text('Open entry screen'));
   await tester.pumpAndSettle();
+
+  if (completeGuidedPickers) {
+    expect(find.text('Select Category'), findsOneWidget);
+    await tester.tap(find.text(category).last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Select Payment Method'), findsOneWidget);
+    await tester.tap(find.text(payment).last);
+    await tester.pumpAndSettle();
+  }
 }
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
@@ -72,24 +91,149 @@ Future<void> _enterVisible(
 }
 
 void main() {
-  testWidgets('Adds a day of expenses and income in one sheet', (tester) async {
-    tester.view.physicalSize = const Size(393, 800);
+  testWidgets(
+    'Add Spend opens full screen, chains Category -> Payment -> Amount -> Note, and vibrates on save',
+    (tester) async {
+      tester.view.physicalSize = const Size(393, 840);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final vibrationCalls = <MethodCall>[];
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('expencircle/haptics'),
+        (call) async {
+          vibrationCalls.add(call);
+          return true;
+        },
+      );
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          vibrationCalls.add(call);
+        }
+        return null;
+      });
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(
+          const MethodChannel('expencircle/haptics'),
+          null,
+        );
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+      });
+
+      final provider = _RecordingExpenseProvider();
+      addTearDown(provider.dispose);
+      await _openEntryScreen(
+        tester,
+        provider,
+        category: 'Shopping',
+        payment: 'Card',
+      );
+
+      // Opened inside a dedicated Scaffold screen, not a bottom sheet
+      expect(
+        find.descendant(
+          of: find.byType(MultipleEntriesForm),
+          matching: find.byType(Scaffold),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Entries (1)'), findsOneWidget);
+      expect(find.text('Add Spend'), findsOneWidget);
+
+      // Focus landed automatically inside Amount after Payment Method selection
+      expect(tester.widget<TextField>(_input('Amount')).focusNode?.hasFocus, isTrue);
+
+      // Visual order on mobile: Category & Payment -> Amount -> Note -> Date
+      final categoryTop =
+          tester.getTopLeft(find.byTooltip('Category for entry 1')).dy;
+      final paymentTop =
+          tester.getTopLeft(find.byTooltip('Payment method for entry 1')).dy;
+      final amountTop = tester.getTopLeft(_input('Amount')).dy;
+      final noteTop = tester.getTopLeft(_input('Note (optional)')).dy;
+      final dateTop =
+          tester.getTopLeft(find.byTooltip('Date for entry 1')).dy;
+      expect(categoryTop, lessThan(amountTop));
+      expect(paymentTop, lessThan(amountTop));
+      expect(amountTop, lessThan(noteTop));
+      expect(noteTop, lessThan(dateTop));
+
+      // Enter Amount, click Next -> focus moves to Note
+      await _enterVisible(tester, _input('Amount'), '450');
+      await _tapVisible(
+        tester,
+        find.byKey(const ValueKey<String>('entry_amount_next_0')),
+      );
+      expect(
+        tester.widget<TextField>(_input('Note (optional)')).focusNode?.hasFocus,
+        isTrue,
+      );
+
+      await _enterVisible(tester, _input('Note (optional)'), 'Shoes');
+      expect(vibrationCalls, isEmpty);
+
+      await tester.tap(find.text('Save Entry'));
+      await tester.pumpAndSettle();
+
+      expect(provider.saved.single.category, 'Shopping');
+      expect(provider.saved.single.paymentMethod, 'Card');
+      expect(provider.saved.single.amount, 450);
+      expect(provider.saved.single.comment, 'Shoes');
+      expect(vibrationCalls, hasLength(1));
+      expect(find.byType(AddExpenseSheet), findsNothing);
+    },
+  );
+
+  testWidgets('Keyboard Next from Amount also advances focus to Note', (
+    tester,
+  ) async {
+    final provider = _RecordingExpenseProvider();
+    addTearDown(provider.dispose);
+    await _openEntryScreen(tester, provider);
+
+    await _enterVisible(tester, _input('Amount'), '125');
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<TextField>(_input('Note (optional)')).focusNode?.hasFocus,
+      isTrue,
+    );
+  });
+
+  testWidgets('Dismissing auto-opened Category keeps form usable cleanly', (
+    tester,
+  ) async {
+    final provider = _RecordingExpenseProvider();
+    addTearDown(provider.dispose);
+    await _openEntryScreen(tester, provider, completeGuidedPickers: false);
+
+    expect(find.text('Select Category'), findsOneWidget);
+    Navigator.of(
+      tester.element(find.byType(SearchableSelectionSheet)),
+    ).pop();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SearchableSelectionSheet), findsNothing);
+    expect(find.text('Save Entry'), findsOneWidget);
+  });
+
+  testWidgets('Adds a day of expenses and income in one screen', (tester) async {
+    tester.view.physicalSize = const Size(393, 840);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final provider = _RecordingExpenseProvider();
     addTearDown(provider.dispose);
-    await _openEntrySheet(tester, provider);
+    await _openEntryScreen(tester, provider);
 
     expect(find.text('Entries (1)'), findsOneWidget);
     expect(find.text('Add Spend'), findsOneWidget);
     expect(_input('Amount'), findsOneWidget);
     expect(find.text('₹0.00'), findsOneWidget);
-    final category = find.byTooltip('Category for entry 1');
-    expect(
-      tester.getSize(_input('Amount')).height,
-      tester.getSize(category).height,
-    );
+
     await _enterVisible(tester, _input('Amount'), '320');
     await _tapVisible(tester, find.text('Add Another Entry'));
     expect(find.byType(AddExpenseSheet), findsOneWidget);
@@ -156,7 +300,7 @@ void main() {
   ) async {
     final provider = _RecordingExpenseProvider(failOnceOn: 75);
     addTearDown(provider.dispose);
-    await _openEntrySheet(tester, provider);
+    await _openEntryScreen(tester, provider);
 
     await _enterVisible(tester, _input('Amount'), '50');
     await _tapVisible(tester, find.text('Add Another Entry'));
@@ -190,7 +334,7 @@ void main() {
   ) async {
     final provider = _RecordingExpenseProvider();
     addTearDown(provider.dispose);
-    await _openEntrySheet(tester, provider);
+    await _openEntryScreen(tester, provider);
 
     expect(find.text('Entries (1)'), findsOneWidget);
     expect(find.text('Attach Bill or Invoice'), findsNothing);

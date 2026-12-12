@@ -1,7 +1,6 @@
-import 'package:flutter/services.dart';
-import '../widgets/family_member_controls.dart';
-import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'dart:async';
+import 'dart:math' as math;
+import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -9,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/responsive.dart';
 import '../widgets/common/responsive_layout.dart';
+import '../widgets/family_member_controls.dart';
 import '../providers/expense_provider.dart';
 import '../models/expense.dart';
 import '../services/membership_access.dart';
@@ -17,6 +17,7 @@ import '../services/auth_service.dart';
 import '../widgets/breakdown_ad_footer.dart';
 import '../widgets/add_expense_sheet.dart';
 import '../utils/category_icons.dart';
+import '../utils/haptics.dart';
 
 class AnalyticsScreen extends StatefulWidget {
   final String initialViewMode;
@@ -57,6 +58,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   String _sortBy = 'date_desc';
   bool _isExpenseBreakdownExpanded = true;
   bool _isIncomeBreakdownExpanded = true;
+  String? _selectedExpenseSliceCategory;
+  String? _selectedIncomeSliceCategory;
 
   final TextEditingController _searchController = TextEditingController();
 
@@ -178,11 +181,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         _dateRange = DateTimeRange(start: start, end: end);
         _selectedSpecificDate = null;
         _selectedCalendarDay = newDay;
+        _selectedExpenseSliceCategory = null;
+        _selectedIncomeSliceCategory = null;
       });
     } else {
       _dateRange = DateTimeRange(start: start, end: end);
       _selectedSpecificDate = null;
       _selectedCalendarDay = newDay;
+      _selectedExpenseSliceCategory = null;
+      _selectedIncomeSliceCategory = null;
     }
   }
 
@@ -212,6 +219,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         _selectedSpecificDate = null;
         _selectedCalendarDay =
             (start.year == now.year && start.month == now.month) ? now.day : 1;
+        _selectedExpenseSliceCategory = null;
+        _selectedIncomeSliceCategory = null;
       });
     }
   }
@@ -560,6 +569,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         setState(() {
           _selectedSpecificDate = pickedDate;
           _selectedCalendarDay = pickedDate.day;
+          _selectedExpenseSliceCategory = null;
+          _selectedIncomeSliceCategory = null;
           _dateRange = DateTimeRange(
             start: DateTime(pickedDate.year, pickedDate.month, 1),
             end: DateTime(
@@ -598,6 +609,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             ),
           );
           _selectedSpecificDate = null;
+          _selectedExpenseSliceCategory = null;
+          _selectedIncomeSliceCategory = null;
         });
       }
     }
@@ -2272,14 +2285,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       onTap:
           !provider.canEditExpense(expense)
               ? null
-              : () {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (_) => AddExpenseSheet(expenseToEdit: expense),
-                );
-              },
+              : () => AddExpenseSheet.showToEdit(context, expense),
       onLongPress:
           !provider.canEditExpense(expense)
               ? null
@@ -3231,15 +3237,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 onTap:
                     !provider.canEditExpense(expense)
                         ? null
-                        : () {
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            backgroundColor: Colors.transparent,
-                            builder:
-                                (_) => AddExpenseSheet(expenseToEdit: expense),
-                          );
-                        },
+                        : () => AddExpenseSheet.showToEdit(context, expense),
                 onLongPress:
                     !provider.canEditExpense(expense)
                         ? null
@@ -3780,6 +3778,21 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           ..sort((a, b) => b.value.compareTo(a.value));
 
     // Prepare pie chart sections
+    final palette = AppPalette.of(context);
+    final selectedCategory =
+        isIncome ? _selectedIncomeSliceCategory : _selectedExpenseSliceCategory;
+    final activeIndex =
+        selectedCategory == null
+            ? -1
+            : sortedCategories.indexWhere((e) => e.key == selectedCategory);
+    final activeCategory =
+        activeIndex >= 0 ? sortedCategories[activeIndex].key : null;
+
+    const double chartHeight = 264;
+    const double centerSpaceRadius = 46;
+    const double baseRadius = 28;
+    const double selectedRadius = 35;
+
     final List<PieChartSectionData> pieSections = [];
     final incomePalette = [
       AppColors.primary,
@@ -3797,13 +3810,18 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ? incomePalette[i % incomePalette.length]
               : _palette[i % _palette.length];
       final pct = totalAmount > 0 ? (entry.value / totalAmount) * 100 : 0.0;
+      final isSelected = i == activeIndex;
 
       pieSections.add(
         PieChartSectionData(
           color: color,
           value: entry.value,
           title: pct >= 8 ? '${pct.toStringAsFixed(0)}%' : '',
-          radius: 32,
+          radius: isSelected ? selectedRadius : baseRadius,
+          borderSide:
+              isSelected
+                  ? BorderSide(color: palette.surface, width: 2.5)
+                  : BorderSide.none,
           titleStyle: const TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.bold,
@@ -3813,75 +3831,175 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       );
     }
 
+    Offset? calloutDirection;
+    if (activeIndex >= 0 && totalAmount > 0) {
+      double priorSum = 0;
+      for (int i = 0; i < activeIndex; i++) {
+        priorSum += sortedCategories[i].value;
+      }
+      final midDeg =
+          -90.0 +
+          ((priorSum + sortedCategories[activeIndex].value / 2) / totalAmount) *
+              360.0;
+      final theta = midDeg * math.pi / 180.0;
+      calloutDirection = Offset(math.cos(theta), math.sin(theta));
+    }
+
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
           // Donut Chart
           SizedBox(
-            height: 170,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                PieChart(
-                  PieChartData(
-                    sections: pieSections,
-                    sectionsSpace: 2,
-                    centerSpaceRadius: 52,
-                    startDegreeOffset: -90,
-                    pieTouchData: PieTouchData(
-                      touchCallback: (event, response) {
-                        if (event is! FlTapUpEvent) return;
-                        final index =
-                            response?.touchedSection?.touchedSectionIndex ?? -1;
-                        if (index < 0 || index >= sortedCategories.length)
-                          return;
-                        final entry = sortedCategories[index];
-                        HapticFeedback.selectionClick();
-                        final messenger = ScaffoldMessenger.of(context);
-                        messenger.removeCurrentSnackBar();
-                        messenger.showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              '${entry.key} · ${currencyFmt.format(entry.value)}',
-                            ),
-                            duration: const Duration(seconds: 2),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
+            height: chartHeight,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final chartCenter = Offset(
+                  constraints.maxWidth / 2,
+                  chartHeight / 2,
+                );
+                return Stack(
+                  alignment: Alignment.center,
                   children: [
-                    Text(
-                      '${sortedCategories.length}',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFF212510),
-                          AppColorRole.text,
+                    PieChart(
+                      PieChartData(
+                        sections: pieSections,
+                        sectionsSpace: 2,
+                        centerSpaceRadius: centerSpaceRadius,
+                        startDegreeOffset: -90,
+                        pieTouchData: PieTouchData(
+                          mouseCursorResolver: (event, response) {
+                            final idx =
+                                response?.touchedSection?.touchedSectionIndex ??
+                                -1;
+                            return idx >= 0
+                                ? SystemMouseCursors.click
+                                : MouseCursor.defer;
+                          },
+                          touchCallback: (event, response) {
+                            final isTap = event is FlTapUpEvent;
+                            final isLongPress = event is FlLongPressStart;
+                            if (!isTap && !isLongPress) return;
+
+                            final index =
+                                response?.touchedSection?.touchedSectionIndex ??
+                                -1;
+                            if (index < 0 ||
+                                index >= sortedCategories.length) {
+                              if (activeCategory != null) {
+                                setState(() {
+                                  if (isIncome) {
+                                    _selectedIncomeSliceCategory = null;
+                                  } else {
+                                    _selectedExpenseSliceCategory = null;
+                                  }
+                                });
+                              }
+                              return;
+                            }
+
+                            final tappedCategory = sortedCategories[index].key;
+                            unawaited(AppHaptics.selectionPulse());
+                            setState(() {
+                              final nextCategory =
+                                  isTap && tappedCategory == activeCategory
+                                      ? null
+                                      : tappedCategory;
+                              if (isIncome) {
+                                _selectedIncomeSliceCategory = nextCategory;
+                              } else {
+                                _selectedExpenseSliceCategory = nextCategory;
+                              }
+                            });
+                          },
                         ),
                       ),
                     ),
-                    Text(
-                      isIncome ? 'Sources' : 'Categories',
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFF64748B),
-                          AppColorRole.muted,
-                        ),
+                    IgnorePointer(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${sortedCategories.length}',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: AppPalette.adapt(
+                                context,
+                                const Color(0xFF212510),
+                                AppColorRole.text,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            isIncome ? 'Sources' : 'Categories',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppPalette.adapt(
+                                context,
+                                const Color(0xFF64748B),
+                                AppColorRole.muted,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+                    if (activeIndex >= 0 && calloutDirection != null) ...[
+                      Positioned(
+                        left:
+                            chartCenter.dx +
+                            calloutDirection.dx *
+                                (centerSpaceRadius + selectedRadius + 1) -
+                            4,
+                        top:
+                            chartCenter.dy +
+                            calloutDirection.dy *
+                                (centerSpaceRadius + selectedRadius + 1) -
+                            4,
+                        child: IgnorePointer(
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: pieSections[activeIndex].color,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: palette.surface,
+                                width: 1.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: CustomSingleChildLayout(
+                            delegate: _PieCalloutLayoutDelegate(
+                              unitDirection: calloutDirection,
+                              anchorRadius:
+                                  centerSpaceRadius + selectedRadius + 8,
+                            ),
+                            child: _buildSliceCalloutBadge(
+                              palette: palette,
+                              color: pieSections[activeIndex].color,
+                              category: sortedCategories[activeIndex].key,
+                              amount: sortedCategories[activeIndex].value,
+                              totalAmount: totalAmount,
+                              currencyFmt: currencyFmt,
+                              maxWidth: math.min(
+                                184.0,
+                                constraints.maxWidth * 0.56,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ),
-              ],
+                );
+              },
             ),
           ),
           const SizedBox(height: 8),
@@ -4053,6 +4171,125 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
     );
   }
+
+  Widget _buildSliceCalloutBadge({
+    required AppPalette palette,
+    required Color color,
+    required String category,
+    required double amount,
+    required double totalAmount,
+    required NumberFormat currencyFmt,
+    required double maxWidth,
+  }) {
+    final pct = totalAmount > 0 ? (amount / totalAmount) * 100 : 0.0;
+    final pctLabel =
+        pct >= 10 || (pct - pct.roundToDouble()).abs() < 0.05
+            ? pct.toStringAsFixed(0)
+            : pct.toStringAsFixed(1);
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: Container(
+        key: ValueKey<String>('pie_slice_callout_$category'),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: palette.elevated,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: color.withValues(alpha: palette.isDark ? 0.65 : 0.45),
+            width: 1.2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(
+                alpha: palette.isDark ? 0.35 : 0.10,
+              ),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    category,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      height: 1.2,
+                      fontWeight: FontWeight.w700,
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${currencyFmt.format(amount)} · $pctLabel%',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                height: 1.2,
+                fontWeight: FontWeight.w600,
+                color: palette.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PieCalloutLayoutDelegate extends SingleChildLayoutDelegate {
+  final Offset unitDirection;
+  final double anchorRadius;
+
+  const _PieCalloutLayoutDelegate({
+    required this.unitDirection,
+    required this.anchorRadius,
+  });
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final center = size.center(Offset.zero);
+    final anchor = center + unitDirection * anchorRadius;
+    final rawLeft = anchor.dx - (1 - unitDirection.dx) * 0.5 * childSize.width;
+    final rawTop = anchor.dy - (1 - unitDirection.dy) * 0.5 * childSize.height;
+    final maxLeft = math.max(4.0, size.width - childSize.width - 4.0);
+    final maxTop = math.max(2.0, size.height - childSize.height - 2.0);
+    return Offset(
+      rawLeft.clamp(4.0, maxLeft).toDouble(),
+      rawTop.clamp(2.0, maxTop).toDouble(),
+    );
+  }
+
+  @override
+  bool shouldRelayout(covariant _PieCalloutLayoutDelegate oldDelegate) =>
+      oldDelegate.unitDirection != unitDirection ||
+      oldDelegate.anchorRadius != anchorRadius;
 }
 
 /// Custom painter for unbroken, continuous timeline tracks with milestone nodes.

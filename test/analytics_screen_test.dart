@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:expense_tracker/providers/expense_provider.dart';
@@ -335,14 +336,71 @@ void main() {
       ).toList();
       expect(bars.map((bar) => bar.valueColor?.value),
           charts.expand((chart) => chart.data.sections.map((s) => s.color)));
+      final vibrationCalls = <MethodCall>[];
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('expencircle/haptics'),
+        (call) async {
+          vibrationCalls.add(call);
+          return true;
+        },
+      );
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          vibrationCalls.add(call);
+        }
+        return null;
+      });
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(
+          const MethodChannel('expencircle/haptics'),
+          null,
+        );
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+      });
+
       final donut = find.byType(PieChart).first;
       await tester.ensureVisible(donut);
       await tester.pumpAndSettle();
       await tester.tapAt(tester.getCenter(donut) + const Offset(65, 0));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Food & Dining · ₹'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 3));
+
+      // Shows inline callout next to the selected slice without any SnackBar popup
+      expect(find.byType(SnackBar), findsNothing);
+      final calloutFinder = find.byKey(
+        const ValueKey<String>('pie_slice_callout_Food & Dining'),
+      );
+      expect(calloutFinder, findsOneWidget);
+      expect(
+        find.descendant(
+          of: calloutFinder,
+          matching: find.textContaining('60%'),
+        ),
+        findsOneWidget,
+      );
+      final donutRect = tester.getRect(donut);
+      final calloutRect = tester.getRect(calloutFinder);
+      expect(calloutRect.left, greaterThan(donutRect.center.dx));
+      expect(calloutRect.top, greaterThanOrEqualTo(donutRect.top));
+      expect(calloutRect.bottom, lessThanOrEqualTo(donutRect.bottom));
+      expect(vibrationCalls, hasLength(1));
+
+      // Tapping the same slice toggles the callout off with another pulse
+      await tester.tapAt(tester.getCenter(donut) + const Offset(65, 0));
       await tester.pumpAndSettle();
+      expect(calloutFinder, findsNothing);
+      expect(vibrationCalls, hasLength(2));
+
+      // Tapping slice again opens it; tapping hollow center dismisses quietly
+      await tester.tapAt(tester.getCenter(donut) + const Offset(65, 0));
+      await tester.pumpAndSettle();
+      expect(calloutFinder, findsOneWidget);
+      expect(vibrationCalls, hasLength(3));
+      await tester.tapAt(tester.getCenter(donut));
+      await tester.pumpAndSettle();
+      expect(calloutFinder, findsNothing);
+      expect(vibrationCalls, hasLength(3));
 
       // Identically named expense categories and income sources are independent.
       await tester.tap(find.text('Food & Dining').last);
@@ -357,6 +415,112 @@ void main() {
       // Income should display with + and not -
       expect(find.text('+₹45000.00'), findsOneWidget);
       expect(find.text('-₹45000.00'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Pie chart shows on-chart callout on all sides on mobile without overflow',
+    (tester) async {
+      tester.view.physicalSize = const Size(600, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final provider = ExpenseProvider(autoFetch: false);
+      final now = DateTime.now();
+      final createdMs = now.millisecondsSinceEpoch;
+      final testCategories = <(String category, int day)>[
+        ('Housing & Rent', 1),
+        ('Food & Dining', 2),
+        ('Transport & Fuel', 3),
+        ('Utilities & Bills', 4),
+      ];
+      provider.setExpensesForTesting([
+        for (int i = 0; i < testCategories.length; i++)
+          Expense(
+            id: i + 1,
+            amount: 1000,
+            category: testCategories[i].$1,
+            paymentMethod: 'UPI',
+            expenseDate:
+                DateTime(
+                  now.year,
+                  now.month,
+                  testCategories[i].$2,
+                ).millisecondsSinceEpoch,
+            createdAt: createdMs,
+            updatedAt: createdMs,
+            type: TransactionType.expense,
+          ),
+      ]);
+
+      final vibrationCalls = <MethodCall>[];
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('expencircle/haptics'),
+        (call) async {
+          vibrationCalls.add(call);
+          return true;
+        },
+      );
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          vibrationCalls.add(call);
+        }
+        return null;
+      });
+      addTearDown(() {
+        messenger.setMockMethodCallHandler(
+          const MethodChannel('expencircle/haptics'),
+          null,
+        );
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+      });
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: provider),
+            ChangeNotifierProvider(create: (_) => BudgetProvider()),
+          ],
+          child: const MaterialApp(
+            home: AnalyticsScreen(initialViewMode: 'chart'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final donut = find.byType(PieChart).first;
+      await tester.ensureVisible(donut);
+      await tester.pumpAndSettle();
+      final center = tester.getCenter(donut);
+      final donutRect = tester.getRect(donut);
+
+      // 4 equal slices starting at -90 deg: top-right, bottom-right, bottom-left, top-left
+      final sliceTargets = <String, Offset>{
+        'Housing & Rent': const Offset(42, -42),
+        'Food & Dining': const Offset(42, 42),
+        'Transport & Fuel': const Offset(-42, 42),
+        'Utilities & Bills': const Offset(-42, -42),
+      };
+
+      for (final entry in sliceTargets.entries) {
+        await tester.tapAt(center + entry.value);
+        await tester.pumpAndSettle();
+        expect(find.byType(SnackBar), findsNothing);
+        final callout = find.byKey(
+          ValueKey<String>('pie_slice_callout_${entry.key}'),
+        );
+        expect(callout, findsOneWidget);
+        final rect = tester.getRect(callout);
+        expect(rect.left, greaterThanOrEqualTo(donutRect.left));
+        expect(rect.right, lessThanOrEqualTo(donutRect.right));
+        expect(rect.top, greaterThanOrEqualTo(donutRect.top));
+        expect(rect.bottom, lessThanOrEqualTo(donutRect.bottom));
+      }
+
+      expect(vibrationCalls, hasLength(4));
+      expect(tester.takeException(), isNull);
     },
   );
 }
