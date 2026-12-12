@@ -1,3 +1,4 @@
+import 'gmail_alerts.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -312,6 +313,7 @@ class AuthService {
     await PushNotificationService.instance.removeCurrentDeviceToken();
     try {
       await _client.auth.signOut();
+      await GmailAlerts.instance.stop();
     } catch (e, st) {
       ErrorHandler.log('AuthService.signOut.supabase', e, st);
     }

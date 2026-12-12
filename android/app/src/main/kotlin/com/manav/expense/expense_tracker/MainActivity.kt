@@ -1,6 +1,10 @@
 package com.manav.expense.expense_tracker
 
 import android.Manifest
+import android.accounts.Account
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -68,8 +72,60 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private var gmailReply: MethodChannel.Result? = null
+    private val gmailRequest = 8134
+
+    private fun authorizeGmail(email: String, interactive: Boolean, reply: MethodChannel.Result) {
+        if (gmailReply != null) {
+            reply.error("busy", "Authorization already in progress", null)
+            return
+        }
+        gmailReply = reply
+        val request = AuthorizationRequest.builder()
+            .setAccount(Account(email, "com.google"))
+            .setRequestedScopes(listOf(Scope("https://www.googleapis.com/auth/gmail.readonly")))
+            .build()
+        Identity.getAuthorizationClient(this).authorize(request)
+            .addOnSuccessListener { result ->
+                val pending = result.pendingIntent
+                if (pending != null && interactive) {
+                    try {
+                        startIntentSenderForResult(pending.intentSender, gmailRequest, null, 0, 0, 0)
+                    } catch (_: Exception) {
+                        finishGmail(null)
+                    }
+                } else {
+                    finishGmail(result.accessToken)
+                }
+            }.addOnFailureListener { finishGmail(null) }
+    }
+
+    private fun finishGmail(token: String?) {
+        gmailReply?.success(token)
+        gmailReply = null
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != gmailRequest) {
+            super.onActivityResult(requestCode, resultCode, data)
+            return
+        }
+        val token = runCatching {
+            Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data).accessToken
+        }.getOrNull()
+        finishGmail(token)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "expencircle/gmail")
+            .setMethodCallHandler { call, reply ->
+                if (call.method == "authorize") {
+                    authorizeGmail(call.argument<String>("email")!!, call.argument<Boolean>("interactive") == true, reply)
+                } else {
+                    reply.notImplemented()
+                }
+            }
 
         dailyCheckInChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.manav.expense/daily_check_in").also { channel ->
             channel.setMethodCallHandler { call, result ->

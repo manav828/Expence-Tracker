@@ -608,3 +608,7 @@ To preserve users' local SQLite `expenses.db` and `SharedPreferences` across upd
 supabase functions deploy send-settlement-reminder
 ```
 Ensure `FIREBASE_SERVICE_ACCOUNT_JSON` remains set in Supabase Edge Function Secrets.
+
+## Before production and Google Play launch — Gmail bank alerts
+
+Follow the [Android pre-launch checklist](PRE_LAUNCH_CHECKLIST.md) before publishing to Google Play or enabling Gmail bank alerts in production.

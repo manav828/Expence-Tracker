@@ -1030,13 +1030,13 @@ async function render(out) {
     if (customer)
       out.append(
         button(
-          "Report an issue",
+          "Send feedback",
           () =>
             form(
-              "Report an issue",
-              [["description", "What happened?", "textarea"]],
+              "Send feedback",
+              [["category", "Type", ["Issue", "Suggestion"]], ["description", "Describe your issue or idea", "textarea"]],
               (f) => request("/rest/v1/support_tickets", f),
-              "Send report",
+              "Send feedback",
             ),
           "primary",
         ),
@@ -1047,10 +1047,11 @@ async function render(out) {
     );
     out.append(
       table(
-        ["Ticket", "User", "Issue", "Status", "Opened (IST)", ""],
+        ["Ticket", "User", "Type", "Feedback", "Status", "Opened (IST)", ""],
         list.map((t) => [
           t.id,
           t.user_id,
+          t.category || "Issue",
           t.description,
           t.status,
           date(t.created_at),

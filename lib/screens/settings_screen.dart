@@ -1,3 +1,5 @@
+import '../widgets/gmail_tile.dart';
+import '../widgets/feedback_dialog.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'dart:convert';
 import '../services/membership_access.dart';
@@ -187,6 +189,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                       const FamilyIndividualSharingTile(),
                       const FamilyIncomeSharingTile(),
                       const DailyCheckInTile(),
+                      const GmailTile(),
                       if (plan != ProfilePlan.family)
                         ListenableBuilder(
                           listenable: FamilyFinance.instance,
@@ -438,6 +441,24 @@ class _SettingsScreenState extends State<SettingsScreen>
                   ),
                   child: Column(
                     children: [
+                      ListTile(
+                        leading: const Icon(Icons.feedback_outlined),
+                        title: const Text('Send feedback'),
+                        subtitle: const Text('Report an issue or suggest a feature'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () async {
+                          final sent = await showDialog<bool>(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (_) => const FeedbackDialog(),
+                          );
+                          if (sent == true && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Thanks for your feedback.')),
+                            );
+                          }
+                        },
+                      ),
                       ListTile(
                         leading: Icon(
                           Icons.privacy_tip_outlined,

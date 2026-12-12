@@ -1,3 +1,4 @@
+import '../services/gmail_alerts.dart';
 import 'dart:async';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
@@ -87,6 +88,7 @@ class _MainScreenState extends State<_MainScreenContent>
     FamilyInviteLinks.pending.addListener(_onFamilyInvite);
     DailyCheckInService.instance.openEntry.addListener(_consumeDailyCheckIn);
     AnnouncementService.instance.refresh();
+    scheduleMicrotask(() => GmailAlerts.instance.check());
 
     if (kIsWeb) {
       final code = InviteCodeParser.extractInviteCode(Uri.base);
@@ -213,6 +215,7 @@ class _MainScreenState extends State<_MainScreenContent>
       );
       if (mounted) {
         context.read<ExpenseProvider>().syncLocalOnResume();
+        unawaited(GmailAlerts.instance.check());
       }
     }
   }

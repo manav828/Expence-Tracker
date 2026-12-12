@@ -45,6 +45,7 @@ flutter {
 }
 
 dependencies {
+    implementation("com.google.android.gms:play-services-auth:21.1.0")
     implementation("androidx.core:core-ktx:1.12.0")
     testImplementation("junit:junit:4.13.2")
 }
