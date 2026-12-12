@@ -4,9 +4,7 @@ Use a fresh copy for each release. Record the version, Git commit, tester and da
 
 ## Gmail bank alerts
 
-Android debug builds expose **Profile & Settings → Bank alerts from Gmail**. Release builds require explicit opt-in with `--dart-define=ENABLE_GMAIL_ALERTS=true`. Keep this flag off for public distribution until the following checks pass.
-
-An Android launch with Gmail disabled can proceed independently of Gmail approval. Verify the feature is hidden in that release build.
+Android builds include **Profile & Settings → Bank alerts from Gmail** by default. Checking starts after the user connects Gmail. Complete the checks below before public distribution.
 
 ### 1. Configure Google Cloud and Android signing
 
@@ -45,7 +43,7 @@ An Android launch with Gmail disabled can proceed independently of Gmail approva
 ### 6. Prepare Google Play release
 
 - [ ] Complete Play Data safety, privacy, financial features, existing SMS permission declarations and reviewer app access instructions as applicable.
-- [ ] Test the signed internal track on physical devices and confirm the public build flag only after approval.
+- [ ] Test the signed internal track on physical devices.
 
 ## Final release check
 
@@ -53,7 +51,7 @@ An Android launch with Gmail disabled can proceed independently of Gmail approva
 - [ ] Run Flutter analysis and tests. Record any outstanding failures and their release impact.
 - [ ] Install from the Play internal testing track. Test a fresh install and an upgrade with existing expenses.
 - [ ] Verify sign-in, expense entry, Analytics totals, Family privacy, subscription access and sign-out.
-- [ ] For a Gmail-enabled release, confirm the approved OAuth client and scope, then test consent and a real debit in the signed build.
+- [ ] Confirm the approved OAuth client and scope, then test consent and a real debit in the signed build.
 - [ ] Record the release owner, staged rollout plan and steps for pausing the rollout if imports duplicate expenses or expose private data.
 
 ## References

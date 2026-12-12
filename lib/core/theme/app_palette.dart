@@ -55,8 +55,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
 
   static const light = AppPalette(
     background: AppColors.background,
-    surface: Colors.white,
-    elevated: Colors.white,
+    surface: AppColors.surface,
+    elevated: AppColors.surface,
     surfaceSubtle: AppColors.surfaceSubtle,
     textPrimary: AppColors.textPrimary,
     textSecondary: AppColors.textSecondary,
@@ -71,28 +71,28 @@ class AppPalette extends ThemeExtension<AppPalette> {
     warning: AppColors.warning,
     warningFill: AppColors.warningLight,
     secondary: AppColors.secondary,
-    secondaryFill: Color(0xFFF0EEFF),
+    secondaryFill: Color(0xFFE4EDF0),
     isDark: false,
   );
   static const dark = AppPalette(
-    background: Color(0xFF101411),
-    surface: Color(0xFF1C231F),
-    elevated: Color(0xFF28322B),
-    surfaceSubtle: Color(0xFF232D26),
-    textPrimary: Color(0xFFF2F6F3),
-    textSecondary: Color(0xFFC0CCC3),
-    textMuted: Color(0xFF9EADA2),
-    border: Color(0xFF354339),
-    outline: Color(0xFF53665A),
-    accent: Color(0xFF78DFAB),
-    accentFill: Color(0xFF193829),
-    accentBorder: Color(0xFF39674C),
-    danger: Color(0xFFFFA29A),
-    dangerFill: Color(0xFF482624),
-    warning: Color(0xFFF2C16E),
-    warningFill: Color(0xFF3C301C),
-    secondary: Color(0xFFBDB8FF),
-    secondaryFill: Color(0xFF2D2947),
+    background: Color(0xFF111410),
+    surface: Color(0xFF1D211B),
+    elevated: Color(0xFF2D3227),
+    surfaceSubtle: Color(0xFF252B20),
+    textPrimary: Color(0xFFFAF5EA),
+    textSecondary: Color(0xFFD2D5BA),
+    textMuted: Color(0xFFB2B69D),
+    border: Color(0xFF3B4233),
+    outline: Color(0xFF697357),
+    accent: Color(0xFFC3D68F),
+    accentFill: Color(0xFF353E21),
+    accentBorder: Color(0xFF5C7038),
+    danger: Color(0xFFFFAC99),
+    dangerFill: Color(0xFF482C27),
+    warning: Color(0xFFFFBC80),
+    warningFill: Color(0xFF422F20),
+    secondary: Color(0xFFA3C9DF),
+    secondaryFill: Color(0xFF223643),
     isDark: true,
   );
 
@@ -100,11 +100,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
       Theme.of(context).extension<AppPalette>() ??
       (Theme.of(context).brightness == Brightness.dark ? dark : light);
 
-  /// Keeps the original light colour while migrating legacy custom components
-  /// onto the same semantic dark palette as standard Material controls.
+  /// Resolve legacy component colours through the active theme.
   static Color adapt(BuildContext context, Color original, AppColorRole role) {
     final p = of(context);
-    if (!p.isDark) return original;
+    if (original.a == 0) return original;
     return switch (role) {
       AppColorRole.background => p.background,
       AppColorRole.surface => p.surface,

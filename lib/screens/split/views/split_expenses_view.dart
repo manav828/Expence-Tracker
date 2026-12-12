@@ -34,7 +34,7 @@ class SplitExpensesView extends StatelessWidget {
   static const _charcoal = Color(0xFF1A1D1F);
   static const _muted = Color(0xFF6F767E);
   static const _cheqGreen = AppColors.primary;
-  static const _cheqGreenDark = Color(0xFF008A4B);
+  static const _cheqGreenDark = Color(0xFF546B30);
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +108,7 @@ class SplitExpensesView extends StatelessWidget {
                     child: Container(
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [Color(0xFF0D3830), Color(0xFF114B40)],
+                          colors: [Color(0xFF232D16), Color(0xFF394621)],
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                         ),
@@ -201,15 +201,15 @@ class SplitExpensesView extends StatelessWidget {
                                               alpha: 0.25,
                                             )
                                             : const Color(
-                                              0xFF09423B,
+                                              0xFF394621,
                                             ).withValues(alpha: 0.7),
                                     borderRadius: BorderRadius.circular(6),
                                     border: Border.all(
                                       color:
                                           isTripActive
-                                              ? const Color(0xFF4ADE80)
+                                              ? const Color(0xFFA0BC78)
                                               : const Color(
-                                                0xFF00E07A,
+                                                0xFFC6D99B,
                                               ).withValues(alpha: 0.3),
                                     ),
                                   ),
@@ -220,7 +220,7 @@ class SplitExpensesView extends StatelessWidget {
                                         const Icon(
                                           Icons.flight_takeoff_rounded,
                                           size: 11,
-                                          color: Color(0xFF4ADE80),
+                                          color: Color(0xFFA0BC78),
                                         ),
                                         const SizedBox(width: 4),
                                       ],
@@ -231,8 +231,8 @@ class SplitExpensesView extends StatelessWidget {
                                         style: TextStyle(
                                           color:
                                               isTripActive
-                                                  ? const Color(0xFF4ADE80)
-                                                  : const Color(0xFF4CE088),
+                                                  ? const Color(0xFFA0BC78)
+                                                  : const Color(0xFFC6D99B),
                                           fontSize: 9.5,
                                           fontWeight: FontWeight.w700,
                                           letterSpacing: 0.6,
@@ -261,8 +261,8 @@ class SplitExpensesView extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     gradient: const LinearGradient(
                                       colors: [
-                                        Color(0xFF105951),
-                                        Color(0xFF166E63),
+                                        Color(0xFF394621),
+                                        Color(0xFF596C32),
                                       ],
                                     ),
                                     borderRadius: const BorderRadius.vertical(
@@ -286,9 +286,9 @@ class SplitExpensesView extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
                                     colors: [
-                                      Color(0xFF1D887A),
-                                      Color(0xFF177569),
-                                      Color(0xFF126359),
+                                      Color(0xFF596C32),
+                                      Color(0xFF596C32),
+                                      Color(0xFF596C32),
                                     ],
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
@@ -296,14 +296,14 @@ class SplitExpensesView extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(22),
                                   border: Border.all(
                                     color: const Color(
-                                      0xFF2FA899,
+                                      0xFF91A85D,
                                     ).withValues(alpha: 0.4),
                                     width: 1.2,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
                                       color: const Color(
-                                        0xFF042824,
+                                        0xFF232D16,
                                       ).withValues(alpha: 0.4),
                                       blurRadius: 28,
                                       offset: const Offset(0, 12),
@@ -339,8 +339,8 @@ class SplitExpensesView extends StatelessWidget {
                                             decoration: BoxDecoration(
                                               gradient: const LinearGradient(
                                                 colors: [
-                                                  Color(0xFF22998A),
-                                                  Color(0xFF167A6D),
+                                                  Color(0xFF91A85D),
+                                                  Color(0xFF596C32),
                                                 ],
                                               ),
                                               borderRadius:
@@ -367,12 +367,12 @@ class SplitExpensesView extends StatelessWidget {
                                                 height: 12,
                                                 decoration: BoxDecoration(
                                                   color: const Color(
-                                                    0xFF0C4C44,
+                                                    0xFF394621,
                                                   ),
                                                   shape: BoxShape.circle,
                                                   border: Border.all(
                                                     color: const Color(
-                                                      0xFF52D2BF,
+                                                      0xFFC6D99B,
                                                     ).withValues(alpha: 0.6),
                                                   ),
                                                 ),
@@ -383,7 +383,7 @@ class SplitExpensesView extends StatelessWidget {
                                                     decoration:
                                                         const BoxDecoration(
                                                           color: Color(
-                                                            0xFF82ECD9,
+                                                            0xFFC6D99B,
                                                           ),
                                                           shape:
                                                               BoxShape.circle,
@@ -409,7 +409,7 @@ class SplitExpensesView extends StatelessWidget {
                                                 const Text(
                                                   'Available Balance',
                                                   style: TextStyle(
-                                                    color: Color(0xFFE6F8F0),
+                                                    color: Color(0xFFEFF0D8),
                                                     fontSize: 11,
                                                     fontWeight: FontWeight.w600,
                                                     letterSpacing: 0.5,
@@ -426,7 +426,7 @@ class SplitExpensesView extends StatelessWidget {
                                                       ),
                                                   decoration: BoxDecoration(
                                                     color: const Color(
-                                                      0xFF09423B,
+                                                      0xFF394621,
                                                     ).withValues(alpha: 0.6),
                                                     borderRadius:
                                                         BorderRadius.circular(
@@ -434,7 +434,7 @@ class SplitExpensesView extends StatelessWidget {
                                                         ),
                                                     border: Border.all(
                                                       color: const Color(
-                                                        0xFF6EE7B7,
+                                                        0xFFB9CA85,
                                                       ).withValues(alpha: 0.3),
                                                     ),
                                                   ),
@@ -448,7 +448,7 @@ class SplitExpensesView extends StatelessWidget {
                                                         decoration:
                                                             const BoxDecoration(
                                                               color: Color(
-                                                                0xFF00E07A,
+                                                                0xFFC6D99B,
                                                               ),
                                                               shape:
                                                                   BoxShape
@@ -463,7 +463,7 @@ class SplitExpensesView extends StatelessWidget {
                                                               AppPalette.adapt(
                                                                 context,
                                                                 Color(
-                                                                  0xFFD1FAE5,
+                                                                  0xFFEEF1DA,
                                                                 ),
                                                                 AppColorRole
                                                                     .muted,
@@ -501,13 +501,13 @@ class SplitExpensesView extends StatelessWidget {
                                                   ),
                                               decoration: BoxDecoration(
                                                 color: const Color(
-                                                  0xFF0A3E37,
+                                                  0xFF232D16,
                                                 ).withValues(alpha: 0.75),
                                                 borderRadius:
                                                     BorderRadius.circular(20),
                                                 border: Border.all(
                                                   color: const Color(
-                                                    0xFF6EE7B7,
+                                                    0xFFB9CA85,
                                                   ).withValues(alpha: 0.25),
                                                 ),
                                               ),
@@ -521,7 +521,7 @@ class SplitExpensesView extends StatelessWidget {
                                                       color:
                                                           netBalance > 0
                                                               ? const Color(
-                                                                0xFF00E07A,
+                                                                0xFFC6D99B,
                                                               )
                                                               : (netBalance < 0
                                                                   ? const Color(
@@ -561,7 +561,7 @@ class SplitExpensesView extends StatelessWidget {
                                                     style: ElevatedButton.styleFrom(
                                                       backgroundColor:
                                                           const Color(
-                                                            0xFF00C96C,
+                                                            0xFFC6D99B,
                                                           ),
                                                       foregroundColor:
                                                           Colors.white,
@@ -598,7 +598,7 @@ class SplitExpensesView extends StatelessWidget {
                                                     style: ElevatedButton.styleFrom(
                                                       backgroundColor:
                                                           const Color(
-                                                            0xFF00C96C,
+                                                            0xFFC6D99B,
                                                           ),
                                                       foregroundColor:
                                                           Colors.white,
@@ -663,12 +663,12 @@ class SplitExpensesView extends StatelessWidget {
                                 colors: [
                                   AppPalette.adapt(
                                     context,
-                                    Color(0xFFE8FBF3),
+                                    Color(0xFFEDF1D9),
                                     AppColorRole.subtle,
                                   ),
                                   AppPalette.adapt(
                                     context,
-                                    Color(0xFFE2F7ED),
+                                    Color(0xFFEFF0D8),
                                     AppColorRole.subtle,
                                   ),
                                 ],
@@ -676,7 +676,7 @@ class SplitExpensesView extends StatelessWidget {
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                 color: const Color(
-                                  0xFFA7F3D0,
+                                  0xFFD3D9AC,
                                 ).withValues(alpha: 0.8),
                               ),
                             ),
@@ -702,7 +702,7 @@ class SplitExpensesView extends StatelessWidget {
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w700,
-                                              color: AppPalette.adapt(context, Color(0xFF008A4B), AppColorRole.accent),
+                                              color: AppPalette.adapt(context, Color(0xFF546B30), AppColorRole.accent),
                                             ),
                                           ),
                                         ],
@@ -749,8 +749,8 @@ class SplitExpensesView extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     gradient: const LinearGradient(
                                       colors: [
-                                        Color(0xFF10B981),
-                                        Color(0xFF34D399),
+                                        Color(0xFF89A264),
+                                        Color(0xFFC6D99B),
                                       ],
                                     ),
                                     borderRadius: BorderRadius.circular(8),
@@ -833,17 +833,17 @@ class SplitExpensesView extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       color: AppPalette.adapt(
                                         context,
-                                        const Color(0xFFE8FBF3),
+                                        const Color(0xFFEDF1D9),
                                         AppColorRole.subtle,
                                       ),
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                        color: const Color(0xFFA7F3D0),
+                                        color: const Color(0xFFD3D9AC),
                                       ),
                                     ),
                                     child:  Icon(
                                       Icons.qr_code_2_rounded,
-                                      color: AppPalette.adapt(context, Color(0xFF008A4B), AppColorRole.accent),
+                                      color: AppPalette.adapt(context, Color(0xFF546B30), AppColorRole.accent),
                                       size: 22,
                                     ),
                                   ),
@@ -920,7 +920,7 @@ class SplitExpensesView extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: AppPalette.adapt(
                                     context,
-                                    Color(0xFFE8FBF3),
+                                    Color(0xFFEDF1D9),
                                     AppColorRole.subtle,
                                   ),
                                   shape: BoxShape.circle,
@@ -1068,13 +1068,13 @@ class SplitExpensesView extends StatelessWidget {
         lowerTitle.contains('ola') ||
         lowerTitle.contains('taxi') ||
         lowerTitle.contains('petrol')) {
-      themeColor = const Color(0xFF059669);
+      themeColor = const Color(0xFF677F40);
     } else if (lowerTitle.contains('food') ||
         lowerTitle.contains('dinner') ||
         lowerTitle.contains('lunch') ||
         lowerTitle.contains('cafe') ||
         lowerTitle.contains('restaurant')) {
-      themeColor = const Color(0xFFD97706);
+      themeColor = const Color(0xFFA74D1B);
     } else if (lowerTitle.contains('shopping') ||
         lowerTitle.contains('mall') ||
         lowerTitle.contains('market')) {
@@ -1121,7 +1121,7 @@ class SplitExpensesView extends StatelessWidget {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppPalette.adapt(
                         context,
-                        const Color(0xFFBA1A1A),
+                        const Color(0xFFA63832),
                         AppColorRole.danger,
                       ),
                       shape: RoundedRectangleBorder(
@@ -1263,7 +1263,7 @@ class SplitExpensesView extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: AppPalette.adapt(
                                     context,
-                                    const Color(0xFFE8FBF3),
+                                    const Color(0xFFEDF1D9),
                                     AppColorRole.subtle,
                                   ),
                                   borderRadius: BorderRadius.circular(6),
@@ -1273,7 +1273,7 @@ class SplitExpensesView extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w700,
-                                    color: AppPalette.adapt(context, Color(0xFF008A4B), AppColorRole.accent),
+                                    color: AppPalette.adapt(context, Color(0xFF546B30), AppColorRole.accent),
                                   ),
                                 ),
                               )
@@ -1371,7 +1371,7 @@ class SplitExpensesView extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: AppPalette.adapt(
                               context,
-                              const Color(0xFFE8FBF3),
+                              const Color(0xFFEDF1D9),
                               AppColorRole.subtle,
                             ),
                             borderRadius: BorderRadius.circular(12),
@@ -1381,7 +1381,7 @@ class SplitExpensesView extends StatelessWidget {
                             style:  TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
-                              color: AppPalette.adapt(context, Color(0xFF008A4B), AppColorRole.accent),
+                              color: AppPalette.adapt(context, Color(0xFF546B30), AppColorRole.accent),
                             ),
                           ),
                         )

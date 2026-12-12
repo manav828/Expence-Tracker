@@ -35,7 +35,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
-        const Color(0xFFF5F6F8),
+        const Color(0xFFFAF3EB),
         AppColorRole.background,
       ),
       body: ResponsiveCenter(
@@ -92,7 +92,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                     fontWeight: FontWeight.w700,
                                     color: AppPalette.adapt(
                                       context,
-                                      Color(0xFF17211D),
+                                      Color(0xFF212510),
                                       AppColorRole.text,
                                     ),
                                   ),
@@ -210,7 +210,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       borderRadius: BorderRadius.circular(16),
                       color: AppPalette.adapt(
                         context,
-                        const Color(0xFFBA1A1A),
+                        const Color(0xFFA63832),
                         AppColorRole.danger,
                       ),
                     ),
@@ -255,7 +255,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               fontWeight: FontWeight.bold,
                               color: AppPalette.adapt(
                                 context,
-                                Color(0xFF17211D),
+                                Color(0xFF212510),
                                 AppColorRole.text,
                               ),
                             ),
@@ -284,7 +284,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 style: TextStyle(
                                   color: AppPalette.adapt(
                                     context,
-                                    Color(0xFFBA1A1A),
+                                    Color(0xFFA63832),
                                     AppColorRole.danger,
                                   ),
                                   fontWeight: FontWeight.bold,
@@ -377,7 +377,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                             fontWeight: FontWeight.w700,
                                             color: AppPalette.adapt(
                                               context,
-                                              Color(0xFF17211D),
+                                              Color(0xFF212510),
                                               AppColorRole.text,
                                             ),
                                           ),
@@ -417,7 +417,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                           fontSize: 10,
                                           color: AppPalette.adapt(
                                             context,
-                                            Color(0xFF3D4A42),
+                                            Color(0xFF484D33),
                                             AppColorRole.secondaryText,
                                           ),
                                         ),
@@ -513,7 +513,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                               )
                                               : AppPalette.adapt(
                                                 context,
-                                                const Color(0xFF17211D),
+                                                const Color(0xFF212510),
                                                 AppColorRole.text,
                                               ),
                                     ),
@@ -553,7 +553,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                                 )
                                                 : AppPalette.adapt(
                                                   context,
-                                                  const Color(0xFF3D4A42),
+                                                  const Color(0xFF484D33),
                                                   AppColorRole.secondaryText,
                                                 ),
                                       ),
@@ -621,7 +621,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ? Colors.white
                     : AppPalette.adapt(
                       context,
-                      const Color(0xFF3D4A42),
+                      const Color(0xFF484D33),
                       AppColorRole.secondaryText,
                     ),
           ),
@@ -640,7 +640,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             size: 70,
             color: AppPalette.adapt(
               context,
-              Color(0xFFBCCAC0),
+              Color(0xFFC9C3AB),
               AppColorRole.muted,
             ),
           ),
@@ -650,7 +650,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             style: TextStyle(
               color: AppPalette.adapt(
                 context,
-                Color(0xFF3D4A42),
+                Color(0xFF484D33),
                 AppColorRole.secondaryText,
               ),
               fontSize: 16,

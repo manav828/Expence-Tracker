@@ -33,7 +33,7 @@ class ExpenseReceiptSection extends StatelessWidget {
                 fontSize: 13,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF17211D),
+                  Color(0xFF212510),
                   AppColorRole.text,
                 ),
               ),
@@ -209,7 +209,7 @@ class ExpenseReceiptSection extends StatelessWidget {
                               fontSize: 13,
                               color: AppPalette.adapt(
                                 context,
-                                Color(0xFF17211D),
+                                Color(0xFF212510),
                                 AppColorRole.text,
                               ),
                             ),

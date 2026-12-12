@@ -399,7 +399,7 @@ class FamilyInvitationIllustration extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
           gradient: const LinearGradient(
-            colors: [Color(0xff093d35), Color(0xff127c62)],
+            colors: [Color(0xFF232D16), Color(0xFF596C32)],
           ),
         ),
         child: Center(
@@ -417,7 +417,7 @@ class FamilyInvitationIllustration extends StatelessWidget {
                       width: 162,
                       height: 34,
                       decoration: BoxDecoration(
-                        color: const Color(0xffa4f3ce).withValues(alpha: .30),
+                        color: const Color(0xFFC6D99B).withValues(alpha: .30),
                         borderRadius: BorderRadius.circular(35),
                       ),
                     ),
@@ -428,8 +428,8 @@ class FamilyInvitationIllustration extends StatelessWidget {
                   top: 51,
                   child: CircleAvatar(
                     radius: 27,
-                    backgroundColor: Color(0xffa4f3ce),
-                    foregroundColor: Color(0xff093d35),
+                    backgroundColor: Color(0xFFC6D99B),
+                    foregroundColor: Color(0xFF232D16),
                     child: Icon(Icons.person_rounded, size: 32),
                   ),
                 ),
@@ -439,7 +439,7 @@ class FamilyInvitationIllustration extends StatelessWidget {
                   child: CircleAvatar(
                     radius: 27,
                     backgroundColor: Color(0xffffdfa6),
-                    foregroundColor: Color(0xff093d35),
+                    foregroundColor: Color(0xFF232D16),
                     child: Icon(Icons.person_rounded, size: 32),
                   ),
                 ),
@@ -466,7 +466,7 @@ class FamilyInvitationIllustration extends StatelessWidget {
                 const Positioned(
                   right: 46,
                   bottom: 12,
-                  child: Icon(Icons.auto_awesome, color: Color(0xffc4f8dc)),
+                  child: Icon(Icons.auto_awesome, color: Color(0xFFC6D99B)),
                 ),
               ],
             ),

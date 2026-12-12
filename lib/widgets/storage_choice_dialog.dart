@@ -299,7 +299,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                             fontWeight: FontWeight.w700,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF17211D),
+                              Color(0xFF212510),
                               AppColorRole.text,
                             ),
                           ),
@@ -362,7 +362,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                           fontWeight: FontWeight.w700,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF3D4A42),
+                            Color(0xFF484D33),
                             AppColorRole.secondaryText,
                           ),
                         ),
@@ -388,7 +388,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                                                 ? Colors.white
                                                 : AppPalette.adapt(
                                                   context,
-                                                  const Color(0xFF3D4A42),
+                                                  const Color(0xFF484D33),
                                                   AppColorRole.secondaryText,
                                                 ),
                                       ),
@@ -521,7 +521,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                         ? 'Stored locally in this browser.'
                         : 'Stored locally on this device.',
                 icon: Icons.phone_android,
-                iconColor: const Color(0xFF4B41E1),
+                iconColor: const Color(0xFF426F8C),
                 badge: 'OFFLINE',
               ),
               const SizedBox(height: 14),
@@ -545,7 +545,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                       size: 14,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF4B41E1),
+                        Color(0xFF426F8C),
                         AppColorRole.secondary,
                       ),
                     ),
@@ -557,7 +557,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                           fontSize: 11,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF3D4A42),
+                            Color(0xFF484D33),
                             AppColorRole.secondaryText,
                           ),
                           fontWeight: FontWeight.w500,
@@ -701,7 +701,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                               isSelected ? FontWeight.w700 : FontWeight.w700,
                           color: AppPalette.adapt(
                             context,
-                            const Color(0xFF17211D),
+                            const Color(0xFF212510),
                             AppColorRole.text,
                           ),
                         ),

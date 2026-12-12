@@ -471,10 +471,10 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
         AppColorRole.dangerFill,
       );
     } else if (isDueToday) {
-      tagColor = const Color(0xFFD97706);
+      tagColor = const Color(0xFFA74D1B);
       tagBg = AppPalette.adapt(
         context,
-        const Color(0xFFFEF3C7),
+        const Color(0xFFFCE8D2),
         AppColorRole.warningFill,
       );
     } else {

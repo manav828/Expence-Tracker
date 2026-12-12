@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import '../widgets/family_member_controls.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'dart:async';
@@ -61,13 +62,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   static const List<Color> _palette = [
     AppColors.primary,
-    Color(0xFF4B41E1),
-    Color(0xFF008096),
-    Color(0xFF645EFB),
+    Color(0xFF426F8C),
+    Color(0xFF587986),
+    Color(0xFF6289A1),
     Color(0xFFF43F5E),
-    Color(0xFFF59E0B),
-    Color(0xFF10B981),
-    Color(0xFF8B5CF6),
+    Color(0xFFC66737),
+    Color(0xFF89A264),
+    Color(0xFFAC6981),
     Color(0xFFEC4899),
   ];
 
@@ -76,25 +77,25 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     if (lower.contains('food') ||
         lower.contains('restaurant') ||
         lower.contains('dining')) {
-      return const Color(0xFFF59E0B);
+      return const Color(0xFFC66737);
     } else if (lower.contains('transport') ||
         lower.contains('fuel') ||
         lower.contains('cab')) {
-      return const Color(0xFF008096);
+      return const Color(0xFF587986);
     } else if (lower.contains('shop') || lower.contains('cloth')) {
       return const Color(0xFFEC4899);
     } else if (lower.contains('bill') ||
         lower.contains('utilit') ||
         lower.contains('recharge')) {
-      return const Color(0xFF4B41E1);
+      return const Color(0xFF426F8C);
     } else if (lower.contains('entertain') ||
         lower.contains('stream') ||
         lower.contains('movie')) {
-      return const Color(0xFF8B5CF6);
+      return const Color(0xFFAC6981);
     } else if (lower.contains('health') ||
         lower.contains('fitness') ||
         lower.contains('gym')) {
-      return const Color(0xFF10B981);
+      return const Color(0xFF89A264);
     } else if (lower.contains('grocer')) {
       return AppColors.primary;
     }
@@ -283,7 +284,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             fontWeight: FontWeight.w700,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF17211D),
+                              Color(0xFF212510),
                               AppColorRole.text,
                             ),
                           ),
@@ -501,7 +502,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       fontWeight: FontWeight.bold,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -530,7 +531,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       Icons.calendar_month,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF4B41E1),
+                        Color(0xFF426F8C),
                         AppColorRole.secondary,
                       ),
                     ),
@@ -979,7 +980,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         size: 24,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF17211D),
+                          Color(0xFF212510),
                           AppColorRole.text,
                         ),
                       ),
@@ -1007,7 +1008,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 fontWeight: FontWeight.w700,
                                 color: AppPalette.adapt(
                                   context,
-                                  Color(0xFF17211D),
+                                  Color(0xFF212510),
                                   AppColorRole.text,
                                 ),
                                 letterSpacing: -0.3,
@@ -1035,7 +1036,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         size: 24,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF17211D),
+                          Color(0xFF212510),
                           AppColorRole.text,
                         ),
                       ),
@@ -1557,7 +1558,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 fontSize: 13,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF17211D),
+                  Color(0xFF212510),
                   AppColorRole.text,
                 ),
                 fontWeight: FontWeight.w600,
@@ -1980,7 +1981,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 fontWeight: FontWeight.bold,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF17211D),
+                  Color(0xFF212510),
                   AppColorRole.text,
                 ),
               ),
@@ -2096,7 +2097,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   fontWeight: FontWeight.w700,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF17211D),
+                    Color(0xFF212510),
                     AppColorRole.text,
                   ),
                 ),
@@ -2125,7 +2126,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -2324,7 +2325,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               fontWeight: FontWeight.w700,
                               color: AppPalette.adapt(
                                 context,
-                                Color(0xFF17211D),
+                                Color(0xFF212510),
                                 AppColorRole.text,
                               ),
                             ),
@@ -2442,7 +2443,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                     )
                                     : AppPalette.adapt(
                                       context,
-                                      const Color(0xFF17211D),
+                                      const Color(0xFF212510),
                                       AppColorRole.text,
                                     ),
                           ),
@@ -2591,7 +2592,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         width: 38,
         height: 38,
         decoration: const BoxDecoration(
-          color: Color(0xFFF59E0B),
+          color: Color(0xFFC66737),
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
@@ -2706,7 +2707,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         size: 18,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF3D4A42),
+                          Color(0xFF484D33),
                           AppColorRole.secondaryText,
                         ),
                       ),
@@ -2720,7 +2721,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -2744,7 +2745,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         size: 18,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF3D4A42),
+                          Color(0xFF484D33),
                           AppColorRole.secondaryText,
                         ),
                       ),
@@ -2772,7 +2773,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           fontSize: 10,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF3D4A42),
+                            Color(0xFF484D33),
                             AppColorRole.secondaryText,
                           ),
                         ),
@@ -2786,7 +2787,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         width: 6,
                         height: 6,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF4B41E1),
+                          color: Color(0xFF426F8C),
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -2797,7 +2798,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           fontSize: 10,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF3D4A42),
+                            Color(0xFF484D33),
                             AppColorRole.secondaryText,
                           ),
                         ),
@@ -2837,12 +2838,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 isWeekend
                                     ? AppPalette.adapt(
                                       context,
-                                      const Color(0xFF4B41E1),
+                                      const Color(0xFF426F8C),
                                       AppColorRole.secondary,
                                     )
                                     : AppPalette.adapt(
                                       context,
-                                      const Color(0xFF3D4A42),
+                                      const Color(0xFF484D33),
                                       AppColorRole.secondaryText,
                                     ),
                           ),
@@ -2909,7 +2910,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         fontWeight: FontWeight.w700,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF17211D),
+                          Color(0xFF212510),
                           AppColorRole.text,
                         ),
                       ),
@@ -2924,7 +2925,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         fontSize: 12,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF3D4A42),
+                          Color(0xFF484D33),
                           AppColorRole.secondaryText,
                         ),
                       ),
@@ -2989,7 +2990,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     );
     Color textColor = AppPalette.adapt(
       context,
-      const Color(0xFF17211D),
+      const Color(0xFF212510),
       AppColorRole.text,
     );
     Color badgeBg = AppPalette.adapt(
@@ -2999,7 +3000,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     );
     Color badgeColor = AppPalette.adapt(
       context,
-      const Color(0xFF17211D),
+      const Color(0xFF212510),
       AppColorRole.text,
     );
 
@@ -3009,9 +3010,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       badgeBg = Colors.white;
       badgeColor = AppColors.primary;
     } else if (isHigh) {
-      cellBg = const Color(0xFF645EFB).withValues(alpha: 0.15);
+      cellBg = const Color(0xFF6289A1).withValues(alpha: 0.15);
       textColor = AppPalette.of(context).secondary;
-      badgeBg = const Color(0xFF4B41E1);
+      badgeBg = const Color(0xFF426F8C);
       badgeColor = Colors.white;
     } else if (hasSpend) {
       cellBg = AppPalette.adapt(
@@ -3126,7 +3127,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     fontWeight: FontWeight.w700,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                   ),
@@ -3270,7 +3271,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                     AppColorRole.accentFill,
                                   )
                                   : const Color(
-                                    0xFF4B41E1,
+                                    0xFF426F8C,
                                   ).withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
@@ -3285,7 +3286,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                   )
                                   : AppPalette.adapt(
                                     context,
-                                    const Color(0xFF4B41E1),
+                                    const Color(0xFF426F8C),
                                     AppColorRole.secondary,
                                   ),
                           size: 18,
@@ -3305,7 +3306,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                 fontWeight: FontWeight.w700,
                                 color: AppPalette.adapt(
                                   context,
-                                  Color(0xFF17211D),
+                                  Color(0xFF212510),
                                   AppColorRole.text,
                                 ),
                               ),
@@ -3340,7 +3341,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                   )
                                   : AppPalette.adapt(
                                     context,
-                                    const Color(0xFF17211D),
+                                    const Color(0xFF212510),
                                     AppColorRole.text,
                                   ),
                         ),
@@ -3389,7 +3390,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   style: TextStyle(
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFFBA1A1A),
+                      Color(0xFFA63832),
                       AppColorRole.danger,
                     ),
                   ),
@@ -3469,7 +3470,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           border: Border.all(
                             color: AppPalette.adapt(
                               context,
-                              const Color(0xFFFECACA),
+                              const Color(0xFFE9B2A5),
                               AppColorRole.dangerFill,
                             ),
                             width: 1.2,
@@ -3497,7 +3498,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               fontWeight: FontWeight.w700,
                               color: AppPalette.adapt(
                                 context,
-                                Color(0xFF17211D),
+                                Color(0xFF212510),
                                 AppColorRole.text,
                               ),
                             ),
@@ -3548,19 +3549,25 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
             ),
             if (categorySpendMap.isEmpty)
-              Container(
-                padding: const EdgeInsets.all(28),
-                alignment: Alignment.center,
-                child: Text(
-                  'No expense data available for this range',
-                  style: TextStyle(
-                    color: AppPalette.adapt(
-                      context,
-                      Color(0xFF64748B),
-                      AppColorRole.muted,
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    Image.asset(
+                      'assets/illustrations/first-transaction.webp',
+                      height: 96,
+                      excludeFromSemantics: true,
                     ),
-                    fontSize: 12.5,
-                  ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'No expense data available for this range',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppPalette.of(context).textMuted,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
                 ),
               )
             else
@@ -3655,7 +3662,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                               fontWeight: FontWeight.w700,
                               color: AppPalette.adapt(
                                 context,
-                                Color(0xFF17211D),
+                                Color(0xFF212510),
                                 AppColorRole.text,
                               ),
                             ),
@@ -3705,22 +3712,30 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 AppColorRole.subtle,
               ),
             ),
+            if (context.read<ExpenseProvider>().isFamilyScope)
+              const FamilyIncomeSharingTile(),
             if (categoryIncomeMap.isEmpty)
-              Container(
-                padding: const EdgeInsets.all(28),
-                alignment: Alignment.center,
-                child: Text(
-                  context.read<ExpenseProvider>().isFamilyScope
-                      ? 'No shared income for this period. Members can enable income sharing in Settings.'
-                      : 'No income recorded for this period',
-                  style: TextStyle(
-                    color: AppPalette.adapt(
-                      context,
-                      Color(0xFF64748B),
-                      AppColorRole.muted,
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    Image.asset(
+                      'assets/illustrations/empty-income.webp',
+                      height: 96,
+                      excludeFromSemantics: true,
                     ),
-                    fontSize: 12.5,
-                  ),
+                    const SizedBox(height: 8),
+                    Text(
+                      context.read<ExpenseProvider>().isFamilyScope
+                          ? 'No shared income for this period.'
+                          : 'No income recorded for this period',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppPalette.of(context).textMuted,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
                 ),
               )
             else
@@ -3768,11 +3783,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final List<PieChartSectionData> pieSections = [];
     final incomePalette = [
       AppColors.primary,
-      const Color(0xFF059669),
-      const Color(0xFF10B981),
-      const Color(0xFF0D9488),
-      const Color(0xFF14B8A6),
-      const Color(0xFF0284C7),
+      const Color(0xFF677F40),
+      const Color(0xFF89A264),
+      const Color(0xFF547D78),
+      const Color(0xFF739992),
+      const Color(0xFF527E98),
     ];
 
     for (int i = 0; i < sortedCategories.length; i++) {
@@ -3814,6 +3829,27 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     sectionsSpace: 2,
                     centerSpaceRadius: 52,
                     startDegreeOffset: -90,
+                    pieTouchData: PieTouchData(
+                      touchCallback: (event, response) {
+                        if (event is! FlTapUpEvent) return;
+                        final index =
+                            response?.touchedSection?.touchedSectionIndex ?? -1;
+                        if (index < 0 || index >= sortedCategories.length)
+                          return;
+                        final entry = sortedCategories[index];
+                        HapticFeedback.selectionClick();
+                        final messenger = ScaffoldMessenger.of(context);
+                        messenger.removeCurrentSnackBar();
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              '${entry.key} · ${currencyFmt.format(entry.value)}',
+                            ),
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
                 Column(
@@ -3826,7 +3862,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                         fontWeight: FontWeight.w700,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF17211D),
+                          Color(0xFF212510),
                           AppColorRole.text,
                         ),
                       ),
@@ -3875,10 +3911,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           const SizedBox(height: 8),
 
           // Ranked Category List
-          ...sortedCategories.map((entry) {
+          ...sortedCategories.asMap().entries.map((indexed) {
+            final entry = indexed.value;
             final pct = totalAmount > 0 ? (entry.value / totalAmount) : 0.0;
-            final catColor =
-                isIncome ? AppColors.primary : _getCategoryColor(entry.key);
+            final catColor = pieSections[indexed.key].color;
             final catIcon = CategoryIcons.get(entry.key);
             final txCount =
                 transactions.where((e) => e.category == entry.key).length;
@@ -3918,7 +3954,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                   fontWeight: FontWeight.w700,
                                   color: AppPalette.adapt(
                                     context,
-                                    Color(0xFF17211D),
+                                    Color(0xFF212510),
                                     AppColorRole.text,
                                   ),
                                 ),
@@ -3956,7 +3992,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                                         )
                                         : AppPalette.adapt(
                                           context,
-                                          const Color(0xFF17211D),
+                                          const Color(0xFF212510),
                                           AppColorRole.text,
                                         ),
                               ),

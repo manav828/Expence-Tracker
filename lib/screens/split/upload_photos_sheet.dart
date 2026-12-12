@@ -315,7 +315,7 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
                     !_originalQuality
                         ? AppPalette.adapt(
                           context,
-                          const Color(0xFFE8F7F0),
+                          const Color(0xFFEFF0D8),
                           AppColorRole.subtle,
                         )
                         : AppPalette.adapt(
@@ -405,7 +405,7 @@ class _UploadPhotosSheetState extends State<UploadPhotosSheet> {
                     _originalQuality
                         ? AppPalette.adapt(
                           context,
-                          const Color(0xFFE8F7F0),
+                          const Color(0xFFEFF0D8),
                           AppColorRole.subtle,
                         )
                         : AppPalette.adapt(

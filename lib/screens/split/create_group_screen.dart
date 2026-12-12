@@ -136,7 +136,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                 fontSize: 13,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF17211D),
+                  Color(0xFF212510),
                   AppColorRole.text,
                 ),
               ),
@@ -315,7 +315,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
     return Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
-        const Color(0xFFF5F6F8),
+        const Color(0xFFFAF3EB),
         AppColorRole.background,
       ),
       appBar: AppBar(
@@ -330,7 +330,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
         ),
         foregroundColor: AppPalette.adapt(
           context,
-          const Color(0xFF17211D),
+          const Color(0xFF212510),
           AppColorRole.text,
         ),
         elevation: 0,
@@ -557,7 +557,7 @@ class _SectionHeader extends StatelessWidget {
           fontWeight: FontWeight.w700,
           color: AppPalette.adapt(
             context,
-            Color(0xFF17211D),
+            Color(0xFF212510),
             AppColorRole.text,
           ),
         ),
@@ -610,7 +610,7 @@ class _InputField extends StatelessWidget {
         borderSide: BorderSide(
           color: AppPalette.adapt(
             context,
-            Color(0xFFBCCAC0),
+            Color(0xFFC9C3AB),
             AppColorRole.border,
           ),
         ),
@@ -620,7 +620,7 @@ class _InputField extends StatelessWidget {
         borderSide: BorderSide(
           color: AppPalette.adapt(
             context,
-            Color(0xFFBCCAC0),
+            Color(0xFFC9C3AB),
             AppColorRole.border,
           ),
         ),

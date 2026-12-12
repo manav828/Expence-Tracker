@@ -135,7 +135,7 @@ class _SearchableSelectionSheetState extends State<SearchableSelectionSheet> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                       letterSpacing: -0.3,
@@ -342,7 +342,7 @@ class _SearchableSelectionSheetState extends State<SearchableSelectionSheet> {
                               size: 40,
                               color: AppPalette.adapt(
                                 context,
-                                const Color(0xFFBCCAC0),
+                                const Color(0xFFC9C3AB),
                                 AppColorRole.outline,
                               ),
                             ),
@@ -355,7 +355,7 @@ class _SearchableSelectionSheetState extends State<SearchableSelectionSheet> {
                                 fontWeight: FontWeight.w600,
                                 color: AppPalette.adapt(
                                   context,
-                                  Color(0xFF17211D),
+                                  Color(0xFF212510),
                                   AppColorRole.text,
                                 ),
                               ),
@@ -421,7 +421,7 @@ class _SearchableSelectionSheetState extends State<SearchableSelectionSheet> {
                                   isSelected
                                       ? AppPalette.adapt(
                                         context,
-                                        const Color(0xFFE8FBF3),
+                                        const Color(0xFFEDF1D9),
                                         AppColorRole.subtle,
                                       )
                                       : AppPalette.adapt(
@@ -485,7 +485,7 @@ class _SearchableSelectionSheetState extends State<SearchableSelectionSheet> {
                                                   : FontWeight.w600,
                                           color: AppPalette.adapt(
                                             context,
-                                            const Color(0xFF17211D),
+                                            const Color(0xFF212510),
                                             AppColorRole.text,
                                           ),
                                         ),
@@ -501,7 +501,7 @@ class _SearchableSelectionSheetState extends State<SearchableSelectionSheet> {
                                               usageCount > 0
                                                   ? AppPalette.adapt(
                                                     context,
-                                                    const Color(0xFF047857),
+                                                    const Color(0xFF516433),
                                                     AppColorRole.accent,
                                                   )
                                                   : AppPalette.adapt(

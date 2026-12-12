@@ -351,7 +351,7 @@ class QuickAddActivity : Activity() {
             btnTypeExpense.setTextColor(Color.parseColor("#6D7A72"))
 
             textCurrencySymbol.text = "+₹ "
-            textCurrencySymbol.setTextColor(Color.parseColor("#006948"))
+            textCurrencySymbol.setTextColor(Color.parseColor("#586524"))
 
             if (isEditMode) {
                 textTitle.text = "Edit Logged Income"
@@ -367,7 +367,7 @@ class QuickAddActivity : Activity() {
             btnTypeIncome.setTextColor(Color.parseColor("#6D7A72"))
 
             textCurrencySymbol.text = "₹ "
-            textCurrencySymbol.setTextColor(Color.parseColor("#BA1A1A"))
+            textCurrencySymbol.setTextColor(Color.parseColor("#A63832"))
 
             if (isEditMode) {
                 textTitle.text = "Edit Logged Spend"
@@ -476,7 +476,7 @@ class QuickAddActivity : Activity() {
                 tv.textSize = 14f
                 tv.typeface = if (isSelected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
                 tv.setTextColor(
-                    if (isSelected) Color.parseColor("#006948") else Color.parseColor("#131B2E")
+                    if (isSelected) Color.parseColor("#586524") else Color.parseColor("#131B2E")
                 )
                 val vPad = (12 * density).toInt()
                 tv.setPadding((8 * density).toInt(), vPad, (8 * density).toInt(), vPad)
@@ -565,7 +565,7 @@ class QuickAddActivity : Activity() {
             setPadding((14 * density).toInt(), (8 * density).toInt(), (14 * density).toInt(), (8 * density).toInt())
             gravity = Gravity.CENTER
             setBackgroundResource(R.drawable.chip_unselected)
-            setTextColor(Color.parseColor("#006948"))
+            setTextColor(Color.parseColor("#586524"))
 
             val params = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -590,7 +590,7 @@ class QuickAddActivity : Activity() {
                 chip.setTextColor(Color.WHITE)
             } else {
                 chip.setBackgroundResource(R.drawable.chip_unselected)
-                chip.setTextColor(Color.parseColor("#3D4A42"))
+                chip.setTextColor(Color.parseColor("#484D33"))
             }
         }
     }

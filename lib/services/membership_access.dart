@@ -159,7 +159,7 @@ class MembershipAccess {
                         style: TextStyle(
                           color: AppPalette.adapt(
                             context,
-                            Color(0xff184d39),
+                            Color(0xFF394621),
                             AppColorRole.accent,
                           ),
                           fontWeight: FontWeight.w600,

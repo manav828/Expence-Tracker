@@ -144,7 +144,7 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                     fontWeight: FontWeight.w700,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                   ),
@@ -207,7 +207,7 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                         fontSize: 14,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF17211D),
+                          Color(0xFF212510),
                           AppColorRole.text,
                         ),
                       ),
@@ -232,14 +232,14 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                         decoration: BoxDecoration(
                           color: AppPalette.adapt(
                             context,
-                            const Color(0xFFF0FDF4),
+                            const Color(0xFFF4F3DF),
                             AppColorRole.subtle,
                           ),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: AppPalette.adapt(
                               context,
-                              const Color(0xFFBBF7D0),
+                              const Color(0xFFC6D99B),
                               AppColorRole.accentFill,
                             ),
                             width: 1.2,
@@ -252,7 +252,7 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                               decoration: BoxDecoration(
                                 color: AppPalette.adapt(
                                   context,
-                                  Color(0xFFDCFCE7),
+                                  Color(0xFFEFF0D8),
                                   AppColorRole.accentFill,
                                 ),
                                 shape: BoxShape.circle,
@@ -275,7 +275,7 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                                 fontSize: 14,
                                 color: AppPalette.adapt(
                                   context,
-                                  Color(0xFF17211D),
+                                  Color(0xFF212510),
                                   AppColorRole.text,
                                 ),
                               ),
@@ -354,7 +354,7 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                                 fontSize: 14,
                                 color: AppPalette.adapt(
                                   context,
-                                  Color(0xFF17211D),
+                                  Color(0xFF212510),
                                   AppColorRole.text,
                                 ),
                               ),

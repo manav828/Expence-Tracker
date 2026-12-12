@@ -16,8 +16,8 @@ class MembershipScreen extends StatefulWidget {
 }
 
 class _MembershipScreenState extends State<MembershipScreen> {
-  static const ink = Color(0xff092b22);
-  static const mint = Color(0xffb8f5cc);
+  static const ink = Color(0xFF232D16);
+  static const mint = Color(0xFFC6D99B);
   final currency = NumberFormat.currency(locale: 'en_IN', symbol: '₹');
   late final client = Supabase.instance.client;
   late Future<void> loading = load();
@@ -358,21 +358,21 @@ class _MembershipScreenState extends State<MembershipScreen> {
     final fg =
         featured
             ? Colors.white
-            : AppPalette.adapt(context, Color(0xff092b22), AppColorRole.text);
+            : AppPalette.adapt(context, Color(0xFF232D16), AppColorRole.text);
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         gradient:
             featured
-                ? const LinearGradient(colors: [ink, Color(0xff08624a)])
+                ? const LinearGradient(colors: [ink, Color(0xFF596C32)])
                 : null,
         color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color:
               featured
-                  ? const Color(0xff337c61)
+                  ? const Color(0xFF596C32)
                   : AppPalette.adapt(
                     context,
                     const Color(0xffd7e5dd),
@@ -401,7 +401,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                   decoration: BoxDecoration(
                     color: AppPalette.adapt(
                       context,
-                      Color(0xffb8f5cc),
+                      Color(0xFFC6D99B),
                       AppColorRole.accentFill,
                     ),
                     borderRadius: BorderRadius.circular(20),
@@ -416,7 +416,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                       style: TextStyle(
                         color: AppPalette.adapt(
                           context,
-                          Color(0xff092b22),
+                          Color(0xFF232D16),
                           AppColorRole.text,
                         ),
                         fontWeight: FontWeight.w700,
@@ -464,7 +464,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                       featured
                           ? AppPalette.adapt(
                             context,
-                            Color(0xffb8f5cc),
+                            Color(0xFFC6D99B),
                             AppColorRole.accentFill,
                           )
                           : ink,
@@ -472,7 +472,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                       featured
                           ? AppPalette.adapt(
                             context,
-                            Color(0xff092b22),
+                            Color(0xFF232D16),
                             AppColorRole.text,
                           )
                           : Colors.white,
@@ -498,7 +498,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                   Icon(
                     Icons.check_rounded,
                     size: 18,
-                    color: featured ? mint : const Color(0xff087251),
+                    color: featured ? mint : const Color(0xFF596C32),
                   ),
                   const SizedBox(width: 8),
                   Expanded(child: Text(benefit, style: TextStyle(color: fg))),

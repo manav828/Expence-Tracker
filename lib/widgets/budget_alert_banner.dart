@@ -21,13 +21,13 @@ class BudgetAlertBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppPalette.adapt(
           context,
-          const Color(0xFFBA1A1A),
+          const Color(0xFFA63832),
           AppColorRole.danger,
         ),
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x33BA1A1A),
+            color: Color(0x33A63832),
             blurRadius: 12,
             offset: Offset(0, 4),
           ),

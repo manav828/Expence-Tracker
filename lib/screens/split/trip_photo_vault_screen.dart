@@ -35,7 +35,7 @@ class TripPhotoVaultScreen extends StatelessWidget {
             Icons.arrow_back,
             color: AppPalette.adapt(
               context,
-              Color(0xFF17211D),
+              Color(0xFF212510),
               AppColorRole.text,
             ),
           ),
@@ -52,7 +52,7 @@ class TripPhotoVaultScreen extends StatelessWidget {
                 fontSize: 17,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF17211D),
+                  Color(0xFF212510),
                   AppColorRole.text,
                 ),
                 letterSpacing: -0.3,

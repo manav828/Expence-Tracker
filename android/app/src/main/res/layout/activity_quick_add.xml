@@ -57,7 +57,7 @@
                             android:textSize="10sp"
                             android:textStyle="bold"
                             android:letterSpacing="0.08"
-                            android:textColor="#006948" />
+                            android:textColor="#586524" />
                     </LinearLayout>
 
                     <TextView
@@ -77,7 +77,7 @@
                     android:layout_height="34dp"
                     android:background="@drawable/close_btn_bg"
                     android:src="@android:drawable/ic_menu_close_clear_cancel"
-                    android:tint="#3D4A42"
+                    android:tint="#484D33"
                     android:contentDescription="Close" />
             </LinearLayout>
 
@@ -149,7 +149,7 @@
                     android:text="₹ "
                     android:textSize="26sp"
                     android:textStyle="bold"
-                    android:textColor="#BA1A1A" />
+                    android:textColor="#A63832" />
 
                 <EditText
                     android:id="@+id/editAmount"
@@ -192,7 +192,7 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:src="@android:drawable/ic_menu_my_calendar"
-                    android:tint="#006948"
+                    android:tint="#586524"
                     android:contentDescription="Calendar" />
 
                 <TextView
@@ -212,7 +212,7 @@
                     android:text="Change"
                     android:textSize="11sp"
                     android:textStyle="bold"
-                    android:textColor="#006948" />
+                    android:textColor="#586524" />
             </LinearLayout>
 
             <!-- Category Dropdown Selector -->
@@ -257,7 +257,7 @@
                     android:text="Change"
                     android:textSize="11sp"
                     android:textStyle="bold"
-                    android:textColor="#006948"
+                    android:textColor="#586524"
                     android:layout_marginEnd="4dp" />
 
                 <TextView
@@ -266,7 +266,7 @@
                     android:text="▾"
                     android:textSize="13sp"
                     android:textStyle="bold"
-                    android:textColor="#006948" />
+                    android:textColor="#586524" />
             </LinearLayout>
 
             <!-- Payment Method Section -->
@@ -336,7 +336,7 @@
                     android:text="CANCEL"
                     android:singleLine="true"
                     android:background="@drawable/btn_cancel"
-                    android:textColor="#3D4A42"
+                    android:textColor="#484D33"
                     android:textStyle="bold"
                     android:textSize="13sp"
                     android:layout_marginEnd="10dp" />

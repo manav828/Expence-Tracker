@@ -182,7 +182,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                         fontWeight: FontWeight.w700,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF17211D),
+                          Color(0xFF212510),
                           AppColorRole.text,
                         ),
                         letterSpacing: -0.4,
@@ -212,13 +212,13 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                   color:
                       _hasSmsPermission
                           ? AppColors.primary.withValues(alpha: 0.08)
-                          : const Color(0xFF4B41E1).withValues(alpha: 0.08),
+                          : const Color(0xFF426F8C).withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color:
                         _hasSmsPermission
                             ? AppColors.primary.withValues(alpha: 0.2)
-                            : const Color(0xFF4B41E1).withValues(alpha: 0.2),
+                            : const Color(0xFF426F8C).withValues(alpha: 0.2),
                   ),
                 ),
                 child: Row(
@@ -236,7 +236,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                               )
                               : AppPalette.adapt(
                                 context,
-                                const Color(0xFF4B41E1),
+                                const Color(0xFF426F8C),
                                 AppColorRole.secondary,
                               ),
                       size: 24,
@@ -255,7 +255,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                               fontSize: 13,
                               color: AppPalette.adapt(
                                 context,
-                                Color(0xFF17211D),
+                                Color(0xFF212510),
                                 AppColorRole.text,
                               ),
                             ),
@@ -279,7 +279,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                     if (!_hasSmsPermission)
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF4B41E1),
+                          backgroundColor: const Color(0xFF426F8C),
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -315,7 +315,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
               style: TextStyle(
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF3D4A42),
+                  Color(0xFF484D33),
                   AppColorRole.secondaryText,
                 ),
                 fontSize: 12,
@@ -344,7 +344,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                       side: BorderSide(
                         color: AppPalette.adapt(
                           context,
-                          Color(0x1A006948),
+                          Color(0x1A586524),
                           AppColorRole.border,
                         ),
                         width: 1,
@@ -352,7 +352,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                       labelStyle: TextStyle(
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF17211D),
+                          Color(0xFF212510),
                           AppColorRole.text,
                         ),
                       ),
@@ -372,7 +372,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                 fontSize: 13,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF17211D),
+                  Color(0xFF212510),
                   AppColorRole.text,
                 ),
               ),
@@ -413,7 +413,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                     color:
                         _parsedResult!.isExpense
                             ? AppColors.primary
-                            : const Color(0xFF4B41E1),
+                            : const Color(0xFF426F8C),
                     width: 1.5,
                   ),
                 ),
@@ -437,7 +437,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                                     )
                                     : AppPalette.adapt(
                                       context,
-                                      const Color(0xFF4B41E1),
+                                      const Color(0xFF426F8C),
                                       AppColorRole.secondary,
                                     ),
                             fontWeight: FontWeight.w700,
@@ -459,7 +459,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                                     )
                                     : AppPalette.adapt(
                                       context,
-                                      const Color(0xFF4B41E1),
+                                      const Color(0xFF426F8C),
                                       AppColorRole.secondary,
                                     ),
                           ),
@@ -483,7 +483,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
                         style: TextStyle(
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF3D4A42),
+                            Color(0xFF484D33),
                             AppColorRole.secondaryText,
                           ),
                           fontSize: 12,
@@ -580,7 +580,7 @@ Rs.600.00 credited to HDFC Bank A/c XX8401 on 05-09-26 from VPA sampleperson@oks
           fontWeight: FontWeight.bold,
           color: AppPalette.adapt(
             context,
-            Color(0xFF17211D),
+            Color(0xFF212510),
             AppColorRole.text,
           ),
         ),

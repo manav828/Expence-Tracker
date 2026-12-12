@@ -69,7 +69,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
       decoration: BoxDecoration(
         color: AppPalette.adapt(
           context,
-          Color(0xFFF5F6F8),
+          Color(0xFFFAF3EB),
           AppColorRole.background,
         ),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -106,7 +106,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF4B41E1).withValues(alpha: 0.1),
+                        color: const Color(0xFF426F8C).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -117,7 +117,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                             size: 14,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF4B41E1),
+                              Color(0xFF426F8C),
                               AppColorRole.secondary,
                             ),
                           ),
@@ -129,7 +129,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                               fontWeight: FontWeight.w700,
                               color: AppPalette.adapt(
                                 context,
-                                Color(0xFF4B41E1),
+                                Color(0xFF426F8C),
                                 AppColorRole.secondary,
                               ),
                             ),
@@ -231,7 +231,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                                     ? Colors.white
                                     : AppPalette.adapt(
                                       context,
-                                      const Color(0xFF17211D),
+                                      const Color(0xFF212510),
                                       AppColorRole.text,
                                     ),
                             fontWeight:
@@ -280,7 +280,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                                     ? Colors.white
                                     : AppPalette.adapt(
                                       context,
-                                      const Color(0xFF17211D),
+                                      const Color(0xFF212510),
                                       AppColorRole.text,
                                     ),
                             fontWeight:
@@ -413,7 +413,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                               fontSize: 13,
                               color: AppPalette.adapt(
                                 context,
-                                Color(0xFF17211D),
+                                Color(0xFF212510),
                                 AppColorRole.text,
                               ),
                             ),

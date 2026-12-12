@@ -77,7 +77,7 @@ class _CategoryPaymentManagerSheetState
                     fontSize: 18,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                   ),
@@ -180,7 +180,7 @@ class _CategoryPaymentManagerSheetState
                                       fontWeight: FontWeight.w700,
                                       color: AppPalette.adapt(
                                         context,
-                                        Color(0xFF17211D),
+                                        Color(0xFF212510),
                                         AppColorRole.text,
                                       ),
                                     ),
@@ -317,7 +317,7 @@ class _CategoryPaymentManagerSheetState
                     fontSize: 18,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                   ),
@@ -409,7 +409,7 @@ class _CategoryPaymentManagerSheetState
                                       fontWeight: FontWeight.w700,
                                       color: AppPalette.adapt(
                                         context,
-                                        Color(0xFF17211D),
+                                        Color(0xFF212510),
                                         AppColorRole.text,
                                       ),
                                     ),
@@ -589,7 +589,7 @@ class _CategoryPaymentManagerSheetState
                   style: TextStyle(
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFFBA1A1A),
+                      Color(0xFFA63832),
                       AppColorRole.danger,
                     ),
                     fontWeight: FontWeight.bold,
@@ -765,7 +765,7 @@ class _CategoryPaymentManagerSheetState
                                         )
                                         : AppPalette.adapt(
                                           context,
-                                          const Color(0xFF17211D),
+                                          const Color(0xFF212510),
                                           AppColorRole.text,
                                         ),
                               ),
@@ -810,7 +810,7 @@ class _CategoryPaymentManagerSheetState
                                         )
                                         : AppPalette.adapt(
                                           context,
-                                          const Color(0xFF17211D),
+                                          const Color(0xFF212510),
                                           AppColorRole.text,
                                         ),
                               ),
@@ -854,7 +854,7 @@ class _CategoryPaymentManagerSheetState
                             )
                             : AppPalette.adapt(
                               context,
-                              const Color(0xFF3D4A42),
+                              const Color(0xFF484D33),
                               AppColorRole.secondaryText,
                             ),
                   ),
@@ -1086,7 +1086,7 @@ class _CategoryPaymentManagerSheetState
                                   size: 19,
                                   color: AppPalette.adapt(
                                     context,
-                                    Color(0xFFBA1A1A),
+                                    Color(0xFFA63832),
                                     AppColorRole.danger,
                                   ),
                                 ),
@@ -1202,7 +1202,7 @@ class _CategoryPaymentManagerSheetState
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -1225,7 +1225,7 @@ class _CategoryPaymentManagerSheetState
                   Icons.close,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF3D4A42),
+                    Color(0xFF484D33),
                     AppColorRole.secondaryText,
                   ),
                 ),

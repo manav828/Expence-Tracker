@@ -181,7 +181,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Image.asset(
-                        'screen/logos/logo.png',
+                        Theme.of(context).brightness == Brightness.dark
+                            ? 'screen/logos/logo_dark.png'
+                            : 'screen/logos/logo.png',
                         width: 36,
                         height: 36,
                         fit: BoxFit.contain,
@@ -195,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           letterSpacing: -0.5,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF17211D),
+                            Color(0xFF212510),
                             AppColorRole.text,
                           ),
                         ),
@@ -225,7 +227,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                       letterSpacing: -0.5,
@@ -287,7 +289,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     fontSize: 14,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                     fontWeight: FontWeight.w600,
@@ -364,7 +366,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     fontSize: 14,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                     fontWeight: FontWeight.w600,
@@ -564,7 +566,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       foregroundColor: AppPalette.adapt(
                         context,
-                        const Color(0xFF17211D),
+                        const Color(0xFF212510),
                         AppColorRole.text,
                       ),
                       side: BorderSide(
@@ -591,7 +593,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             fontWeight: FontWeight.w700,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF17211D),
+                              Color(0xFF212510),
                               AppColorRole.text,
                             ),
                           ),

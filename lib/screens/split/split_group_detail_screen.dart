@@ -468,7 +468,7 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
                                   fontWeight: FontWeight.w700,
                                   color: AppPalette.adapt(
                                     context,
-                                    Color(0xFF17211D),
+                                    Color(0xFF212510),
                                     AppColorRole.text,
                                   ),
                                 ),
@@ -618,7 +618,7 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
                                     fontSize: 13,
                                     color: AppPalette.adapt(
                                       context,
-                                      Color(0xFF17211D),
+                                      Color(0xFF212510),
                                       AppColorRole.text,
                                     ),
                                   ),
@@ -1223,7 +1223,7 @@ void _showExpenseGroupModal(
                           decoration: BoxDecoration(
                             color: AppPalette.adapt(
                               context,
-                              const Color(0xFFE8F7F0),
+                              const Color(0xFFEFF0D8),
                               AppColorRole.subtle,
                             ),
                             borderRadius: BorderRadius.circular(10),
@@ -1598,14 +1598,14 @@ void _showSettlementGroupModal(
                       decoration: BoxDecoration(
                         color: AppPalette.adapt(
                           context,
-                          const Color(0xFFF0FDF4),
+                          const Color(0xFFF4F3DF),
                           AppColorRole.subtle,
                         ),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: AppPalette.adapt(
                             context,
-                            const Color(0xFFBBF7D0),
+                            const Color(0xFFC6D99B),
                             AppColorRole.accentFill,
                           ),
                         ),
@@ -1615,7 +1615,7 @@ void _showSettlementGroupModal(
                           Icon(
                             Icons.info_outline,
                             size: 16,
-                            color: Color(0xFF166534),
+                            color: Color(0xFF596C32),
                           ),
                           SizedBox(width: 8),
                           Expanded(
@@ -1623,7 +1623,7 @@ void _showSettlementGroupModal(
                               'Members will keep their own separate expense records, but will settle as one combined entity.',
                               style: TextStyle(
                                 fontSize: 11.5,
-                                color: Color(0xFF166534),
+                                color: Color(0xFF596C32),
                                 height: 1.3,
                               ),
                             ),

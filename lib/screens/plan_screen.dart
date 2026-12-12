@@ -118,7 +118,7 @@ class _PlanScreenState extends State<PlanScreen> {
                         icon: Icons.account_balance_wallet_outlined,
                         label: 'Budgets',
                         badgeCount: budgetAlertCount,
-                        badgeColor: const Color(0xFFD97706),
+                        badgeColor: const Color(0xFFA74D1B),
                       ),
                     ),
                     const SizedBox(width: 4),

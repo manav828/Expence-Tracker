@@ -3,6 +3,7 @@ import '../widgets/common/animated_progress.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../services/membership_access.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -55,7 +56,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         builder:
             (_) => Scaffold(
               appBar: AppBar(
-                title: Text(mode == 'chart' ? 'Breakdown' : 'Ledger'),
+                title: Text(switch (mode) {
+                  'chart' => 'Breakdown',
+                  'calendar' => 'Calendar',
+                  _ => 'Ledger',
+                }),
                 backgroundColor: AppPalette.adapt(
                   context,
                   Colors.white,
@@ -63,7 +68,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 foregroundColor: AppPalette.adapt(
                   context,
-                  const Color(0xFF17211D),
+                  const Color(0xFF212510),
                   AppColorRole.text,
                 ),
                 elevation: 0,
@@ -206,10 +211,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         onTapBanner: widget.onOpenReminders,
                       ),
                       _buildBudgetSnapshotCard(context, provider),
-                      if (context.watch<FamilyAppScope?>()?.selectedMember != null)
+                      if (context.watch<FamilyAppScope?>()?.selectedMember !=
+                          null)
                         const Padding(
                           padding: EdgeInsets.all(24),
-                          child: Text('No shared transactions to show for this member.'),
+                          child: Text(
+                            'No shared transactions to show for this member.',
+                          ),
                         )
                       else
                         _buildFirstTransactionCard(context),
@@ -276,14 +284,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF004D34), AppColors.primary],
+          colors: [Color(0xFF414C1B), AppColors.primary],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x24006948),
+            color: Color(0x24586524),
             blurRadius: 12,
             offset: Offset(0, 4),
           ),
@@ -344,7 +352,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             width: 7,
                             height: 7,
                             decoration: const BoxDecoration(
-                              color: Color(0xFF4ADE80),
+                              color: Color(0xFFA0BC78),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -356,7 +364,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         style: TextStyle(
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFFD1FAE5),
+                            Color(0xFFEEF1DA),
                             AppColorRole.muted,
                           ),
                           fontSize: 11.5,
@@ -433,7 +441,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               fontWeight: FontWeight.w700,
               color: AppPalette.adapt(
                 context,
-                const Color(0xFF17211D),
+                const Color(0xFF212510),
                 AppColorRole.text,
               ),
               letterSpacing: -0.5,
@@ -443,45 +451,57 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
         const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: AppPalette.adapt(
-              context,
-              const Color(0xFFF2F3FF),
-              AppColorRole.subtle,
-            ),
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x08000000),
-                blurRadius: 4,
-                offset: Offset(0, 1),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.calendar_today,
-                size: 14,
-                color: Color(0xFF006577),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                dateRangeStr,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: AppPalette.adapt(
-                    context,
-                    Color(0xFF3D4A42),
-                    AppColorRole.secondaryText,
-                  ),
+        Semantics(
+          button: true,
+          label: 'Open calendar',
+          child: GestureDetector(
+            onTap: () async {
+              if (await MembershipAccess.allowPlus(context, 'Spending calendar') &&
+                  context.mounted) {
+                _openAnalytics(context, 'calendar');
+              }
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFF2F3FF),
+                  AppColorRole.subtle,
                 ),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x08000000),
+                    blurRadius: 4,
+                    offset: Offset(0, 1),
+                  ),
+                ],
               ),
-            ],
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.calendar_today,
+                    size: 14,
+                    color: Color(0xFF006577),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    dateRangeStr,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF484D33),
+                        AppColorRole.secondaryText,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ],
@@ -575,7 +595,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         fontWeight: FontWeight.w700,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF17211D),
+                          Color(0xFF212510),
                           AppColorRole.text,
                         ),
                       ),
@@ -681,7 +701,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             fontWeight: FontWeight.w700,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF17211D),
+                              Color(0xFF212510),
                               AppColorRole.text,
                             ),
                           ),
@@ -695,7 +715,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 p.isOverspent
                                     ? AppPalette.adapt(
                                       context,
-                                      const Color(0xFFBA1A1A),
+                                      const Color(0xFFA63832),
                                       AppColorRole.danger,
                                     )
                                     : p.isNearLimit
@@ -729,7 +749,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             p.isOverspent
                                 ? AppPalette.adapt(
                                   context,
-                                  const Color(0xFFBA1A1A),
+                                  const Color(0xFFA63832),
                                   AppColorRole.danger,
                                 )
                                 : p.isNearLimit
@@ -740,7 +760,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 )
                                 : AppPalette.adapt(
                                   context,
-                                  const Color(0xFF00855D),
+                                  const Color(0xFF657635),
                                   AppColorRole.accent,
                                 ),
                           ),
@@ -759,10 +779,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   // Palette for compact "Where you spend" segmented bar (matches mockup)
   static const List<Color> _spendSegmentPalette = [
-    Color(0xFF4B41E1), // Indigo
-    Color(0xFF0099B8), // Ocean Cyan
-    Color(0xFFF59E0B), // Warm Amber
-    Color(0xFF8B5CF6), // Violet
+    Color(0xFF4884A9),
+    Color(0xFF99A96A),
+    Color(0xFFC56436),
+    Color(0xFFA86980),
   ];
 
   // --- 2. Top Spend Summary & Trend Graph Hero Card ---
@@ -1096,7 +1116,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       fontWeight: FontWeight.w600,
                                       color: AppPalette.adapt(
                                         context,
-                                        Color(0xFF3D4A42),
+                                        Color(0xFF484D33),
                                         AppColorRole.secondaryText,
                                       ),
                                     ),
@@ -1128,7 +1148,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   fontWeight: FontWeight.w700,
                                   color: AppPalette.adapt(
                                     context,
-                                    Color(0xFF17211D),
+                                    Color(0xFF212510),
                                     AppColorRole.text,
                                   ),
                                 ),
@@ -1291,10 +1311,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ExpenseProvider provider,
   ) {
     final today = DateTime.now();
-    final recentItems = provider.expenses
-        .where((expense) => expense.hasExactDate && DateUtils.isSameDay(expense.dateTime, today))
-        .toList()
-      ..sort((a, b) => b.expenseDate.compareTo(a.expenseDate));
+    final recentItems =
+        provider.expenses
+            .where(
+              (expense) =>
+                  expense.hasExactDate &&
+                  DateUtils.isSameDay(expense.dateTime, today),
+            )
+            .toList()
+          ..sort((a, b) => b.expenseDate.compareTo(a.expenseDate));
     final todaysItems = recentItems.take(5).toList();
 
     return Container(
@@ -1324,10 +1349,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             const SizedBox(height: 14),
 
-            if (todaysItems.isEmpty)
-              Text(provider.isFamilyScope
-                  ? 'No shared transactions today.'
-                  : 'No transactions today.'),
+            if (todaysItems.isEmpty) ...[
+              Center(
+                child: Image.asset(
+                  'assets/illustrations/first-transaction.webp',
+                  height: 96,
+                  excludeFromSemantics: true,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: Text(
+                  provider.isFamilyScope
+                      ? 'No shared transactions today.'
+                      : 'No transactions today.',
+                ),
+              ),
+            ],
             for (int i = 0; i < todaysItems.length; i++) ...[
               if (i > 0)
                 Divider(
@@ -1410,7 +1448,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -1486,7 +1524,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         )
                         : AppPalette.adapt(
                           context,
-                          const Color(0xFF17211D),
+                          const Color(0xFF212510),
                           AppColorRole.text,
                         ),
               ),
@@ -1500,16 +1538,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Color _colorForCategory(String category) {
     final lower = category.toLowerCase();
     if (lower.contains('food') || lower.contains('dining')) {
-      return const Color(0xFF0099B8);
+      return const Color(0xFF95A76A);
     }
     if (lower.contains('bill') || lower.contains('utilit')) {
-      return const Color(0xFF4B41E1);
+      return const Color(0xFF426F8C);
     }
     if (lower.contains('transport') || lower.contains('travel')) {
-      return const Color(0xFF8B5CF6);
+      return const Color(0xFFAC6981);
     }
     if (lower.contains('rent') || lower.contains('home')) {
-      return const Color(0xFFF59E0B);
+      return const Color(0xFFC66737);
     }
     return AppColors.primary;
   }

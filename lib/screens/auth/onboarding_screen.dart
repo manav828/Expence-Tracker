@@ -153,7 +153,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       fontWeight: FontWeight.w700,
                                       color: AppPalette.adapt(
                                         context,
-                                        const Color(0xFF17211D),
+                                        const Color(0xFF212510),
                                         AppColorRole.text,
                                       ),
                                       height: 1.15,

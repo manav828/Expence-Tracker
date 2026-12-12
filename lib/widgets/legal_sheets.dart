@@ -127,7 +127,7 @@ class LegalSheets {
                         fontWeight: FontWeight.w700,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF17211D),
+                          Color(0xFF212510),
                           AppColorRole.text,
                         ),
                       ),
@@ -151,7 +151,7 @@ class LegalSheets {
                     size: 22,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF3D4A42),
+                      Color(0xFF484D33),
                       AppColorRole.secondaryText,
                     ),
                   ),
@@ -197,7 +197,7 @@ class LegalSheets {
                         fontSize: 12,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF3D4A42),
+                          Color(0xFF484D33),
                           AppColorRole.secondaryText,
                         ),
                         height: 1.5,

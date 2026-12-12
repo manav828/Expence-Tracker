@@ -330,6 +330,20 @@ void main() {
         800,
       ]);
 
+      final bars = tester.widgetList<LinearProgressIndicator>(
+        find.byType(LinearProgressIndicator),
+      ).toList();
+      expect(bars.map((bar) => bar.valueColor?.value),
+          charts.expand((chart) => chart.data.sections.map((s) => s.color)));
+      final donut = find.byType(PieChart).first;
+      await tester.ensureVisible(donut);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getCenter(donut) + const Offset(65, 0));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Food & Dining · ₹'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+
       // Identically named expense categories and income sources are independent.
       await tester.tap(find.text('Food & Dining').last);
       await tester.pumpAndSettle();

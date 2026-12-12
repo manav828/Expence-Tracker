@@ -231,14 +231,14 @@ class ResponsiveAuthFrame extends StatelessWidget {
                   padding: const EdgeInsets.all(36),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF0E3A2F), Color(0xFF006948)],
+                      colors: [Color(0xFF232D16), Color(0xFF586524)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(28),
                     boxShadow: const [
                       BoxShadow(
-                        color: Color(0x26006948),
+                        color: Color(0x26586524),
                         blurRadius: 32,
                         offset: Offset(0, 14),
                       ),
@@ -261,7 +261,9 @@ class ResponsiveAuthFrame extends StatelessWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Image.asset(
-                              'screen/logos/logo.png',
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? 'screen/logos/logo_dark.png'
+                                  : 'screen/logos/logo.png',
                               width: 28,
                               height: 28,
                               fit: BoxFit.contain,
@@ -297,7 +299,7 @@ class ResponsiveAuthFrame extends StatelessWidget {
                           fontSize: 14,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFFD1FAE5),
+                            Color(0xFFEEF1DA),
                             AppColorRole.muted,
                           ),
                           height: 1.5,
@@ -385,7 +387,7 @@ class _AuthHighlightRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 17, color: const Color(0xFFA7F3D0)),
+        Icon(icon, size: 17, color: const Color(0xFFD3D9AC)),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
@@ -393,7 +395,7 @@ class _AuthHighlightRow extends StatelessWidget {
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFFECFDF5),
+              color: Color(0xFFF1F3E1),
             ),
           ),
         ),

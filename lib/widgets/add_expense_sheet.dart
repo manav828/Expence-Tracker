@@ -191,7 +191,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
               onPrimary: Colors.white,
               onSurface: AppPalette.adapt(
                 context,
-                Color(0xFF17211D),
+                Color(0xFF212510),
                 AppColorRole.text,
               ),
             ),
@@ -264,7 +264,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                       fontSize: 18,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -395,7 +395,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                         fontWeight: FontWeight.w600,
                                         color: AppPalette.adapt(
                                           context,
-                                          Color(0xFF17211D),
+                                          Color(0xFF212510),
                                           AppColorRole.text,
                                         ),
                                       ),
@@ -533,7 +533,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppPalette.adapt(
                     context,
-                    const Color(0xFFBA1A1A),
+                    const Color(0xFFA63832),
                     AppColorRole.danger,
                   ),
                 ),
@@ -564,7 +564,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
             content: Text('Expense deleted from ledger'),
             backgroundColor: AppPalette.adapt(
               context,
-              Color(0xFFBA1A1A),
+              Color(0xFFA63832),
               AppColorRole.danger,
             ),
             behavior: SnackBarBehavior.floating,
@@ -682,7 +682,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                         ? AppColors.primary
                         : AppPalette.adapt(
                           context,
-                          const Color(0xFFBA1A1A),
+                          const Color(0xFFA63832),
                           AppColorRole.danger,
                         ),
                 behavior: SnackBarBehavior.floating,
@@ -751,7 +751,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                 ),
                 backgroundColor: AppPalette.adapt(
                   context,
-                  const Color(0xFFBA1A1A),
+                  const Color(0xFFA63832),
                   AppColorRole.danger,
                 ),
                 behavior: SnackBarBehavior.floating,
@@ -790,7 +790,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
               content: Text('Failed to save transaction: $e'),
               backgroundColor: AppPalette.adapt(
                 context,
-                const Color(0xFFBA1A1A),
+                const Color(0xFFA63832),
                 AppColorRole.danger,
               ),
               behavior: SnackBarBehavior.floating,
@@ -930,7 +930,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                               fontWeight: FontWeight.w700,
                               color: AppPalette.adapt(
                                 context,
-                                Color(0xFF17211D),
+                                Color(0xFF212510),
                                 AppColorRole.text,
                               ),
                               letterSpacing: -0.4,
@@ -964,7 +964,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                           Icons.delete_outline,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFFBA1A1A),
+                            Color(0xFFA63832),
                             AppColorRole.danger,
                           ),
                         ),
@@ -988,7 +988,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                             size: 18,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF17211D),
+                              Color(0xFF212510),
                               AppColorRole.text,
                             ),
                           ),
@@ -1028,7 +1028,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                             _routeToActiveTrip
                                 ? AppPalette.adapt(
                                   context,
-                                  const Color(0xFFE8FBF3),
+                                  const Color(0xFFEDF1D9),
                                   AppColorRole.subtle,
                                 )
                                 : AppPalette.adapt(
@@ -1040,7 +1040,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                         border: Border.all(
                           color:
                               _routeToActiveTrip
-                                  ? const Color(0xFFA7F3D0)
+                                  ? const Color(0xFFD3D9AC)
                                   : AppPalette.adapt(
                                     context,
                                     const Color(0xFFE2E8F0),
@@ -1089,7 +1089,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                             _routeToActiveTrip
                                                 ? AppPalette.adapt(
                                                   context,
-                                                  const Color(0xFF047857),
+                                                  const Color(0xFF516433),
                                                   AppColorRole.accent,
                                                 )
                                                 : AppPalette.adapt(
@@ -1127,7 +1127,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                               _routeToActiveTrip
                                                   ? AppPalette.adapt(
                                                     context,
-                                                    const Color(0xFF047857),
+                                                    const Color(0xFF516433),
                                                     AppColorRole.accent,
                                                   )
                                                   : AppPalette.adapt(
@@ -1245,7 +1245,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                       _type == TransactionType.expense
                                           ? AppPalette.adapt(
                                             context,
-                                            const Color(0xFFBA1A1A),
+                                            const Color(0xFFA63832),
                                             AppColorRole.danger,
                                           )
                                           : AppPalette.adapt(
@@ -1265,7 +1265,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                           _type == TransactionType.expense
                                               ? AppPalette.adapt(
                                                 context,
-                                                const Color(0xFFBA1A1A),
+                                                const Color(0xFFA63832),
                                                 AppColorRole.danger,
                                               )
                                               : AppPalette.adapt(
@@ -1391,7 +1391,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                             )
                             : AppPalette.adapt(
                               context,
-                              const Color(0xFF17211D),
+                              const Color(0xFF212510),
                               AppColorRole.text,
                             ),
                   ),
@@ -1409,7 +1409,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                               )
                               : AppPalette.adapt(
                                 context,
-                                const Color(0xFF17211D),
+                                const Color(0xFF212510),
                                 AppColorRole.text,
                               ),
                     ),
@@ -1541,7 +1541,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                         fontWeight: FontWeight.w700,
                                         color: AppPalette.adapt(
                                           context,
-                                          Color(0xFF17211D),
+                                          Color(0xFF212510),
                                           AppColorRole.text,
                                         ),
                                       ),
@@ -1710,7 +1710,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                         fontWeight: FontWeight.w700,
                                         color: AppPalette.adapt(
                                           context,
-                                          Color(0xFF17211D),
+                                          Color(0xFF212510),
                                           AppColorRole.text,
                                         ),
                                       ),
@@ -1825,7 +1825,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                                         fontWeight: FontWeight.w700,
                                         color: AppPalette.adapt(
                                           context,
-                                          Color(0xFF17211D),
+                                          Color(0xFF212510),
                                           AppColorRole.text,
                                         ),
                                       ),
@@ -1959,13 +1959,13 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppPalette.adapt(
                                 context,
-                                const Color(0xFFBA1A1A),
+                                const Color(0xFFA63832),
                                 AppColorRole.danger,
                               ),
                               side: BorderSide(
                                 color: AppPalette.adapt(
                                   context,
-                                  Color(0xFFBA1A1A),
+                                  Color(0xFFA63832),
                                   AppColorRole.danger,
                                 ),
                                 width: 1.5,
@@ -2060,7 +2060,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                           Icons.delete_outline,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFFBA1A1A),
+                            Color(0xFFA63832),
                             AppColorRole.danger,
                           ),
                           size: 20,
@@ -2074,7 +2074,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                             fontWeight: FontWeight.w700,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFFBA1A1A),
+                              Color(0xFFA63832),
                               AppColorRole.danger,
                             ),
                           ),

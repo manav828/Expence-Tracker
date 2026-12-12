@@ -81,6 +81,10 @@ class FamilyAppScope extends ChangeNotifier {
     try {
       await (personalExpenses?.syncAndReconcileCloud() ??
           DatabaseService.instance.syncAndReconcileCloud());
+      // The first household query can finish before personal uploads arrive.
+      if (!_disposed && active && finance.uid == user && finance.joined) {
+        await expenses.reload();
+      }
     } catch (_) {
       if (_familySyncedUser == user) _familySyncedUser = null;
     }

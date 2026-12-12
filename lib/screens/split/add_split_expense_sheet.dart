@@ -318,7 +318,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppPalette.adapt(
                     context,
-                    const Color(0xFFBA1A1A),
+                    const Color(0xFFA63832),
                     AppColorRole.danger,
                   ),
                   shape: RoundedRectangleBorder(
@@ -356,7 +356,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
               content: Text('Expense deleted from group'),
               backgroundColor: AppPalette.adapt(
                 context,
-                Color(0xFFBA1A1A),
+                Color(0xFFA63832),
                 AppColorRole.danger,
               ),
               behavior: SnackBarBehavior.floating,
@@ -394,7 +394,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
               isMatch
                   ? AppPalette.adapt(
                     context,
-                    const Color(0xFFE8F5E9),
+                    const Color(0xFFECECCE),
                     AppColorRole.subtle,
                   )
                   : AppPalette.adapt(
@@ -452,7 +452,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
               isMatch
                   ? AppPalette.adapt(
                     context,
-                    const Color(0xFFE8F5E9),
+                    const Color(0xFFECECCE),
                     AppColorRole.subtle,
                   )
                   : AppPalette.adapt(
@@ -539,7 +539,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                 fontSize: 13.5,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF17211D),
+                  Color(0xFF212510),
                   AppColorRole.text,
                 ),
               ),
@@ -692,7 +692,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                             isGroupChecked != false
                                 ? AppPalette.adapt(
                                   context,
-                                  const Color(0xFFE8F7F0),
+                                  const Color(0xFFEFF0D8),
                                   AppColorRole.subtle,
                                 ).withValues(alpha: 0.6)
                                 : AppPalette.adapt(
@@ -897,7 +897,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                 fontSize: 13,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF17211D),
+                  Color(0xFF212510),
                   AppColorRole.text,
                 ),
               ),
@@ -1118,7 +1118,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                               fontSize: 13,
                               color: AppPalette.adapt(
                                 context,
-                                Color(0xFF17211D),
+                                Color(0xFF212510),
                                 AppColorRole.text,
                               ),
                             ),
@@ -1220,7 +1220,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
       decoration: BoxDecoration(
         color: AppPalette.adapt(
           context,
-          Color(0xFFF5F6F8),
+          Color(0xFFFAF3EB),
           AppColorRole.background,
         ),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -1251,7 +1251,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                     fontWeight: FontWeight.w700,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                   ),
@@ -1262,7 +1262,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                       Icons.delete_outline,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFFBA1A1A),
+                        Color(0xFFA63832),
                         AppColorRole.danger,
                       ),
                     ),
@@ -1299,7 +1299,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                 fontSize: 13,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF17211D),
+                  Color(0xFF212510),
                   AppColorRole.text,
                 ),
               ),
@@ -1335,7 +1335,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                                           ? _primaryColor
                                           : AppPalette.adapt(
                                             context,
-                                            const Color(0xFFBCCAC0),
+                                            const Color(0xFFC9C3AB),
                                             AppColorRole.outline,
                                           ),
                                 ),
@@ -1350,7 +1350,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                                           ? Colors.white
                                           : AppPalette.adapt(
                                             context,
-                                            const Color(0xFF17211D),
+                                            const Color(0xFF212510),
                                             AppColorRole.text,
                                           ),
                                 ),
@@ -1370,7 +1370,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                 fontSize: 13,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF17211D),
+                  Color(0xFF212510),
                   AppColorRole.text,
                 ),
               ),
@@ -1400,7 +1400,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                             decoration: BoxDecoration(
                               color:
                                   _splitType == t
-                                      ? const Color(0xFF4B41E1)
+                                      ? const Color(0xFF426F8C)
                                       : AppPalette.adapt(
                                         context,
                                         Colors.white,
@@ -1410,10 +1410,10 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                               border: Border.all(
                                 color:
                                     _splitType == t
-                                        ? const Color(0xFF4B41E1)
+                                        ? const Color(0xFF426F8C)
                                         : AppPalette.adapt(
                                           context,
-                                          const Color(0xFFBCCAC0),
+                                          const Color(0xFFC9C3AB),
                                           AppColorRole.outline,
                                         ),
                               ),
@@ -1428,7 +1428,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                                         ? Colors.white
                                         : AppPalette.adapt(
                                           context,
-                                          const Color(0xFF17211D),
+                                          const Color(0xFF212510),
                                           AppColorRole.text,
                                         ),
                               ),
@@ -1499,7 +1499,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                     Icons.delete_outline,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFFBA1A1A),
+                      Color(0xFFA63832),
                       AppColorRole.danger,
                     ),
                     size: 20,
@@ -1511,7 +1511,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFFBA1A1A),
+                        Color(0xFFA63832),
                         AppColorRole.danger,
                       ),
                     ),
@@ -1569,7 +1569,7 @@ class _MemberSplitRow extends StatelessWidget {
                   ? AppColors.primary.withValues(alpha: 0.3)
                   : AppPalette.adapt(
                     context,
-                    const Color(0xFFBCCAC0),
+                    const Color(0xFFC9C3AB),
                     AppColorRole.outline,
                   ),
         ),
@@ -1634,7 +1634,7 @@ class _MemberSplitRow extends StatelessWidget {
                   ),
                   border: OutlineInputBorder(),
                   focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: Color(0xFF4B41E1)),
+                    borderSide: BorderSide(color: Color(0xFF426F8C)),
                   ),
                 ),
                 style: const TextStyle(fontSize: 13),
@@ -1682,7 +1682,7 @@ class _Field extends StatelessWidget {
         borderSide: BorderSide(
           color: AppPalette.adapt(
             context,
-            Color(0xFFBCCAC0),
+            Color(0xFFC9C3AB),
             AppColorRole.border,
           ),
         ),
@@ -1692,7 +1692,7 @@ class _Field extends StatelessWidget {
         borderSide: BorderSide(
           color: AppPalette.adapt(
             context,
-            Color(0xFFBCCAC0),
+            Color(0xFFC9C3AB),
             AppColorRole.border,
           ),
         ),

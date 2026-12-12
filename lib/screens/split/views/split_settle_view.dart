@@ -38,16 +38,16 @@ class _SplitSettleViewState extends State<SplitSettleView> {
   final Set<String> _expandedGroupIds = {};
 
   static const _brandDark = Color(0xFF13353B);
-  static const _walletTeal = Color(0xFF1C6961);
-  static const _walletBack = Color(0xFF165750);
+  static const _walletTeal = Color(0xFF596C32);
+  static const _walletBack = Color(0xFF394621);
   static const _primaryGreen = AppColors.primary;
-  static const _mintBadge = Color(0xFF4ADE80);
-  static const _mintBg = Color(0xFFE6F8F0);
+  static const _mintBadge = Color(0xFFA0BC78);
+  static const _mintBg = Color(0xFFEFF0D8);
 
   final List<Color> _avatarColors = const [
     Color(0xFF13353B),
-    Color(0xFF1C6961),
-    Color(0xFF0F766E),
+    Color(0xFF596C32),
+    Color(0xFF596C32),
     Color(0xFF475569),
     Color(0xFF334155),
     Color(0xFF1E293B),
@@ -80,14 +80,14 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: AppPalette.adapt(context, Color(0xFFE6F8F0), AppColorRole.subtle),
+                        color: AppPalette.adapt(context, Color(0xFFEFF0D8), AppColorRole.subtle),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Icon(
                         Icons.sync_alt_rounded,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF008A4B),
+                          Color(0xFF546B30),
                           AppColorRole.accent,
                         ),
                         size: 24,
@@ -522,10 +522,10 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                               badge: '${incomingDebts.length} Pending',
                               badgeColor: AppPalette.adapt(
                                 context,
-                                const Color(0xFFDCFCE7),
+                                const Color(0xFFEFF0D8),
                                 AppColorRole.accentFill,
                               ),
-                              badgeTextColor: const Color(0xFF166534),
+                              badgeTextColor: const Color(0xFF596C32),
                             ),
                             const SizedBox(height: 8),
                             ...incomingDebts.map((debt) {
@@ -550,7 +550,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                               badge: '${outgoingDebts.length} Due',
                               badgeColor: AppPalette.adapt(
                                 context,
-                                const Color(0xFFFEF3C7),
+                                const Color(0xFFFCE8D2),
                                 AppColorRole.warningFill,
                               ),
                               badgeTextColor: const Color(0xFF92400E),
@@ -709,7 +709,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                 fontWeight: FontWeight.w700,
                                 color: AppPalette.adapt(
                                   context,
-                                  Color(0xFFD1FAE5),
+                                  Color(0xFFEEF1DA),
                                   AppColorRole.muted,
                                 ),
                                 letterSpacing: 1.1,
@@ -757,12 +757,12 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                             width: 10,
                             height: 10,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF4CE088),
+                              color: const Color(0xFFC6D99B),
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
                                   color: const Color(
-                                    0xFF4CE088,
+                                    0xFFC6D99B,
                                   ).withValues(alpha: 0.8),
                                   blurRadius: 8,
                                   spreadRadius: 1,
@@ -794,12 +794,12 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                           width: 6,
                           height: 6,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF4CE088),
+                            color: const Color(0xFFC6D99B),
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
                                 color: const Color(
-                                  0xFF4CE088,
+                                  0xFFC6D99B,
                                 ).withValues(alpha: 0.8),
                                 blurRadius: 4,
                               ),
@@ -814,7 +814,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                             fontWeight: FontWeight.w600,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFFD1FAE5),
+                              Color(0xFFEEF1DA),
                               AppColorRole.muted,
                             ),
                           ),
@@ -835,7 +835,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                             ),
                             decoration: BoxDecoration(
                               color: const Color(
-                                0xFF10433D,
+                                0xFF394621,
                               ).withValues(alpha: 0.75),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
@@ -852,7 +852,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                   style: const TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFFA7F3D0),
+                                    color: Color(0xFFD3D9AC),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -880,7 +880,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                             ),
                             decoration: BoxDecoration(
                               color: const Color(
-                                0xFF10433D,
+                                0xFF394621,
                               ).withValues(alpha: 0.75),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
@@ -897,7 +897,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                   style: const TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFFA7F3D0),
+                                    color: Color(0xFFD3D9AC),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -967,12 +967,12 @@ class _SplitSettleViewState extends State<SplitSettleView> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: AppPalette.adapt(context, Color(0xFFE6F8F0), AppColorRole.subtle),
+              color: AppPalette.adapt(context, Color(0xFFEFF0D8), AppColorRole.subtle),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: AppPalette.adapt(
                   context,
-                  const Color(0xFFD1FAE5),
+                  const Color(0xFFEEF1DA),
                   AppColorRole.outline,
                 ),
               ),
@@ -982,7 +982,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
               Icons.sync_alt_rounded,
               color: AppPalette.adapt(
                 context,
-                Color(0xFF059669),
+                Color(0xFF677F40),
                 AppColorRole.accent,
               ),
               size: 20,
@@ -1018,7 +1018,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                             isSimplified
                                 ? AppPalette.adapt(
                                   context,
-                                  const Color(0xFFECFDF5),
+                                  const Color(0xFFF1F3E1),
                                   AppColorRole.subtle,
                                 )
                                 : AppPalette.adapt(
@@ -1030,7 +1030,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         border: Border.all(
                           color:
                               isSimplified
-                                  ? const Color(0xFFA7F3D0)
+                                  ? const Color(0xFFD3D9AC)
                                   : AppPalette.adapt(
                                     context,
                                     const Color(0xFFCBD5E1),
@@ -1047,7 +1047,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                               isSimplified
                                   ? AppPalette.adapt(
                                     context,
-                                    const Color(0xFF047857),
+                                    const Color(0xFF516433),
                                     AppColorRole.accent,
                                   )
                                   : AppPalette.adapt(
@@ -1088,7 +1088,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
               AppColors.primary,
               AppColorRole.accent,
             ),
-            activeTrackColor: const Color(0xFFA7F3D0),
+            activeTrackColor: const Color(0xFFD3D9AC),
             inactiveThumbColor: Colors.white,
             inactiveTrackColor: AppPalette.adapt(
               context,
@@ -1124,7 +1124,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
             width: 56,
             height: 56,
             decoration:  BoxDecoration(
-              color: AppPalette.adapt(context, Color(0xFFE6F8F0), AppColorRole.subtle),
+              color: AppPalette.adapt(context, Color(0xFFEFF0D8), AppColorRole.subtle),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
@@ -1309,7 +1309,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppPalette.adapt(context, Color(0xFF1C6961), AppColorRole.accent),
+                          color: AppPalette.adapt(context, Color(0xFF596C32), AppColorRole.accent),
                         ),
                       ),
                     ],
@@ -1323,7 +1323,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                   fontWeight: FontWeight.w700,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF047857),
+                    Color(0xFF516433),
                     AppColorRole.accent,
                   ),
                   letterSpacing: -0.3,
@@ -1506,7 +1506,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                             child: Icon(
                               Icons.arrow_forward_rounded,
                               size: 14,
-                              color: AppPalette.adapt(context, Color(0xFF1C6961), AppColorRole.accent),
+                              color: AppPalette.adapt(context, Color(0xFF596C32), AppColorRole.accent),
                             ),
                           ),
                           Text(
@@ -1564,7 +1564,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFFD97706),
+                        Color(0xFFA74D1B),
                         AppColorRole.warning,
                       ),
                     ),
@@ -1997,7 +1997,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                           decoration: BoxDecoration(
                             color: AppPalette.adapt(
                               context,
-                              const Color(0xFFFEF3C7),
+                              const Color(0xFFFCE8D2),
                               AppColorRole.warningFill,
                             ),
                             borderRadius: BorderRadius.circular(10),
@@ -2036,9 +2036,9 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: AppPalette.adapt(context, Color(0xFFE6F8F0), AppColorRole.subtle),
-                          foregroundColor: const Color(0xFF047857),
-                          side: const BorderSide(color: Color(0xFFA7F3D0)),
+                          backgroundColor: AppPalette.adapt(context, Color(0xFFEFF0D8), AppColorRole.subtle),
+                          foregroundColor: const Color(0xFF516433),
+                          side: const BorderSide(color: Color(0xFFD3D9AC)),
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -2258,7 +2258,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                               color: _walletTeal,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: const Color(0xFF6EE7B7),
+                                color: const Color(0xFFB9CA85),
                                 width: 1.5,
                               ),
                             ),
@@ -2304,7 +2304,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                       isUserPositive
                                           ? AppPalette.adapt(
                                             context,
-                                            const Color(0xFF059669),
+                                            const Color(0xFF677F40),
                                             AppColorRole.accent,
                                           )
                                           : (isUserNegative
@@ -2333,7 +2333,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                               isUserPositive
                                   ? AppPalette.adapt(
                                     context,
-                                    const Color(0xFF059669),
+                                    const Color(0xFF677F40),
                                     AppColorRole.accent,
                                   )
                                   : (isUserNegative
@@ -2501,14 +2501,14 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                               decoration: BoxDecoration(
                                                 color: AppPalette.adapt(
                                                   context,
-                                                  const Color(0xFFECFDF5),
+                                                  const Color(0xFFF1F3E1),
                                                   AppColorRole.subtle,
                                                 ),
                                                 borderRadius:
                                                     BorderRadius.circular(10),
                                                 border: Border.all(
                                                   color: const Color(
-                                                    0xFFA7F3D0,
+                                                    0xFFD3D9AC,
                                                   ),
                                                 ),
                                               ),
@@ -2519,7 +2519,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                                   fontWeight: FontWeight.w700,
                                                   color: AppPalette.adapt(
                                                     context,
-                                                    Color(0xFF047857),
+                                                    Color(0xFF516433),
                                                     AppColorRole.accent,
                                                   ),
                                                 ),
@@ -2541,7 +2541,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                                 isPositive
                                                     ? AppPalette.adapt(
                                                       context,
-                                                      const Color(0xFF059669),
+                                                      const Color(0xFF677F40),
                                                       AppColorRole.accent,
                                                     )
                                                     : (isNegative
@@ -2576,7 +2576,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                             isPositive
                                                 ? AppPalette.adapt(
                                                   context,
-                                                  const Color(0xFF059669),
+                                                  const Color(0xFF677F40),
                                                   AppColorRole.accent,
                                                 )
                                                 : (isNegative
@@ -2757,7 +2757,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                                         ? AppPalette.adapt(
                                                           context,
                                                           const Color(
-                                                            0xFF059669,
+                                                            0xFF677F40,
                                                           ),
                                                           AppColorRole.accent,
                                                         )
@@ -2872,7 +2872,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                           isPositive
                                               ? AppPalette.adapt(
                                                 context,
-                                                const Color(0xFF059669),
+                                                const Color(0xFF677F40),
                                                 AppColorRole.accent,
                                               )
                                               : (isNegative
@@ -2901,7 +2901,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                   isPositive
                                       ? AppPalette.adapt(
                                         context,
-                                        const Color(0xFF059669),
+                                        const Color(0xFF677F40),
                                         AppColorRole.accent,
                                       )
                                       : (isNegative
@@ -3020,7 +3020,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                 isPositive
                                     ? AppPalette.adapt(
                                       context,
-                                      const Color(0xFF059669),
+                                      const Color(0xFF677F40),
                                       AppColorRole.accent,
                                     )
                                     : (isNegative
@@ -3120,7 +3120,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF047857),
+                        Color(0xFF516433),
                         AppColorRole.accent,
                       ),
                     ),
@@ -3376,7 +3376,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                             fontWeight: FontWeight.w700,
                                             color: AppPalette.adapt(
                                               context,
-                                              Color(0xFF047857),
+                                              Color(0xFF516433),
                                               AppColorRole.accent,
                                             ),
                                           ),
@@ -3781,7 +3781,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                           side: BorderSide(
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFFFECACA),
+                              Color(0xFFE9B2A5),
                               AppColorRole.dangerFill,
                             ),
                           ),
@@ -3934,7 +3934,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                     fontWeight: FontWeight.w700,
                                     color: AppPalette.adapt(
                                       context,
-                                      Color(0xFF047857),
+                                      Color(0xFF516433),
                                       AppColorRole.accent,
                                     ),
                                   ),
@@ -4148,7 +4148,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                                     fontWeight: FontWeight.w700,
                                                     color: AppPalette.adapt(
                                                       context,
-                                                      Color(0xFF047857),
+                                                      Color(0xFF516433),
                                                       AppColorRole.accent,
                                                     ),
                                                   ),

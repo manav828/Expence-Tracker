@@ -48,13 +48,13 @@ class BudgetScreen extends StatelessWidget {
         return AppColors.primary;
       case 'groceries':
       case 'groceries & essentials':
-        return const Color(0xFFF59E0B);
+        return const Color(0xFFC66737);
       case 'dining':
       case 'dining & restaurants':
       case 'food & dining':
         return AppPalette.adapt(
           context,
-          const Color(0xFFBA1A1A),
+          const Color(0xFFA63832),
           AppColorRole.danger,
         );
       case 'health':
@@ -63,14 +63,14 @@ class BudgetScreen extends StatelessWidget {
         return const Color(0xFF006577);
       case 'transport':
       case 'transport & fuel':
-        return const Color(0xFF4B41E1);
+        return const Color(0xFF426F8C);
       case 'entertainment':
       case 'entertainment & streaming':
-        return const Color(0xFF008096);
+        return const Color(0xFF587986);
       case 'shopping':
         return const Color(0xFFE91E63);
       case 'tech & gear':
-        return const Color(0xFF645EFB);
+        return const Color(0xFF6289A1);
       default:
         return AppColors.primary;
     }
@@ -201,7 +201,7 @@ class BudgetScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
-        const Color(0xFFF5F6F8),
+        const Color(0xFFFAF3EB),
         AppColorRole.background,
       ),
       body: ListView(
@@ -250,7 +250,7 @@ class BudgetScreen extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF17211D),
+                              Color(0xFF212510),
                               AppColorRole.text,
                             ),
                             letterSpacing: -0.3,
@@ -277,7 +277,7 @@ class BudgetScreen extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               color: AppPalette.adapt(
                                 context,
-                                Color(0xFF3D4A42),
+                                Color(0xFF484D33),
                                 AppColorRole.secondaryText,
                               ),
                             ),
@@ -342,7 +342,7 @@ class BudgetScreen extends StatelessWidget {
                 border: Border.all(
                   color: AppPalette.adapt(
                     context,
-                    const Color(0xFFBCCAC0),
+                    const Color(0xFFC9C3AB),
                     AppColorRole.outline,
                   ).withValues(alpha: 0.3),
                 ),
@@ -374,7 +374,7 @@ class BudgetScreen extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -462,19 +462,19 @@ class BudgetScreen extends StatelessWidget {
       healthLabel = 'Over Budget';
       healthBadgeBg = AppPalette.adapt(
         context,
-        const Color(0xFFFFDAD6),
+        const Color(0xFFFBE0D8),
         AppColorRole.dangerFill,
       );
       healthBadgeText = AppPalette.adapt(
         context,
-        const Color(0xFFBA1A1A),
+        const Color(0xFFA63832),
         AppColorRole.danger,
       );
     } else if (overallPercentage >= 80) {
       healthLabel = 'Near Limit';
       healthBadgeBg = AppPalette.adapt(
         context,
-        const Color(0xFFFEF3C7),
+        const Color(0xFFFCE8D2),
         AppColorRole.warningFill,
       );
       healthBadgeText = AppPalette.of(context).warning;
@@ -499,7 +499,7 @@ class BudgetScreen extends StatelessWidget {
         border: Border.all(
           color: AppPalette.adapt(
             context,
-            const Color(0xFFBCCAC0),
+            const Color(0xFFC9C3AB),
             AppColorRole.outline,
           ).withValues(alpha: 0.2),
         ),
@@ -619,12 +619,12 @@ class BudgetScreen extends StatelessWidget {
                                 isExceeded
                                     ? AppPalette.adapt(
                                       context,
-                                      const Color(0xFFBA1A1A),
+                                      const Color(0xFFA63832),
                                       AppColorRole.danger,
                                     )
                                     : AppPalette.adapt(
                                       context,
-                                      const Color(0xFF17211D),
+                                      const Color(0xFF212510),
                                       AppColorRole.text,
                                     ),
                           ),
@@ -672,7 +672,7 @@ class BudgetScreen extends StatelessWidget {
                                 item.isOverspent
                                     ? AppPalette.adapt(
                                       context,
-                                      const Color(0xFFBA1A1A),
+                                      const Color(0xFFA63832),
                                       AppColorRole.danger,
                                     )
                                     : _getCategoryBaseColor(
@@ -709,7 +709,7 @@ class BudgetScreen extends StatelessWidget {
                                               fontWeight: FontWeight.w600,
                                               color: AppPalette.adapt(
                                                 context,
-                                                Color(0xFF17211D),
+                                                Color(0xFF212510),
                                                 AppColorRole.text,
                                               ),
                                             ),
@@ -728,12 +728,12 @@ class BudgetScreen extends StatelessWidget {
                                           item.isOverspent
                                               ? AppPalette.adapt(
                                                 context,
-                                                const Color(0xFFBA1A1A),
+                                                const Color(0xFFA63832),
                                                 AppColorRole.danger,
                                               )
                                               : AppPalette.adapt(
                                                 context,
-                                                const Color(0xFF17211D),
+                                                const Color(0xFF212510),
                                                 AppColorRole.text,
                                               ),
                                     ),
@@ -764,20 +764,20 @@ class BudgetScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppPalette.adapt(
           context,
-          const Color(0xFFFFDAD6),
+          const Color(0xFFFBE0D8),
           AppColorRole.dangerFill,
         ).withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: AppPalette.adapt(
             context,
-            const Color(0xFFBA1A1A),
+            const Color(0xFFA63832),
             AppColorRole.danger,
           ).withValues(alpha: 0.25),
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x06BA1A1A),
+            color: Color(0x06A63832),
             blurRadius: 4,
             offset: Offset(0, 1),
           ),
@@ -789,14 +789,14 @@ class BudgetScreen extends StatelessWidget {
             width: 28,
             height: 28,
             decoration: const BoxDecoration(
-              color: Color(0x20BA1A1A),
+              color: Color(0x20A63832),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.error,
               color: AppPalette.adapt(
                 context,
-                Color(0xFFBA1A1A),
+                Color(0xFFA63832),
                 AppColorRole.danger,
               ),
               size: 17,
@@ -812,7 +812,7 @@ class BudgetScreen extends StatelessWidget {
                   fontSize: 12,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF17211D),
+                    Color(0xFF212510),
                     AppColorRole.text,
                   ),
                 ),
@@ -828,7 +828,7 @@ class BudgetScreen extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFFBA1A1A),
+                        Color(0xFFA63832),
                         AppColorRole.danger,
                       ),
                     ),
@@ -847,7 +847,7 @@ class BudgetScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppPalette.adapt(
                   context,
-                  const Color(0xFFFFDAD6),
+                  const Color(0xFFFBE0D8),
                   AppColorRole.dangerFill,
                 ).withValues(alpha: 0.8),
                 borderRadius: BorderRadius.circular(20),
@@ -859,7 +859,7 @@ class BudgetScreen extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFFBA1A1A),
+                    Color(0xFFA63832),
                     AppColorRole.danger,
                   ),
                 ),
@@ -898,48 +898,48 @@ class BudgetScreen extends StatelessWidget {
       final excess = progress.spentThisMonth - progress.limit;
       cardBorder = AppPalette.adapt(
         context,
-        const Color(0xFFBA1A1A),
+        const Color(0xFFA63832),
         AppColorRole.danger,
       ).withValues(alpha: 0.25);
       iconBg = AppPalette.adapt(
         context,
-        const Color(0xFFFFDAD6),
+        const Color(0xFFFBE0D8),
         AppColorRole.dangerFill,
       ).withValues(alpha: 0.6);
       iconColor = AppPalette.adapt(
         context,
-        const Color(0xFFBA1A1A),
+        const Color(0xFFA63832),
         AppColorRole.danger,
       );
       badgeBg = AppPalette.adapt(
         context,
-        const Color(0xFFFFDAD6),
+        const Color(0xFFFBE0D8),
         AppColorRole.dangerFill,
       ).withValues(alpha: 0.7);
       badgeText = AppPalette.adapt(
         context,
-        const Color(0xFFBA1A1A),
+        const Color(0xFFA63832),
         AppColorRole.danger,
       );
       badgeLabel = 'Over Budget (${_formatPercent(percent)}%)';
       meterFill = AppPalette.adapt(
         context,
-        const Color(0xFFBA1A1A),
+        const Color(0xFFA63832),
         AppColorRole.danger,
       );
       footerLeftText = 'Exceeded by ₹${excess.toStringAsFixed(0)}';
       footerLeftColor = AppPalette.adapt(
         context,
-        const Color(0xFFBA1A1A),
+        const Color(0xFFA63832),
         AppColorRole.danger,
       );
       footerRightText = 'Tap to edit';
     } else if (isNear) {
       final left = progress.limit - progress.spentThisMonth;
-      cardBorder = const Color(0xFFF59E0B).withValues(alpha: 0.3);
+      cardBorder = const Color(0xFFC66737).withValues(alpha: 0.3);
       iconBg = AppPalette.adapt(
         context,
-        const Color(0xFFFEF3C7),
+        const Color(0xFFFCE8D2),
         AppColorRole.warningFill,
       );
       iconColor = AppPalette.adapt(
@@ -949,7 +949,7 @@ class BudgetScreen extends StatelessWidget {
       );
       badgeBg = AppPalette.adapt(
         context,
-        const Color(0xFFFEF3C7),
+        const Color(0xFFFCE8D2),
         AppColorRole.warningFill,
       );
       badgeText = AppPalette.adapt(
@@ -958,7 +958,7 @@ class BudgetScreen extends StatelessWidget {
         AppColorRole.warning,
       );
       badgeLabel = '${_formatPercent(percent)}% used';
-      meterFill = const Color(0xFFF59E0B);
+      meterFill = const Color(0xFFC66737);
       footerLeftText = '₹${left.toStringAsFixed(0)} left to spend';
       footerLeftColor = AppPalette.adapt(
         context,
@@ -1047,7 +1047,7 @@ class BudgetScreen extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               color: AppPalette.adapt(
                                 context,
-                                Color(0xFF17211D),
+                                Color(0xFF212510),
                                 AppColorRole.text,
                               ),
                               letterSpacing: -0.2,
@@ -1160,7 +1160,7 @@ class BudgetScreen extends StatelessWidget {
         border: Border.all(
           color: AppPalette.adapt(
             context,
-            const Color(0xFFBCCAC0),
+            const Color(0xFFC9C3AB),
             AppColorRole.outline,
           ).withValues(alpha: 0.2),
         ),
@@ -1190,7 +1190,7 @@ class BudgetScreen extends StatelessWidget {
               fontWeight: FontWeight.w700,
               color: AppPalette.adapt(
                 context,
-                Color(0xFF17211D),
+                Color(0xFF212510),
                 AppColorRole.text,
               ),
             ),
@@ -1260,7 +1260,7 @@ class BudgetDonutPainter extends CustomPainter {
 
       Color segmentColor;
       if (item.isOverspent) {
-        segmentColor = const Color(0xFFBA1A1A);
+        segmentColor = const Color(0xFFA63832);
       } else {
         segmentColor = _getSegmentColor(item.category);
       }
@@ -1291,19 +1291,19 @@ class BudgetDonutPainter extends CustomPainter {
         return AppColors.primary;
       case 'groceries':
       case 'groceries & essentials':
-        return const Color(0xFFF59E0B);
+        return const Color(0xFFC66737);
       case 'dining':
       case 'dining & restaurants':
       case 'food & dining':
-        return const Color(0xFFBA1A1A);
+        return const Color(0xFFA63832);
       case 'health':
       case 'health & wellness':
         return const Color(0xFF006577);
       case 'transport':
       case 'transport & fuel':
-        return const Color(0xFF4B41E1);
+        return const Color(0xFF426F8C);
       default:
-        return const Color(0xFF645EFB);
+        return const Color(0xFF6289A1);
     }
   }
 

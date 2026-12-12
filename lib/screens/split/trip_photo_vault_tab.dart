@@ -474,7 +474,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                                       isUrgent
                                           ? AppPalette.adapt(
                                             context,
-                                            const Color(0xFFFEF3C7),
+                                            const Color(0xFFFCE8D2),
                                             AppColorRole.warningFill,
                                           )
                                           : AppPalette.adapt(
@@ -486,7 +486,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                                   border: Border.all(
                                     color:
                                         isUrgent
-                                            ? const Color(0xFFF59E0B)
+                                            ? const Color(0xFFC66737)
                                             : AppPalette.adapt(
                                               context,
                                               const Color(0xFFE2E8F0),
@@ -519,7 +519,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                                                   color:
                                                       isUrgent
                                                           ? const Color(
-                                                            0xFFD97706,
+                                                            0xFFA74D1B,
                                                           )
                                                           : _primaryColor,
                                                   borderRadius:
@@ -668,7 +668,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                                               isUrgent
                                                   ? AppPalette.adapt(
                                                     context,
-                                                    const Color(0xFFD97706),
+                                                    const Color(0xFFA74D1B),
                                                     AppColorRole.warning,
                                                   )
                                                   : AppPalette.adapt(
@@ -848,7 +848,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                                           radius: 28,
                                           backgroundColor: AppPalette.adapt(
                                             context,
-                                            Color(0xFFE8F7F0),
+                                            Color(0xFFEFF0D8),
                                             AppColorRole.subtle,
                                           ),
                                           child: Icon(
@@ -1213,7 +1213,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                       decoration: BoxDecoration(
                         color: AppPalette.adapt(
                           context,
-                          const Color(0xFF17211D),
+                          const Color(0xFF212510),
                           AppColorRole.text,
                         ),
                         borderRadius: BorderRadius.circular(22),

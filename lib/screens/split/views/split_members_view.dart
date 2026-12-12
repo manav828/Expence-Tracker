@@ -45,7 +45,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
   String _searchQuery = '';
 
   static const _primaryGreen = AppColors.primary;
-  static const _primaryDark = Color(0xFF006D39);
+  static const _primaryDark = Color(0xFF526323);
   static const _surfaceLow = Color(0xFFF2F4F6);
   static const _brandDark = Color(0xFF13353B);
 
@@ -140,11 +140,11 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                         decoration: BoxDecoration(
                           color: AppPalette.adapt(
                             context,
-                            const Color(0xFFECFDF5),
+                            const Color(0xFFF1F3E1),
                             AppColorRole.subtle,
                           ),
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFA7F3D0)),
+                          border: Border.all(color: const Color(0xFFD3D9AC)),
                         ),
                         child: Text(
                           widget.group.inviteCode,
@@ -152,7 +152,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                             fontWeight: FontWeight.w700,
                             fontSize: 18,
                             letterSpacing: 2,
-                            color: AppPalette.adapt(context, Color(0xFF006D39), AppColorRole.accent),
+                            color: AppPalette.adapt(context, Color(0xFF526323), AppColorRole.accent),
                           ),
                         ),
                       ),
@@ -646,7 +646,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                                   ),
                                   TextButton.icon(
                                     style: TextButton.styleFrom(
-                                      foregroundColor: AppPalette.adapt(context, Color(0xFF006D39), AppColorRole.accent),
+                                      foregroundColor: AppPalette.adapt(context, Color(0xFF526323), AppColorRole.accent),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 10,
                                         vertical: 4,
@@ -656,7 +656,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                                           MaterialTapTargetSize.shrinkWrap,
                                       backgroundColor: AppPalette.adapt(
                                         context,
-                                        const Color(0xFFECFDF5),
+                                        const Color(0xFFF1F3E1),
                                         AppColorRole.subtle,
                                       ),
                                       shape: RoundedRectangleBorder(
@@ -958,8 +958,8 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: AppPalette.of(context).isDark
-                        ? [AppPalette.of(context).surface, AppPalette.of(context).surface, const Color(0xFF214132)]
-                        : [Colors.white, const Color(0xFFF6FDF9), const Color(0xFFD9F7E8)],
+                        ? [AppPalette.of(context).surface, AppPalette.of(context).surface, const Color(0xFF394621)]
+                        : [Colors.white, const Color(0xFFF6FDF9), const Color(0xFFEFF0D8)],
                     stops: [0.35, 0.68, 1.0],
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
@@ -993,7 +993,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                         decoration: BoxDecoration(
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFFDDF7E8),
+                            Color(0xFFEFF0D8),
                             AppColorRole.accentFill,
                           ),
                           shape: BoxShape.circle,
@@ -1003,7 +1003,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                           angle: 0.785398,
                           child:  Icon(
                             Icons.flight_rounded,
-                            color: AppPalette.adapt(context, Color(0xFF006D39), AppColorRole.accent),
+                            color: AppPalette.adapt(context, Color(0xFF526323), AppColorRole.accent),
                             size: 24,
                           ),
                         ),
@@ -1172,10 +1172,10 @@ class _SplitMembersViewState extends State<SplitMembersView> {
           style: ElevatedButton.styleFrom(
             backgroundColor: AppPalette.adapt(
               context,
-              const Color(0xFFECFDF5),
+              const Color(0xFFF1F3E1),
               AppColorRole.subtle,
             ),
-            foregroundColor: AppPalette.adapt(context, Color(0xFF006D39), AppColorRole.accent),
+            foregroundColor: AppPalette.adapt(context, Color(0xFF526323), AppColorRole.accent),
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             shape: RoundedRectangleBorder(
@@ -1253,7 +1253,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
         gradient: LinearGradient(
           colors: [
             AppPalette.adapt(context, Color(0xFFEAF7EE), AppColorRole.subtle),
-            AppPalette.adapt(context, Color(0xFFDFF2E6), AppColorRole.subtle),
+            AppPalette.adapt(context, Color(0xFFEFF0D8), AppColorRole.subtle),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1262,7 +1262,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
         border: Border.all(
           color: AppPalette.adapt(
             context,
-            const Color(0xFFC8EBD2),
+            const Color(0xFFEFF0D8),
             AppColorRole.outline,
           ),
         ),
@@ -1292,7 +1292,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                           Icon(
                             Icons.hub_rounded,
                             size: 12,
-                            color: AppPalette.adapt(context, Color(0xFF006D39), AppColorRole.accent),
+                            color: AppPalette.adapt(context, Color(0xFF526323), AppColorRole.accent),
                           ),
                           SizedBox(width: 4),
                           Text(
@@ -1300,7 +1300,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
-                              color: AppPalette.adapt(context, Color(0xFF006D39), AppColorRole.accent),
+                              color: AppPalette.adapt(context, Color(0xFF526323), AppColorRole.accent),
                             ),
                           ),
                         ],
@@ -1355,7 +1355,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                         ),
                         child:  Icon(
                           Icons.diversity_3_rounded,
-                          color: AppPalette.adapt(context, Color(0xFF006D39), AppColorRole.accent),
+                          color: AppPalette.adapt(context, Color(0xFF526323), AppColorRole.accent),
                           size: 30,
                         ),
                       ),
@@ -1457,7 +1457,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                         decoration: BoxDecoration(
                           color: AppPalette.adapt(
                             context,
-                            const Color(0xFFECFDF5),
+                            const Color(0xFFF1F3E1),
                             AppColorRole.subtle,
                           ),
                           borderRadius: BorderRadius.circular(12),
@@ -1467,7 +1467,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                           group.isSettlement
                               ? Icons.diversity_3_rounded
                               : Icons.group_rounded,
-                          color: AppPalette.adapt(context, Color(0xFF006D39), AppColorRole.accent),
+                          color: AppPalette.adapt(context, Color(0xFF526323), AppColorRole.accent),
                           size: 20,
                         ),
                       ),
@@ -1721,7 +1721,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                               fontWeight: FontWeight.w600,
                               color:
                                   isPrimary
-                                      ? AppPalette.adapt(context, Color(0xFF006D39), AppColorRole.accent)
+                                      ? AppPalette.adapt(context, Color(0xFF526323), AppColorRole.accent)
                                       : AppPalette.adapt(
                                         context,
                                         const Color(0xFF94A3B8),
@@ -1783,7 +1783,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                         isCreator
                             ? AppPalette.adapt(
                               context,
-                              const Color(0xFFECFDF5),
+                              const Color(0xFFF1F3E1),
                               AppColorRole.subtle,
                             )
                             : AppPalette.adapt(
@@ -1796,7 +1796,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                       style: TextStyle(
                         color:
                             isCreator
-                                ? AppPalette.adapt(context, Color(0xFF006D39), AppColorRole.accent)
+                                ? AppPalette.adapt(context, Color(0xFF526323), AppColorRole.accent)
                                 : AppPalette.adapt(
                                   context,
                                   const Color(0xFF475569),
@@ -1901,7 +1901,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                 decoration: BoxDecoration(
                   color: AppPalette.adapt(
                     context,
-                    const Color(0xFFECFDF5),
+                    const Color(0xFFF1F3E1),
                     AppColorRole.subtle,
                   ),
                   borderRadius: BorderRadius.circular(12),
@@ -1911,7 +1911,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: AppPalette.adapt(context, Color(0xFF006D39), AppColorRole.accent),
+                    color: AppPalette.adapt(context, Color(0xFF526323), AppColorRole.accent),
                   ),
                 ),
               ),
@@ -2002,7 +2002,7 @@ class _TripCardDecorPainter extends CustomPainter {
     // Soft pastel circle glow on the right
     final circlePaint =
         Paint()
-          ..color = const Color(0xFF86EFAC).withValues(alpha: 0.22)
+          ..color = const Color(0xFFC6D99B).withValues(alpha: 0.22)
           ..style = PaintingStyle.fill;
     canvas.drawCircle(Offset(w * 0.88, h * 0.45), h * 0.85, circlePaint);
 
@@ -2013,15 +2013,15 @@ class _TripCardDecorPainter extends CustomPainter {
             begin: Alignment.bottomCenter,
             end: Alignment.topCenter,
             colors: [
-              const Color(0xFF10B981).withValues(alpha: 0.36),
-              const Color(0xFF34D399).withValues(alpha: 0.16),
+              const Color(0xFF89A264).withValues(alpha: 0.36),
+              const Color(0xFFC6D99B).withValues(alpha: 0.16),
             ],
           ).createShader(Rect.fromLTWH(0, 0, w, h))
           ..style = PaintingStyle.fill;
 
     final secondaryPaint =
         Paint()
-          ..color = const Color(0xFF34D399).withValues(alpha: 0.18)
+          ..color = const Color(0xFFC6D99B).withValues(alpha: 0.18)
           ..style = PaintingStyle.fill;
 
     // Secondary smaller left spire

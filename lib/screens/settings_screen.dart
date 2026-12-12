@@ -97,7 +97,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     return Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
-        const Color(0xFFF5F6F8),
+        const Color(0xFFFAF3EB),
         AppColorRole.background,
       ),
       appBar: AppBar(
@@ -114,7 +114,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             size: 20,
             color: AppPalette.adapt(
               context,
-              Color(0xFF17211D),
+              Color(0xFF212510),
               AppColorRole.text,
             ),
           ),
@@ -128,7 +128,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             fontWeight: FontWeight.w700,
             color: AppPalette.adapt(
               context,
-              Color(0xFF17211D),
+              Color(0xFF212510),
               AppColorRole.text,
             ),
             letterSpacing: -0.3,
@@ -277,7 +277,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                           Icons.alarm_on_rounded,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF4B41E1),
+                            Color(0xFF426F8C),
                             AppColorRole.secondary,
                           ),
                         ),
@@ -300,7 +300,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                           Icons.file_download_outlined,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF4B41E1),
+                            Color(0xFF426F8C),
                             AppColorRole.secondary,
                           ),
                         ),
@@ -322,7 +322,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                       ListTile(
                         leading: const Icon(
                           Icons.currency_exchange,
-                          color: Color(0xFF008096),
+                          color: Color(0xFF587986),
                         ),
                         title: const Text(
                           'Currency & Formatting',
@@ -337,7 +337,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                           Icons.delete_sweep_outlined,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFFBA1A1A),
+                            Color(0xFFA63832),
                             AppColorRole.danger,
                           ),
                         ),
@@ -347,7 +347,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                             fontWeight: FontWeight.w600,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFFBA1A1A),
+                              Color(0xFFA63832),
                               AppColorRole.danger,
                             ),
                           ),
@@ -380,7 +380,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                                         style: TextStyle(
                                           color: AppPalette.adapt(
                                             context,
-                                            Color(0xFFBA1A1A),
+                                            Color(0xFFA63832),
                                             AppColorRole.danger,
                                           ),
                                         ),
@@ -514,7 +514,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                           Icons.description_outlined,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF4B41E1),
+                            Color(0xFF426F8C),
                             AppColorRole.secondary,
                           ),
                         ),
@@ -568,7 +568,9 @@ class _SettingsScreenState extends State<SettingsScreen>
                   child: Column(
                     children: [
                       Image.asset(
-                        'screen/logos/logo.png',
+                        Theme.of(context).brightness == Brightness.dark
+                            ? 'screen/logos/logo_dark.png'
+                            : 'screen/logos/logo.png',
                         width: 42,
                         height: 42,
                       ),
@@ -580,7 +582,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                           fontSize: 16,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF17211D),
+                            Color(0xFF212510),
                             AppColorRole.text,
                           ),
                         ),
@@ -679,7 +681,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                                   height: 1.15,
                                   color: AppPalette.adapt(
                                     context,
-                                    Color(0xFF17211D),
+                                    Color(0xFF212510),
                                     AppColorRole.text,
                                   ),
                                 ),
@@ -890,7 +892,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                     fontSize: 18,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                   ),
@@ -1020,7 +1022,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                                 size: 16,
                                 color: AppPalette.adapt(
                                   context,
-                                  Color(0xFFBA1A1A),
+                                  Color(0xFFA63832),
                                   AppColorRole.danger,
                                 ),
                               ),
@@ -1031,7 +1033,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                                   fontWeight: FontWeight.w700,
                                   color: AppPalette.adapt(
                                     context,
-                                    Color(0xFFBA1A1A),
+                                    Color(0xFFA63832),
                                     AppColorRole.danger,
                                   ),
                                 ),
@@ -1230,7 +1232,7 @@ class _StorageModeTileState extends State<_StorageModeTile> {
                 )
                 : AppPalette.adapt(
                   context,
-                  const Color(0xFF4B41E1),
+                  const Color(0xFF426F8C),
                   AppColorRole.secondary,
                 ),
       ),

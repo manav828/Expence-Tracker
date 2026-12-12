@@ -70,7 +70,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
           content: Text('Reset to default Webhook URL'),
           backgroundColor: AppPalette.adapt(
             context,
-            Color(0xFF17211D),
+            Color(0xFF212510),
             AppColorRole.text,
           ),
           behavior: SnackBarBehavior.floating,
@@ -139,7 +139,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                   ? AppColors.primary
                   : AppPalette.adapt(
                     context,
-                    const Color(0xFFBA1A1A),
+                    const Color(0xFFA63832),
                     AppColorRole.danger,
                   ),
           behavior: SnackBarBehavior.floating,
@@ -228,7 +228,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                           fontWeight: FontWeight.w700,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF17211D),
+                            Color(0xFF212510),
                             AppColorRole.text,
                           ),
                         ),
@@ -253,7 +253,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                   Icons.close,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF3D4A42),
+                    Color(0xFF484D33),
                     AppColorRole.secondaryText,
                   ),
                 ),
@@ -328,7 +328,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                           fontFamily: 'monospace',
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF17211D),
+                            Color(0xFF212510),
                             AppColorRole.text,
                           ),
                         ),
@@ -468,7 +468,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                                     )
                                     : AppPalette.adapt(
                                       context,
-                                      const Color(0xFFFFDAD6),
+                                      const Color(0xFFFBE0D8),
                                       AppColorRole.outline,
                                     ).withValues(alpha: 0.5),
                             borderRadius: BorderRadius.circular(10),
@@ -478,7 +478,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                                       ? AppColors.primary
                                       : AppPalette.adapt(
                                         context,
-                                        const Color(0xFFBA1A1A),
+                                        const Color(0xFFA63832),
                                         AppColorRole.danger,
                                       ),
                               width: 1,
@@ -501,7 +501,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                                         )
                                         : AppPalette.adapt(
                                           context,
-                                          const Color(0xFFBA1A1A),
+                                          const Color(0xFFA63832),
                                           AppColorRole.danger,
                                         ),
                               ),
@@ -514,7 +514,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                                     fontWeight: FontWeight.w600,
                                     color:
                                         _testSuccess == true
-                                            ? const Color(0xFF00402C)
+                                            ? const Color(0xFF394621)
                                             : const Color(0xFF93000A),
                                   ),
                                 ),
@@ -582,7 +582,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                                   fontSize: 13,
                                   color: AppPalette.adapt(
                                     context,
-                                    Color(0xFF17211D),
+                                    Color(0xFF212510),
                                     AppColorRole.text,
                                   ),
                                 ),
@@ -655,7 +655,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppPalette.adapt(
                         context,
-                        const Color(0xFF17211D),
+                        const Color(0xFF212510),
                         AppColorRole.text,
                       ),
                       shape: RoundedRectangleBorder(
@@ -675,7 +675,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                       AppColorRole.subtle,
                     ),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0x1F4B41E1)),
+                    border: Border.all(color: const Color(0x1F426F8C)),
                   ),
                   child: Column(
                     children: [
@@ -685,7 +685,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                           Icons.help_outline,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF4B41E1),
+                            Color(0xFF426F8C),
                             AppColorRole.secondary,
                           ),
                           size: 20,
@@ -697,7 +697,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                             fontSize: 12,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF17211D),
+                              Color(0xFF212510),
                               AppColorRole.text,
                             ),
                           ),
@@ -708,7 +708,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                               : Icons.expand_more,
                           color: AppPalette.adapt(
                             context,
-                            const Color(0xFF4B41E1),
+                            const Color(0xFF426F8C),
                             AppColorRole.secondary,
                           ),
                         ),
@@ -759,7 +759,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                                   ),
                                 ),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF4B41E1),
+                                  backgroundColor: const Color(0xFF426F8C),
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 12,
@@ -812,7 +812,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
           width: 22,
           height: 22,
           decoration: const BoxDecoration(
-            color: Color(0xFF4B41E1),
+            color: Color(0xFF426F8C),
             shape: BoxShape.circle,
           ),
           child: Center(
@@ -838,7 +838,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                   fontSize: 12,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF17211D),
+                    Color(0xFF212510),
                     AppColorRole.text,
                   ),
                 ),
@@ -850,7 +850,7 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
                   fontSize: 11,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF3D4A42),
+                    Color(0xFF484D33),
                     AppColorRole.secondaryText,
                   ),
                   height: 1.4,

@@ -377,7 +377,7 @@ class NotificationsScreen extends StatelessWidget {
               isOverdue
                   ? AppPalette.adapt(
                     context,
-                    const Color(0xFFFECACA),
+                    const Color(0xFFE9B2A5),
                     AppColorRole.dangerFill,
                   )
                   : AppPalette.adapt(
@@ -536,14 +536,14 @@ class NotificationsScreen extends StatelessWidget {
             )
             : AppPalette.adapt(
               context,
-              const Color(0xFFFEF3C7),
+              const Color(0xFFFCE8D2),
               AppColorRole.warningFill,
             );
     final fg =
         isOver
             ? AppPalette.adapt(
               context,
-              const Color(0xFFBA1A1A),
+              const Color(0xFFA63832),
               AppColorRole.danger,
             )
             : AppPalette.adapt(
@@ -566,12 +566,12 @@ class NotificationsScreen extends StatelessWidget {
               isOver
                   ? AppPalette.adapt(
                     context,
-                    const Color(0xFFFECACA),
+                    const Color(0xFFE9B2A5),
                     AppColorRole.dangerFill,
                   )
                   : AppPalette.adapt(
                     context,
-                    const Color(0xFFFDE68A),
+                    const Color(0xFFEAC3A1),
                     AppColorRole.warningFill,
                   ),
         ),
@@ -662,7 +662,7 @@ class NotificationsScreen extends StatelessWidget {
       case AnnouncementCategory.update:
         icon = Icons.auto_awesome_rounded;
         badge = 'UPDATE';
-        accent = const Color(0xFF4B41E1);
+        accent = const Color(0xFF426F8C);
         accentBg = AppPalette.adapt(
           context,
           const Color(0xFFEEF2FF),
@@ -672,7 +672,7 @@ class NotificationsScreen extends StatelessWidget {
       case AnnouncementCategory.tip:
         icon = Icons.lightbulb_outline_rounded;
         badge = 'TIP';
-        accent = const Color(0xFF008096);
+        accent = const Color(0xFF587986);
         accentBg = AppPalette.adapt(
           context,
           const Color(0xFFE0F7FA),

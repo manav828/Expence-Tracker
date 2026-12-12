@@ -93,12 +93,12 @@ class SettlementCelebrationModal extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppPalette.adapt(
                       context,
-                      const Color(0xFFE8FBF3),
+                      const Color(0xFFEDF1D9),
                       AppColorRole.subtle,
                     ),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: const Color(0xFFA7F3D0),
+                      color: const Color(0xFFD3D9AC),
                       width: 2,
                     ),
                     boxShadow: [
@@ -136,11 +136,11 @@ class SettlementCelebrationModal extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppPalette.adapt(
                       context,
-                      const Color(0xFFE8FBF3),
+                      const Color(0xFFEDF1D9),
                       AppColorRole.subtle,
                     ),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFA7F3D0)),
+                    border: Border.all(color: const Color(0xFFD3D9AC)),
                   ),
                   child: Text(
                     'SETTLEMENT COMPLETE',
@@ -149,7 +149,7 @@ class SettlementCelebrationModal extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF008A4B),
+                        Color(0xFF546B30),
                         AppColorRole.accent,
                       ),
                       letterSpacing: 0.8,
@@ -188,7 +188,7 @@ class SettlementCelebrationModal extends StatelessWidget {
                       AppColorRole.subtle,
                     ),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFA7F3D0)),
+                    border: Border.all(color: const Color(0xFFD3D9AC)),
                   ),
                   child: Row(
                     children: [
@@ -253,7 +253,7 @@ class SettlementCelebrationModal extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               color: AppPalette.adapt(
                                 context,
-                                Color(0xFF008A4B),
+                                Color(0xFF546B30),
                                 AppColorRole.accent,
                               ),
                             ),
@@ -266,7 +266,7 @@ class SettlementCelebrationModal extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               color: AppPalette.adapt(
                                 context,
-                                Color(0xFF008A4B),
+                                Color(0xFF546B30),
                                 AppColorRole.accent,
                               ),
                             ),

@@ -130,7 +130,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
-        const Color(0xFFF5F6F8),
+        const Color(0xFFFAF3EB),
         AppColorRole.background,
       ),
       body: SafeArea(
@@ -218,7 +218,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 size: 20,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF17211D),
+                  Color(0xFF212510),
                   AppColorRole.text,
                 ),
               ),
@@ -252,7 +252,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     fontSize: 14,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                     fontWeight: FontWeight.w500,
@@ -326,7 +326,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                 )
                                 : AppPalette.adapt(
                                   context,
-                                  const Color(0xFF3D4A42),
+                                  const Color(0xFF484D33),
                                   AppColorRole.secondaryText,
                                 ),
                       ),
@@ -398,7 +398,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       ? Colors.white
                       : AppPalette.adapt(
                         context,
-                        const Color(0xFF3D4A42),
+                        const Color(0xFF484D33),
                         AppColorRole.secondaryText,
                       ),
             ),
@@ -445,7 +445,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 size: 14,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFFBA1A1A),
+                  Color(0xFFA63832),
                   AppColorRole.danger,
                 ),
               ),
@@ -455,7 +455,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 fontWeight: FontWeight.bold,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFFBA1A1A),
+                  Color(0xFFA63832),
                   AppColorRole.danger,
                 ),
               ),
@@ -519,13 +519,13 @@ class _SearchScreenState extends State<SearchScreen> {
                   fontWeight: FontWeight.w600,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF4B41E1),
+                    Color(0xFF426F8C),
                     AppColorRole.secondary,
                   ),
                 ),
-                backgroundColor: const Color(0xFF4B41E1).withValues(alpha: 0.1),
+                backgroundColor: const Color(0xFF426F8C).withValues(alpha: 0.1),
                 side: BorderSide.none,
-                deleteIconColor: const Color(0xFF4B41E1),
+                deleteIconColor: const Color(0xFF426F8C),
                 onDeleted: () {
                   final newPms = Set<String>.from(_filter.paymentMethods)
                     ..remove(pm);
@@ -546,11 +546,11 @@ class _SearchScreenState extends State<SearchScreen> {
                 labelStyle: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF008096),
+                  color: Color(0xFF587986),
                 ),
-                backgroundColor: const Color(0xFF008096).withValues(alpha: 0.1),
+                backgroundColor: const Color(0xFF587986).withValues(alpha: 0.1),
                 side: BorderSide.none,
-                deleteIconColor: const Color(0xFF008096),
+                deleteIconColor: const Color(0xFF587986),
                 onDeleted: () {
                   setState(() {
                     _filter = _filter.copyWith(
@@ -572,7 +572,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   fontWeight: FontWeight.w600,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF3D4A42),
+                    Color(0xFF484D33),
                     AppColorRole.secondaryText,
                   ),
                 ),
@@ -584,7 +584,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 side: BorderSide.none,
                 deleteIconColor: AppPalette.adapt(
                   context,
-                  const Color(0xFF3D4A42),
+                  const Color(0xFF484D33),
                   AppColorRole.secondaryText,
                 ),
                 onDeleted: () {
@@ -633,7 +633,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     fontWeight: FontWeight.w700,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                   ),
@@ -751,7 +751,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -828,7 +828,7 @@ class _SearchScreenState extends State<SearchScreen> {
               borderRadius: BorderRadius.circular(16),
               color: AppPalette.adapt(
                 context,
-                const Color(0xFFBA1A1A),
+                const Color(0xFFA63832),
                 AppColorRole.danger,
               ),
             ),
@@ -869,7 +869,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         fontWeight: FontWeight.bold,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF17211D),
+                          Color(0xFF212510),
                           AppColorRole.text,
                         ),
                       ),
@@ -898,7 +898,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           style: TextStyle(
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFFBA1A1A),
+                              Color(0xFFA63832),
                               AppColorRole.danger,
                             ),
                             fontWeight: FontWeight.bold,
@@ -983,7 +983,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                     fontWeight: FontWeight.w700,
                                     color: AppPalette.adapt(
                                       context,
-                                      Color(0xFF17211D),
+                                      Color(0xFF212510),
                                       AppColorRole.text,
                                     ),
                                   ),
@@ -1023,7 +1023,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                   fontSize: 10,
                                   color: AppPalette.adapt(
                                     context,
-                                    Color(0xFF3D4A42),
+                                    Color(0xFF484D33),
                                     AppColorRole.secondaryText,
                                   ),
                                 ),
@@ -1117,7 +1117,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                       )
                                       : AppPalette.adapt(
                                         context,
-                                        const Color(0xFF17211D),
+                                        const Color(0xFF212510),
                                         AppColorRole.text,
                                       ),
                             ),
@@ -1157,7 +1157,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                         )
                                         : AppPalette.adapt(
                                           context,
-                                          const Color(0xFF3D4A42),
+                                          const Color(0xFF484D33),
                                           AppColorRole.secondaryText,
                                         ),
                               ),
@@ -1208,7 +1208,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 fontWeight: FontWeight.bold,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF17211D),
+                  Color(0xFF212510),
                   AppColorRole.text,
                 ),
               ),
@@ -1375,7 +1375,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                   fontWeight: FontWeight.bold,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF17211D),
+                    Color(0xFF212510),
                     AppColorRole.text,
                   ),
                 ),
@@ -1387,7 +1387,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                   size: 16,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFFBA1A1A),
+                    Color(0xFFA63832),
                     AppColorRole.danger,
                   ),
                 ),
@@ -1396,7 +1396,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                   style: TextStyle(
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFFBA1A1A),
+                      Color(0xFFA63832),
                       AppColorRole.danger,
                     ),
                     fontWeight: FontWeight.bold,
@@ -1420,7 +1420,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -1454,7 +1454,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                                       )
                                       : AppPalette.adapt(
                                         context,
-                                        const Color(0xFF3D4A42),
+                                        const Color(0xFF484D33),
                                         AppColorRole.secondaryText,
                                       ),
                             ),
@@ -1493,7 +1493,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -1511,9 +1511,9 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                             label: Text(pm),
                             selected: isSelected,
                             selectedColor: const Color(
-                              0xFF4B41E1,
+                              0xFF426F8C,
                             ).withValues(alpha: 0.15),
-                            checkmarkColor: const Color(0xFF4B41E1),
+                            checkmarkColor: const Color(0xFF426F8C),
                             labelStyle: TextStyle(
                               fontSize: 12,
                               fontWeight:
@@ -1524,19 +1524,19 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                                   isSelected
                                       ? AppPalette.adapt(
                                         context,
-                                        const Color(0xFF4B41E1),
+                                        const Color(0xFF426F8C),
                                         AppColorRole.secondary,
                                       )
                                       : AppPalette.adapt(
                                         context,
-                                        const Color(0xFF3D4A42),
+                                        const Color(0xFF484D33),
                                         AppColorRole.secondaryText,
                                       ),
                             ),
                             side: BorderSide(
                               color:
                                   isSelected
-                                      ? const Color(0xFF4B41E1)
+                                      ? const Color(0xFF426F8C)
                                       : AppPalette.adapt(
                                         context,
                                         const Color(0x1F000000),
@@ -1568,7 +1568,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -1652,7 +1652,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -1685,7 +1685,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                                       )
                                       : AppPalette.adapt(
                                         context,
-                                        const Color(0xFF3D4A42),
+                                        const Color(0xFF484D33),
                                         AppColorRole.secondaryText,
                                       ),
                             ),

@@ -106,9 +106,7 @@ BankDebit? parseBankAlert(Map message) {
 class GmailAlerts extends ChangeNotifier {
   static final instance = GmailAlerts();
   static bool get supported =>
-      (!kReleaseMode || const bool.fromEnvironment('ENABLE_GMAIL_ALERTS')) &&
-      !kIsWeb &&
-      defaultTargetPlatform == TargetPlatform.android;
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   static const channel = MethodChannel('expencircle/gmail');
   String? get user => AuthService.instance.currentUser?.id;
   String? _owner;

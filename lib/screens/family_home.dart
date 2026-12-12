@@ -175,6 +175,12 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
                               'Family Finance requires personal expenses to sync to the cloud on every change.',
                             ),
                           ),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Share income with family'),
+                          value: income,
+                          onChanged: (value) => update(() => income = value),
+                        ),
                         if (join)
                           TextField(
                             decoration: const InputDecoration(

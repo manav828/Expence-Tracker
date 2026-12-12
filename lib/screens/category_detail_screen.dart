@@ -183,7 +183,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     return Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
-        const Color(0xFFF5F6F8),
+        const Color(0xFFFAF3EB),
         AppColorRole.background,
       ),
       appBar: AppBar(
@@ -215,7 +215,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
             fontWeight: FontWeight.w700,
             color: AppPalette.adapt(
               context,
-              Color(0xFF17211D),
+              Color(0xFF212510),
               AppColorRole.text,
             ),
           ),
@@ -360,7 +360,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -418,14 +418,14 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.primary, Color(0xFF00855D)],
+          colors: [AppColors.primary, Color(0xFF657635)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x33006948),
+            color: Color(0x33586524),
             blurRadius: 20,
             offset: Offset(0, 8),
           ),
@@ -660,7 +660,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                                   fontWeight: FontWeight.w700,
                                   color: AppPalette.adapt(
                                     context,
-                                    Color(0xFF17211D),
+                                    Color(0xFF212510),
                                     AppColorRole.text,
                                   ),
                                   fontSize: 11,
@@ -689,7 +689,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                                   fontWeight: FontWeight.w700,
                                   color: AppPalette.adapt(
                                     context,
-                                    Color(0xFF17211D),
+                                    Color(0xFF212510),
                                     AppColorRole.text,
                                   ),
                                   fontSize: 11,
@@ -759,7 +759,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                   fontWeight: FontWeight.w700,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF17211D),
+                    Color(0xFF212510),
                     AppColorRole.text,
                   ),
                 ),
@@ -1119,7 +1119,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                       fontWeight: FontWeight.w600,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF3D4A42),
+                        Color(0xFF484D33),
                         AppColorRole.secondaryText,
                       ),
                     ),
@@ -1257,7 +1257,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                       fontWeight: FontWeight.w600,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF3D4A42),
+                        Color(0xFF484D33),
                         AppColorRole.secondaryText,
                       ),
                     ),
@@ -1351,7 +1351,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 fontWeight: FontWeight.w700,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF3D4A42),
+                  Color(0xFF484D33),
                   AppColorRole.secondaryText,
                 ),
               ),
@@ -1397,7 +1397,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                   fontWeight: FontWeight.w700,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF17211D),
+                    Color(0xFF212510),
                     AppColorRole.text,
                   ),
                 ),
@@ -1471,7 +1471,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -1528,7 +1528,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 fontWeight: FontWeight.w700,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFFBA1A1A),
+                  Color(0xFFA63832),
                   AppColorRole.danger,
                 ),
               ),

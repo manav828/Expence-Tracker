@@ -40,8 +40,8 @@ class _SlideToPayTrackState extends State<SlideToPayTrack>
   static const _pillRadius = _trackHeight / 2; // 27.0 for perfect round stadium
 
   static const _primaryGreen = AppColors.primary;
-  static const _deepGreen = Color(0xFF008A4B);
-  static const _emeraldDark = Color(0xFF065F46);
+  static const _deepGreen = Color(0xFF546B30);
+  static const _emeraldDark = Color(0xFF596C32);
 
   @override
   void initState() {
@@ -108,11 +108,11 @@ class _SlideToPayTrackState extends State<SlideToPayTrack>
             decoration: BoxDecoration(
               color: AppPalette.adapt(
                 context,
-                const Color(0xFFF0FDF4),
+                const Color(0xFFF4F3DF),
                 AppColorRole.subtle,
               ),
               borderRadius: BorderRadius.circular(_pillRadius),
-              border: Border.all(color: const Color(0xFF6EE7B7), width: 1.5),
+              border: Border.all(color: const Color(0xFFB9CA85), width: 1.5),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.primary.withValues(alpha: 0.08),
@@ -134,7 +134,7 @@ class _SlideToPayTrackState extends State<SlideToPayTrack>
                   child: Container(
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF34D399), _primaryGreen, _deepGreen],
+                        colors: [Color(0xFFC6D99B), _primaryGreen, _deepGreen],
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
                       ),
@@ -189,7 +189,7 @@ class _SlideToPayTrackState extends State<SlideToPayTrack>
                                 child: Text(
                                   '${widget.label} • ₹${widget.amount.toStringAsFixed(0)}',
                                   style:  TextStyle(
-                                    color: AppPalette.adapt(context, Color(0xFF065F46), AppColorRole.accent),
+                                    color: AppPalette.adapt(context, Color(0xFF596C32), AppColorRole.accent),
                                     fontWeight: FontWeight.w700,
                                     fontSize: 12.5,
                                     letterSpacing: -0.2,
@@ -297,7 +297,7 @@ class _SlideToPayTrackState extends State<SlideToPayTrack>
                         shape: BoxShape.circle,
                         gradient: const LinearGradient(
                           colors: [
-                            Color(0xFF34D399),
+                            Color(0xFFC6D99B),
                             _primaryGreen,
                             _deepGreen,
                           ],

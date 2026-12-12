@@ -220,8 +220,8 @@ class _Confetti extends CustomPainter {
   const _Confetti(this.progress);
   final double progress;
   static const colors = [
-    Color(0xff19a478),
-    Color(0xff83eac2),
+    Color(0xFF91A85D),
+    Color(0xFFC6D99B),
     Color(0xfff2b955),
     Color(0xfffaf2c6),
   ];

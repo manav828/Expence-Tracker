@@ -104,7 +104,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
             content: Text('Error saving budget: $e'),
             backgroundColor: AppPalette.adapt(
               context,
-              const Color(0xFFBA1A1A),
+              const Color(0xFFA63832),
               AppColorRole.danger,
             ),
           ),
@@ -134,7 +134,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                 fontWeight: FontWeight.bold,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF17211D),
+                  Color(0xFF212510),
                   AppColorRole.text,
                 ),
               ),
@@ -161,7 +161,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                   style: TextStyle(
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFFBA1A1A),
+                      Color(0xFFA63832),
                       AppColorRole.danger,
                     ),
                     fontWeight: FontWeight.bold,
@@ -238,7 +238,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
               decoration: BoxDecoration(
                 color: AppPalette.adapt(
                   context,
-                  const Color(0xFFBCCAC0),
+                  const Color(0xFFC9C3AB),
                   AppColorRole.outline,
                 ).withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(2),
@@ -261,7 +261,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                       letterSpacing: -0.3,
@@ -461,7 +461,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                     fontWeight: FontWeight.w700,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFFBA1A1A),
+                      Color(0xFFA63832),
                       AppColorRole.danger,
                     ),
                   ),
@@ -484,7 +484,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
               border: Border.all(
                 color: AppPalette.adapt(
                   context,
-                  const Color(0xFFBCCAC0),
+                  const Color(0xFFC9C3AB),
                   AppColorRole.outline,
                 ).withValues(alpha: 0.2),
               ),
@@ -498,7 +498,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                     fontWeight: FontWeight.w700,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                   ),
@@ -515,7 +515,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -594,7 +594,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                   size: 18,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFFBA1A1A),
+                    Color(0xFFA63832),
                     AppColorRole.danger,
                   ),
                 ),
@@ -605,7 +605,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                     fontWeight: FontWeight.w700,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFFBA1A1A),
+                      Color(0xFFA63832),
                       AppColorRole.danger,
                     ),
                   ),

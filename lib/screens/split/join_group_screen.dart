@@ -19,7 +19,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
   late final TextEditingController _codeCtrl;
   final _nameCtrl = TextEditingController();
   bool _isLoading = false;
-  static const _secondaryColor = Color(0xFF4B41E1);
+  static const _secondaryColor = Color(0xFF426F8C);
 
   @override
   void initState() {
@@ -93,7 +93,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
     return Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
-        const Color(0xFFF5F6F8),
+        const Color(0xFFFAF3EB),
         AppColorRole.background,
       ),
       appBar: AppBar(
@@ -108,7 +108,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
         ),
         foregroundColor: AppPalette.adapt(
           context,
-          const Color(0xFF17211D),
+          const Color(0xFF212510),
           AppColorRole.text,
         ),
         elevation: 0,
@@ -133,7 +133,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF4B41E1), Color(0xFF645EFB)],
+                    colors: [Color(0xFF426F8C), Color(0xFF6289A1)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -177,7 +177,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                   fontSize: 14,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF17211D),
+                    Color(0xFF212510),
                     AppColorRole.text,
                   ),
                 ),
@@ -202,7 +202,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                     Icons.vpn_key_outlined,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF4B41E1),
+                      Color(0xFF426F8C),
                       AppColorRole.secondary,
                     ),
                   ),
@@ -217,7 +217,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                     borderSide: BorderSide(
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFFBCCAC0),
+                        Color(0xFFC9C3AB),
                         AppColorRole.border,
                       ),
                     ),
@@ -227,7 +227,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                     borderSide: BorderSide(
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFFBCCAC0),
+                        Color(0xFFC9C3AB),
                         AppColorRole.border,
                       ),
                     ),
@@ -235,7 +235,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(
-                      color: Color(0xFF4B41E1),
+                      color: Color(0xFF426F8C),
                       width: 1.5,
                     ),
                   ),
@@ -249,7 +249,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                   fontSize: 14,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF17211D),
+                    Color(0xFF212510),
                     AppColorRole.text,
                   ),
                 ),
@@ -263,7 +263,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                     Icons.person_outline,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF4B41E1),
+                      Color(0xFF426F8C),
                       AppColorRole.secondary,
                     ),
                   ),
@@ -278,7 +278,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                     borderSide: BorderSide(
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFFBCCAC0),
+                        Color(0xFFC9C3AB),
                         AppColorRole.border,
                       ),
                     ),
@@ -288,7 +288,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                     borderSide: BorderSide(
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFFBCCAC0),
+                        Color(0xFFC9C3AB),
                         AppColorRole.border,
                       ),
                     ),
@@ -296,7 +296,7 @@ class _JoinGroupScreenState extends State<JoinGroupScreen> {
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(
-                      color: Color(0xFF4B41E1),
+                      color: Color(0xFF426F8C),
                       width: 1.5,
                     ),
                   ),

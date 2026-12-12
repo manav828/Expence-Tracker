@@ -57,7 +57,7 @@ class _ExportDataSheetState extends State<ExportDataSheet>
             content: Text('Export error: $e'),
             backgroundColor: AppPalette.adapt(
               context,
-              const Color(0xFFBA1A1A),
+              const Color(0xFFA63832),
               AppColorRole.danger,
             ),
           ),
@@ -96,7 +96,7 @@ class _ExportDataSheetState extends State<ExportDataSheet>
             content: Text('Export error: $e'),
             backgroundColor: AppPalette.adapt(
               context,
-              const Color(0xFFBA1A1A),
+              const Color(0xFFA63832),
               AppColorRole.danger,
             ),
           ),
@@ -226,7 +226,7 @@ class _ExportDataSheetState extends State<ExportDataSheet>
                           fontWeight: FontWeight.w700,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF17211D),
+                            Color(0xFF212510),
                             AppColorRole.text,
                           ),
                         ),
@@ -251,7 +251,7 @@ class _ExportDataSheetState extends State<ExportDataSheet>
                   Icons.close,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF3D4A42),
+                    Color(0xFF484D33),
                     AppColorRole.secondaryText,
                   ),
                 ),
@@ -297,7 +297,7 @@ class _ExportDataSheetState extends State<ExportDataSheet>
                         fontWeight: FontWeight.w700,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF17211D),
+                          Color(0xFF212510),
                           AppColorRole.text,
                         ),
                       ),
@@ -370,7 +370,7 @@ class _ExportDataSheetState extends State<ExportDataSheet>
                         fontSize: 14,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF17211D),
+                          Color(0xFF212510),
                           AppColorRole.text,
                         ),
                       ),
@@ -382,7 +382,7 @@ class _ExportDataSheetState extends State<ExportDataSheet>
                         fontSize: 11,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF3D4A42),
+                          Color(0xFF484D33),
                           AppColorRole.secondaryText,
                         ),
                       ),
@@ -463,7 +463,7 @@ class _ExportDataSheetState extends State<ExportDataSheet>
                         fontSize: 14,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF17211D),
+                          Color(0xFF212510),
                           AppColorRole.text,
                         ),
                       ),
@@ -475,7 +475,7 @@ class _ExportDataSheetState extends State<ExportDataSheet>
                         fontSize: 11,
                         color: AppPalette.adapt(
                           context,
-                          Color(0xFF3D4A42),
+                          Color(0xFF484D33),
                           AppColorRole.secondaryText,
                         ),
                       ),
@@ -502,7 +502,7 @@ class _ExportDataSheetState extends State<ExportDataSheet>
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppPalette.adapt(
                             context,
-                            const Color(0xFF17211D),
+                            const Color(0xFF212510),
                             AppColorRole.text,
                           ),
                           shape: RoundedRectangleBorder(
@@ -522,7 +522,7 @@ class _ExportDataSheetState extends State<ExportDataSheet>
                           size: 16,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF17211D),
+                            Color(0xFF212510),
                             AppColorRole.text,
                           ),
                         ),
@@ -533,7 +533,7 @@ class _ExportDataSheetState extends State<ExportDataSheet>
                             fontSize: 12,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF17211D),
+                              Color(0xFF212510),
                               AppColorRole.text,
                             ),
                           ),
@@ -542,7 +542,7 @@ class _ExportDataSheetState extends State<ExportDataSheet>
                           side: BorderSide(
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF17211D),
+                              Color(0xFF212510),
                               AppColorRole.outline,
                             ),
                           ),

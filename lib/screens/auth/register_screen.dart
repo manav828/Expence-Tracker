@@ -144,7 +144,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             size: 20,
             color: AppPalette.adapt(
               context,
-              Color(0xFF17211D),
+              Color(0xFF212510),
               AppColorRole.text,
             ),
           ),
@@ -189,7 +189,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Image.asset(
-                        'screen/logos/logo.png',
+                        Theme.of(context).brightness == Brightness.dark
+                            ? 'screen/logos/logo_dark.png'
+                            : 'screen/logos/logo.png',
                         width: 32,
                         height: 32,
                         fit: BoxFit.contain,
@@ -203,7 +205,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           letterSpacing: -0.5,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF17211D),
+                            Color(0xFF212510),
                             AppColorRole.text,
                           ),
                         ),
@@ -235,7 +237,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     fontWeight: FontWeight.w700,
                     color: AppPalette.adapt(
                       context,
-                      const Color(0xFF17211D),
+                      const Color(0xFF212510),
                       AppColorRole.text,
                     ),
                   ),
@@ -283,7 +285,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     fontSize: 14,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                     fontWeight: FontWeight.w600,
@@ -358,7 +360,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     fontSize: 14,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                     fontWeight: FontWeight.w600,
@@ -436,7 +438,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     fontSize: 14,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                     fontWeight: FontWeight.w600,
@@ -538,7 +540,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         } else if (strength <= 3) {
                           barColor = AppColors.primary;
                         } else {
-                          barColor = const Color(0xFF10B981);
+                          barColor = const Color(0xFF89A264);
                         }
                       }
                       return Expanded(
@@ -566,7 +568,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             strength <= 1
                                 ? const Color(0xFFF43F5E)
                                 : strength <= 3
-                                ? const Color(0xFFF59E0B)
+                                ? const Color(0xFFC66737)
                                 : AppPalette.adapt(
                                   context,
                                   AppColors.primary,
@@ -601,7 +603,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     fontSize: 14,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                     fontWeight: FontWeight.w600,
@@ -717,7 +719,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             fontSize: 12,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF3D4A42),
+                              Color(0xFF484D33),
                               AppColorRole.secondaryText,
                             ),
                           ),
@@ -728,7 +730,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               style: TextStyle(
                                 color: AppPalette.adapt(
                                   context,
-                                  Color(0xFF4B41E1),
+                                  Color(0xFF426F8C),
                                   AppColorRole.secondary,
                                 ),
                                 fontWeight: FontWeight.w700,
@@ -746,7 +748,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               style: TextStyle(
                                 color: AppPalette.adapt(
                                   context,
-                                  Color(0xFF4B41E1),
+                                  Color(0xFF426F8C),
                                   AppColorRole.secondary,
                                 ),
                                 fontWeight: FontWeight.w700,
@@ -863,7 +865,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       foregroundColor: AppPalette.adapt(
                         context,
-                        const Color(0xFF17211D),
+                        const Color(0xFF212510),
                         AppColorRole.text,
                       ),
                       side: BorderSide(
@@ -890,7 +892,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             fontWeight: FontWeight.w700,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF17211D),
+                              Color(0xFF212510),
                               AppColorRole.text,
                             ),
                           ),

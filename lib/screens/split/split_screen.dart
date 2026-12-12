@@ -23,8 +23,8 @@ class SplitScreen extends StatefulWidget {
 
 class _SplitScreenState extends State<SplitScreen> {
   static const _primaryColor = AppColors.primary;
-  static const _secondaryColor = Color(0xFF4B41E1);
-  static const _bgColor = Color(0xFFF5F6F8);
+  static const _secondaryColor = Color(0xFF426F8C);
+  static const _bgColor = Color(0xFFFAF3EB);
 
   String _searchQuery = '';
   String _sortBy = 'recent'; // 'recent', 'highest', 'name'
@@ -32,12 +32,12 @@ class _SplitScreenState extends State<SplitScreen> {
 
   static const List<Color> _avatarColors = [
     AppColors.primary,
-    Color(0xFF4B41E1),
-    Color(0xFF0284C7),
-    Color(0xFFD97706),
+    Color(0xFF426F8C),
+    Color(0xFF527E98),
+    Color(0xFFA74D1B),
     Color(0xFFDC2626),
-    Color(0xFF8B5CF6),
-    Color(0xFF059669),
+    Color(0xFFAC6981),
+    Color(0xFF677F40),
   ];
 
   @override
@@ -57,7 +57,7 @@ class _SplitScreenState extends State<SplitScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppPalette.adapt(context, Color(0xFFF5F6F8), AppColorRole.background),
+      backgroundColor: AppPalette.adapt(context, Color(0xFFFAF3EB), AppColorRole.background),
       body: Consumer<SplitProvider>(
         builder: (context, sp, _) {
           if (sp.isLoading && sp.groups.isEmpty) {
@@ -170,7 +170,7 @@ class _SplitScreenState extends State<SplitScreen> {
                             fontWeight: FontWeight.w700,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF17211D),
+                              Color(0xFF212510),
                               AppColorRole.text,
                             ),
                             letterSpacing: -0.5,
@@ -359,7 +359,7 @@ class _SplitScreenState extends State<SplitScreen> {
                           fontWeight: FontWeight.w700,
                           color: AppPalette.adapt(
                             context,
-                            Color(0xFF17211D),
+                            Color(0xFF212510),
                             AppColorRole.text,
                           ),
                           letterSpacing: -0.4,
@@ -376,7 +376,7 @@ class _SplitScreenState extends State<SplitScreen> {
                                   ),
                                 ),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppPalette.adapt(context, Color(0xFF4B41E1), AppColorRole.secondary),
+                              foregroundColor: AppPalette.adapt(context, Color(0xFF426F8C), AppColorRole.secondary),
                               side: BorderSide(
                                 color: AppPalette.adapt(
                                   context,
@@ -538,7 +538,7 @@ class _SplitScreenState extends State<SplitScreen> {
                             fontWeight: FontWeight.w700,
                             color: AppPalette.adapt(
                               context,
-                              Color(0xFF17211D),
+                              Color(0xFF212510),
                               AppColorRole.text,
                             ),
                           ),
@@ -572,7 +572,7 @@ class _SplitScreenState extends State<SplitScreen> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            AppPalette.adapt(context, Color(0xFFE8FBF5), AppColorRole.subtle),
+            AppPalette.adapt(context, Color(0xFFEFF0D8), AppColorRole.subtle),
             AppPalette.adapt(context, Color(0xFFE0F4FB), AppColorRole.subtle),
           ],
           begin: Alignment.topLeft,
@@ -582,7 +582,7 @@ class _SplitScreenState extends State<SplitScreen> {
         border: Border.all(
           color: AppPalette.adapt(
             context,
-            const Color(0xFFCEECE3),
+            const Color(0xFFEFF0D8),
             AppColorRole.outline,
           ),
         ),
@@ -624,7 +624,7 @@ class _SplitScreenState extends State<SplitScreen> {
                     fontWeight: FontWeight.w700,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                     height: 1.2,
@@ -695,7 +695,7 @@ class _SplitScreenState extends State<SplitScreen> {
                 fontSize: 13,
                 color: AppPalette.adapt(
                   context,
-                  Color(0xFF17211D),
+                  Color(0xFF212510),
                   AppColorRole.text,
                 ),
                 fontWeight: FontWeight.w600,
@@ -801,7 +801,7 @@ class _SplitScreenState extends State<SplitScreen> {
                   size: 16,
                   color: AppPalette.adapt(
                     context,
-                    Color(0xFF17211D),
+                    Color(0xFF212510),
                     AppColorRole.text,
                   ),
                 ),
@@ -815,7 +815,7 @@ class _SplitScreenState extends State<SplitScreen> {
                     fontWeight: FontWeight.w700,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                   ),
@@ -911,7 +911,7 @@ class _SplitScreenState extends State<SplitScreen> {
                       fontWeight: FontWeight.w700,
                       color: AppPalette.adapt(
                         context,
-                        Color(0xFF17211D),
+                        Color(0xFF212510),
                         AppColorRole.text,
                       ),
                     ),
@@ -996,7 +996,7 @@ class _SplitScreenState extends State<SplitScreen> {
                     fontWeight: FontWeight.w700,
                     color: AppPalette.adapt(
                       context,
-                      Color(0xFF17211D),
+                      Color(0xFF212510),
                       AppColorRole.text,
                     ),
                     letterSpacing: -0.3,
@@ -1032,7 +1032,7 @@ class _SplitScreenState extends State<SplitScreen> {
         decoration: BoxDecoration(
           color: AppPalette.adapt(
             context,
-            const Color(0xFFE8F8F2),
+            const Color(0xFFEFF0D8),
             AppColorRole.subtle,
           ),
           borderRadius: BorderRadius.circular(10),

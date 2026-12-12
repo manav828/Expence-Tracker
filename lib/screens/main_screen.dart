@@ -479,7 +479,9 @@ class _MainScreenState extends State<_MainScreenContent>
                 ClipRRect(
                   borderRadius: BorderRadius.circular(10),
                   child: Image.asset(
-                    'screen/logos/logo.png',
+                    Theme.of(context).brightness == Brightness.dark
+                        ? 'screen/logos/logo_dark.png'
+                        : 'screen/logos/logo.png',
                     width: 34,
                     height: 34,
                     fit: BoxFit.contain,
@@ -988,7 +990,9 @@ class _MainScreenState extends State<_MainScreenContent>
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
                       child: Image.asset(
-                        'screen/logos/logo.png',
+                        Theme.of(context).brightness == Brightness.dark
+                            ? 'screen/logos/logo_dark.png'
+                            : 'screen/logos/logo.png',
                         width: 30,
                         height: 30,
                         fit: BoxFit.contain,
@@ -1259,24 +1263,26 @@ class _MainScreenState extends State<_MainScreenContent>
                     width: 54,
                     height: 54,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [Color(0xFF008A60), AppColors.primaryDark],
+                        colors: AppPalette.of(context).isDark
+                            ? const [Color(0xFFD1E19D), Color(0xFFB4C87C)]
+                            : const [Color(0xFF68762C), AppColors.primaryDark],
                       ),
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 3),
+                      border: Border.all(color: AppPalette.of(context).surface, width: 3),
                       boxShadow: const [
                         BoxShadow(
-                          color: Color(0x29004D34),
+                          color: Color(0x29414C1B),
                           blurRadius: 16,
                           offset: Offset(0, 5),
                         ),
                       ],
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.add_rounded,
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.onPrimary,
                       size: 28,
                     ),
                   ),
