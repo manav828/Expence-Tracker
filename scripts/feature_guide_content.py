@@ -211,3 +211,73 @@ guide('family-finance','Family finance','Use the same familiar screens for your 
  'Hidden transactions contribute to full-month totals under Private spending while their details stay private. The daily ledger and calendar show shared details; partial-month ranges exclude private monthly amounts and show a coverage note. Totals can still reveal spending changes. Coverage depends on participating members and shared data. This guide uses sample household data in the current UI; live multi-account household testing is still pending.',
  [('Does hiding a transaction lower the monthly household spending total?','No. Its amount remains in the full-month Private spending total while its details are withheld. Daily and partial-month views have different coverage, explained on screen.'),('What happens with two earning members?','Their shared external income contributes to household income. Transfers between them are kept separate to avoid double counting.')],
  ['monthly-budget','membership-plans','spending-analytics'])
+
+# Practical questions use existing, reviewed screen captures and video chapters.
+def problem(slug, screen, title, description, answer, steps, example, limits, faqs, related, discussion):
+    source = next(a for a in ARTICLES if a['slug'] == screen)
+    ARTICLES.append(dict(source, slug=slug, screen=screen, category='Everyday problems',
+                         title=title, description=description, answer=answer, steps=steps,
+                         example=example, limits=limits, faqs=faqs, related=related,
+                         discussion='https://www.reddit.com/r/' + discussion))
+
+problem('track-small-upi-payments-without-sms', 'multiple-entries',
+    'How do I track small UPI payments when I get no SMS?',
+    'Use your UPI history to catch missed chai, snack and auto payments in one sitting, without counting purchases twice.',
+    'Open the payment history in each UPI app you used today. Compare successful purchases with the same date in ExpenCircle’s Ledger. Enter only the missing purchases together using Add Another Entry. You can do this even if you never received a bank alert.',
+    [('Start with the last day you checked', 'If you missed several days, work through one date at a time. Leave failed and pending payments aside. A transfer between your own accounts is not a purchase.'),
+     ('Match before you add', 'Compare the amount, date and recipient against saved entries. Two ₹40 payments to the same stall could be separate visits. Check their times in the payment app before deciding.'),
+     ('Save one batch', 'Tap +, choose Expense and enter the first missing item. Choose UPI as the payment method and add a short note if the recipient name is unclear. Tap Add Another Entry for each remaining purchase. Check the total before saving.')],
+    ('Why a ₹215 day needs only ₹95 of new entries', 'Your history shows ₹35 for tea, ₹120 for lunch and ₹60 for an auto. Lunch is already in the Ledger. Enter tea and the auto separately. The form should show ₹95. After saving, the three purchases together account for ₹215.'),
+    'A missing SMS gives an SMS reader nothing to process. ExpenCircle cannot reconstruct a missing payment from the amount you usually spend. Check the original payment record if you are unsure.',
+    [('Can I enter one daily UPI total?', 'You can, but then food and travel end up in one category. Separate entries let you compare them later.'),
+     ('What if a bank alert arrives later?', 'Check whether you already saved the purchase before accepting a suggestion. Compare the recipient and date as well as the amount.')],
+    ['multiple-entries','sms-logging','spending-calendar'], 'personalfinanceindia/comments/1uhy8u2/')
+
+problem('where-did-my-upi-money-go', 'spending-analytics',
+    'Where did my UPI money go this month?',
+    'Find out whether food delivery, quick commerce or travel explains the jump in spending. Compare the same number of days and check the purchases behind each total.',
+    'UPI tells you how you paid. To see what you bought, open Analytics, choose a date range and look at Expense Breakdown. Check the largest categories against the Ledger before deciding which habit to change.',
+    [('Choose a fair comparison', 'On the 12th, compare the first 12 days of this month with the first 12 days of last month. A full previous month makes a partial month look deceptively cheap.'),
+     ('Look for the biggest change', 'Write down each large category total for both periods. Subtract the earlier amount from the later one. Rent may be your biggest expense while delivery accounts for most of the increase.'),
+     ('Check the orders behind the change', 'Review the category in the Ledger. Count purchases and check their notes. If supermarket orders and takeaway share a category, separate them consistently before setting a monthly category budget in Plan.')],
+    ('Eight orders or more expensive meals?', 'Last period you ordered four meals at ₹250 each. This period you ordered eight at ₹225. The average meal got ₹25 cheaper, yet spending rose from ₹1,000 to ₹1,800. One fewer ₹225 order would bring that second total to ₹1,575.'),
+    'The chart reflects recorded expenses across payment methods. If you want a UPI-only figure, check the payment method on the underlying entries. Missing records and duplicate purchases can distort the comparison.',
+    [('Why does the biggest slice change when spending stays the same?', 'A slice shows a percentage of total expenses. A ₹1,000 category is 25% of ₹4,000 but only 20% of ₹5,000. Compare rupees first.'),
+     ('Should I put every delivery app in one category?', 'Choose categories by what you want to understand. A grocery order and a restaurant meal can serve different purposes even when the same app delivers both.')],
+    ['spending-analytics','monthly-budget','track-small-upi-payments-without-sms'], 'personalfinanceindia/comments/1vxxfld/')
+
+problem('split-trip-costs-couples-kids-solo-travellers', 'trip-splits',
+    'How do you split a trip between couples, children and solo travellers?',
+    'Work through a six-person holiday with one family, a couple and a solo traveller. See who owes what when only three people take a cab.',
+    'List each traveller separately, including children who need a share. Choose participants for each bill, then combine people who settle together. This keeps a family of three from paying the same as one solo traveller on a per-person bill.',
+    [('Count people before payers', 'Add a placeholder for anyone without an account. Agree whether children pay a full share, a smaller amount or nothing for each activity. Use Combine Members for people who want one settlement.'),
+     ('Enter the shared meal', 'Asha pays ₹3,600 for six equal meals. Choose Asha as payer and include all six. Her family of three accounts for ₹1,800, the couple ₹1,200 and the solo guest ₹600.'),
+     ('Split the cab separately', 'The solo guest pays ₹900 for a ride with one adult from each household. Select just those three riders. Each owes ₹300 for the cab. Leave the other three travellers out of this expense.')],
+    ('Check the final balance before anyone pays', 'Asha’s household paid ₹3,600 and used ₹2,100, so it should receive ₹1,500. The couple used ₹1,500 and paid nothing. The solo guest used ₹900 and paid ₹900. The couple can settle with Asha’s household in one payment.'),
+    'Equal shares work when everyone agrees on the same price. For two ₹500 adult tickets and a ₹200 child ticket, use unequal amounts. Check that the selected shares add up to ₹1,200.',
+    [('Does every child need a login?', 'No. A placeholder lets you include a traveller in the calculation without requiring them to join.'),
+     ('Should the payer be included automatically?', 'Include the payer in the split only if they benefited. Someone can pay for other people’s tickets without owing a share themselves.')],
+    ['placeholder-members','participant-groups','group-settlements'], 'TravelHacks/comments/1ffutfr/')
+
+problem('hide-gift-in-shared-family-budget', 'family-finance',
+    'How can I keep a gift private in a shared family budget?',
+    'Keep a surprise purchase out of shared transaction details while still accounting for the money in your family’s monthly spending.',
+    'When entering a gift in ExpenCircle, expand Receipt & privacy and turn on Hide this transaction before saving. You retain the details in Personal. The amount still contributes to the full family monthly total.',
+    [('Agree on the shared number', 'Decide together whether personal purchases count toward household spending. Hidden entries still count in the monthly figure, so everyone needs to understand why the shared list can add up to less.'),
+     ('Record the gift once', 'Enter the purchase under the person who paid. Enable Hide this transaction and save. Do not add a second family expense for the same gift.'),
+     ('Check a full calendar month', 'Switch from Personal to Family on Home and select the month of purchase. Use the monthly total for the household review. Use your Personal ledger if you need to look up the shop or receipt.')],
+    ('Why ₹18,400 can appear above a ₹16,600 shared list', 'Suppose the only hidden purchase this month is a ₹1,800 birthday gift. Shared expenses add up to ₹16,600. The household spent ₹18,400. Adding a ₹1,800 adjustment to make the list match would count the gift twice.'),
+    'Someone who knows the other purchases could infer the amount from the difference. Hiding an entry in ExpenCircle does not hide a charge on a joint bank statement, a delivery notification or an email receipt.',
+    [('Why is the gift missing from a daily view?', 'Daily views show shared details. Private monthly amounts are excluded from partial-month ranges. Compare complete months when checking household totals.'),
+     ('Is Individual view access the same setting?', 'No. Individual view access controls whether family members can browse your shared history separately. Hide this transaction applies to a single purchase.')],
+    ['family-finance','receipt-attachments','spending-calendar'], 'ynab/comments/dr0fbq/')
+
+from everyday_guides import add_articles
+add_articles(problem)
+
+for article in ARTICLES:
+    if article.get('screen') == 'payment-reminders':
+        article.update(screen='reminder-form', screenshot='03-budgets-and-bills-04', scene=4)
+
+    if article['slug'] == 'keep-receipts-for-warranty-claims':
+        article.update(screen='warranty-receipt', frame='receipt.png')

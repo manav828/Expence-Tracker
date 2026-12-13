@@ -1,10 +1,36 @@
 """Package the public landing page at / and Flutter at /app/ for Vercel."""
 from pathlib import Path
+import hashlib
+import re
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (ROOT/'build/web').resolve()
 OUTPUT = (ROOT/'build/site').resolve()
+
+def version_media(root):
+    """Refresh cached media while preserving chapter fragments and stable files."""
+    version = {}
+    for path in root.rglob('*'):
+        if path.suffix in {'.mp4', '.webp', '.jpg', '.vtt', '.png'}:
+            key = path.relative_to(root).as_posix()
+            version[key] = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+
+    def tag(match):
+        url = match.group(1)
+        key = url.split('/discover/')[-1]
+        return url + '?v=' + version[key] if key in version else url
+
+    pattern = re.compile(r'(?<=")((?:https://www\.expencircle\.com)?(?:/discover/)?[\w./-]+\.(?:mp4|webp|jpg|vtt|png))(?=["#])')
+    for script in root.glob('*.js'):
+        updated = pattern.sub(tag, script.read_text('utf8'))
+        script.write_text(updated, 'utf8')
+    for asset in [*root.rglob('*.css'), *root.rglob('*.js')]:
+        version[asset.relative_to(root).as_posix()] = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]
+    pattern = re.compile(pattern.pattern.replace('vtt|png', 'vtt|png|js|css'))
+    for page in root.rglob('*.html'):
+        page.write_text(pattern.sub(tag, page.read_text('utf8')), 'utf8')
+
 
 def package():
     assert OUTPUT == (ROOT/'build/site').resolve() and OUTPUT.is_relative_to((ROOT/'build').resolve())
@@ -23,7 +49,8 @@ def package():
         shutil.copytree(SOURCE/folder, OUTPUT/folder)
     for filename in ['robots.txt','favicon.png']:
         shutil.copy2(SOURCE/filename, OUTPUT/filename)
-    shutil.copy2(SOURCE/'discover/index.html', OUTPUT/'index.html')
+    version_media(OUTPUT/'discover')
+    shutil.copy2(OUTPUT/'discover/index.html', OUTPUT/'index.html')
     shutil.copy2(ROOT/'vercel.json', OUTPUT/'vercel.json')
     assert (OUTPUT/'app/main.dart.js').is_file()
     assert 'site-entry.js' in (OUTPUT/'index.html').read_text('utf8')

@@ -38,9 +38,9 @@ for a in ARTICLES:
         if not path.startswith('/discover/'):continue
         target=WEB/path.lstrip('/')
         assert target.is_file() or (target/'index.html').is_file(),(a['slug'],link)
-    assert len(re.findall('class="screen-marker region-',source))==len(ANNOTATIONS[a['slug']])
+    assert len(re.findall('class="screen-marker region-',source))==len(ANNOTATIONS.get(a['slug'], ANNOTATIONS[a.get('screen',a['slug'])]))
     assert '<track ' in source and '<video ' in source
-print('Static checks passed for all 20 guides, structured data and local links.',flush=True)
+print(f'Static checks passed for all {len(ARTICLES)} guides, structured data and local links.',flush=True)
 
 with sync_playwright() as p:
     browser=p.chromium.launch(channel='chrome')
@@ -64,22 +64,24 @@ with sync_playwright() as p:
                     width:box.width/image.width*412,height:box.height/image.height*842};
                 });
             }''')
-            for actual,expected in zip(geometry,ANNOTATIONS[a['slug']]):
+            for actual,expected in zip(geometry,ANNOTATIONS.get(a['slug'], ANNOTATIONS[a.get('screen',a['slug'])])):
                 assert all(abs(actual[key]-expected[key])<2 for key in ['x','y','width','height']),(a['slug'],actual,expected)
-            if a['slug'] in ['multiple-entries','family-finance','membership-plans']:
+            if 'discussion' in a or a['slug'] in ['multiple-entries','family-finance','membership-plans']:
                 page.locator('.control-note[data-marker="2"]').click()
                 assert page.locator('.is-highlighted').count()==2
                 page.locator('#screen').scroll_into_view_if_needed()
                 page.screenshot(path=str(REPORT/f'{a["slug"]}-{width}.png'))
         page.goto(URL+'/discover/guides/')
-        assert page.locator('.feature-card:visible').count()==20
+        assert page.locator('.feature-card:visible').count()==len(ARTICLES)
+        page.locator('[data-filter="Everyday problems"]').click()
+        assert page.locator('.feature-card:visible').count()==sum('discussion' in a for a in ARTICLES)
         page.get_by_role('button',name='Shared trips',exact=True).click()
         assert page.locator('.feature-card:visible').count()==7
         page.get_by_role('searchbox').fill('photo')
         assert page.locator('.feature-card:visible').count()==2
         page.get_by_role('searchbox').fill('zz-no-feature-zz')
         assert page.locator('.no-results').is_visible()
-        page.get_by_role('button',name=re.compile('All features')).click()
+        page.get_by_role('button',name=re.compile('All articles')).click()
         page.get_by_role('searchbox').fill('')
         page.screenshot(path=str(REPORT/f'guide-library-{width}.png'),full_page=False)
         page.close()

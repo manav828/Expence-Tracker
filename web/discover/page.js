@@ -101,23 +101,7 @@ for (const purchase of purchases) {
 document.querySelector(".film-link").addEventListener("click", () => {
   tour.play().catch(() => tour.focus());
 });
-const menuButton = document.querySelector(".menu-trigger");
 const mainLinks = document.querySelector("#primary-links");
-function showMenu(open) {
-  menuButton.setAttribute("aria-expanded", String(open));
-  mainLinks.classList.toggle("open", open);
-}
-menuButton.addEventListener("click", () => showMenu(menuButton.getAttribute("aria-expanded") !== "true"));
-mainLinks.addEventListener("click", () => showMenu(false));
-document.addEventListener("click", event => {
-  if (!event.target.closest(".mast")) showMenu(false);
-});
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && mainLinks.classList.contains("open")) {
-    showMenu(false);
-    menuButton.focus();
-  }
-});
 const primarySections = [...mainLinks.querySelectorAll('a')].filter(link => link.hash).map(link => ({
   link, section: document.querySelector(link.hash)
 })).filter(item => item.section);

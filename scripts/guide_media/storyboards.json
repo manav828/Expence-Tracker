@@ -1,0 +1,272 @@
+[
+  [
+    "01-daily-money",
+    "Record your day",
+    [
+      [
+        "Start with a clear ledger",
+        "Daily expenses and income",
+        "Personal tracking",
+        "Paid for lunch, picked up groceries, then got your salary? Here’s how to keep the day’s spending separate from money coming in."
+      ],
+      [
+        "Enter a purchase",
+        "Give the purchase a name",
+        "Expense log",
+        "Tap the plus sign and enter the amount. Choose a category and how you paid, so you can find it again later."
+      ],
+      [
+        "Add the next entry",
+        "Catch up in one sitting",
+        "Multiple entries",
+        "Forgot to log your morning chai? Add another entry on the same screen. Check the total, then save both purchases together."
+      ],
+      [
+        "Keep the bill nearby",
+        "Attach the receipt",
+        "Receipts",
+        "For bigger purchases, attach a photo of the bill. When you need to check a price, you’ll know just where to look."
+      ],
+      [
+        "Review a suggestion",
+        "Check before you save",
+        "Android SMS",
+        "On Android, bank text alerts can help you log payments. Check the amount and category, and discard a duplicate if you’ve already entered it."
+      ]
+    ]
+  ],
+  [
+    "02-understand-spending",
+    "Understand your spending",
+    [
+      [
+        "Read the recorded total",
+        "See a month with real detail",
+        "Analytics",
+        "Wondering where your money went? Open Analytics and choose a month. The spending total leaves out income, so your salary won’t inflate the number."
+      ],
+      [
+        "Find the purchase",
+        "Search the ledger",
+        "Ledger",
+        "Looking for one purchase? Search the ledger by a note or merchant, then narrow the results by category."
+      ],
+      [
+        "See the busy days",
+        "Look at the calendar",
+        "Calendar",
+        "Switch to Calendar to spot your busiest days. Tap a date to see exactly what you spent that day."
+      ],
+      [
+        "Compare categories",
+        "Find what is adding up",
+        "Breakdown",
+        "In Breakdown, tap a slice to see the category. Match its colour to the list below to find the amount."
+      ],
+      [
+        "Make the next decision",
+        "Review, then plan",
+        "Spending insight",
+        "Compare your biggest categories first. If eating out costs more than you thought, that’s a good place to try a budget."
+      ]
+    ]
+  ],
+  [
+    "03-budgets-and-bills",
+    "Plan the month",
+    [
+      [
+        "Choose a spending limit",
+        "Keep room in the budget",
+        "Budgets",
+        "How much do you want to spend on food this month? Open Plan, then Budgets, to compare what you’ve spent with your limit."
+      ],
+      [
+        "Set the amount",
+        "Give a category a target",
+        "Monthly budget",
+        "Choose a category and set a monthly amount. The progress bar shows how much room you have left before you reach it."
+      ],
+      [
+        "Remember what is due",
+        "Keep bills in one place",
+        "Bills and reminders",
+        "Now switch to Bills and Reminders. You can see what’s due next without scrolling through your calendar."
+      ],
+      [
+        "Repeat the right bill",
+        "Set the schedule once",
+        "Recurring reminders",
+        "Waiting for your credit card statement? Set a reminder for the due date and leave the amount blank. Choose monthly if it repeats."
+      ],
+      [
+        "Act from Home",
+        "Paid or snooze",
+        "Home reminder",
+        "When the bill appears on Home, snooze it if you need more time. Once you’ve paid it, mark it paid to update your list."
+      ]
+    ]
+  ],
+  [
+    "04-shared-trips",
+    "Share a trip fairly",
+    [
+      [
+        "See the trip together",
+        "One place for the shared costs",
+        "Split groups",
+        "On a trip with friends, one person might book the hotel while another pays for dinner. Open the group to see those costs together."
+      ],
+      [
+        "Choose who joined",
+        "Include only the right people",
+        "Flexible splits",
+        "For each bill, choose who paid and who took part. If someone skipped dinner, leave them out of that split."
+      ],
+      [
+        "Bring friends in later",
+        "Keep earlier shares attached",
+        "Members",
+        "A friend hasn’t joined yet? Add a placeholder so you can split bills today, then link their account when they join."
+      ],
+      [
+        "Understand the balance",
+        "See who needs to repay",
+        "Settlements",
+        "Open balances to check who owes whom. Transfer the money separately, then record the settlement so everyone can see what’s left."
+      ],
+      [
+        "Keep the trip handy",
+        "Use Trip Mode",
+        "Trip Mode",
+        "Before you head out, review the group’s recent bills. You can catch a missing payment while everyone still remembers it."
+      ],
+      [
+        "Keep the memories too",
+        "Share the group photos",
+        "Photo vault",
+        "Your group can share photos here, too. Check the storage window and save the pictures you want to keep before they expire."
+      ]
+    ]
+  ],
+  [
+    "05-family-finance",
+    "Your household, familiar screens",
+    [
+      [
+        "Choose the view on Home",
+        "One app, two perspectives",
+        "Personal / Family",
+        "Want a household view without losing track of your own spending? On Home, switch from Personal to Family."
+      ],
+      [
+        "Read the family ledger",
+        "See the combined spending",
+        "Family Analytics",
+        "Open Analytics to review the shared ledger. Use the member filter to focus on one person or combine several people who’ve allowed access."
+      ],
+      [
+        "Inspect the breakdown",
+        "Know where the money went",
+        "Categories and privacy",
+        "In Breakdown, compare household spending by category. Hidden entries can count toward monthly totals while their details stay private."
+      ],
+      [
+        "Plan as a household",
+        "Keep the same Plan screen",
+        "Household budgets",
+        "Switch to Plan to check the household budget. It’s a quick way to see how much everyone can still spend this month."
+      ],
+      [
+        "Open family management",
+        "Agree on the shared picture",
+        "Members and preferences",
+        "Tap the people icon on Home to see who’s in your family. The plan owner can manage invitations from Settings."
+      ],
+      [
+        "Choose what you share",
+        "Control your privacy",
+        "Individual access",
+        "You decide who can browse your transactions. Look for Individual view access in Settings, or hide a specific entry as you save it."
+      ]
+    ]
+  ],
+  [
+    "06-your-data",
+    "Keep control of your data",
+    [
+      [
+        "Choose personal storage",
+        "Back up on your terms",
+        "Local-first personal ledger",
+        "In Settings, check where personal expenses are stored. Eligible plans offer cloud backup. Family accounts sync automatically, so you won’t see a storage switch."
+      ],
+      [
+        "Export a spreadsheet",
+        "Take your ledger with you",
+        "CSV export",
+        "Need your records in a spreadsheet? Choose Export Ledger Data, then select the spreadsheet format and check the date range."
+      ],
+      [
+        "Keep structured records",
+        "Choose the format you need",
+        "JSON export",
+        "For a structured copy, choose the JSON option. Keep that file somewhere private, especially if you share your phone."
+      ]
+    ]
+  ],
+  [
+    "07-membership",
+    "Choose what helps your day",
+    [
+      [
+        "Compare the live plans",
+        "Start with what you use",
+        "Personal yearly",
+        "Open Membership to compare the plans available to you. Start with the features you’ll actually use."
+      ],
+      [
+        "Read the billing term",
+        "Monthly or yearly",
+        "Personal monthly",
+        "Check the price and billing period together. Before you pay, look for the renewal amount and whether the plan renews automatically."
+      ],
+      [
+        "Invite family members",
+        "Individual benefits for each person",
+        "Yearly Family",
+        "Sharing a plan? Choose Family and check the number of seats. Once payment is confirmed, the owner can share an invitation link."
+      ]
+    ]
+  ],
+  [
+    "08-notifications",
+    "Know what needs attention",
+    [
+      [
+        "Open the bell",
+        "One place to check next",
+        "Notifications",
+        "Tap the bell to check reminders, budget alerts and updates in one place. You can deal with an upcoming bill, then return to your day."
+      ]
+    ]
+  ],
+  [
+    "09-photo-boosts",
+    "More room for the group",
+    [
+      [
+        "Review the vault allowance",
+        "Photo room when it helps",
+        "Boost your group",
+        "Running short on space for trip pictures? Open the group’s photo area and check how much storage is still available."
+      ],
+      [
+        "Read the confirmation",
+        "Temporary space, clear limits",
+        "Included photo boost",
+        "Before you boost, check the extra space, how long it lasts and any charge. A boost applies to this group, so check the group name first."
+      ]
+    ]
+  ]
+]

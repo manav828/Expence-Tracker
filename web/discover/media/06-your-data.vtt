@@ -1,34 +1,19 @@
 WEBVTT
 
-00:00:00.300 --> 00:00:06.795
-Personal records are local-first. In Settings, choose Cloud if you want scheduled backup
+00:00:00.300 --> 00:00:04.995
+In Settings, check where personal expenses are stored. Eligible plans offer cloud backup.
 
-00:00:06.795 --> 00:00:13.290
-and sign in when prompted. Choose every change, weekly, every two weeks or
+00:00:04.995 --> 00:00:09.690
+Family accounts sync automatically, so you won’t see a storage switch.
 
-00:00:13.290 --> 00:00:19.785
-monthly. The schedule is checked while the app runs or resumes. This preview
+00:00:10.690 --> 00:00:14.050
+Need your records in a spreadsheet? Choose Export Ledger Data, then select the
 
-00:00:19.785 --> 00:00:26.280
-shows the choices, not a completed cloud upload.
+00:00:14.050 --> 00:00:17.410
+spreadsheet format and check the date range.
 
-00:00:27.280 --> 00:00:33.907
-Open Export Ledger Data in Settings. The CSV option gives you a file
+00:00:18.410 --> 00:00:21.630
+For a structured copy, choose the JSON option. Keep that file somewhere private,
 
-00:00:33.907 --> 00:00:40.533
-for spreadsheet review. Download or share it with your device options. This is
-
-00:00:40.533 --> 00:00:47.160
-a file export; it does not automatically update Google Sheets.
-
-00:00:48.160 --> 00:00:53.328
-Choose the JSON tab for a structured copy of ledger fields. Download the
-
-00:00:53.328 --> 00:00:58.495
-file and check it before relying on it. A JSON export does not
-
-00:00:58.495 --> 00:01:03.662
-by itself promise an import or restore workflow. Keep the copy somewhere you
-
-00:01:03.662 --> 00:01:08.830
-can find it.
+00:00:21.630 --> 00:00:24.850
+especially if you share your phone.

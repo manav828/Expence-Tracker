@@ -1,16 +1,16 @@
 Understand your spending
 
 1. Read the recorded total
-A useful spending screen needs transactions behind it. This example contains meals, shopping, transport and home purchases, together with a separate salary entry. Start by choosing the period you want to understand.
+Wondering where your money went? Open Analytics and choose a month. The spending total leaves out income, so your salary won’t inflate the number.
 
 2. Find the purchase
-The ledger lists individual purchases with their dates and notes. Use it when you remember a merchant or a meal but cannot remember the amount. Search narrows the list without changing your saved transactions.
+Looking for one purchase? Search the ledger by a note or merchant, then narrow the results by category.
 
 3. See the busy days
-The calendar shows how spending is distributed across days. Pick a day to inspect its transactions. This helps you connect an unusually expensive day with the purchases that caused it.
+Switch to Calendar to spot your busiest days. Tap a date to see exactly what you spent that day.
 
 4. Compare categories
-Open Breakdown to compare the categories. A large total becomes easier to understand when you can see which part came from home costs, shopping, transport or food. These amounts describe the sample data on screen.
+In Breakdown, tap a slice to see the category. Match its colour to the list below to find the amount.
 
 5. Make the next decision
-Income remains separate from expense analysis. After reviewing a category that needs attention, use its spending history to choose a monthly budget you can check before the next purchase.
+Compare your biggest categories first. If eating out costs more than you thought, that’s a good place to try a budget.
