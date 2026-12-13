@@ -1,16 +1,18 @@
 # ExpenCircle feature guides
 
-The 20 static articles live under `web/discover/guides/`. The landing page links
+The 36 static articles live under `web/discover/guides/`. The landing page links
 to the searchable library. All article content is rendered into HTML, including
 the quick answer, instructions, example, limitations, FAQs and narration.
 
 - Editorial source: `scripts/feature_guide_content.py`.
 - Layout/publishing: `scripts/build_feature_guides.py`.
 - Shared presentation: `web/discover/guides/guides.css` and `guides.js`.
-- Capture/narration/render sources: `output/feature-videos/source/`.
-- Published media: `web/discover/media/`, shared across articles.
+- Topic storyboards: `scripts/guide_media/demos.txt`. Each slug has ordered rows of capture key, title, narration and zoom start (in 412 × 842 coordinates).
+- Each article has a standalone MP4, poster and English captions in `web/discover/media/demos/`. The player and VideoObject share the same file.
 - Screenshots: actual app captures resized as WebP. Control-shaped annotations are
   accessible HTML controls positioned over the unchanged screenshots. The reviewed bounds and shapes live in `scripts/guide_annotations.py`.
+
+For new footage, place isolated sample captures under `output/refresh` and matching MP3s in `output/refresh/guide-voice` named with the MD5 of the UTF-8 narration. These local working files are not shipped. Set FFMPEG to the ffmpeg executable and run `python scripts/render_guide_demos.py <slug>` with Chrome and Playwright installed. Review the full and enlarged controls before publication. The renderer updates the duration and transcript in demos.json.
 
 Regenerate the articles after changing editorial content:
 
@@ -30,8 +32,8 @@ python scripts/check_feature_guides.py
 ```
 
 The preview supports HTTP byte ranges, which are needed for reliable video
-chapter seeking. The checker validates all guides at 390px and 1440px, local
-assets, JSON-LD, unique metadata, filters, control bounds, annotations and representative 4K
+video seeking. The checker validates all guides at 390px and 1440px, local
+assets, JSON-LD, unique metadata, filters, control bounds, annotations active sidebar links in both scroll directions and 4K
 playback. Review screenshots are saved under `output/guide-review/`.
 
 Each article references a chapter of one shared, narrated 4K film. Video assets

@@ -10,31 +10,59 @@ document.querySelectorAll('[data-marker]').forEach(button => {
     });
   });
 });
-const video = document.querySelector('.guide-player video');
-if (video) {
-  let chapterOnly = true;
-  const start = Number(video.dataset.start);
-  const end = Number(video.dataset.end);
-  video.addEventListener('loadedmetadata', () => {
-    if (chapterOnly && Math.abs(video.currentTime - start) > 1) video.currentTime = start;
-  });
-  video.addEventListener('timeupdate', () => {
-    if (chapterOnly && video.currentTime >= end) video.pause();
-  });
-  video.addEventListener('play', () => {
-    if (chapterOnly && (video.currentTime >= end || video.currentTime < start - 0.5)) video.currentTime = start;
-  });
-  document.querySelector('[data-full-video]').addEventListener('click', event => {
-    chapterOnly = !chapterOnly;
-    if (!chapterOnly) {
-      // Remove the media fragment's playback window for the full walkthrough.
-      video.querySelector('source').src = video.querySelector('source').src.split('#')[0];
-      video.load();
+// Use one reading line so long sections stay selected between headings.
+const contents = document.querySelector('.article-toc nav');
+if (contents) {
+  const items = [...contents.querySelectorAll('a[href^="#"]')]
+    .map(link => ({link, section: document.getElementById(link.hash.slice(1))}))
+    .filter(item => item.section);
+  let scheduled = false;
+  function updateLocation() {
+    scheduled = false;
+    const line = Math.max(120, Math.min(200, innerHeight * 0.24));
+    let current = items[0];
+    for (const item of items) {
+      if (item.section.getBoundingClientRect().top <= line) current = item;
     }
-    video.currentTime = chapterOnly ? start : 0;
-    event.currentTarget.textContent = chapterOnly ? 'Watch the whole feature walkthrough ↗' : 'Return to this feature chapter ↩';
-    video.play().catch(() => {});
-  });
+    for (const item of items) {
+      if (item === current) item.link.setAttribute('aria-current', 'location');
+      else item.link.removeAttribute('aria-current');
+    }
+  }
+  function schedule() {
+    if (!scheduled) requestAnimationFrame(updateLocation);
+    scheduled = true;
+  }
+  for (const event of ['scroll', 'resize', 'pageshow', 'hashchange', 'load']) {
+    window.addEventListener(event, schedule, {passive: true});
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.querySelector('.article-body'));
+  updateLocation();
+}
+// Keep captions readable without covering the controls in a narrow player.
+const player = document.querySelector('.guide-player video');
+if (player && player.textTracks.length) {
+  const track = player.textTracks[0];
+  const caption = document.createElement('p');
+  caption.className = 'guide-caption';
+  caption.hidden = true;
+  player.closest('.guide-player').after(caption);
+  const compact = matchMedia('(max-width: 650px)');
+  function showCue() {
+    const visible = compact.matches && !player.ended && track.mode === 'hidden';
+    const text = visible ? track.activeCues?.[0]?.text : '';
+    caption.hidden = !text;
+    caption.textContent = text || '';
+  }
+  function setCaptionMode() {
+    if (track.mode !== 'showing') track.mode = compact.matches ? 'hidden' : 'disabled';
+    showCue();
+  }
+  player.addEventListener('play', setCaptionMode);
+  player.addEventListener('ended', showCue);
+  track.addEventListener('cuechange', showCue);
+  player.textTracks.addEventListener('change', showCue);
+  compact.addEventListener('change', setCaptionMode);
 }
 const filters = document.querySelectorAll('[data-filter]');
 if (filters.length) {

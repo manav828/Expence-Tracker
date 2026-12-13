@@ -1,0 +1,152 @@
+daily-expenses
+11|Start on Home|Tap the plus at the bottom to log a purchase before you forget it.|740
+12|Give lunch a name|Enter 180 rupees, select Food and Dining, then save the entry.|180
+21|Check the ledger|Lunch appears as its own expense. Your salary stays separate from spending.|465
+multiple-entries
+12|Enter lunch first|Start with the lunch bill, then tap Add Another Entry instead of saving immediately.|475
+13|Add your tea|Enter 40 rupees for tea. The total at the top now shows 220 rupees.|395
+13|Save both together|Tap Save Entries once. Each purchase keeps its own date, payment method and note.|733
+sms-logging
+15|Review the bank alert|On Android, eligible bank messages can suggest an entry. This example detected a debit of 450 rupees.|217
+15|Correct the details|Check the amount, category and payment method before saving. Discard an alert that is not a purchase.|350
+21|Check before adding|Look in the ledger before adding the expense yourself. A matching entry means you can skip the manual step.|365
+receipt-attachments
+12|Open your purchase|Enter the amount and name the purchase so you can find the receipt later.|275
+warranty|Expand Receipt|Open the receipt section for the right entry. Choose the attachment button and select your bill.|430
+warranty|Keep the evidence together|Check that the receipt belongs to this row before saving. You can find the purchase by its note later.|510
+spending-analytics
+21|Start with the total|In Analytics, check the month and total expenses. Income is listed separately in the ledger.|95
+24|Open Breakdown|Switch to Breakdown to see which categories account for most of that total.|260
+25|Read the amounts|Match each chart colour to its category. Start with the largest amount when deciding what to review.|677
+spending-calendar
+11|Open the month|Tap the date beside the greeting to open your spending calendar.|40
+23|Read the daily totals|Each date lets you compare spending across the month without scrolling through every transaction.|413
+21|Trace a purchase|Use the ledger to check the notes and amounts behind a busy day.|471
+monthly-budget
+31|Pick a category|Open Plan, then Budgets. Tap Add Budget to choose one area to manage.|88
+limit|Set a monthly limit|Select a category and enter a limit you can stick to. Save the budget.|550
+31|Check what remains|The budget list compares spending with each limit. Check the remaining amount before your next purchase.|298
+payment-reminders
+33|Start in Plan|Choose Bills and Reminders, then Add Bill. Give the reminder a name you will recognise.|172
+cardform|Set the due date|Choose how often the bill repeats and its next due date. Leave the amount blank if it changes.|330
+cardlist|Check Upcoming|The new bill appears with its due date and Amount pending. You can now track it alongside your other bills.|500
+cardpaid|Act from Home|When the reminder appears on Home, snooze it if you need more time. After paying the bill, tap Mark Paid.|302
+mark|Fill in the amount|If the amount was blank, enter the final payment here. Confirming creates an expense, so check for duplicates first.|337
+notifications
+11|Check the bell|The badge beside the bell tells you there is something to review. Tap it to open Notifications.|0
+81|Read the due date|Check which bill is due. Use Mark Paid only after paying the provider, or open Manage Bills.|142
+33|Review the schedule|In Bills and Reminders, check upcoming dates and use Completed to review past reminders.|100
+trip-splits
+41|Open the trip|Open your group and choose Add Expense to share a new bill.|735
+splitform|Who paid and who joined?|Select the payer. For an equal split, untick anyone who skipped this purchase before saving.|310
+44|Check the balance|Open Settle to see who owes whom. Only confirm receipt when the money actually arrives.|310
+placeholder-members
+43|Open Members|Someone joining later? Tap Add Member before entering their share of the trip.|110
+addperson|Use a temporary name|Give the person a recognisable name so everyone knows which share belongs to them.|340
+nina|Include them in bills|Select that person on the bills they shared. When they join, link their existing place instead of counting them twice.|672
+participant-groups
+43|Keep each person listed|Open Members and choose Combine Members for people who settle together.|372
+pair|Choose who belongs|Select the people in the same household. This keeps the group together for settlement.|520
+splitform|Split by attendance|When entering a bill, include only the people who took part, even when one person handles payment.|390
+group-settlements
+41|Open the trip balance|Choose Settle to see what is left after the group expenses are combined.|155
+44|Read the direction|Here, Dev owes you 500 rupees and Aarav owes you 200. The total to receive is 700.|320
+44|Confirm after payment|Send a reminder if needed. Choose Mark Received only after you check that the transfer arrived.|520
+trip-mode
+41|Start with the trip|Open the trip group to see its available balance and recent activity together.|740
+45|Review trip spending|Scroll through trip expenses and check who paid for each shared cost.|520
+44|Finish with Settle|Review the remaining payments before everyone heads home. The balance shows what you owe or expect back.|184
+group-photos
+41|Find the group album|Open the right trip and select Photos in the bottom navigation.|730
+46|Upload to the vault|Use Upload Photos to select the pictures you want your group to see.|694
+91|Check the countdown|Save copies before the time runs out. Treat the shared vault as temporary storage.|106
+photo-boosts
+91|Check available space|Open the group photo vault and check how much space remains before using a boost.|100
+92|Review the extra space|Read how much space this boost adds and how many boosts you have left.|327
+92|Confirm for this group|Choose Use one boost only for the group that needs it. Extra space does not replace saving your own copies.|377
+cloud-backup
+61|Check your storage choice|In personal storage settings, compare Local and Cloud. Local records stay on this device.|230
+61|Choose where to save|With an eligible plan, select Cloud and choose the backup schedule you want.|255
+61|Save the setting|Save your storage settings. A weekly backup is different from immediate sync, so check the last backup before changing phones.|457
+data-export
+62|Choose a spreadsheet|Open Export Ledger Data. Check the entry count and choose CSV for a spreadsheet.|303
+62|Save or share the file|Download the file or copy the CSV content. Keep financial records somewhere private.|413
+63|When to use JSON|Choose JSON instead if you need structured data for another tool. You only need one format for a spreadsheet.|303
+membership-plans
+71|Check your current plan|Open Membership to see your current access before choosing a paid option.|24
+72|Read the yearly terms|Look at the annual price, benefits and renewal details. Check the amount due at checkout.|223
+73|Compare monthly billing|Scroll to the monthly option. Compare the billing period as well as the headline price before deciding.|598
+family-finance
+51|Switch to Family|On Home, switch from Personal to Family to see household spending in one place.|43
+52|Open shared entries|Open Analytics in Family mode. The ledger shows shared details while private amounts can still count in monthly totals.|122
+56|Filter by member|Open the member filter and choose the people you want to review, then apply the selection.|324
+54|Plan together|Open Plan in Family mode to compare household and member budgets against spending.|390
+track-small-upi-payments-without-sms
+21|Check the ledger first|Compare your UPI history with the ledger so you only add missing purchases.|338
+12|Fill the first gap|Choose UPI and enter the amount from your payment history. A note helps identify the shop.|175
+13|Batch the rest|Add another row for each missing payment. Check the combined amount, then save the entries together.|382
+where-did-my-upi-money-go
+21|Look beyond the total|Choose the right month in Analytics. The spending total includes all payment methods.|122
+22|Check the UPI labels|Look at the payment label under each purchase. Compare your UPI entries with your payment history.|462
+25|Find spending patterns|Breakdown shows categories across payment methods. Return to the ledger to check which purchases were UPI.|664
+split-trip-costs-couples-kids-solo-travellers
+43|Count everyone first|List every traveller separately, including children who share some costs but not others.|460
+pair|Settle by household|Combine people who settle together. Leave solo travellers outside that household.|505
+splitform|Check each expense|Select the payer and tick only the people who shared this bill. The next bill can have a different group.|386
+44|Review who pays whom|Use Settle to see the amounts still owed. Confirm each transfer only after receiving it.|307
+hide-gift-in-shared-family-budget
+51|Keep the total honest|A gift can stay in the family budget without revealing its details. Start a new expense.|718
+privateform|Open privacy controls|Expand Receipt and privacy on the entry. Turn on Hide this transaction before saving.|423
+52|Check the shared view|Other members cannot read the hidden purchase. Its amount still contributes to the full monthly family total.|155
+remember-multiple-credit-card-due-dates
+33|One bill per card|Under Plan, choose Bills and Reminders. Tap Add Bill for the first card.|171
+cardform|Use a nickname|Name the card, select Monthly and set its due date. Leave the amount empty until the statement arrives.|218
+twocards|Repeat for each card|Add the second card with its own due date. Here both cards happen to be due tomorrow, each with its own reminder.|475
+threehome|Find alerts on Home|Check the reminder below this month's spending. Use the arrow to move to the next bill.|330
+bluehome|Check the right card|Here is the blue card. Snooze it if needed, or tap Mark Paid after paying your bank.|289
+amountpaid|Record the actual amount|Enter what you paid and confirm. This records the payment in the app. It does not send money to your bank.|337
+resultpaid|See the next card|The blue card payment is now an expense. The green card still needs attention. Avoid logging a bill if you already counted its purchases.|284
+remember-annual-subscription-renewals
+33|Start a renewal reminder|Choose Add Bill in Bills and Reminders. Use the service name so you know which subscription is renewing.|175
+annual|Choose Yearly|Select Yearly and set a date early enough to decide whether to keep the subscription.|380
+annualresult|Check the next date|The music renewal now appears in Upcoming. Cancelling the actual subscription still happens with the provider.|477
+track-atm-withdrawals-and-cash-spending
+21|Check the withdrawal|Review the ledger for an ATM entry before adding cash purchases. Counting both would inflate spending.|363
+cashpicker|Log what you bought|To track purchases individually, open the payment selector and change UPI to Cash. Enter only what you spent.|543
+13|Keep purchases separate|Use another entry for the next purchase. Compare the total with the cash you used, excluding any unspent balance.|425
+avoid-double-counting-credit-card-payments
+21|Start with purchases|Review the original card purchases in your ledger. A statement payment can cover several purchases already counted.|380
+twocards|Track the due date|Use a separate reminder per card. An amount pending is a reminder, not an estimate of your purchases.|461
+amountpaid|Pause before confirming|Mark Paid adds an expense. If you already recorded the purchases, cancel this step so you do not count them twice.|337
+split-one-receipt-across-budget-categories
+12|Start with one category|Enter only the first category subtotal. Do not use the full receipt amount in this row.|248
+different|Add another subtotal|Add one row per category. Change the category on each row and use the same purchase date.|345
+different|Match the receipt total|Compare the combined total with your receipt before you save. Never add the full receipt again as another expense.|27
+stretch-grocery-budget-until-month-end
+limit|Choose a food limit|Pick the category you use for groceries. Set a realistic monthly spending limit and save it.|543
+31|Check the remaining amount|Compare spending with the category limit and check how many days remain this month.|428
+25|Review the big expenses|Use Breakdown to see what else is taking up your money before adjusting the grocery budget.|664
+find-no-spend-days-in-calendar
+11|Open your calendar|Tap the date on Home to see spending across the month.|23
+23|Look for gaps|Find days without recorded spending. A blank day could also mean a missing entry.|432
+21|Verify before counting|Compare the ledger with your payment history and cash purchases before calling it a no-spend day.|405
+restart-expense-tracking-after-missing-days
+23|Find the gap|Use the calendar to spot dates that need checking against your payment history.|415
+12|Restore the original date|Start an entry and change the date from today to the day you actually paid.|304
+13|Catch up in one batch|Add the remaining purchases as separate entries. Check the dates and total, then save once.|344
+keep-receipts-for-warranty-claims
+12|Make it searchable|Use the product name and model in the note. Set the original purchase date.|242
+warranty|Attach the invoice|Expand Receipt and attach a clear photo of the invoice. Make sure the date and seller are readable.|489
+21|Find it when needed|Search the ledger for the product name and open the matching entry. Keep the original invoice as a backup.|340
+export-expenses-to-excel-without-duplicates
+62|Check the row count|Open Export Ledger Data and check how many records you are about to export.|210
+62|Choose CSV for Excel|Download the CSV file and open it in a fresh worksheet. Avoid pasting the same export underneath your previous one.|398
+21|Check a few rows|Compare dates, notes and amounts with the ledger. Two purchases for the same amount can be legitimate.|478
+split-hotel-bill-different-nights
+splitform|Start with the hotel bill|Select the person who paid. Include everyone who stayed, even if they stayed for different lengths of time.|177
+hotel|Switch to Unequal|For a six thousand rupee room bill, divide the cost by six person nights. Each night costs one thousand per person.|315
+hotelset|Balance the shares|Enter two thousand each for two longer stays, and one thousand each for the shorter stays. Check that nothing remains unallocated.|386
+collect-trip-photos-without-losing-them-in-chat
+41|Open the trip|Use the Photos tab inside the correct trip so everyone can find pictures in the same place.|725
+46|Add group pictures|Choose Upload Photos and select only pictures you want to share with members of this group.|697
+91|Save your favourites|Check the countdown together. Download the photos you want to keep before the shared album expires.|65

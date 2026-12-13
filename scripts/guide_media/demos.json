@@ -1,0 +1,146 @@
+{
+  "avoid-double-counting-credit-card-payments": {
+    "seconds": 22.88,
+    "transcript": "Review the original card purchases in your ledger. A statement payment can cover several purchases already counted. Use a separate reminder per card. An amount pending is a reminder, not an estimate of your purchases. Mark Paid adds an expense. If you already recorded the purchases, cancel this step so you do not count them twice."
+  },
+  "cloud-backup": {
+    "seconds": 20.36,
+    "transcript": "In personal storage settings, compare Local and Cloud. Local records stay on this device. With an eligible plan, select Cloud and choose the backup schedule you want. Save your storage settings. A weekly backup is different from immediate sync, so check the last backup before changing phones."
+  },
+  "collect-trip-photos-without-losing-them-in-chat": {
+    "seconds": 17.8,
+    "transcript": "Use the Photos tab inside the correct trip so everyone can find pictures in the same place. Choose Upload Photos and select only pictures you want to share with members of this group. Check the countdown together. Download the photos you want to keep before the shared album expires."
+  },
+  "daily-expenses": {
+    "seconds": 15.88,
+    "transcript": "Tap the plus at the bottom to log a purchase before you forget it. Enter 180 rupees, select Food and Dining, then save the entry. Lunch appears as its own expense. Your salary stays separate from spending."
+  },
+  "data-export": {
+    "seconds": 20.76,
+    "transcript": "Open Export Ledger Data. Check the entry count and choose CSV for a spreadsheet. Download the file or copy the CSV content. Keep financial records somewhere private. Choose JSON instead if you need structured data for another tool. You only need one format for a spreadsheet."
+  },
+  "export-expenses-to-excel-without-duplicates": {
+    "seconds": 19.68,
+    "transcript": "Open Export Ledger Data and check how many records you are about to export. Download the CSV file and open it in a fresh worksheet. Avoid pasting the same export underneath your previous one. Compare dates, notes and amounts with the ledger. Two purchases for the same amount can be legitimate."
+  },
+  "family-finance": {
+    "seconds": 25.32,
+    "transcript": "On Home, switch from Personal to Family to see household spending in one place. Open Analytics in Family mode. The ledger shows shared details while private amounts can still count in monthly totals. Open the member filter and choose the people you want to review, then apply the selection. Open Plan in Family mode to compare household and member budgets against spending."
+  },
+  "find-no-spend-days-in-calendar": {
+    "seconds": 16.8,
+    "transcript": "Tap the date on Home to see spending across the month. Find days without recorded spending. A blank day could also mean a missing entry. Compare the ledger with your payment history and cash purchases before calling it a no-spend day."
+  },
+  "group-photos": {
+    "seconds": 14.72,
+    "transcript": "Open the right trip and select Photos in the bottom navigation. Use Upload Photos to select the pictures you want your group to see. Save copies before the time runs out. Treat the shared vault as temporary storage."
+  },
+  "group-settlements": {
+    "seconds": 18.52,
+    "transcript": "Choose Settle to see what is left after the group expenses are combined. Here, Dev owes you 500 rupees and Aarav owes you 200. The total to receive is 700. Send a reminder if needed. Choose Mark Received only after you check that the transfer arrived."
+  },
+  "hide-gift-in-shared-family-budget": {
+    "seconds": 20.52,
+    "transcript": "A gift can stay in the family budget without revealing its details. Start a new expense. Expand Receipt and privacy on the entry. Turn on Hide this transaction before saving. Other members cannot read the hidden purchase. Its amount still contributes to the full monthly family total."
+  },
+  "keep-receipts-for-warranty-claims": {
+    "seconds": 20.04,
+    "transcript": "Use the product name and model in the note. Set the original purchase date. Expand Receipt and attach a clear photo of the invoice. Make sure the date and seller are readable. Search the ledger for the product name and open the matching entry. Keep the original invoice as a backup."
+  },
+  "membership-plans": {
+    "seconds": 18.0,
+    "transcript": "Open Membership to see your current access before choosing a paid option. Look at the annual price, benefits and renewal details. Check the amount due at checkout. Scroll to the monthly option. Compare the billing period as well as the headline price before deciding."
+  },
+  "monthly-budget": {
+    "seconds": 17.68,
+    "transcript": "Open Plan, then Budgets. Tap Add Budget to choose one area to manage. Select a category and enter a limit you can stick to. Save the budget. The budget list compares spending with each limit. Check the remaining amount before your next purchase."
+  },
+  "multiple-entries": {
+    "seconds": 18.88,
+    "transcript": "Start with the lunch bill, then tap Add Another Entry instead of saving immediately. Enter 40 rupees for tea. The total at the top now shows 220 rupees. Tap Save Entries once. Each purchase keeps its own date, payment method and note."
+  },
+  "notifications": {
+    "seconds": 19.72,
+    "transcript": "The badge beside the bell tells you there is something to review. Tap it to open Notifications. Check which bill is due. Use Mark Paid only after paying the provider, or open Manage Bills. In Bills and Reminders, check upcoming dates and use Completed to review past reminders."
+  },
+  "participant-groups": {
+    "seconds": 17.28,
+    "transcript": "Open Members and choose Combine Members for people who settle together. Select the people in the same household. This keeps the group together for settlement. When entering a bill, include only the people who took part, even when one person handles payment."
+  },
+  "payment-reminders": {
+    "seconds": 35.32,
+    "transcript": "Choose Bills and Reminders, then Add Bill. Give the reminder a name you will recognise. Choose how often the bill repeats and its next due date. Leave the amount blank if it changes. The new bill appears with its due date and Amount pending. You can now track it alongside your other bills. When the reminder appears on Home, snooze it if you need more time. After paying the bill, tap Mark Paid. If the amount was blank, enter the final payment here. Confirming creates an expense, so check for duplicates first."
+  },
+  "photo-boosts": {
+    "seconds": 17.68,
+    "transcript": "Open the group photo vault and check how much space remains before using a boost. Read how much space this boost adds and how many boosts you have left. Choose Use one boost only for the group that needs it. Extra space does not replace saving your own copies."
+  },
+  "placeholder-members": {
+    "seconds": 18.76,
+    "transcript": "Someone joining later? Tap Add Member before entering their share of the trip. Give the person a recognisable name so everyone knows which share belongs to them. Select that person on the bills they shared. When they join, link their existing place instead of counting them twice."
+  },
+  "receipt-attachments": {
+    "seconds": 16.88,
+    "transcript": "Enter the amount and name the purchase so you can find the receipt later. Open the receipt section for the right entry. Choose the attachment button and select your bill. Check that the receipt belongs to this row before saving. You can find the purchase by its note later."
+  },
+  "remember-annual-subscription-renewals": {
+    "seconds": 19.48,
+    "transcript": "Choose Add Bill in Bills and Reminders. Use the service name so you know which subscription is renewing. Select Yearly and set a date early enough to decide whether to keep the subscription. The music renewal now appears in Upcoming. Cancelling the actual subscription still happens with the provider."
+  },
+  "remember-multiple-credit-card-due-dates": {
+    "seconds": 49.04,
+    "transcript": "Under Plan, choose Bills and Reminders. Tap Add Bill for the first card. Name the card, select Monthly and set its due date. Leave the amount empty until the statement arrives. Add the second card with its own due date. Here both cards happen to be due tomorrow, each with its own reminder. Check the reminder below this month's spending. Use the arrow to move to the next bill. Here is the blue card. Snooze it if needed, or tap Mark Paid after paying your bank. Enter what you paid and confirm. This records the payment in the app. It does not send money to your bank. The blue card payment is now an expense. The green card still needs attention. Avoid logging a bill if you already counted its purchases."
+  },
+  "restart-expense-tracking-after-missing-days": {
+    "seconds": 17.28,
+    "transcript": "Use the calendar to spot dates that need checking against your payment history. Start an entry and change the date from today to the day you actually paid. Add the remaining purchases as separate entries. Check the dates and total, then save once."
+  },
+  "sms-logging": {
+    "seconds": 23.28,
+    "transcript": "On Android, eligible bank messages can suggest an entry. This example detected a debit of 450 rupees. Check the amount, category and payment method before saving. Discard an alert that is not a purchase. Look in the ledger before adding the expense yourself. A matching entry means you can skip the manual step."
+  },
+  "spending-analytics": {
+    "seconds": 18.68,
+    "transcript": "In Analytics, check the month and total expenses. Income is listed separately in the ledger. Switch to Breakdown to see which categories account for most of that total. Match each chart colour to its category. Start with the largest amount when deciding what to review."
+  },
+  "spending-calendar": {
+    "seconds": 15.0,
+    "transcript": "Tap the date beside the greeting to open your spending calendar. Each date lets you compare spending across the month without scrolling through every transaction. Use the ledger to check the notes and amounts behind a busy day."
+  },
+  "split-hotel-bill-different-nights": {
+    "seconds": 23.8,
+    "transcript": "Select the person who paid. Include everyone who stayed, even if they stayed for different lengths of time. For a six thousand rupee room bill, divide the cost by six person nights. Each night costs one thousand per person. Enter two thousand each for two longer stays, and one thousand each for the shorter stays. Check that nothing remains unallocated."
+  },
+  "split-one-receipt-across-budget-categories": {
+    "seconds": 20.36,
+    "transcript": "Enter only the first category subtotal. Do not use the full receipt amount in this row. Add one row per category. Change the category on each row and use the same purchase date. Compare the combined total with your receipt before you save. Never add the full receipt again as another expense."
+  },
+  "split-trip-costs-couples-kids-solo-travellers": {
+    "seconds": 24.32,
+    "transcript": "List every traveller separately, including children who share some costs but not others. Combine people who settle together. Leave solo travellers outside that household. Select the payer and tick only the people who shared this bill. The next bill can have a different group. Use Settle to see the amounts still owed. Confirm each transfer only after receiving it."
+  },
+  "stretch-grocery-budget-until-month-end": {
+    "seconds": 18.04,
+    "transcript": "Pick the category you use for groceries. Set a realistic monthly spending limit and save it. Compare spending with the category limit and check how many days remain this month. Use Breakdown to see what else is taking up your money before adjusting the grocery budget."
+  },
+  "track-atm-withdrawals-and-cash-spending": {
+    "seconds": 23.72,
+    "transcript": "Review the ledger for an ATM entry before adding cash purchases. Counting both would inflate spending. To track purchases individually, open the payment selector and change UPI to Cash. Enter only what you spent. Use another entry for the next purchase. Compare the total with the cash you used, excluding any unspent balance."
+  },
+  "track-small-upi-payments-without-sms": {
+    "seconds": 18.72,
+    "transcript": "Compare your UPI history with the ledger so you only add missing purchases. Choose UPI and enter the amount from your payment history. A note helps identify the shop. Add another row for each missing payment. Check the combined amount, then save the entries together."
+  },
+  "trip-mode": {
+    "seconds": 17.76,
+    "transcript": "Open the trip group to see its available balance and recent activity together. Scroll through trip expenses and check who paid for each shared cost. Review the remaining payments before everyone heads home. The balance shows what you owe or expect back."
+  },
+  "trip-splits": {
+    "seconds": 17.48,
+    "transcript": "Open your group and choose Add Expense to share a new bill. Select the payer. For an equal split, untick anyone who skipped this purchase before saving. Open Settle to see who owes whom. Only confirm receipt when the money actually arrives."
+  },
+  "where-did-my-upi-money-go": {
+    "seconds": 20.2,
+    "transcript": "Choose the right month in Analytics. The spending total includes all payment methods. Look at the payment label under each purchase. Compare your UPI entries with your payment history. Breakdown shows categories across payment methods. Return to the ledger to check which purchases were UPI."
+  }
+}

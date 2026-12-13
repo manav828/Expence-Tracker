@@ -5,7 +5,7 @@ No application data or production credentials are used by this builder.
 """
 from pathlib import Path
 from html import escape as e
-import json, re, shutil, sys
+import json, re, sys
 from PIL import Image
 from feature_guide_content import ARTICLES
 from guide_annotations import ANNOTATIONS
@@ -15,18 +15,12 @@ WEB = ROOT/'web/discover'
 OUT = ROOT/'output/refresh'
 refresh = '--refresh-media' in sys.argv
 editorial = ROOT/'scripts/guide_media'
-if refresh:
-    for name in ['storyboards.json','scene-timing.json','videos.json']:
-        shutil.copyfile(OUT/name, editorial/name)
 BASE = 'https://www.expencircle.com'
 DATE = '2026-12-13'
-media = WEB/'media'; media.mkdir(exist_ok=True)
+media = WEB/'media'
 shots = WEB/'guide-images'; shots.mkdir(exist_ok=True)
-films = {f[0]:f for f in json.loads((editorial/'storyboards.json').read_text('utf8'))}
-metadata = {Path(f['file']).stem:f for f in json.loads((editorial/'videos.json').read_text('utf8'))}
+demos = json.loads((editorial/'demos.json').read_text('utf8'))
 
-def seconds(stamp):
-    h,m,s=stamp.split(':');return int(h)*3600+int(m)*60+float(s)
 def timecode(t): return f'{int(t)//60}:{int(t)%60:02}'
 def iso_duration(t): return f'PT{int(t)//60}M{int(t)%60}S'
 def schema(obj): return '<script type="application/ld+json">'+json.dumps(obj,ensure_ascii=False).replace('<','\\u003c')+'</script>'
@@ -39,20 +33,11 @@ def footer():
 def head(title,desc,url,og,structured):
     return f'''<!doctype html><html lang="en-IN"><head><script src="/discover/appearance.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#00583e"><title>{e(title)}</title><meta name="description" content="{e(desc,quote=True)}"><link rel="canonical" href="{url}"><meta name="robots" content="index,follow,max-image-preview:large,max-video-preview:-1"><meta property="og:site_name" content="ExpenCircle"><meta property="og:type" content="{'website' if structured.get('@type') == 'CollectionPage' else 'article'}"><meta property="og:title" content="{e(title,quote=True)}"><meta property="og:description" content="{e(desc,quote=True)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}{og}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/discover/brand.png"><link rel="stylesheet" href="/discover/guides/guides.css"><link rel="stylesheet" href="/discover/page.css"><link rel="stylesheet" href="/discover/premium.css"><script defer src="/discover/navigation.js"></script><link rel="stylesheet" href="/discover/appearance.css">{schema(structured)}<script src="/discover/guides/guides.js" defer></script></head>'''
 
-# Copy each film once. All guides reuse the relevant narrated chapter.
-for slug in {a['film'] for a in ARTICLES}:
-    if not refresh: continue
-    for ext in ['.mp4','.vtt','.jpg','-script.txt']:
-        source=OUT/(slug+ext)
-        if not source.exists(): raise FileNotFoundError(source)
-        target=media/source.name
-        if not target.exists() or source.stat().st_mtime>target.stat().st_mtime:
-            shutil.copy2(source,target)
 
 ARTICLES = sorted(ARTICLES, key=lambda a: (0 if a['slug'] in {'remember-multiple-credit-card-due-dates','split-one-receipt-across-budget-categories','split-hotel-bill-different-nights','restart-expense-tracking-after-missing-days'} else 1 if 'discussion' in a else 2))
 by_slug={a['slug']:a for a in ARTICLES}
-for article in ARTICLES:
-    a=article;slug=a['slug'];film=a['film'];scene=a['scene']
+for a in ARTICLES:
+    slug=a['slug'];film='demos/'+slug
     screen=a.get('screen',slug)
     image_source=OUT/'captures'/a['screenshot']/a['frame']
     if refresh and (screen == slug or screen in {'reminder-form','warranty-receipt'}):
@@ -61,12 +46,11 @@ for article in ARTICLES:
     with Image.open(shots/(screen+'.webp')) as published:
         w,h=published.size
     url=f'{BASE}/discover/guides/{slug}'
-    cues=(media/(film+'.vtt')).read_text('utf8')
-    # Scene durations include a small pause after narration. Use rendered scene
-    # boundaries from the renderer instead of estimating from words.
-    timing=json.loads((editorial/'scene-timing.json').read_text('utf8'))[film]
-    start=timing[scene-1]['start'];end=timing[scene-1]['end']
-    info=metadata[film];transcript=films[film][2][scene-1][3]
+    info=demos[slug];transcript=info['transcript']
+    for extension in ('.mp4', '.vtt', '.jpg'):
+        asset = media/(film+extension)
+        if not asset.is_file() or not asset.stat().st_size:
+            raise FileNotFoundError(asset)
     annotations=ANNOTATIONS.get(slug, ANNOTATIONS[screen])
     controls=''.join(f'<li><button class="control-note" data-marker="{i}" type="button" aria-pressed="false"><span class="note-number">{i}</span><span><strong>{e(r["label"])}</strong><span>{e(r["text"])}</span></span></button></li>' for i,r in enumerate(annotations,1))
     markers=''.join(f'<button type="button" class="screen-marker region-{r["shape"]} badge-{r["badge"]}" data-marker="{i}" style="--left:{r["x"]/412*100:.4f}%;--top:{r["y"]/842*100:.4f}%;--width:{r["width"]/412*100:.4f}%;--height:{r["height"]/842*100:.4f}%" aria-label="{i}. {e(r["label"],quote=True)}" aria-pressed="false"><span>{i}</span></button>' for i,r in enumerate(annotations,1))
@@ -77,17 +61,17 @@ for article in ARTICLES:
     structured={'@context':'https://schema.org','@graph':[
         {'@type':'Article','@id':url+'#article','headline':a['title'],'description':a['description'],'mainEntityOfPage':url,'inLanguage':'en-IN','datePublished':DATE,'dateModified':DATE,'author':{'@type':'Organization','name':'ExpenCircle','url':BASE+'/discover'},'publisher':{'@type':'Organization','name':'ExpenCircle','logo':{'@type':'ImageObject','url':BASE+'/discover/brand.png'}},'image':BASE+f'/discover/guide-images/{screen}.webp','video':{'@id':BASE+'/discover/media/'+film+'.mp4#video'},'about':a['category']},
         {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'ExpenCircle','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'Feature guides','item':BASE+'/discover/guides'},{'@type':'ListItem','position':3,'name':a['title'],'item':url}]},
-        {'@type':'VideoObject','@id':BASE+'/discover/media/'+film+'.mp4#video','name':films[film][1],'description':'Narrated walkthrough of actual ExpenCircle app screens using sample data. '+('Family Finance is a local sample preview; live multi-account testing is pending.' if film.startswith('05') else ''),'thumbnailUrl':BASE+'/discover/media/'+film+'.jpg','uploadDate':DATE+'T00:00:00+05:30','contentUrl':BASE+'/discover/media/'+film+'.mp4','duration':iso_duration(info['seconds']),'inLanguage':'en-IN','transcript':' '.join(s[3] for s in films[film][2]),'hasPart':{'@type':'Clip','name':films[film][2][scene-1][0],'startOffset':round(start,2),'endOffset':round(end,2),'url':url+'#watch'}}]}
+        {'@type':'VideoObject','@id':BASE+'/discover/media/'+film+'.mp4#video','name':a['title'],'description':a['description'],'thumbnailUrl':BASE+'/discover/media/'+film+'.jpg','uploadDate':DATE+'T00:00:00+05:30','contentUrl':BASE+'/discover/media/'+film+'.mp4','duration':iso_duration(info['seconds']),'inLanguage':'en-IN','transcript':transcript}]}
     html=head(a['title']+' | ExpenCircle',a['description'],url,'/discover/media/'+film+'.jpg',structured)+f'''<body>{nav()}<main id="main"><section class="article-hero guide-shell"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/discover/guides">Blog</a><span aria-hidden="true">/</span><span>{e(a['category'])}</span></nav><p class="eyebrow"><span></span>{e(a['category'])} · A practical guide</p><h1>{e(a['title'])}</h1><p class="article-deck">{e(a['description'])}</p><div class="article-meta"><span>By ExpenCircle</span><span>Updated <time datetime="{DATE}">13 December 2026</time></span><span>{minutes} min read + video</span></div></section>
 <div class="article-layout guide-shell"><aside class="article-toc"><p>IN THIS GUIDE</p><nav aria-label="On this page"><a href="#overview">What it does</a><a href="#screen">Know the controls</a><a href="#steps">Use it step by step</a><a href="#watch">Watch the walkthrough</a><a href="#example">A real-life example</a><a href="#questions">Common questions</a></nav><a class="toc-back" href="/discover/guides">← All feature guides</a></aside><article class="article-body"><section class="quick-answer" id="overview"><p class="eyebrow">The useful part</p><h2>What does it do?</h2><p>{e(a['answer'])}</p></section>
-<section id="screen" class="screen-section"><div class="section-heading"><span class="section-index">01 / GET FAMILIAR</span><h2>Know where to tap.</h2><p>Each numbered outline fits the button, field or section it explains. Select a number to match it with the explanation.</p></div><div class="screen-explainer"><figure><div class="annotated-screen"><img src="/discover/guide-images/{screen}.webp" alt="ExpenCircle {e(screen.replace('-', ' '),quote=True)} screen highlighting {e(', '.join(r['label'] for r in annotations),quote=True)}" width="{w}" height="{h}" loading="lazy">{markers}</div><figcaption>Actual app UI · Sample data{(' · Family preview' if film.startswith('05') else '')}. Outlines are guide annotations, not app controls.</figcaption></figure><ol class="control-notes">{controls}</ol></div></section>
+<section id="screen" class="screen-section"><div class="section-heading"><span class="section-index">01 / GET FAMILIAR</span><h2>Know where to tap.</h2><p>Each numbered outline fits the button, field or section it explains. Select a number to match it with the explanation.</p></div><div class="screen-explainer"><figure><div class="annotated-screen"><img src="/discover/guide-images/{screen}.webp" alt="ExpenCircle {e(screen.replace('-', ' '),quote=True)} screen highlighting {e(', '.join(r['label'] for r in annotations),quote=True)}" width="{w}" height="{h}" loading="lazy">{markers}</div><figcaption>Actual app UI · Sample data{(' · Family preview' if a['film'].startswith('05') else '')}. Outlines are guide annotations, not app controls.</figcaption></figure><ol class="control-notes">{controls}</ol></div></section>
 <section id="steps"><span class="section-index">02 / TRY IT YOURSELF</span><h2>Three steps to a clearer picture.</h2><ol class="guide-steps">{steps}</ol></section>
-<section id="watch"><span class="section-index">03 / SEE IT IN ACTION</span><h2>Watch it, then try it.</h2><p>Actual app screens with sample data, a paced walkthrough and natural-sounding AI narration.</p><div class="guide-player"><video controls playsinline preload="none" poster="/discover/media/{film}.jpg" width="3840" height="2160" data-start="{start:.3f}" data-end="{end:.3f}" aria-label="{e(a['title'],quote=True)} walkthrough"><source src="/discover/media/{film}.mp4#t={start:.3f},{end:.3f}" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/discover/media/{film}.vtt"><a href="/discover/media/{film}.mp4#t={start:.3f}">Open the video</a></video></div><div class="player-actions"><span>Feature chapter · {timecode(start)}–{timecode(end)} · 4K</span><button type="button" data-full-video>Watch the whole feature walkthrough ↗</button></div><details class="transcript"><summary>Read this chapter’s narration</summary><p>{e(transcript)}</p><a href="/discover/media/{film}-script.txt">Read the full walkthrough transcript</a></details></section>
+<section id="watch"><span class="section-index">03 / SEE IT IN ACTION</span><h2>Watch the steps.</h2><div class="guide-player"><video controls playsinline preload="none" poster="/discover/media/{film}.jpg" width="3840" height="2160" aria-label="{e(a['title'],quote=True)} walkthrough"><source src="/discover/media/{film}.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/discover/media/{film}.vtt"><a href="/discover/media/{film}.mp4">Open the video</a></video></div><div class="player-actions"><span>{timecode(round(info['seconds']))} · Sample app screens · AI narration</span></div><details class="transcript"><summary>Read the transcript</summary><p>{e(transcript)}</p></details></section>
 <section class="worked-example" id="example"><span class="section-index">04 / PUT IT IN CONTEXT</span><h2>{e(a['example'][0])}</h2><p>{e(a['example'][1])}</p></section><section class="guide-note"><h2>Before you rely on it</h2><p>{e(a['limits'])}</p></section><section id="questions"><h2>Good questions.</h2><div class="faq-list">{faqs}</div></section><div class="article-end"><span class="eyebrow">Make it your own</span><h2>Try it with your next entry.</h2><p>Open ExpenCircle and follow the steps at your own pace.</p><a class="guide-cta" href="/app/">Open ExpenCircle ↗</a></div></article></div><section class="related-guides guide-shell"><p class="eyebrow">Keep exploring</p><h2>The next useful thing.</h2><div>{related}</div></section></main>{footer()}</body></html>'''
     if 'discussion' in a:
         discussion = f'<p><a href="{e(a["discussion"],quote=True)}">Related community discussion on Reddit</a></p>'
         html = html.replace('What does it do?', 'The short answer').replace('What it does', 'The short answer').replace('<section id="questions">', discussion+'<section id="questions">')
-        html = html.replace('Try it with your next entry.', 'Try it in ExpenCircle').replace('Watch it, then try it.', 'Watch the feature walkthrough').replace('Actual app screens with sample data, a paced walkthrough and natural-sounding AI narration.', 'This video demonstrates the app controls with sample data. The worked example below uses separate figures.')
+        html = html.replace('Try it with your next entry.', 'Try it in ExpenCircle')
     path=WEB/'guides'/slug;path.mkdir(exist_ok=True,parents=True);(path/'index.html').write_text(html,'utf8')
 
 categories=list(dict.fromkeys(a['category'] for a in ARTICLES))

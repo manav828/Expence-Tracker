@@ -39,6 +39,7 @@ for a in ARTICLES:
         target=WEB/path.lstrip('/')
         assert target.is_file() or (target/'index.html').is_file(),(a['slug'],link)
     assert len(re.findall('class="screen-marker region-',source))==len(ANNOTATIONS.get(a['slug'], ANNOTATIONS[a.get('screen',a['slug'])]))
+    assert f"/discover/media/demos/{a['slug']}.mp4" in source and '#t=' not in source and 'data-full-video' not in source
     assert '<track ' in source and '<video ' in source
 print(f'Static checks passed for all {len(ARTICLES)} guides, structured data and local links.',flush=True)
 
@@ -54,6 +55,18 @@ with sync_playwright() as p:
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(a['slug'],width,'overflow')
             assert page.locator('h1').inner_text()==a['title']
             assert page.locator('img').evaluate_all('(images)=>images.every(i=>i.naturalWidth>0)'),a['slug']
+            if width==1440:
+                states = page.evaluate('''async () => {
+                  const states=[];
+                  const nav=document.querySelector('.article-toc nav');
+                  for (const a of [...nav.children].concat([...nav.children].reverse())) {
+                    document.querySelector(a.hash).scrollIntoView({behavior:'instant'});
+                    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                    if(nav.querySelector('[aria-current=location]')!==a) states.push(a.hash);
+                  }
+                  return states;
+                }''')
+                assert not states,(a['slug'],states)
             # Detect old centre-positioned CSS or aspect-ratio rules changing
             # a reviewed region when the screenshot scales on a phone.
             geometry=page.locator('.annotated-screen').evaluate('''el=>{
@@ -86,15 +99,15 @@ with sync_playwright() as p:
         page.screenshot(path=str(REPORT/f'guide-library-{width}.png'),full_page=False)
         page.close()
     page=browser.new_page(viewport={'width':1440,'height':900})
-    for slug in ['multiple-entries','family-finance','photo-boosts','data-export','membership-plans']:
+    for slug in [a['slug'] for a in ARTICLES]:
         page.goto(URL+'/discover/guides/'+slug+'/')
         video=page.locator('video');video.scroll_into_view_if_needed()
         video.evaluate('(v)=>{v.muted=true;return v.play()}')
         page.wait_for_function('document.querySelector("video").videoWidth===3840')
-        page.wait_for_timeout(800)
-        assert video.evaluate('(v)=>v.currentTime>=Number(v.dataset.start)-0.5')
+        page.wait_for_timeout(350)
+        assert video.evaluate('(v)=>v.currentTime>0 && v.currentTime<4')
         assert video.evaluate('(v)=>v.error===null')
-        page.get_by_role('button',name='Watch the whole feature walkthrough ↗').click()
+        assert video.evaluate('(v)=>v.duration>8 && v.textTracks.length===1')
         page.wait_for_function('document.querySelector("video").currentTime<5')
         assert video.evaluate('(v)=>v.videoHeight===2160')
         page.screenshot(path=str(REPORT/f'video-{slug}.png'))
