@@ -47,14 +47,20 @@ for (const button of demos) {
       tour.querySelector('track').src = path + '.vtt';
       tour.src = path + '.mp4';
     }
-    tour.play().catch(() => tour.focus());
+    tour.play().catch(() => { tour.controls = true; play.hidden = true; tour.focus(); });
   });
 }
-document.querySelector('.start-links a:last-child').addEventListener('click', event => {
-  event.preventDefault();
-  location.hash = 'film';
-  tour.play().catch(() => tour.focus());
+const play = document.querySelector('.tour-play');
+tour.controls = false;
+play.hidden = false;
+play.addEventListener('click', () => tour.play().catch(() => { tour.controls = true; play.hidden = true; tour.focus(); }));
+tour.addEventListener('play', () => {
+  tour.controls = true;
+  play.hidden = true;
+  tour.closest('.print').classList.add('playing');
 });
+tour.addEventListener('pause', () => tour.closest('.print').classList.remove('playing'));
+tour.addEventListener('error', () => { play.hidden = true; });
 const mainLinks = document.querySelector("#primary-links");
 const primarySections = [...mainLinks.querySelectorAll('a')].filter(link => link.hash).map(link => ({
   link, section: document.querySelector(link.hash)

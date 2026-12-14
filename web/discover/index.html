@@ -15,20 +15,32 @@
 <button class="menu-trigger" aria-controls="primary-links" aria-expanded="false" type="button">Menu <span aria-hidden="true">☰</span></button>
 <nav id="primary-links" aria-label="Primary navigation"><a href="/#film">App tour</a><a href="/#story">How it works</a><a href="/#groups">Group trips</a><a href="/#plans">Pricing</a><a href="/discover/guides">Blog</a></nav><a class="btn small" href="/login">Login <span aria-hidden="true">↗</span></a></div></header>
 <main id="top">
-<section class="welcome shell" aria-labelledby="opening-title">
-<h1 id="opening-title">See where your <em>money goes.</em></h1>
-<p>Track everyday purchases, plan for bills and split trips with friends. Switch to Family to see what you spend together.</p>
-<div class="start-links"><a class="btn" data-acquire href="/app/">Start for free ↗</a><a href="/#film">▶ &nbsp;Watch the tour</a></div>
-<div class="preview">
-<a href="/#sunday"><strong>₹30,600 spent</strong>See which categories took the biggest share this month. <b>Explore budgets →</b></a>
-<img src="product-home.webp" width="412" height="842" fetchpriority="high" alt="Sample Home screen with monthly spending, internet bill and category breakdown">
-<a href="/#bills"><strong>Internet bill due</strong>Check the next bill on Home and mark it paid when you’re done. <b>See bill reminders →</b></a>
-</div></section>
-<section class="watch shell" id="film">
-<h2>See ExpenCircle in action</h2>
+<section class="welcome" aria-labelledby="opening-title">
+<h1 id="opening-title">Less typing. More tracking.</h1>
+<p>Turn bank alerts into expenses you can review.</p>
+<a class="btn" data-acquire href="/app/">Start free</a>
+<div class="desk">
+<svg class="route" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path d="M200 207 C330 167 315 307 491 267 S750 328 796 201" stroke-dasharray="4 10"/><path d="M781 210l16 -11 3 18"/></svg>
+<div class="lunch-slip">
+<span class="ink">Lunch, paid by UPI</span>
+<div class="lunch-paper"><strong>LUNCH</strong><div>1 × Thali <b>₹180.00</b></div><div>Total <b>₹180.00</b></div></div>
+</div>
+<div class="handset"><img src="product-home.webp" width="412" height="842" fetchpriority="high" alt="ExpenCircle Home showing monthly spend, upcoming bills and category totals"></div>
+<div class="logged">
+<span class="ink">In your ledger</span>
+<div class="entry"><strong>Today’s transactions</strong><div>Lunch <b>₹180.00</b></div><small>Dec 13, 01:00 PM · UPI</small></div>
+</div>
+</div>
+</section>
+<section class="watch shell" id="film" aria-labelledby="tour-heading">
+<h2 id="tour-heading">Take a closer look.</h2>
+<div class="print">
+<span class="ink">See it<br>in action</span>
+<video id="tour" controls playsinline preload="none" poster="tour-cover.webp" src="media/demos/multiple-entries.mp4" aria-label="Log expenses"><track kind="captions" srclang="en" label="English" src="media/demos/multiple-entries.vtt"></video>
+<button class="tour-play" type="button" aria-label="Play expense walkthrough" hidden></button>
+</div>
 <div class="demo-picks" role="group" aria-label="Choose a walkthrough"><button type="button" data-demo="multiple-entries" data-info="Save several purchases together. Each one keeps its own category and payment method." aria-pressed="true">Log expenses</button><button type="button" data-demo="monthly-budget" data-info="Set a monthly limit and see how much you have left as you spend." aria-pressed="false">Set a budget</button><button type="button" data-demo="payment-reminders" data-info="Schedule a bill without knowing the amount. When it appears on Home, snooze it or record the payment." aria-pressed="false">Track bills</button><button type="button" data-demo="trip-splits" data-info="Choose who shared each expense so nobody pays for a meal they missed." aria-pressed="false">Split a trip</button><button type="button" data-demo="family-finance" data-info="Switch from your own spending to the household total and see what the family spends together." aria-pressed="false">Family view</button></div>
 <p id="demo-info" aria-live="polite">Save several purchases together. Each one keeps its own category and payment method.</p>
-<video id="tour" controls playsinline preload="none" poster="media/demos/multiple-entries.jpg" src="media/demos/multiple-entries.mp4" aria-label="Log expenses"><track kind="captions" srclang="en" label="English" src="media/demos/multiple-entries.vtt"></video>
 </section>
 <section id="story" class="examples shell">
 <h2>From payday to month-end</h2>
