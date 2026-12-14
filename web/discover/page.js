@@ -1,16 +1,3 @@
-const eachShare = document.querySelector("#each");
-const rupees = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  maximumFractionDigits: 0,
-});
-document.querySelectorAll('input[name="people"]').forEach((input) => {
-  input.addEventListener("change", () => {
-    const share = 1200 / Number(input.value);
-    eachShare.value = rupees.format(share);
-    document.querySelector("#owed").value = rupees.format(1200 - share);
-  });
-});
 if (
   "IntersectionObserver" in window &&
   !matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -48,57 +35,24 @@ if (downloadUrl.startsWith("https://")) {
   }
 }
 const tour = document.querySelector("#tour");
-if (matchMedia("(max-width:600px)").matches) tour.poster = "record-entries.webp";
-const chapters = [...document.querySelectorAll(".film-chapters button")];
-for (const chapter of chapters) {
-  chapter.addEventListener("click", () => {
-    const seek = () => {
-      tour.currentTime = Number(chapter.dataset.time);
-    };
-    if (tour.readyState >= 1) seek();
-    else tour.addEventListener("loadedmetadata", seek, { once: true });
+const demos = document.querySelectorAll('[data-demo]');
+for (const button of demos) {
+  button.addEventListener('click', () => {
+    if (button.getAttribute('aria-pressed') !== 'true') {
+      const path = 'media/demos/' + button.dataset.demo;
+      for (const item of demos) item.setAttribute('aria-pressed', String(item === button));
+      document.querySelector('#demo-info').textContent = button.dataset.info;
+      tour.setAttribute('aria-label', button.textContent);
+      tour.poster = path + '.jpg';
+      tour.querySelector('track').src = path + '.vtt';
+      tour.src = path + '.mp4';
+    }
     tour.play().catch(() => tour.focus());
   });
 }
-tour.addEventListener("timeupdate", () => {
-  const index = chapters.filter(chapter => tour.currentTime >= Number(chapter.dataset.time)).length - 1;
-  chapters.forEach((chapter, i) =>
-    chapter.setAttribute("aria-current", String(i === index)),
-  );
-});
-const theatre = document.querySelector(".theatre");
-const motion = matchMedia("(prefers-reduced-motion: reduce)");
-let queued = false;
-function moveBackdrop() {
-  queued = false;
-  const distance = Math.max(0, -theatre.getBoundingClientRect().top);
-  theatre.style.setProperty(
-    "--drift",
-    motion.matches ? "0px" : Math.min(40, distance * 0.13) + "px",
-  );
-}
-window.addEventListener(
-  "scroll",
-  () => {
-    if (!queued && !motion.matches) {
-      queued = true;
-      requestAnimationFrame(moveBackdrop);
-    }
-  },
-  { passive: true },
-);
-motion.addEventListener("change", moveBackdrop);
-const purchases = [...document.querySelectorAll(".entry-demo input")];
-for (const purchase of purchases) {
-  purchase.addEventListener("change", () => {
-    const total = purchases.reduce(
-      (sum, entry) => sum + (entry.checked ? Number(entry.value) : 0),
-      0,
-    );
-    document.querySelector("#morning-total").value = rupees.format(total);
-  });
-}
-document.querySelector(".film-link").addEventListener("click", () => {
+document.querySelector('.start-links a:last-child').addEventListener('click', event => {
+  event.preventDefault();
+  location.hash = 'film';
   tour.play().catch(() => tour.focus());
 });
 const mainLinks = document.querySelector("#primary-links");

@@ -63,6 +63,9 @@ with sync_playwright() as p:
                     document.querySelector(a.hash).scrollIntoView({behavior:'instant'});
                     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
                     if(nav.querySelector('[aria-current=location]')!==a) states.push(a.hash);
+                    const label=document.createRange();
+                    label.selectNodeContents(a);
+                    if(label.getClientRects().length>1 || a.scrollWidth>a.clientWidth) states.push('wrapped '+a.hash);
                   }
                   return states;
                 }''')
