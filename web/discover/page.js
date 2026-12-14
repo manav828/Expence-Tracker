@@ -37,10 +37,46 @@ if (downloadUrl.startsWith("https://")) {
 const tour = document.querySelector("#tour");
 const subtitles = document.querySelector('.tour-subtitle');
 const track = tour.querySelector('track');
+// Keep each original WebVTT cue for fullscreen. On narrow screens divide
+// it into short phrases, timed in proportion to their word counts.
+const scene = tour.closest('.tour-scene');
+const measure = document.createElement('canvas').getContext('2d');
+let activeCue;
+let phrases = [];
 function renderSubtitle() {
-  const cues = track.track.activeCues;
-  subtitles.textContent = cues?.[0]?.text || '';
+  const cue = track.track.activeCues?.[0];
+  if (cue !== activeCue) {
+    activeCue = cue;
+    phrases = [];
+    if (cue) {
+      const style = getComputedStyle(subtitles);
+      measure.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+      const words = cue.text.trim().split(/\s+/);
+      const limit = scene.clientWidth - 54;
+      let start = 0;
+      while (start < words.length) {
+        let end = start + 1;
+        while (end < words.length &&
+          measure.measureText(words.slice(start, end + 1).join(' ')).width <= limit) end++;
+        if (end === words.length - 1 && end - start > 2) end--;
+        phrases.push({
+          text: words.slice(start, end).join(' '),
+          until: cue.startTime + (cue.endTime - cue.startTime) * end / words.length,
+        });
+        start = end;
+      }
+    }
+  }
+  const line = phrases.find(part => tour.currentTime < part.until)?.text || '';
+  if (subtitles.textContent !== line) subtitles.textContent = line;
 }
+function reflowCaptions() {
+  activeCue = null;
+  renderSubtitle();
+}
+new ResizeObserver(reflowCaptions).observe(scene);
+document.fonts.ready.then(reflowCaptions);
+tour.addEventListener('timeupdate', renderSubtitle);
 function enableCaptions() {
   track.track.mode = 'hidden';
   renderSubtitle();
@@ -111,3 +147,17 @@ for (const button of screenButtons) {
     for (const tab of screenButtons) tab.setAttribute("aria-pressed", String(tab === button));
   });
 }
+
+const guest = document.querySelector('#dinner-guest');
+function showTripShares() {
+  const dinner = 1200 / (guest.checked ? 4 : 3);
+  const share = 200 + dinner;
+  document.querySelector('#friends-cost').textContent = `₹200 cab + ₹${dinner} dinner each`;
+  document.querySelector('#friends-share').textContent = `₹${share} each`;
+  document.querySelector('#maya-cost').textContent = guest.checked ? 'Cab and dinner' : 'Cab only';
+  document.querySelector('#maya-share').textContent = guest.checked ? `₹${share}` : '₹200';
+  document.querySelector('#trip-result').textContent =
+    `You get ₹${(2000 - share).toLocaleString('en-IN')} back. Your share is ₹${share}.`;
+}
+guest.addEventListener('change', showTripShares);
+showTripShares();
