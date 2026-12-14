@@ -134,11 +134,11 @@ html body .closing h2 em,html body .site-footer a:hover{color:var(--green)}
 .welcome h1{font-size:clamp(42px,5.8vw,110px);font-weight:750;letter-spacing:-.065em;line-height:1.06;text-wrap:balance;margin:0}
 .welcome>p{color:var(--muted);font-size:clamp(18px,1.9vw,34px);margin:14px auto 22px;text-wrap:balance}
 .welcome>.btn{display:inline-flex;width:fit-content;margin:auto;font-size:clamp(18px,1.5vw,26px);min-width:10em;justify-content:center}
-.desk{width:min(100%,1660px);margin:32px auto 0;position:relative;aspect-ratio:2.85;container-type:inline-size}
-.handset{position:absolute;top:0;left:37%;width:26%;border:.62cqw solid #242016;background:#242016;border-radius:3.5cqw;box-shadow:0 0 0 2px #b39f7b,0 0 0 3px #433d2c,1cqw 1.5cqw 3cqw #613a193d}
-.handset img{display:block;width:100%;height:auto;border-radius:2.9cqw}
+.desk{width:min(100%,1660px);margin:32px auto 0;position:relative;container-type:inline-size;padding-bottom:32px}
+.handset{position:relative;margin:auto;width:min(26%,max(235px,30svh));border:.62cqw solid #242016;background:#242016;border-radius:14% / 7%;box-shadow:0 0 0 2px #b39f7b,0 0 0 3px #433d2c,1cqw 1.5cqw 3cqw #613a193d}
+.handset img{display:block;width:100%;height:auto;border-radius:12% / 6%}
 .route{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round}
-.lunch-slip,.logged{position:absolute;top:6%;width:20%;left:10%;color:#282717;font-size:1.26cqw}
+.lunch-slip,.logged{position:absolute;top:13%;width:20%;left:10%;color:#282717;font-size:1.26cqw}
 .logged{left:auto;right:6%;width:28%}
 .ink{display:block;font:600 2.35cqw/1 Caveat,cursive;color:var(--green);transform:rotate(-7deg)}
 .ink:after{content:"";display:block;width:1.8em;height:1.8em;margin:.15em auto .4em;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M26 2 Q12 14 20 36 L11 30 M20 36 L25 26' fill='none' stroke='black' stroke-linecap='round' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -156,7 +156,16 @@ html body .closing h2 em,html body .site-footer a:hover{color:var(--green)}
 .print.playing{transform:none;animation:none}
 .print .ink{position:absolute;right:101%;top:29%;width:16%;font-size:clamp(20px,2vw,34px)}
 .print .ink:after{transform:rotate(-50deg)}
-.watch #tour{width:100%;height:auto;display:block;aspect-ratio:16/9;background:#17180c}
+.tour-scene{position:relative;display:grid;place-items:center;background:#fde7c9 url(tour-desk.webp) center/100% 100% no-repeat;padding:20px 0 80px}
+.tour-phone{position:relative;width:min(31%,26svh);border:5px solid #191911;border-radius:13% / 6.5%;box-shadow:0 0 0 2px #a18a65,6px 10px 24px #4c2a104a;overflow:hidden;background:#191911}
+.watch #tour{width:100%;height:auto;display:block;aspect-ratio:720/1472;background:#17180c}
+.tour-subtitle{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:fit-content;max-width:94%;padding:7px 15px;background:#16170def;color:white;border-radius:10px;font-size:clamp(15px,1.25vw,19px);line-height:1.35;text-wrap:balance}
+.tour-subtitle:empty{display:none}
+@media(max-width:760px){
+ .tour-phone{width:min(62%,27svh)}
+ .tour-scene{background-size:auto 100%;padding-bottom:96px}
+ .tour-subtitle{width:94%;font-size:14px}
+}
 .tour-play{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;cursor:pointer;display:grid;place-items:center}.tour-play:before{content:"▶";display:grid;place-items:center;border:1px solid #fff7;background:#556324;color:white;width:3em;height:3em;border-radius:50%;font-size:clamp(20px,2vw,34px);cursor:pointer;box-shadow:0 6px 24px #0003}
 .demo-picks{display:flex;flex-wrap:wrap;justify-content:center;margin:20px auto}
 .demo-picks button[aria-pressed=true]{background:var(--green);color:var(--surface)}
@@ -165,11 +174,11 @@ html body .closing h2 em,html body .site-footer a:hover{color:var(--green)}
  .welcome h1{font-size:clamp(40px,10vw,68px);max-width:8em;margin:auto}
  .welcome>p{width:84%;font-size:17px}
  .welcome{background-size:145% 100%}
- .desk{aspect-ratio:1.12}
- .handset{left:23%;width:54%;border-radius:7cqw;border-width:1.4cqw}
+ .desk{padding-bottom:32px}
+ .handset{width:min(56%,30svh);border-radius:7cqw;border-width:1.4cqw}
  .handset img{border-radius:6cqw}
  .lunch-slip,.route,.logged .ink,.print .ink{display:none}
- .logged{top:auto;bottom:8%;width:61%;right:5%;font-size:3cqw;z-index:1}
+ .logged{display:none}
  .entry{padding:1em 1.3em}
  .print{width:96%;margin-block:22px}
  .demo-picks button{min-height:44px}
@@ -183,7 +192,7 @@ html body .closing h2 em,html body .site-footer a:hover{color:var(--green)}
  .demo-picks button:hover,.tour-play:hover:before{translate:0 -3px}
  @supports(animation-timeline:view()){
   .print:not(.playing){animation:develop linear both;animation-timeline:view();animation-range:entry 0% entry 75%}
-  .desk{animation:drift linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
+  .lunch-slip,.logged{animation:drift linear both;animation-timeline:view();animation-range:exit 0% exit 100%}
  }
 }
 @keyframes rise{from{opacity:0;transform:translateY(25px)}}
@@ -191,3 +200,21 @@ html body .closing h2 em,html body .site-footer a:hover{color:var(--green)}
 @keyframes develop{from{opacity:.55;transform:rotate(-4deg) translateY(24px) scale(.94)}to{opacity:1;transform:rotate(-1deg)}}
 @keyframes drift{to{translate:0 -5%}}
 .print .tour-play{z-index:3}.print .tour-play[hidden]{display:none}
+@media(min-width:761px){
+ .welcome{padding-top:clamp(24px,4svh,60px)}
+ .welcome h1{font-size:min(5.8vw,9svh)}
+ .welcome>p{font-size:min(1.9vw,3svh);margin:1.5svh auto 2svh}
+ .welcome>.btn{font-size:clamp(16px,2.2svh,26px)}
+ .desk{margin-top:3svh}
+ .handset{width:min(26%,max(180px,calc(36svh - 73px)));border-width:5px}
+ .lunch-slip,.logged{font-size:min(1.26cqw,2.1svh)}
+ .desk .ink{font-size:min(2.35cqw,3.9svh)}
+ .watch{padding-top:4svh}
+ .watch h2{font-size:min(4vw,6svh)}
+ .print{margin:2.5svh auto}
+ .tour-phone{width:min(31%,24svh)}
+}
+@media(max-width:760px){
+ .tour-scene{background-size:140% 100%}
+ .handset{width:min(56%,max(160px,calc(46svh - 173px)))}
+}

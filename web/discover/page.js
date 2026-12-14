@@ -35,6 +35,23 @@ if (downloadUrl.startsWith("https://")) {
   }
 }
 const tour = document.querySelector("#tour");
+const subtitles = document.querySelector('.tour-subtitle');
+const track = tour.querySelector('track');
+function renderSubtitle() {
+  const cues = track.track.activeCues;
+  subtitles.textContent = cues?.[0]?.text || '';
+}
+function enableCaptions() {
+  track.track.mode = 'hidden';
+  renderSubtitle();
+}
+track.track.addEventListener('cuechange', renderSubtitle);
+track.addEventListener('load', enableCaptions);
+tour.addEventListener('loadedmetadata', enableCaptions);
+document.addEventListener('fullscreenchange', () => {
+  track.track.mode = document.fullscreenElement === tour ? 'showing' : 'hidden';
+});
+enableCaptions();
 const demos = document.querySelectorAll('[data-demo]');
 for (const button of demos) {
   button.addEventListener('click', () => {
@@ -43,9 +60,10 @@ for (const button of demos) {
       for (const item of demos) item.setAttribute('aria-pressed', String(item === button));
       document.querySelector('#demo-info').textContent = button.dataset.info;
       tour.setAttribute('aria-label', button.textContent);
-      tour.poster = path + '.jpg';
+      subtitles.textContent = '';
+      tour.removeAttribute('poster');
       tour.querySelector('track').src = path + '.vtt';
-      tour.src = path + '.mp4';
+      tour.src = 'media/tour/' + button.dataset.demo + '.mp4';
     }
     tour.play().catch(() => { tour.controls = true; play.hidden = true; tour.focus(); });
   });
