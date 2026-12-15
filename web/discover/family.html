@@ -1,0 +1,70 @@
+<!doctype html><html lang="en-IN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="/discover/"><title>Family expense tracker and shared budgets | ExpenCircle</title>
+<meta name="description" content="See household spending together, plan a monthly budget and keep individual purchases private."><link rel="canonical" href="https://www.expencircle.com/family">
+<link rel="icon" href="brand.png"><link rel="stylesheet" href="page.css"><link rel="stylesheet" href="premium.css"><link rel="stylesheet" href="appearance.css"><link rel="stylesheet" href="features.css">
+<script src="navigation.js" defer></script></head><body id="top"><header class="site-header"><div class="mast shell"><a class="brand" href="/#top"><img src="brand.png" width="32" height="32" alt="">ExpenCircle</a>
+<button class="menu-trigger" aria-controls="primary-links" aria-expanded="false" type="button">Menu <span aria-hidden="true">☰</span></button>
+<nav id="primary-links" aria-label="Primary navigation"><a href="/#film">App tour</a><a href="/#story">How it works</a><a aria-current="page" href="/family">Family</a><a href="/split">Split</a><a href="/#plans">Pricing</a><a href="/discover/guides">Blog</a></nav><a class="btn small" href="/login">Login <span aria-hidden="true">↗</span></a></div></header>
+<main class="feature shell">
+<section class="feature-intro"><div><small>EXPENCIRCLE &nbsp; / &nbsp; FAMILY</small>
+<h1>Two wallets.<br>One monthly total.</h1>
+<p>You paid the rent. Priya bought groceries. At the end of the month, neither of you knows what you spent together.</p>
+<p>With Family, each person logs a purchase once. Switch views on Home to see how it adds up, without asking for screenshots or copying entries.</p>
+<button type="button" class="btn" id="start-story">▶ Watch how it works</button>
+</div><img src="family-story.webp" width="1160" height="773" alt="A family looking through their monthly expenses together"></section>
+<section id="walkthrough" aria-label="Family phone walkthrough">
+<div class="chapter-tabs" role="group" aria-label="Play a chapter">
+<button data-chapter="invite" aria-pressed="true">1. Invite</button>
+<button data-chapter="ledgers" aria-pressed="false">2. Compare</button>
+<button data-chapter="hide" aria-pressed="false">3. Privacy</button>
+</div>
+<div class="chapter-layout">
+<div class="chapter-text">
+<article class="chapter-copy"><small>01 / SET UP YOUR FAMILY</small>
+<h2>Priya joins from her phone.</h2>
+<ol><li><strong>On your phone</strong> open your profile and choose Invite family members. Create a link if needed, then share it privately.</li>
+<li><strong>On Priya’s phone</strong> she opens the link, signs in and taps Request to join.</li>
+<li><strong>Back on your phone</strong> check her details under Join requests and tap Approve. Her name appears under Members.</li></ol>
+<p>Sharing a link alone doesn’t add anyone.</p></article>
+<article class="chapter-copy" hidden><small>02 / UNDERSTAND THE TOTAL</small>
+<h2>Which purchases were Priya’s?</h2>
+<ol><li>On Home, switch from <strong>Personal</strong> to <strong>Family</strong> to see the full household.</li>
+<li>Open <strong>Analytics → Entire family</strong>. Choose Priya or select several members, then tap Apply.</li>
+<li>Choose <strong>Entire family</strong> again to see everyone. Switch back to Personal on Home for your own ledger.</li></ol>
+<p>Individual view access in Settings controls whether relatives can browse your shared history.</p></article>
+<article class="chapter-copy" hidden><small>03 / KEEP A SURPRISE PRIVATE</small>
+<h2>A birthday dinner stays a surprise.</h2>
+<ol><li>Tap <strong>+</strong> and enter the dinner as a normal expense.</li>
+<li>Expand <strong>Receipt &amp; privacy</strong> and turn on Hide this transaction.</li>
+<li>Look for <strong>Hidden from family</strong> and save. You can still see the entry in your own ledger.</li></ol>
+<p>The amount counts toward the full month’s household spending. Shared daily views and individual filters leave the details out.</p></article>
+</div>
+<div class="family-player">
+<div class="device"><video controls playsinline preload="metadata" poster="invite-preview.webp" aria-label="Invite a family member" src="media/tour/family-invite.mp4"><track kind="captions" srclang="en" label="English" default src="media/tour/family-invite.vtt"></video><i class="tap-point" hidden aria-hidden="true"></i></div>
+<div class="player-bar"><button id="play-chapter">▶ Play</button><input type="range" min="0" max="100" step=".1" value="0" id="chapter-time" aria-label="Video position"><button id="chapter-mute">Mute</button></div>
+<div class="family-caption" aria-hidden="true"></div>
+</div></div></section>
+<script defer src="family-tour.js"></script>
+<section class="lesson"><div><small>TRY A DIFFERENT MONTH</small><h2>Where did the money go?</h2>
+<p>You paid ₹12,000 in rent. Priya spent ₹3,000 on groceries and ₹500 on a surprise gift. Switch views to see what counts.</p></div>
+<div class="balance"><div class="toggle"><button aria-pressed="false">Personal</button><button aria-pressed="true">Family</button></div>
+<small>THIS MONTH’S SPEND</small><output aria-live="polite">₹15,500</output>
+<p>Rent <b>₹12,000</b></p><div id="shared"><p>Groceries <b>₹3,000</b></p><p>Private spending <b>₹500</b></p></div>
+<small>Example amounts · Full month</small></div></section>
+<section class="gift-story"><img src="family-gift.webp" width="240" height="240" alt="" loading="lazy"><div>
+<small>THE NEXT MONTH</small><h2>Plan together before you spend.</h2>
+<p>Now that rent and groceries are in one place, open Plan in Family mode. Set a household limit for the month, then review member budgets to see who still has room to spend.</p>
+<a class="btn" href="/#plans">Compare plans ↗</a> <a class="family-link" href="/discover/guides/family-finance">Read the Family guide →</a>
+</div></section>
+<script>
+const tabs = document.querySelectorAll('.toggle button');
+tabs.forEach((tab,index) => tab.onclick = () => {
+  tabs.forEach(item => item.setAttribute('aria-pressed', String(item === tab)));
+  document.querySelector('#shared').hidden = index === 0;
+  document.querySelector('output').textContent = index ? '₹15,500' : '₹12,000';
+});
+</script></main><footer class="site-footer"><div class="shell"><div class="footer-grid"><div><a class="brand" href="/#top"><img src="brand.png" alt="" width="32" height="32">ExpenCircle</a><p>A clearer home for personal spending, household planning and the costs you share.</p></div>
+<div><h3>Learn the app</h3><a href="/discover/guides">Blog &amp; feature guides</a><a href="/discover/guides/monthly-budget">Budget walkthrough</a><a href="/discover/guides/multiple-entries">Add multiple expenses</a><a href="/discover/guides/family-finance">Understand Family finance</a></div>
+<div><h3>Plan &amp; share</h3><a href="/split">Manage a group trip</a><a href="/#sunday">Set a budget</a><a href="/#details">Bills and trip photos</a></div>
+<div><h3>Get started</h3><a href="/#plans">Compare memberships</a><a href="/#questions">Common questions</a><a href="/app/">Open ExpenCircle ↗</a></div></div><div class="footer-base" style="flex-wrap:wrap;gap:14px"><span>ExpenCircle</span><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-service">Terms of Service</a><a href="/#top">Back to top ↑</a></div></div></footer></body></html>

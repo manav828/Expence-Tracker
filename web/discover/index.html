@@ -1,19 +1,75 @@
 <!doctype html>
 <html lang="en-IN">
-<head><script src="/discover/appearance.js"></script>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<base href="/discover/"><title>ExpenCircle — Expense tracker, family budgets and bill splitting</title>
-<meta name="description" content="Track the little spends, split the big dinners and plan the bills ahead. Take a weekend through ExpenCircle.">
+<head><meta charset="utf-8"><script src="/discover/appearance.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="/discover/"><title>ExpenCircle | Expense Tracker, Family Budgets &amp; Bill Splitting</title>
+<meta name="description" content="Track daily expenses, set monthly budgets, manage family spending and split trip bills with ExpenCircle. Review supported bank SMS alerts on Android. Start free.">
 <link rel="canonical" href="https://www.expencircle.com/"><meta property="og:url" content="https://www.expencircle.com/"><meta name="twitter:card" content="summary_large_image">
 <meta name="android-download-url" content="">
 <meta name="theme-color" content="#f9f7ee"><link rel="icon" href="brand.png">
-<meta property="og:title" content="ExpenCircle — Personal spending and shared bills"><meta property="og:description" content="One weekend of everyday spending, shared dinners and easier settle-ups."><meta property="og:image" content="https://www.expencircle.com/discover/media/demos/multiple-entries.jpg">
-<script src="site-entry.js"></script><link rel="stylesheet" href="page.css"><link rel="stylesheet" href="blog-section.css"><link rel="stylesheet" href="premium.css"><script src="navigation.js" defer></script><script src="page.js" defer></script><script type="module" src="/discover/plan-pricing.js"></script><script src="premium.js" defer></script>
-<link rel="stylesheet" href="/discover/appearance.css"></head><body>
+<meta property="og:title" content="ExpenCircle | Expense Tracker, Family Budgets &amp; Bill Splitting"><meta property="og:description" content="Track daily expenses, set monthly budgets, manage family spending and split trip bills with ExpenCircle. Review supported bank SMS alerts on Android. Start free."><meta property="og:image" content="https://www.expencircle.com/discover/media/demos/multiple-entries.jpg">
+<script src="site-entry.js"></script><link rel="stylesheet" href="page.css"><link rel="stylesheet" href="blog-section.css"><link rel="stylesheet" href="premium.css"><script src="navigation.js" defer></script><script src="split-demo.js" defer></script><script src="page.js" defer></script><script type="module" src="/discover/plan-pricing.js"></script><script src="premium.js" defer></script>
+<link rel="stylesheet" href="/discover/appearance.css"><meta property="og:type" content="website">
+<meta property="og:site_name" content="ExpenCircle">
+<meta property="og:locale" content="en_IN">
+<meta name="robots" content="index,follow,max-image-preview:large,max-video-preview:-1">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="ExpenCircle product and guide index">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://www.expencircle.com/#website",
+      "name": "ExpenCircle",
+      "url": "https://www.expencircle.com/",
+      "inLanguage": "en-IN"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.expencircle.com/#product",
+      "name": "ExpenCircle",
+      "url": "https://www.expencircle.com/",
+      "description": "Track daily expenses, set monthly budgets, manage family spending and split trip bills with ExpenCircle. Review supported bank SMS alerts on Android. Start free.",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Android, Web",
+      "featureList": [
+        "Expense and income tracking",
+        "Category budgets",
+        "Bill reminders",
+        "Family spending and member budgets",
+        "Trip expense splitting",
+        "Optional Android bank SMS detection"
+      ],
+      "screenshot": "https://www.expencircle.com/discover/product-home.webp",
+      "offers": {
+        "@type": "Offer",
+        "name": "Free",
+        "price": "0",
+        "priceCurrency": "INR",
+        "url": "https://www.expencircle.com/#plans"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.expencircle.com/#page",
+      "url": "https://www.expencircle.com/",
+      "name": "ExpenCircle | Expense Tracker, Family Budgets & Bill Splitting",
+      "description": "Track daily expenses, set monthly budgets, manage family spending and split trip bills with ExpenCircle. Review supported bank SMS alerts on Android. Start free.",
+      "isPartOf": {
+        "@id": "https://www.expencircle.com/#website"
+      },
+      "mainEntity": {
+        "@id": "https://www.expencircle.com/#product"
+      },
+      "inLanguage": "en-IN"
+    }
+  ]
+}</script>
+</head><body>
 <a class="skip" href="/#story">Skip to the weekend story</a>
 <header class="site-header"><div class="mast shell"><a class="brand" href="/#top"><img src="brand.png" width="32" height="32" alt="">ExpenCircle</a>
 <button class="menu-trigger" aria-controls="primary-links" aria-expanded="false" type="button">Menu <span aria-hidden="true">☰</span></button>
-<nav id="primary-links" aria-label="Primary navigation"><a href="/#film">App tour</a><a href="/#story">How it works</a><a href="/#groups">Group trips</a><a href="/#plans">Pricing</a><a href="/discover/guides">Blog</a></nav><a class="btn small" href="/login">Login <span aria-hidden="true">↗</span></a></div></header>
+<nav id="primary-links" aria-label="Primary navigation"><a href="/#film">App tour</a><a href="/#story">How it works</a><a href="/family">Family</a><a href="/split">Split</a><a href="/#plans">Pricing</a><a href="/discover/guides">Blog</a></nav><a class="btn small" href="/login">Login <span aria-hidden="true">↗</span></a></div></header>
 <main id="top">
 <section class="welcome" aria-labelledby="opening-title">
 <h1 id="opening-title">Less typing. More tracking.</h1>
@@ -25,6 +81,10 @@
 <span class="ink">Lunch, paid by UPI</span>
 <div class="lunch-paper"><strong>LUNCH</strong><div>1 × Thali <b>₹180.00</b></div><div>Total <b>₹180.00</b></div></div>
 </div>
+<div class="side-phones" aria-hidden="true">
+<img src="record-analytics.webp" alt="" width="618" height="1264">
+<img src="guide-images/monthly-budget.webp" alt="" width="824" height="1684">
+</div>
 <div class="handset"><img src="product-home.webp" width="412" height="842" fetchpriority="high" alt="ExpenCircle Home showing monthly spend, upcoming bills and category totals"></div>
 <div class="logged">
 <span class="ink">In your ledger</span>
@@ -32,36 +92,59 @@
 </div>
 </div>
 </section>
-<section class="watch shell" id="film" aria-labelledby="tour-heading">
-<h2 id="tour-heading">Take a closer look.</h2>
+<section id="household" class="family-story shell" aria-labelledby="family-title">
+  <img src="family-story.webp" loading="lazy" width="1160" height="773" alt="">
+  <div>
+    <p class="kicker"><i></i> Family plan</p>
+    <h2 id="family-title">One household.<br>Two ways to see it.</h2>
+    <p>You paid the rent. Priya bought groceries. Switch from Personal to Family on Home to see both in one monthly total.</p>
+    <p>Set a budget for the household or a member. Planning a surprise? Hide the purchase details and the amount still counts toward the family’s monthly spending.</p>
+    <button type="button" class="btn" id="watch-family">Play Family tour ▶</button>
+    <a href="/family">Explore Family →</a>
+  </div>
+</section>
+<div class="tour-lead"><a href="/#film">Explore the app <span aria-hidden="true">↓</span></a></div>
+<section class="watch" id="film" aria-labelledby="tour-heading">
+<h2 id="tour-heading">Explore ExpenCircle</h2>
 <div class="print">
-<span class="ink">See it<br>in action</span>
-<div class="tour-scene"><div class="tour-phone"><video id="tour" controls playsinline preload="none" poster="product-home.webp" src="media/tour/multiple-entries.mp4" aria-label="Log expenses"><track kind="captions" default srclang="en" label="English" src="media/demos/multiple-entries.vtt"></video>
+
+<div class="tour-scene"><div class="tour-phone"><i class="tap-point" hidden aria-hidden="true"></i><video id="tour" controls playsinline preload="none" poster="product-home.webp" src="media/tour/log-expense.mp4" aria-label="Log expenses"><track kind="captions" default srclang="en" label="English" src="media/tour/log-expense.vtt"></video>
 <button class="tour-play" type="button" aria-label="Play expense walkthrough" hidden></button>
 </div><div class="tour-subtitle" aria-hidden="true"></div></div>
 </div>
-<div class="demo-picks" role="group" aria-label="Choose a walkthrough"><button type="button" data-demo="multiple-entries" data-info="Save several purchases together. Each one keeps its own category and payment method." aria-pressed="true">Log expenses</button><button type="button" data-demo="monthly-budget" data-info="Set a monthly limit and see how much you have left as you spend." aria-pressed="false">Set a budget</button><button type="button" data-demo="payment-reminders" data-info="Schedule a bill without knowing the amount. When it appears on Home, snooze it or record the payment." aria-pressed="false">Track bills</button><button type="button" data-demo="trip-splits" data-info="Choose who shared each expense so nobody pays for a meal they missed." aria-pressed="false">Split a trip</button><button type="button" data-demo="family-finance" data-info="Switch from your own spending to the household total and see what the family spends together." aria-pressed="false">Family view</button></div>
-<p id="demo-info" aria-live="polite">Save several purchases together. Each one keeps its own category and payment method.</p>
+<div class="tour-tools" hidden>
+<button type="button" aria-label="Pause">Ⅱ</button>
+<input type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek through walkthrough">
+<button type="button" aria-label="Mute">Sound on</button>
+</div>
+<div class="demo-picks" role="group" aria-label="Choose a walkthrough"><button type="button" data-demo="log-expense" data-info="Choose a category and the payment picker opens automatically. Pick a method and type the amount." aria-pressed="true">Log expenses</button><button type="button" data-demo="monthly-budget" data-info="Set a monthly limit and see how much you have left as you spend." aria-pressed="false">Set a budget</button><button type="button" data-demo="payment-reminders" data-info="Schedule a bill without knowing the amount. When it appears on Home, snooze it or record the payment." aria-pressed="false">Track bills</button><button type="button" data-demo="trip-splits" data-info="Choose who shared each expense so nobody pays for a meal they missed." aria-pressed="false">Split a trip</button><button type="button" data-demo="family-finance" data-info="Switch from your own spending to the household total and see what the family spends together." aria-pressed="false">Family view</button></div>
+<p hidden id="demo-info" aria-live="polite">Choose a category and the payment picker opens automatically. Pick a method and type the amount.</p>
 </section>
 <section id="story" class="examples shell">
 <h2>From payday to month-end</h2>
-<div class="examples-grid"><article id="sunday"><h3>Can I spend more on groceries?</h3><p>Set a monthly Food & Dining limit in Plan. Check the remaining amount before your next shop, without adding up receipts.</p><a href="/discover/guides/monthly-budget">Read the guide →</a><img src="guide-images/monthly-budget.webp" loading="lazy" alt="Can I spend more on groceries? ExpenCircle example"></article><article id="bills"><h3>What if my bill changes?</h3><p>Add a recurring reminder with the amount blank. When your statement arrives, enter the actual amount as you mark it paid.</p><a href="/discover/guides/payment-reminders">Read the guide →</a><img src="guide-images/payment-reminders.webp" loading="lazy" alt="What if my bill changes? ExpenCircle example"></article><article id="household"><h3>What did we spend together?</h3><p>Switch to Family on Home for a household view. A hidden purchase still counts toward the monthly total while its details stay private.</p><a href="/discover/guides/family-finance">Read the guide →</a><img src="guide-images/family-finance.webp" loading="lazy" alt="What did we spend together? ExpenCircle example"></article></div></section>
+<div class="examples-grid"><article id="sunday"><h3>Can I spend more on groceries?</h3><p>Set a monthly Food & Dining limit in Plan. Check the remaining amount before your next shop, without adding up receipts.</p><a href="/discover/guides/monthly-budget">Read the guide →</a><img src="guide-images/monthly-budget.webp" loading="lazy" alt="Can I spend more on groceries? ExpenCircle example"></article><article id="bills"><h3>What if my bill changes?</h3><p>Add a recurring reminder with the amount blank. When your statement arrives, enter the actual amount as you mark it paid.</p><a href="/discover/guides/payment-reminders">Read the guide →</a><img src="guide-images/payment-reminders.webp" loading="lazy" alt="What if my bill changes? ExpenCircle example"></article></div></section>
 <section class="trip-story" id="groups" aria-labelledby="trip-title">
 <div class="shell trip-layout">
-<div><small>GROUP TRIPS &nbsp; / &nbsp; SPLIT</small>
-<h2 id="trip-title">Missed dinner?<br>Skip the bill.</h2>
-<p>You paid ₹800 for a cab for four and ₹1,200 for dinner. Maya only took the cab. How much should she pay you back?</p>
-<p>In Split, select everyone for the cab and leave Maya off the dinner bill. For an uneven split, enter exact amounts or percentages.</p>
-<a href="/discover/guides/trip-splits">See how to split a trip ↗</a>
+<div class="trip-copy"><small>GROUP TRIPS &nbsp; / &nbsp; SPLIT</small>
+<h2 id="trip-title">Four in the cab.<br>Three at dinner.</h2>
+<p>You paid ₹800 for the cab and ₹1,200 for dinner. Maya headed home early, so she only owes ₹200 for the ride.</p>
+<p><strong>Try it here.</strong> Select Maya under Split with to include her in dinner. Watch everyone’s share change.</p>
+<a href="/split">Explore Split ↗</a>
 </div>
 <div class="trip-example">
-<h3>Who pays you back?</h3>
-<label><input type="checkbox" id="dinner-guest"> Include Maya in dinner</label>
-<dl>
-<div><dt>Priya &amp; Dev<span id="friends-cost">₹200 cab + ₹400 dinner each</span></dt><dd id="friends-share">₹600 each</dd></div>
-<div><dt>Maya<span id="maya-cost">Cab only</span></dt><dd id="maya-share">₹200</dd></div>
-</dl>
-<output for="dinner-guest" id="trip-result">You get ₹1,400 back. Your share is ₹600.</output>
+<div class="trip-top"><span>Jaipur weekend</span><small>Demo</small></div>
+<h3>Add Expense</h3>
+<div class="trip-field">Dinner after sightseeing</div>
+<div class="trip-field">₹ 1,200</div>
+<div class="trip-tags">Paid by <b>You</b> <span>Split type</span> <b>Equal</b></div>
+<fieldset><legend>Split with</legend>
+<label><input type="checkbox" checked disabled>You <span>Paid in full</span><b></b></label>
+<label><input type="checkbox" checked>Priya<b></b></label>
+<label><input type="checkbox" checked>Dev<b></b></label>
+<label><input type="checkbox" id="dinner-guest">Maya<b></b></label>
+</fieldset>
+<p class="cab-note">Each share includes ₹200 for the cab.</p>
+<output id="trip-result" aria-live="polite"></output>
 </div></div></section>
 <section class="insights shell guide-grid" id="insights"><figure class="ledger-capture"><img src="record-analytics.webp" loading="lazy" width="618" height="1264" alt="ExpenCircle Analytics showing Food and Dining expenses of ₹220 across lunch and morning chai."><figcaption class="screen-switch" aria-label="Preview a screen"><button type="button" data-screen="home" aria-pressed="false">Home</button><button type="button" data-screen="analytics" aria-pressed="true">Analytics</button></figcaption></figure><div><p class="kicker"><i></i> Spending insights</p><h2>See where your <em>money went.</em></h2><p class="guide-intro">Open <strong>Analytics</strong> and select a period. Use <strong>Ledger</strong> to search for a transaction by its note or merchant. Switch to <strong>Breakdown</strong> to compare spending across categories.</p><p class="guide-intro">Record salary as income and purchases as expenses. The chart counts purchases, so payday never makes it look like you spent more.</p></div></section>
 <section class="extras shell" id="details"><p class="kicker"><i></i> Beyond the weekend</p><h2>The things you’d<br><em>otherwise forget.</em></h2>
@@ -91,5 +174,5 @@
 <section class="closing" id="get"><div class="shell"><p class="kicker"><i></i> Get ExpenCircle</p><h2>Start with your<br><em>next expense.</em></h2><a id="launch" class="btn light" href="/app/">Open the web app <span aria-hidden="true">↗</span></a><p id="platform">Available in your phone or desktop browser.</p></div></section>
 </main><footer class="site-footer"><div class="shell"><div class="footer-grid"><div><a class="brand" href="/#top"><img src="brand.png" alt="" width="32" height="32">ExpenCircle</a><p>A clearer home for personal spending, household planning and the costs you share.</p></div>
 <div><h3>Learn the app</h3><a href="/discover/guides">Blog &amp; feature guides</a><a href="/discover/guides/monthly-budget">Budget walkthrough</a><a href="/discover/guides/multiple-entries">Add multiple expenses</a><a href="/discover/guides/family-finance">Understand Family finance</a></div>
-<div><h3>Plan &amp; share</h3><a href="/#groups">Manage a group trip</a><a href="/#sunday">Set a budget</a><a href="/#details">Bills and trip photos</a></div>
+<div><h3>Plan &amp; share</h3><a href="/split">Manage a group trip</a><a href="/#sunday">Set a budget</a><a href="/#details">Bills and trip photos</a></div>
 <div><h3>Get started</h3><a href="/#plans">Compare memberships</a><a href="/#questions">Common questions</a><a href="/app/">Open ExpenCircle ↗</a></div></div><div class="footer-base" style="flex-wrap:wrap;gap:14px"><span>ExpenCircle</span><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-service">Terms of Service</a><a href="/#top">Back to top ↑</a></div></div></footer></body></html>

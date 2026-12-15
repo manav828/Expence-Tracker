@@ -4,6 +4,8 @@
     "deploymentEnabled": false
   },
   "rewrites": [
+    {"source": "/family", "destination": "/discover/family"},
+    {"source": "/split", "destination": "/discover/split"},
     {
       "source": "/privacy-policy",
       "destination": "/discover/privacy-policy"

@@ -41,12 +41,19 @@ const track = tour.querySelector('track');
 // it into short phrases, timed in proportion to their word counts.
 const scene = tour.closest('.tour-scene');
 const measure = document.createElement('canvas').getContext('2d');
+const tap = document.querySelector('.tap-point');
 let activeCue;
 let phrases = [];
 function renderSubtitle() {
   const cue = track.track.activeCues?.[0];
   if (cue !== activeCue) {
     activeCue = cue;
+    const [, x, y] = cue?.id.split('-').map(Number) || [];
+    tap.hidden = !x || !y;
+    if (!tap.hidden) {
+      tap.style.left = x / 412 * 100 + '%';
+      tap.style.top = y / 842 * 100 + '%';
+    }
     phrases = [];
     if (cue) {
       const style = getComputedStyle(subtitles);
@@ -92,10 +99,11 @@ const demos = document.querySelectorAll('[data-demo]');
 for (const button of demos) {
   button.addEventListener('click', () => {
     if (button.getAttribute('aria-pressed') !== 'true') {
-      const path = 'media/demos/' + button.dataset.demo;
+      const path = 'media/tour/' + button.dataset.demo;
       for (const item of demos) item.setAttribute('aria-pressed', String(item === button));
       document.querySelector('#demo-info').textContent = button.dataset.info;
       tour.setAttribute('aria-label', button.textContent);
+      tap.hidden = true;
       subtitles.textContent = '';
       tour.removeAttribute('poster');
       tour.querySelector('track').src = path + '.vtt';
@@ -105,11 +113,45 @@ for (const button of demos) {
   });
 }
 const play = document.querySelector('.tour-play');
+const tools = document.querySelector('.tour-tools');
+const [pauseButton, soundButton] = tools.querySelectorAll('button');
+const seek = tools.querySelector('input');
+const film = document.querySelector('#film');
+if (document.fullscreenEnabled) {
+  const expand = document.createElement('button');
+  expand.type = 'button';
+  expand.textContent = '⛶';
+  expand.setAttribute('aria-label', 'Full screen');
+  expand.onclick = () => document.fullscreenElement ? document.exitFullscreen() : film.requestFullscreen();
+  document.addEventListener('fullscreenchange', () => {
+    expand.setAttribute('aria-label', document.fullscreenElement ? 'Exit full screen' : 'Full screen');
+  });
+  tools.append(expand);
+}
 tour.controls = false;
+tools.hidden = false;
+function syncPlayback() {
+  pauseButton.textContent = tour.paused ? '▶' : 'Ⅱ';
+  pauseButton.setAttribute('aria-label', tour.paused ? 'Play' : 'Pause');
+}
+syncPlayback();
+pauseButton.onclick = tour.onclick = () => tour.paused ? tour.play() : tour.pause();
+soundButton.onclick = () => {
+  tour.muted = !tour.muted;
+  soundButton.textContent = tour.muted ? 'Sound off' : 'Sound on';
+  soundButton.setAttribute('aria-label', tour.muted ? 'Unmute' : 'Mute');
+};
+seek.oninput = () => {
+  if (Number.isFinite(tour.duration)) tour.currentTime = tour.duration * seek.value / 100;
+};
+tour.addEventListener('timeupdate', () => {
+  seek.value = tour.duration ? tour.currentTime / tour.duration * 100 : 0;
+});
+tour.addEventListener('pause', syncPlayback);
 play.hidden = false;
 play.addEventListener('click', () => tour.play().catch(() => { tour.controls = true; play.hidden = true; tour.focus(); }));
 tour.addEventListener('play', () => {
-  tour.controls = true;
+  syncPlayback();
   play.hidden = true;
   tour.closest('.print').classList.add('playing');
 });
@@ -148,16 +190,7 @@ for (const button of screenButtons) {
   });
 }
 
-const guest = document.querySelector('#dinner-guest');
-function showTripShares() {
-  const dinner = 1200 / (guest.checked ? 4 : 3);
-  const share = 200 + dinner;
-  document.querySelector('#friends-cost').textContent = `₹200 cab + ₹${dinner} dinner each`;
-  document.querySelector('#friends-share').textContent = `₹${share} each`;
-  document.querySelector('#maya-cost').textContent = guest.checked ? 'Cab and dinner' : 'Cab only';
-  document.querySelector('#maya-share').textContent = guest.checked ? `₹${share}` : '₹200';
-  document.querySelector('#trip-result').textContent =
-    `You get ₹${(2000 - share).toLocaleString('en-IN')} back. Your share is ₹${share}.`;
-}
-guest.addEventListener('change', showTripShares);
-showTripShares();
+document.querySelector('#watch-family').addEventListener('click', () => {
+  document.querySelector('#film').scrollIntoView();
+  document.querySelector('[data-demo="family-finance"]').click();
+});
