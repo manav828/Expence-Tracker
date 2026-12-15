@@ -1,3 +1,4 @@
+import '../widgets/play_account_controls.dart';
 import '../widgets/settings_heading.dart';
 import '../widgets/gmail_tile.dart';
 import '../widgets/feedback_dialog.dart';
@@ -190,6 +191,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                       const FamilyIndividualSharingTile(),
                       const DailyCheckInTile(),
                       const GmailTile(),
+                      const BankSmsAccessTile(),
                       if (plan != ProfilePlan.family)
                         ListenableBuilder(
                           listenable: FamilyFinance.instance,
@@ -527,6 +529,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => LegalSheets.showTermsOfService(context),
                       ),
+                      const DeleteAccountTile(),
                       const Divider(height: 1, indent: 56),
                       ListTile(
                         leading: const Icon(

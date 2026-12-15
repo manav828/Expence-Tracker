@@ -159,18 +159,13 @@ void main() {
       expect(monthCats['Food & Dining'], 110.0);
       expect(monthCats['Transport'], 20.0);
       expect(monthCats['Entertainment'], isNull);
-      // Test reordering categories
-      await provider.reorderCategories(2, 0); // Move Transport to first
-      expect(provider.categories.first, 'Transport');
+      expect(provider.categories.first, 'Shopping');
       expect(provider.categories[1], 'Food & Dining');
-
-      // Test reordering payment methods
-      await provider.reorderPaymentMethods(2, 0); // Move UPI (index 2) to first
       expect(provider.paymentMethods.first, 'UPI');
-      expect(provider.paymentMethods[1], 'Cash');
+      expect(provider.paymentMethods[1], 'Card');
     });
 
-    testWidgets('CategoryPaymentManagerSheet renders with drag & drop chips, handles, and category icons', (tester) async {
+    testWidgets('CategoryPaymentManagerSheet renders with visibility switches and category icons', (tester) async {
       final provider = ExpenseProvider(autoFetch: false);
       provider.setExpensesForTesting(
         [],
@@ -195,22 +190,14 @@ void main() {
       expect(find.text('Drag & Drop'), findsNothing);
       expect(find.textContaining('txns'), findsNothing);
       expect(find.byIcon(Icons.search), findsOneWidget);
-      expect(find.byIcon(Icons.tune_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.tune_rounded), findsNothing);
 
       // Verify category rows rendered
       expect(find.text('Food & Dining'), findsOneWidget);
       expect(find.text('Shopping'), findsOneWidget);
       expect(find.text('Transport'), findsOneWidget);
-      expect(find.byIcon(Icons.drag_indicator), findsWidgets);
-
-      // Tap Filter/Sort button and choose A-Z
-      await tester.tap(find.byIcon(Icons.tune_rounded));
-      await tester.pumpAndSettle();
-      expect(find.text('Most Used'), findsOneWidget);
-      expect(find.text('A-Z'), findsOneWidget);
-      await tester.tap(find.text('A-Z'));
-      await tester.pumpAndSettle();
-      expect(provider.categories.first, 'Food & Dining');
+      expect(find.byIcon(Icons.drag_indicator), findsNothing);
+      expect(find.byType(Switch), findsWidgets);
 
       // Test adding a category via dialog
       await tester.tap(find.text('Add Category'));

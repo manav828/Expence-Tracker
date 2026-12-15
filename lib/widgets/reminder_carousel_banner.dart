@@ -260,13 +260,13 @@ class _ReminderCard extends StatelessWidget {
         ..showSnackBar(
           SnackBar(content: Text('Logged $amount for ${reminder.title}.')),
         );
-    } catch (_) {
+    } catch (error) {
       if (messenger.mounted) {
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Could not mark this bill paid. Please try again.'),
-          ),
-        );
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(formatReminderPaymentError(error))),
+          );
       }
     }
   }

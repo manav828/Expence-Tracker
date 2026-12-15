@@ -585,6 +585,12 @@ class SplitService {
   }
 
   Future<void> deleteGroup(String groupId) async {
+    final uid = _db.auth.currentUser?.id;
+    if (uid == null) throw StateError('Sign in before deleting a group.');
+    // Delete the parent once. PostgreSQL cascades dependent rows atomically.
+    final removed = await _db.from('split_groups').delete()
+        .eq('id', groupId).eq('user_id', uid).select('id').maybeSingle();
+    if (removed == null) throw StateError('Only the group owner can delete it.');
     if (!kIsWeb) {
       try {
         final db = await _localDb;
@@ -608,26 +614,6 @@ class SplitService {
       }
     }
 
-    try {
-      final expenses = await _db.from('split_expenses').select('id').eq('group_id', groupId);
-      for (final e in expenses as List) {
-        await _db.from('split_shares').delete().eq('expense_id', e['id']);
-      }
-      await _db.from('split_expenses').delete().eq('group_id', groupId);
-      await _db.from('settlements').delete().eq('group_id', groupId);
-      await _db.from('split_settlement_group_members').delete().eq('group_id', groupId);
-      await _db.from('split_settlement_groups').delete().eq('group_id', groupId);
-      final egs = await _db.from('split_expense_groups').select('id').eq('group_id', groupId);
-      for (final eg in egs as List) {
-        await _db.from('split_expense_group_members').delete().eq('expense_group_id', eg['id']);
-      }
-      await _db.from('split_expense_groups').delete().eq('group_id', groupId);
-      await _db.from('split_members').delete().eq('group_id', groupId);
-      await _db.from('split_groups').delete().eq('id', groupId);
-    } catch (e) {
-      debugPrint('Cloud deleteGroup error, queued offline: $e');
-      await _enqueue('DELETE', 'split_groups', groupId, null);
-    }
   }
 
   // --- Members ---

@@ -22,7 +22,7 @@ You are responsible for actions you authorize, the accuracy of your entries and 
 
 ## Automatic entries, reminders and reports
 
-SMS detection can automatically record transactions. Gmail checks suggest entries for your review. Bank formats, sender changes, delayed messages and missing alerts can cause mistakes, duplicates or omissions. Check amounts, transaction type, dates and categories against your statements. Avoid saving the same payment twice.
+SMS detection and Gmail bank alerts can automatically record transactions (with older Gmail alerts available for review). Bank formats, sender changes, delayed messages and missing alerts can cause mistakes, duplicates or omissions. Check amounts, transaction type, dates and categories against your statements and edit or delete entries if needed. Avoid saving the same payment twice.
 
 Budgets and reports depend on the entries, date range, sharing choices and sync status available to the app. Device settings, connectivity and battery restrictions can delay or prevent notifications. Keep independent reminders for critical deadlines. You remain responsible for paying bills on time.
 
@@ -56,7 +56,7 @@ Paid access begins after payment and entitlement confirmation. If your bank show
 
 ## Renewals and cancellation
 
-When you authorize recurring payments, the selected plan renews at the disclosed interval until cancelled. For an active recurring membership, open Profile & Settings → Membership → Manage auto-renewal and confirm cancellation before the next charge. Check the confirmation. If you subscribed through a different billing provider, use its subscription controls or contact support.
+When you authorize recurring payments, the selected plan renews at the disclosed interval until cancelled. For Android purchases, open Google Play → Payments & subscriptions → Subscriptions → ExpenCircle to manage or cancel renewal. For a recurring web membership, open Profile & Settings → Membership → Manage auto-renewal and confirm cancellation before the next charge. Check the confirmation. If you subscribed through a different billing provider, use its subscription controls or contact support.
 
 Cancelling stops future renewals once effective. A payment already processing may still complete. Access normally continues through the paid period unless a refund, reversal or other applicable condition changes it. Uninstalling the app, removing a Family member or stopping Gmail checks does not cancel billing.
 

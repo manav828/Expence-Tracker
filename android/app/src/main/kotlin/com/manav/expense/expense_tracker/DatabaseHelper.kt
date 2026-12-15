@@ -90,6 +90,11 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
     }
 
     private fun ensureMetaTables(db: SQLiteDatabase) {
+        val columns = db.rawQuery("PRAGMA table_info(expenses)", null).use { cursor ->
+            buildSet { while (cursor.moveToNext()) add(cursor.getString(1)) }
+        }
+        if ("family_hidden" !in columns) db.execSQL("ALTER TABLE expenses ADD COLUMN family_hidden INTEGER NOT NULL DEFAULT 0")
+        if ("receipt_url" !in columns) db.execSQL("ALTER TABLE expenses ADD COLUMN receipt_url TEXT")
         try {
             db.execSQL("ALTER TABLE $TABLE_EXPENSES ADD COLUMN $COLUMN_TYPE TEXT NOT NULL DEFAULT 'expense'")
         } catch (_: Exception) {}
@@ -214,7 +219,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         paymentMethod: String,
         comment: String?,
         expenseDate: Long,
-        type: String = "expense", originalDate: Long
+        type: String = "expense", originalDate: Long,
+        hidden: Boolean? = null, receipt: String? = null
     ): Int {
         val db = this.writableDatabase
         val normalizedType = if (type.equals("income", ignoreCase = true)) "income" else "expense"
@@ -226,6 +232,8 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
             put(COLUMN_EXPENSE_DATE, expenseDate)
             put(COLUMN_UPDATED_AT, System.currentTimeMillis())
             put(COLUMN_TYPE, normalizedType)
+            hidden?.let { put("family_hidden", if (it) 1 else 0) }
+            receipt?.let { put("receipt_url", it) }
         }
         val count = db.update(TABLE_EXPENSES, values, "$COLUMN_ID = ? AND $COLUMN_EXPENSE_DATE = ? AND $COLUMN_CREATED_AT = $COLUMN_UPDATED_AT", arrayOf(id.toString(), originalDate.toString()))
         db.close()
@@ -262,6 +270,29 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
             ?: fallback
     }
 
+    private val pickerPrefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+
+    private fun rankedOptions(kind: String, labels: List<String>): List<String> {
+        val active = pickerPrefs.getString("flutter.picker.active", null)
+        val disabled = runCatching {
+            val json = org.json.JSONArray(pickerPrefs.getString("flutter.$active", "[]"))
+            (0 until json.length()).map { json.getString(it) }.toSet()
+        }.getOrDefault(emptySet())
+        val field = if (kind == "payment") COLUMN_PAYMENT_METHOD else COLUMN_CATEGORY
+        val filter = when (kind) {
+            "payment" -> ""
+            "income" -> "WHERE type = 'income'"
+            else -> "WHERE type IS NULL OR type != 'income'"
+        }
+        val counts = mutableMapOf<String, Long>()
+        readableDatabase.rawQuery("SELECT lower(trim($field)), count(*) FROM expenses $filter GROUP BY lower(trim($field))", null).use {
+            while (it.moveToNext()) if (!it.isNull(0)) counts[it.getString(0)] = it.getLong(1)
+        }
+        val ranked = labels.distinctBy { it.trim().lowercase() }.sortedWith(
+            compareByDescending<String> { counts[it.trim().lowercase()] ?: 0L })
+        return ranked.filterNot { "$kind:${it.trim().lowercase()}" in disabled }.ifEmpty { ranked.take(1) }
+    }
+
     fun getCategories(): List<String> {
         val list = mutableListOf<String>()
         val db = this.writableDatabase
@@ -294,7 +325,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         } finally {
             db.close()
         }
-        return if (list.isEmpty()) DEFAULT_CATEGORIES.toMutableList() else list
+        return rankedOptions("expense", if (list.isEmpty()) DEFAULT_CATEGORIES.toMutableList() else list)
     }
 
     fun getIncomeCategories(): List<String> {
@@ -329,7 +360,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         } finally {
             db.close()
         }
-        return if (list.isEmpty()) DEFAULT_INCOME_CATEGORIES.toMutableList() else list
+        return rankedOptions("income", if (list.isEmpty()) DEFAULT_INCOME_CATEGORIES.toMutableList() else list)
     }
 
     fun addIncomeCategory(name: String): Long {
@@ -380,7 +411,7 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         }
         cursor.close()
         db.close()
-        return if (list.isEmpty()) DEFAULT_PAYMENT_METHODS else list
+        return rankedOptions("payment", if (list.isEmpty()) DEFAULT_PAYMENT_METHODS else list)
     }
 
     fun addPaymentMethod(name: String): Long {

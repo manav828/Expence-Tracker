@@ -118,15 +118,11 @@ void main() {
       expect(leastUsed.last, 'Freelance');
     });
 
-    test('Reorder income categories updates order', () async {
+    test('Income categories retain defaults when usage is tied', () {
       final provider = ExpenseProvider(autoFetch: false);
       provider.setExpensesForTesting([]);
-
-      final initialFirst = provider.incomeCategories.first;
-      // Reorder item at 0 to index 3
-      await provider.reorderIncomeCategories(0, 3);
-      expect(provider.incomeCategories[0], isNot(initialFirst));
-      expect(provider.incomeCategories.contains(initialFirst), isTrue);
+      expect(provider.incomeCategories.first, 'Salary');
+      expect(provider.incomeCategories.toSet().length, provider.incomeCategories.length);
     });
   });
 

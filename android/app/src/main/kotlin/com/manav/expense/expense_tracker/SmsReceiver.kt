@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Telephony
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import java.util.Locale
 import java.util.regex.Pattern
@@ -23,30 +22,29 @@ class SmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Telephony.Sms.Intents.SMS_RECEIVED_ACTION) {
             val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)
-            for (sms in messages) {
-                val messageBody = sms.displayMessageBody ?: continue
-                val sender = sms.displayOriginatingAddress ?: ""
-                Log.d("SmsReceiver", "SMS received from $sender: $messageBody")
-                
-                parseAndProcessTransaction(context, messageBody, sender)
-            }
+            val sender = messages.firstOrNull()?.displayOriginatingAddress ?: return
+            // Indian business sender IDs. Ignore person-to-person numbers before parsing.
+            if (!Regex("(?i)^(?:[a-z]{2}-)?[a-z0-9]{6}(?:-[a-z])?$").matches(sender) ||
+                sender.none { it.isLetter() } || messages.any { it.displayOriginatingAddress != sender }) return
+            val body = messages.joinToString("") { it.displayMessageBody.orEmpty() }
+            parseAndProcessTransaction(context, body, sender)
         }
     }
 
     private fun parseAndProcessTransaction(context: Context, messageBody: String, sender: String) {
         val lowerMsg = messageBody.lowercase()
+        if (Regex("""\b(failed|pending|declined|unsuccessful|scheduled)\b|will be debited""").containsMatchIn(lowerMsg)) return
+        if (!Regex("""\b(upi|bank|acct|account|card|imps|neft|vpa|atm|a/c|rtgs|wallet)\b""").containsMatchIn(lowerMsg)) return
 
         // 0. Exclude OTP / 2FA messages (Issue #12)
         val otpKeywords = listOf("otp", "verification code", "security code", "auth code", "secret code", "do not share", "never share", "valid for", "is your code")
         if (otpKeywords.any { lowerMsg.contains(it) }) {
-            Log.d("SmsReceiver", "Ignored OTP SMS: $messageBody")
             return
         }
 
         // 0.1 Exclude Promotional / Marketing messages (Issue #13)
         val promoKeywords = listOf("flat rs", "flat inr", "cashback", "off on", "discount", "coupon", "pre-approved", "loan", "win cash", "hurry", "apply now", "promocode")
         if (promoKeywords.any { lowerMsg.contains(it) }) {
-            Log.d("SmsReceiver", "Ignored Promo SMS: $messageBody")
             return
         }
 
@@ -217,7 +215,6 @@ class SmsReceiver : BroadcastReceiver() {
         val expenseId = dbHelper.insertExpense(amount, suggestedCategory, paymentMethod, comment, expenseDate, txType)
         if (expenseId != -1L) {
             ExpenseWidgetProvider.sendUpdateBroadcast(context)
-            Log.d("SmsReceiver", "Auto-logged transaction with ID: $expenseId, type: $txType")
         }
 
         val notificationId = (System.currentTimeMillis() % 100000).toInt()

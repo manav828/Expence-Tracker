@@ -929,19 +929,25 @@ class DatabaseService {
     final existing = _personalSyncLock;
     if (existing != null) {
       try {
-        await existing;
+        await existing.timeout(const Duration(seconds: 15));
       } catch (_) {
         // The next request can retry independently.
       }
+      if (_personalSyncLock != null) return 0;
       return syncAndReconcileCloud(pullFromCloud: pullFromCloud, pushToCloud: pushToCloud);
     }
 
-    final future = _runSyncAndReconcileCloud(pullFromCloud: pullFromCloud, pushToCloud: pushToCloud);
+    final future = _runSyncAndReconcileCloud(
+      pullFromCloud: pullFromCloud,
+      pushToCloud: pushToCloud,
+    ).timeout(const Duration(seconds: 18));
     _personalSyncLock = future;
     try {
       return await future;
     } finally {
-      _personalSyncLock = null;
+      if (identical(_personalSyncLock, future)) {
+        _personalSyncLock = null;
+      }
     }
   }
 

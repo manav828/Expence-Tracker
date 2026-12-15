@@ -125,6 +125,21 @@ void main() {
       });
     });
 
+    testWidgets('Group settings hide deletion without a verified owner', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpAndSettle();
+      splitProvider.setGroupDetailForTesting(groupId: group.id, members: [me, bob], settlementGroups: [], balances: {});
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.edit_outlined).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Edit Group Details'), findsOneWidget);
+      expect(find.text('Delete group'), findsNothing);
+    });
+
     testWidgets('Members Tab displays settlement groups WITH their 2 members each and individual creator', (tester) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1.0;

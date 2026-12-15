@@ -31,10 +31,12 @@ class FamilyFinance extends ChangeNotifier {
     String action, {
     FamilyMap p = const {},
     String? household,
-  }) => Supabase.instance.client.rpc(
-    'family_finance',
-    params: {'action': action, 'h': household ?? selected, 'p': p},
-  );
+  }) => Supabase.instance.client
+      .rpc(
+        'family_finance',
+        params: {'action': action, 'h': household ?? selected, 'p': p},
+      )
+      .timeout(const Duration(seconds: 15));
 
   Future<void> discover() async {
     if (!enabled) return;
@@ -45,6 +47,7 @@ class FamilyFinance extends ChangeNotifier {
       _identity = user;
     }
     if (user == null) {
+      await (await SharedPreferences.getInstance()).remove('quickEditFamily');
       notifyListeners();
       return;
     }
@@ -64,6 +67,7 @@ class FamilyFinance extends ChangeNotifier {
       } else {
         await prefs.remove('family.participation.$user');
       }
+      await prefs.setBool('quickEditFamily', requiresCloud);
       notifyListeners();
     } catch (error) {
       if (uid != user) return;
@@ -77,12 +81,14 @@ class FamilyFinance extends ChangeNotifier {
           error is! AuthException) {
         final saved = FamilyMap.from(jsonDecode(cached));
         _homes = [saved];
+        await prefs.setBool('quickEditFamily', requiresCloud);
         selected = saved['id'];
       } else {
         _homes = [];
         selected = null;
         if (error is AuthException) {
           await prefs.remove('family.participation.$user');
+          await prefs.remove('quickEditFamily');
         }
       }
       notifyListeners();

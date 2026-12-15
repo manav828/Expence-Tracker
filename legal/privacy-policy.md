@@ -12,13 +12,13 @@ We use invitations, membership roles and access settings to manage households an
 
 ## Gmail bank alerts
 
-On Android, choosing Connect Gmail starts a separate Google authorization request for gmail.readonly. This permission can read messages and settings across your mailbox. Google does not offer a permission restricted to just bank alerts. The app cannot send, change or delete emails with this permission.
+On Android and iOS, choosing Connect Gmail starts a separate Google authorization request for gmail.readonly. This permission can read messages and settings across your mailbox. Google does not offer a permission restricted to just bank alerts. The app cannot send, change or delete emails with this permission.
 
 When you open or return to the app, it searches Gmail for recent transaction alerts from supported bank senders. Each check looks for up to 50 matches from the last seven days. It retrieves matching messages, including headers and message content, and checks sender information and transaction details on your device. A match can occasionally include an unrelated email.
 
-ExpenCircle uses the Google access token on your device to contact Gmail. It processes message content locally and does not upload the token or raw emails to ExpenCircle servers. Suggestions are held in memory. Local preferences include your connection choice and identifiers of alerts you have reviewed or skipped to avoid repeat suggestions.
+ExpenCircle uses the Google access token on your device to contact Gmail. It processes message content locally and does not upload the token or raw emails to ExpenCircle servers. Local preferences include your connection choice and identifiers of alerts already logged or skipped to avoid duplicates.
 
-Only expenses you choose to save enter the ledger. Saved details such as the amount, date, category and payment method then follow your storage, Family sharing and export choices. For example, a saved expense can sync to the cloud and appear in Family totals. Review the privacy setting before saving.
+New matching debit alerts are logged automatically to your ledger on your device with a notification (skipping amounts already logged recently, such as via SMS detection), while older unmatched alerts from the last seven days can be reviewed or skipped manually. Saved details such as the amount, date, category and payment method then follow your storage, Family sharing and export choices, and you can edit or delete any entry at any time.
 
 ## Stop Gmail access
 
@@ -34,7 +34,7 @@ We use this data to provide and improve the user-facing features you request. We
 
 ## SMS and phone permissions
 
-With your permission, the Android app can process incoming bank SMS on your device to identify debits and credits. Unlike Gmail suggestions, SMS detection can create a ledger entry automatically. You can review, edit or discard it. The app does not send the raw SMS to our servers. Extracted entries may sync and be shared like manually entered records.
+With your permission, the Android app can process incoming bank SMS on your device to identify debits and credits and create a ledger entry automatically. You can review, edit or discard it. The app does not send the raw SMS to our servers. Extracted entries may sync and be shared like manually entered records.
 
 You can turn off SMS and notification permissions in Android settings. Notification previews may reveal payment details on a lock screen. Camera and photo access let you attach receipts or share pictures. Denying an optional permission can disable that feature while manual entry remains available.
 
@@ -54,7 +54,7 @@ Other people may keep downloads or screenshots. Removing a member, leaving a gro
 
 ## Payments, exports and service providers
 
-For purchases we may process your email, phone number, selected plan, order and subscription identifiers, payment status, amounts, dates and refund history. We use Razorpay to process payments. Its handling of payment information is described in the [Razorpay Privacy Policy](https://razorpay.com/privacy-policy/). Enter payment credentials only in the authorized payment interface.
+For purchases we may process your email, phone number, selected plan, order and subscription identifiers, payment status, amounts, dates and refund history. Google Play processes Android subscriptions. We store Play purchase tokens on our server to verify access, renewals and cancellations. Razorpay processes web payments. Its handling of payment information is described in the [Razorpay Privacy Policy](https://razorpay.com/privacy-policy/). Enter payment credentials only in the authorized payment interface.
 
 We use providers such as Supabase for accounts and cloud data, Vercel for web hosting, Cloudflare R2 or Supabase Storage for uploads, and Firebase Cloud Messaging for notifications. They process relevant data to operate their services. This can involve processing outside your country, subject to applicable safeguards.
 
@@ -78,7 +78,7 @@ We use authenticated access and access controls to protect records. No device or
 
 You can review and edit entries, export available records, adjust sharing and withdraw optional permissions. To request access, correction, a copy, erasure, account deletion or help with a privacy concern, use the contact below. Where applicable you may nominate another person to exercise your rights or raise a complaint with the appropriate authority.
 
-For account deletion, email us from your registered address with the subject “Delete my ExpenCircle account”. You can request deletion without signing in. We may verify ownership and ask which data you want removed. Clearing expenses or uninstalling the app alone does not delete your account. Manage any recurring payment authorization separately to avoid renewal.
+To [request account deletion](/delete-account), email us from your registered address with the subject “Delete my ExpenCircle account”. You can request deletion without signing in. We may verify ownership and ask which data you want removed. Clearing expenses or uninstalling the app alone does not delete your account. Manage any recurring payment authorization separately to avoid renewal.
 
 ## Children and policy changes
 

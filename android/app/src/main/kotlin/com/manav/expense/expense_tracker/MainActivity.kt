@@ -61,9 +61,6 @@ class MainActivity : FlutterActivity() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS) != PackageManager.PERMISSION_GRANTED) {
             permissionsToRequest.add(Manifest.permission.RECEIVE_SMS)
         }
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
-            permissionsToRequest.add(Manifest.permission.READ_SMS)
-        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 permissionsToRequest.add(Manifest.permission.POST_NOTIFICATIONS)
@@ -141,8 +138,11 @@ class MainActivity : FlutterActivity() {
         }.getOrDefault(false)
     }
 
+    private var play: PlayCheckout? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        play = PlayCheckout(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "expencircle/haptics")
             .setMethodCallHandler { call, reply ->
                 if (call.method == "vibrate") {
@@ -195,8 +195,7 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "hasSmsPermission" -> {
                     val hasReceive = ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
-                    val hasRead = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED
-                    result.success(hasReceive && hasRead)
+                    result.success(hasReceive)
                 }
                 "requestSmsPermission" -> {
                     requestRequiredPermissionsIfNeeded()
@@ -292,6 +291,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        play?.close()
+        play = null
         super.cleanUpFlutterEngine(flutterEngine)
         transactionChannel = null
         dailyCheckInChannel?.setMethodCallHandler(null)

@@ -91,8 +91,8 @@ class GmailConsent extends StatelessWidget {
               ),
               point(
                 Icons.check_circle_outline_rounded,
-                'You choose what to save',
-                'Review each expense first. Saved entries follow your backup and Family sharing settings.',
+                'Auto-logged with easy control',
+                'New bank alerts log automatically with a notification; older matches stay for review. Edit or delete any entry anytime.',
               ),
               const SizedBox(height: 20),
               FilledButton(

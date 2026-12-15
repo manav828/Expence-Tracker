@@ -1,17 +1,19 @@
-# ExpenCircle Android pre-launch checklist
+# ExpenCircle mobile pre-launch checklist
 
 Use a fresh copy for each release. Record the version, Git commit, tester and date in the release notes. Mark each item after checking the build that will ship.
 
 ## Gmail bank alerts
 
-Android builds include **Profile & Settings → Bank alerts from Gmail** by default. Checking starts after the user connects Gmail. Complete the checks below before public distribution.
+Android and iOS builds include **Profile & Settings → Bank alerts from Gmail** by default. Checking starts after the user connects Gmail. Complete the checks below before public distribution.
 
-### 1. Configure Google Cloud and Android signing
+### 1. Configure Google Cloud and mobile signing
 
 - [ ] Verify the Google project against the build's OAuth clients.
 - [ ] Enable Gmail API and save only the additional gmail.readonly scope.
+- [ ] In Google Auth Platform → Clients, check the iOS client in project 399080992633 has bundle ID `com.manav.expense.expenseTracker`. Match the client ID in AppConfig and reversed URL scheme in ios/Runner/Info.plist. If overriding GOOGLE_IOS_CLIENT_ID, change the URL scheme to match.
+- [ ] Test a fresh signed iPhone build with a test Gmail account. Verify the Google callback, denied permission, wrong account, check on launch/resume (five-minute cooldown), Check now, review, dismiss and stop. No background polling or push delivery is promised.
 - [ ] Confirm the Android package com.manav.expense.expense_tracker and register debug, upload and Google Play app signing SHA-1 fingerprints for the relevant builds.
-- [ ] Replace the current debug release signing configuration with the protected upload signing configuration before Play submission.
+- [ ] Back up the private upload key and follow [Android release instructions](PLAY_STORE_LAUNCH.md).
 
 ### 2. Test sign-in and consent
 

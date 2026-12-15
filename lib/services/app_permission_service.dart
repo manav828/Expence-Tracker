@@ -19,7 +19,7 @@ class AppPermissionService {
     BuildContext context, {
     String reason = 'select receipts and upload trip memories',
   }) async {
-    if (kIsWeb) return true;
+    if (kIsWeb || defaultTargetPlatform == TargetPlatform.android) return true;
 
     try {
       // Check current photo status (iOS & Android 13+)
@@ -184,11 +184,11 @@ class AppPermissionService {
         context,
         icon: Icons.sms_outlined,
         title: 'Bank SMS Auto-Detection',
-        headline: 'Google Play Certified On-Device Financial Parsing',
+        headline: 'Automatically record bank alerts',
         points: [
-          '100% On-Device: Your SMS messages are analyzed exclusively on your phone. Raw SMS text is NEVER sent to any server.',
-          'Bank Alerts Only: Reads official bank transaction debits & credits (e.g., HDFC, SBI, ICICI) to log expenses automatically.',
-          'Privacy Guaranteed: Personal chats, OTPs, passwords, and promotional texts are strictly ignored and discarded.',
+          'ExpenCircle receives incoming SMS even when the app is closed. Messages are checked on this phone for bank debits and credits.',
+          'Detected transactions are saved automatically. Records may sync to the cloud and be shared with your family depending on your account.',
+          'Raw SMS stays on this device. Review entries for errors. Turn off SMS access in Android Settings at any time.',
         ],
         actionText: 'Enable Bank SMS Detection',
         cancelText: 'Not Now',

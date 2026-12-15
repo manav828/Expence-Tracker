@@ -1,3 +1,5 @@
+import '../services/play_membership.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'family_invitations_screen.dart';
@@ -40,6 +42,28 @@ class _MembershipScreenState extends State<MembershipScreen> {
     super.dispose();
   }
 
+  Map<String, String> playPrices = {};
+  Future<void> playAction([String? product]) async {
+    final active = await PlayMembership.sync(product: product);
+    if (!mounted) return;
+    if (!active && product != null) return;
+    await refresh();
+    if (!mounted) return;
+    if (active && product != null && product.startsWith('family_')) {
+      await showFamilyCelebration('play-$product');
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            active
+                ? 'Google Play membership verified.'
+                : 'No active Google Play purchases found.',
+          ),
+        ),
+      );
+    }
+  }
+
   bool busy = false;
   bool hasFamilyAccess = false;
   bool ownsFamilyPlan = false;
@@ -77,6 +101,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
   Future<void> load() async {
     final uid = client.auth.currentUser?.id;
     if (uid == null) throw StateError('Sign in to view your membership.');
+    playPrices = await PlayMembership.catalog();
     final results = await Future.wait<dynamic>([
       client
           .rpc('membership_launch', params: {'action': 'start'})
@@ -276,7 +301,8 @@ class _MembershipScreenState extends State<MembershipScreen> {
     final status = await familyInviteAction('status');
     if (!mounted ||
         status['active'] != true ||
-        status['subscription'] != subscription) {
+        (!subscription.startsWith('play-') &&
+            status['subscription'] != subscription)) {
       return false;
     }
     final prefs = await SharedPreferences.getInstance();
@@ -479,7 +505,9 @@ class _MembershipScreenState extends State<MembershipScreen> {
                 ),
                 onPressed: subscribe,
                 child: Text(
-                  access['enabled'] == true
+                  PlayMembership.android
+                      ? (subscribe == null ? 'Unavailable' : 'Choose $title')
+                      : access['enabled'] == true
                       ? hasAutoRenewal
                           ? 'Auto-renewal active'
                           : 'Choose $title'
@@ -647,58 +675,125 @@ class _MembershipScreenState extends State<MembershipScreen> {
                       '${access['rewardUntil']}',
                     )?.isAfter(DateTime.now()) ??
                     false);
+            final play = PlayMembership.android;
+            final canBuy =
+                !busy &&
+                !hasAutoRenewal &&
+                !hasFamilyAccess &&
+                periods['upcoming'] == null &&
+                (periods['current'] == null ||
+                    periods['current']['source'] == 'trial') &&
+                !orders.any(
+                  (o) =>
+                      o['status'] == 'paid' &&
+                      (DateTime.tryParse(
+                            '${o['access_until']}',
+                          )?.isAfter(DateTime.now()) ??
+                          false),
+                );
+            final familyId = 'family_yearly_$seats';
             final cards = <Widget>[
-              for (final term in ['yearly', 'monthly'])
-                for (final item in prices.where((p) => p['term'] == term))
-                  plan(
-                    title:
-                        term == 'yearly'
-                            ? 'Personal yearly'
-                            : 'Personal monthly',
-                    price: money(
-                      term == 'monthly' && reward
-                          ? ((item['amount_paise'] as int) * .9).round()
-                          : item['amount_paise'] as int,
+              if (play && canBuy) ...[
+                for (final term in ['yearly', 'monthly'])
+                  if (playPrices['personal_$term'] case final price?)
+                    plan(
+                      title: 'Personal $term',
+                      price: price,
+                      period: term == 'monthly' ? '/ month' : '/ year',
+                      note:
+                          'Renews $term through Google Play until cancelled. Starts immediately.',
+                      benefits: personal,
+                      featured: term == 'yearly',
+                      paid: true,
+                      subscribe: () => run(() => playAction('personal_$term')),
                     ),
-                    period:
-                        term == 'yearly'
-                            ? '/ year'
-                            : reward
-                            ? 'first month'
-                            : '/ month',
-                    badge:
-                        originalPrice(item) > (item['amount_paise'] as int)
-                            ? 'Promotion'
-                            : term == 'monthly' && reward
-                            ? '10% off'
-                            : null,
-                    regular:
-                        originalPrice(item) > (item['amount_paise'] as int)
-                            ? money(originalPrice(item))
-                            : term == 'yearly' &&
-                                access['launchOffer'] == true &&
-                                item['amount_paise'] == 39900
-                            ? '₹599'
-                            : null,
+                if (playPrices.keys.any(
+                  (id) => id.startsWith('family_yearly_'),
+                ))
+                  plan(
+                    title: 'Family yearly',
+                    price: playPrices[familyId] ?? 'Unavailable',
+                    period: '/ year',
                     note:
-                        'Auto-renews at ${money(item['amount_paise'] as int)} per ${term == 'yearly' ? 'year' : 'month'}. Cancel anytime.',
-                    benefits: personal,
-                    featured: term == 'yearly',
+                        'Owner plus $seats additional ${seats == 1 ? 'member' : 'members'}. Starts immediately and renews yearly through Google Play until cancelled.',
+                    benefits: const [
+                      smsBenefit,
+                      'Private ledger for each family member',
+                      '2 GB per group and 5 annual boosts per member',
+                    ],
+                    extra: DropdownButton<int>(
+                      value: seats,
+                      onChanged: (value) => setState(() => seats = value!),
+                      items: [
+                        for (int n = 1; n <= 4; n++)
+                          DropdownMenuItem(
+                            value: n,
+                            child: Text(
+                              '$n extra ${n == 1 ? 'member' : 'members'}',
+                            ),
+                          ),
+                      ],
+                    ),
                     paid: true,
                     subscribe:
-                        enabled
-                            ? () => run(
-                              () => checkout(
-                                term,
-                                item['amount_paise'] as int,
-                                reward: term == 'monthly' && reward,
-                              ),
-                            )
+                        playPrices.containsKey(familyId)
+                            ? () => run(() => playAction(familyId))
                             : null,
                   ),
-              if (prices.any(
-                (p) => p['term'] == 'family_base' || p['term'] == 'yearly',
-              ))
+              ],
+              if (!play)
+                for (final term in ['yearly', 'monthly'])
+                  for (final item in prices.where((p) => p['term'] == term))
+                    plan(
+                      title:
+                          term == 'yearly'
+                              ? 'Personal yearly'
+                              : 'Personal monthly',
+                      price: money(
+                        term == 'monthly' && reward
+                            ? ((item['amount_paise'] as int) * .9).round()
+                            : item['amount_paise'] as int,
+                      ),
+                      period:
+                          term == 'yearly'
+                              ? '/ year'
+                              : reward
+                              ? 'first month'
+                              : '/ month',
+                      badge:
+                          originalPrice(item) > (item['amount_paise'] as int)
+                              ? 'Promotion'
+                              : term == 'monthly' && reward
+                              ? '10% off'
+                              : null,
+                      regular:
+                          originalPrice(item) > (item['amount_paise'] as int)
+                              ? money(originalPrice(item))
+                              : term == 'yearly' &&
+                                  access['launchOffer'] == true &&
+                                  item['amount_paise'] == 39900
+                              ? '₹599'
+                              : null,
+                      note:
+                          'Auto-renews at ${money(item['amount_paise'] as int)} per ${term == 'yearly' ? 'year' : 'month'}. Cancel anytime.',
+                      benefits: personal,
+                      featured: term == 'yearly',
+                      paid: true,
+                      subscribe:
+                          enabled
+                              ? () => run(
+                                () => checkout(
+                                  term,
+                                  item['amount_paise'] as int,
+                                  reward: term == 'monthly' && reward,
+                                ),
+                              )
+                              : null,
+                    ),
+              if (!play &&
+                  prices.any(
+                    (p) => p['term'] == 'family_base' || p['term'] == 'yearly',
+                  ))
                 plan(
                   title: 'Family yearly',
                   price: money(familyPrice(seats)),
@@ -775,10 +870,39 @@ class _MembershipScreenState extends State<MembershipScreen> {
                       padding: const EdgeInsets.all(18),
                       children: [
                         membershipOverview(),
+                        if (play) ...[
+                          Wrap(
+                            children: [
+                              TextButton(
+                                onPressed:
+                                    busy ? null : () => run(() => playAction()),
+                                child: const Text('Restore purchases'),
+                              ),
+                              TextButton(
+                                onPressed:
+                                    () => launchUrl(
+                                      Uri.parse(
+                                        'https://play.google.com/store/account/subscriptions',
+                                      ),
+                                      mode: LaunchMode.externalApplication,
+                                    ),
+                                child: const Text(
+                                  'Manage Google Play subscriptions',
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (canBuy && playPrices.isEmpty)
+                            const Text(
+                              'Google Play plans are unavailable right now.',
+                            ),
+                        ],
                         if (busy) const LinearProgressIndicator(),
                         const SizedBox(height: 24),
                         Text(
-                          'Explore plans',
+                          play && !canBuy
+                              ? 'Plan information'
+                              : 'Explore plans',
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         const SizedBox(height: 12),

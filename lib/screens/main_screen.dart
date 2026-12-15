@@ -1,3 +1,4 @@
+import '../services/play_membership.dart';
 import '../widgets/gmail_consent.dart';
 import '../services/auth_service.dart';
 import '../services/gmail_alerts.dart';
@@ -90,7 +91,22 @@ class _MainScreenState extends State<_MainScreenContent>
     FamilyInviteLinks.pending.addListener(_onFamilyInvite);
     DailyCheckInService.instance.openEntry.addListener(_consumeDailyCheckIn);
     AnnouncementService.instance.refresh();
-    scheduleMicrotask(() => GmailAlerts.instance.check());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final family = context.read<FamilyAppScope?>();
+      final personal =
+          family?.personalExpenses ?? context.read<ExpenseProvider>();
+      GmailAlerts.instance.bindLedger(
+        personal,
+        onLogged: () async {
+          if (family != null && family.active) {
+            await family.refresh();
+          }
+        },
+      );
+      unawaited(GmailAlerts.instance.check());
+    });
+    if (PlayMembership.android) scheduleMicrotask(PlayMembership.recover);
 
     if (kIsWeb) {
       final code = InviteCodeParser.extractInviteCode(Uri.base);
@@ -268,7 +284,17 @@ class _MainScreenState extends State<_MainScreenContent>
       if (mounted) {
         final family = context.read<FamilyAppScope?>();
         if (family != null) unawaited(family.finance.discover());
-        unawaited(context.read<ExpenseProvider>().syncLocalOnResume());
+        final personal =
+            family?.personalExpenses ?? context.read<ExpenseProvider>();
+        GmailAlerts.instance.bindLedger(
+          personal,
+          onLogged: () async {
+            if (family != null && family.active) {
+              await family.refresh();
+            }
+          },
+        );
+        unawaited(personal.syncLocalOnResume());
         unawaited(GmailAlerts.instance.check());
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!DailyCheckInService.instance.openEntry.value) {
@@ -897,6 +923,8 @@ class _MainScreenState extends State<_MainScreenContent>
           Expanded(
             child: Text(
               '${titles[_currentIndex]}${context.watch<FamilyAppScope>().active ? ' · Family' : ''}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
@@ -1009,9 +1037,17 @@ class _MainScreenState extends State<_MainScreenContent>
   }
 
   Widget _buildTopAppBar(BuildContext context) {
+    final isFamily = context.watch<FamilyAppScope>().active;
+    final sectionTitle = switch (_currentIndex) {
+      1 => 'Analytics',
+      2 => 'Split',
+      3 => 'Plan',
+      _ => null,
+    };
+
     return Container(
       height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: AppPalette.of(context).surface.withValues(
           alpha: MediaQuery.highContrastOf(context) ? 1 : .92,
@@ -1038,140 +1074,101 @@ class _MainScreenState extends State<_MainScreenContent>
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: Image.asset(
-                        Theme.of(context).brightness == Brightness.dark
-                            ? 'screen/logos/logo_dark.png'
-                            : 'screen/logos/logo.png',
-                        width: 30,
-                        height: 30,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'ExpenCircle',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppPalette.adapt(
-                          context,
-                          AppColors.textPrimary,
-                          AppColorRole.text,
-                        ),
-                        letterSpacing: -0.4,
-                      ),
-                    ),
-                    if (context.watch<FamilyAppScope>().active &&
-                        _currentIndex != 0) ...[
-                      const SizedBox(width: 8),
-                      Text(
-                        'Family',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppPalette.adapt(
-                            context,
-                            AppColors.primary,
-                            AppColorRole.accent,
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (_currentIndex == 1) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 1,
-                        height: 16,
-                        color: AppPalette.adapt(
-                          context,
-                          AppColors.outlineVariant,
-                          AppColorRole.outline,
-                        ).withValues(alpha: 0.5),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Analytics',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppPalette.adapt(
-                            context,
-                            AppColors.primary,
-                            AppColorRole.accent,
-                          ),
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                    ] else if (_currentIndex == 2) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 1,
-                        height: 16,
-                        color: AppPalette.adapt(
-                          context,
-                          AppColors.outlineVariant,
-                          AppColorRole.outline,
-                        ).withValues(alpha: 0.5),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Split',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppPalette.adapt(
-                            context,
-                            AppColors.primary,
-                            AppColorRole.accent,
-                          ),
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                    ] else if (_currentIndex == 3) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 1,
-                        height: 16,
-                        color: AppPalette.adapt(
-                          context,
-                          AppColors.outlineVariant,
-                          AppColorRole.outline,
-                        ).withValues(alpha: 0.5),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Budgets & Bills',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppPalette.adapt(
-                            context,
-                            AppColors.primary,
-                            AppColorRole.accent,
-                          ),
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                    ],
-                  ],
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: Image.asset(
+                    Theme.of(context).brightness == Brightness.dark
+                        ? 'screen/logos/logo_dark.png'
+                        : 'screen/logos/logo.png',
+                    width: 28,
+                    height: 28,
+                    fit: BoxFit.contain,
+                  ),
                 ),
-              ),
+                const SizedBox(width: 6),
+                Text(
+                  'ExpenCircle',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.textPrimary,
+                      AppColorRole.text,
+                    ),
+                    letterSpacing: -0.4,
+                  ),
+                ),
+                if (sectionTitle != null) ...[
+                  const SizedBox(width: 6),
+                  Container(
+                    width: 1,
+                    height: 16,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.outlineVariant,
+                      AppColorRole.outline,
+                    ).withValues(alpha: 0.5),
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          sectionTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            height: 1.15,
+                            fontWeight: FontWeight.w700,
+                            color: AppPalette.adapt(
+                              context,
+                              AppColors.primary,
+                              AppColorRole.accent,
+                            ),
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                        if (isFamily)
+                          Text(
+                            'Family',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              height: 1.1,
+                              fontWeight: FontWeight.w700,
+                              color: AppPalette.adapt(
+                                context,
+                                AppColors.textMuted,
+                                AppColorRole.muted,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 4),
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+                style: IconButton.styleFrom(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const SearchScreen()),
@@ -1202,6 +1199,14 @@ class _MainScreenState extends State<_MainScreenContent>
                   );
 
                   return IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 40,
+                      height: 40,
+                    ),
+                    style: IconButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
                     tooltip: 'Notifications & Alerts',
                     onPressed: () {
                       NotificationsScreen.show(
@@ -1252,7 +1257,7 @@ class _MainScreenState extends State<_MainScreenContent>
                   );
                 },
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 4),
               UserProfileAvatar(
                 size: 34,
                 onTap: () {

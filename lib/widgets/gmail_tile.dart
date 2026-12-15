@@ -185,13 +185,29 @@ class _InboxState extends State<_Inbox> {
         return ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: Image.asset(
+                    'screen/gmail_alerts_illustration.png',
+                    height: 168,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             Text(
               AuthService.instance.currentUser?.email ?? '',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
             const Text(
-              'Google grants read access to your mailbox. ExpenCircle searches for bank alerts and reads matching messages on this phone. Only expenses you save enter your ledger and follow your backup, export and Family sharing settings.',
+              'Google grants read access to your mailbox. ExpenCircle searches for bank alerts and reads matching messages on this phone. New alerts log automatically with a notification; older alerts can be reviewed or skipped below. Logged entries follow your backup, export and Family sharing settings.',
             ),
             const SizedBox(height: 12),
             const Text(

@@ -71,3 +71,6 @@ lib/config/api_keys.dart
 /output/feature-videos/source/captures/
 /output/feature-videos/source/narration/
 /output/feature-videos/source/rendered/
+
+# Local screen recordings and video render intermediates
+/output/refresh/

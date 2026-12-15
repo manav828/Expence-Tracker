@@ -169,7 +169,7 @@ class FamilyAppScope extends ChangeNotifier {
         expenses.reload(),
         reminders.loadReminders(),
         split.loadGroups(),
-      ]);
+      ]).timeout(const Duration(seconds: 15));
     } catch (_) {
       if (token == generation) {
         if (selectedMember != null) {
@@ -378,13 +378,25 @@ class FamilyExpenses extends ExpenseProvider {
   @override
   List<Expense> get analysisExpenses => List.unmodifiable(_analysis);
   @override
-  List<String> get categories =>
-      {
-          ...super.categories,
-          ...?scope.personalExpenses?.categories,
-          ..._analysis.where((e) => e.isExpense).map((e) => e.category),
-        }.where((c) => c != 'Private spending').toList()
-        ..sort();
+  List<String> get categories {
+    final personal = scope.personalExpenses;
+    final labels = <String, String>{};
+    for (final name in [
+      ...?personal?.categories,
+      ...super.categories,
+      ..._analysis.where((e) => e.isExpense).map((e) => e.category),
+    ]) {
+      if (name != 'Private spending' && (personal?.optionEnabled('expense', name) ?? true)) {
+        labels.putIfAbsent(ExpenseProvider.categoryKey(name), () => name);
+      }
+    }
+    return labels.values.toList();
+  }
+
+  @override
+  List<String> get incomeCategories => scope.personalExpenses?.incomeCategories ?? super.incomeCategories;
+  @override
+  List<String> get paymentMethods => scope.personalExpenses?.paymentMethods ?? super.paymentMethods;
 
   @override
   bool get hasMoreLedger => _more;
@@ -1009,20 +1021,34 @@ class FamilyBudgets extends BudgetProvider {
 class FamilyReminders extends ReminderProvider {
   FamilyReminders(this.scope);
   final FamilyAppScope scope;
+  final Map<String, Map<String, dynamic>> _rawPayloads = {};
+
+  @override
+  void clearStateOnLogout() {
+    _rawPayloads.clear();
+    super.clearStateOnLogout();
+  }
+
   @override
   Future<void> loadReminders() async {
     if (!scope.active) return;
     final generation = scope.generation;
     final rows = List<FamilyMap>.from(await scope.call('bills'));
     if (generation == scope.generation) {
-      replaceScopeReminders(
-        rows
-            .map(
-              (row) =>
-                  PaymentReminder.fromMap({...row, 'user_id': row['author']}),
-            )
-            .toList(),
-      );
+      final rawById = <String, Map<String, dynamic>>{};
+      final parsed = <PaymentReminder>[];
+      for (final row in rows) {
+        // Keep payload keys untouched (without overwriting `user_id` with
+        // `author`) so `bill_pay`'s server-side payload immutability check passes.
+        final raw = Map<String, dynamic>.from(row)..remove('author');
+        final reminder = PaymentReminder.fromMap(raw);
+        rawById[reminder.id] = raw;
+        parsed.add(reminder);
+      }
+      _rawPayloads
+        ..clear()
+        ..addAll(rawById);
+      replaceScopeReminders(parsed);
     }
   }
 
@@ -1079,12 +1105,25 @@ class FamilyReminders extends ReminderProvider {
       );
     }
     final now = paidDate ?? DateTime.now();
+    final bumpedMs = DateTime.now().millisecondsSinceEpoch;
+    final updatedAt = DateTime.fromMillisecondsSinceEpoch(
+      bumpedMs > old.updatedAt.millisecondsSinceEpoch
+          ? bumpedMs
+          : old.updatedAt.millisecondsSinceEpoch + 1,
+    );
     final updated = old.copyWith(
       lastPaidDate: now,
       isCompleted: old.frequency == ReminderFrequency.oneTime,
       nextDueDate: old.calculateNextCycleDate(),
-      updatedAt: DateTime.now(),
+      updatedAt: updatedAt,
     );
+    final billPayload = <String, dynamic>{
+      ...(_rawPayloads[old.id] ?? old.toMap()),
+      'last_paid_date': updated.lastPaidDate?.millisecondsSinceEpoch,
+      'next_due_date': updated.nextDueDate.millisecondsSinceEpoch,
+      'is_completed': updated.isCompleted ? 1 : 0,
+      'updated_at': updated.updatedAt.millisecondsSinceEpoch,
+    };
     await scope.call('bill_pay', {
       'id': old.id,
       'version': old.updatedAt.millisecondsSinceEpoch,
@@ -1093,7 +1132,7 @@ class FamilyReminders extends ReminderProvider {
       'payment_method': paymentMethod ?? old.paymentMethod,
       if (old.amount == 0) 'paid_amount': amount,
       'occurred_at': now.toUtc().toIso8601String(),
-      'bill': updated.toMap(),
+      'bill': billPayload,
     });
     await scope.refresh();
     return updated;

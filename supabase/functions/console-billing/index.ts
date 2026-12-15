@@ -956,6 +956,9 @@ Deno.serve(async (req) => {
       return reply({ error: "Order unavailable" }, 404);
     }
 
+    if (o.provider === "google_play") {
+      return reply({ error: "Manage this order through Google Play." }, 409);
+    }
     if (input.action === "verify") {
       if (o.status === "paid") return reply({ status: "paid" });
       if (o.subscription_id) {

@@ -1,13 +1,26 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../core/config/app_config.dart';
+import '../models/expense.dart';
+import '../providers/expense_provider.dart';
 import 'auth_service.dart';
+import 'database_service.dart';
+import 'family_finance.dart';
 import 'sms_parser.dart';
 
-typedef BankDebit =
-    ({String id, DateTime date, double amount, String category, String bank});
+typedef BankDebit = ({
+  String id,
+  DateTime date,
+  double amount,
+  String category,
+  String bank,
+  String paymentMethod,
+  String payee,
+});
 const bankDomains = [
   'bank.in',
   'hdfcbank.net',
@@ -100,14 +113,50 @@ BankDebit? parseBankAlert(Map message) {
     amount: parsed.amount,
     category: parsed.category,
     bank: domain,
+    paymentMethod: parsed.paymentMethod,
+    payee: parsed.payee,
   );
+}
+
+// Incremental authorization: normal app sign-in never requests mailbox access.
+Future<String?> authorizeIosGmail(
+  GoogleSignIn google,
+  String email, {
+  required bool interactive,
+}) async {
+  bool matches(GoogleSignInAccount? account) =>
+      account != null &&
+      account.email.trim().toLowerCase() == email.trim().toLowerCase();
+  var account = await google.signInSilently(reAuthenticate: true);
+  if (!matches(account) && interactive) {
+    account = await google.signIn();
+  }
+  if (account == null || !matches(account)) return null;
+  if (interactive &&
+      !await google.requestScopes(const [
+        'https://www.googleapis.com/auth/gmail.readonly',
+      ])) {
+    return null;
+  }
+  // On resume the SDK refreshes tokens without displaying a consent screen.
+  final token = (await account.authentication).accessToken;
+  return token == null || token.isEmpty ? null : token;
 }
 
 class GmailAlerts extends ChangeNotifier {
   static final instance = GmailAlerts();
   static bool get supported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
   static const channel = MethodChannel('expencircle/gmail');
+  static const _pushChannel = MethodChannel(
+    'com.manav.expense/push_notifications',
+  );
+  static const Duration _resumeThrottle = Duration(seconds: 30);
+  static const Duration _recentOnSeedWindow = Duration(minutes: 30);
+  static const Duration _duplicateWindow = Duration(minutes: 15);
+
   String? get user => AuthService.instance.currentUser?.id;
   String? _owner;
   bool busy = false;
@@ -117,6 +166,16 @@ class GmailAlerts extends ChangeNotifier {
   List<BankDebit> _items = [];
   List<BankDebit> get items => enabled ? _items : [];
   DateTime? lastCheck;
+  ExpenseProvider? _ledgerProvider;
+  Future<void> Function()? _onLogged;
+
+  void bindLedger(
+    ExpenseProvider? provider, {
+    Future<void> Function()? onLogged,
+  }) {
+    _ledgerProvider = provider;
+    _onLogged = onLogged;
+  }
 
   // The old "offered" flag also covered dismissals and failed sign-ins.
   static Future<bool> shouldOffer(String owner) async {
@@ -178,7 +237,7 @@ class GmailAlerts extends ChangeNotifier {
     if (!force &&
         !connect &&
         lastCheck != null &&
-        DateTime.now().difference(lastCheck!) < const Duration(minutes: 5)) {
+        DateTime.now().difference(lastCheck!) < _resumeThrottle) {
       return;
     }
     busy = true;
@@ -191,10 +250,20 @@ class GmailAlerts extends ChangeNotifier {
       _enabled = prefs.getBool(key) ?? false;
       if (!connect && !enabled) return;
       notifyListeners();
-      final token = await channel.invokeMethod<String>('authorize', {
-        'email': email,
-        'interactive': connect,
-      });
+      final token =
+          defaultTargetPlatform == TargetPlatform.iOS
+              ? await authorizeIosGmail(
+                GoogleSignIn(
+                  clientId: AppConfig.googleIosClientId,
+                  serverClientId: AppConfig.googleWebClientId,
+                ),
+                email,
+                interactive: connect,
+              )
+              : await channel.invokeMethod<String>('authorize', {
+                'email': email,
+                'interactive': connect,
+              });
       if (owner != user || owner != _owner) return;
       if (token == null) {
         error =
@@ -216,10 +285,6 @@ class GmailAlerts extends ChangeNotifier {
         return jsonDecode(utf8.decode(response.bodyBytes)) as Map;
       }
 
-      if (connect) {
-        await prefs.setBool(key, true);
-        _enabled = true;
-      }
       final seen = (prefs.getStringList('gmail.seen.$owner') ?? []).toSet();
       final senders = bankDomains.map((domain) => 'from:$domain').join(' ');
       final result = await get('messages', {
@@ -227,6 +292,13 @@ class GmailAlerts extends ChangeNotifier {
             'newer_than:7d {$senders} {debited spent paid sent transaction UPI}',
         'maxResults': '50',
       });
+      if (owner != user || owner != _owner) return;
+      // A sign-in token alone does not establish Gmail API access.
+      if (connect) {
+        await prefs.setBool(key, true);
+        if (owner != user || owner != _owner) return;
+        _enabled = true;
+      }
       final found = <BankDebit>[];
       for (final row in result['messages'] as List? ?? []) {
         if (owner != user || owner != _owner) return;
@@ -242,7 +314,13 @@ class GmailAlerts extends ChangeNotifier {
         if (debit != null) found.add(debit);
       }
       if (owner == user && owner == _owner) {
-        _items = found;
+        _items = await processDetectedAlerts(
+          owner: owner,
+          alerts: found,
+          prefs: prefs,
+          ledger: _ledgerProvider,
+          onLogged: _onLogged,
+        );
         lastCheck = DateTime.now();
       }
     } catch (_) {
@@ -255,5 +333,139 @@ class GmailAlerts extends ChangeNotifier {
       busy = false;
       notifyListeners();
     }
+  }
+
+  /// Auto-logs new Gmail debit alerts into the ledger and shows an Android
+  /// notification matching SMS auto-logging, while keeping older unseeded
+  /// history in the manual review queue without duplicate logging.
+  Future<List<BankDebit>> processDetectedAlerts({
+    required String owner,
+    required List<BankDebit> alerts,
+    required SharedPreferences prefs,
+    ExpenseProvider? ledger,
+    Future<void> Function()? onLogged,
+    Future<void> Function(String title, String body)? notify,
+  }) async {
+    if (alerts.isEmpty) return const [];
+    final seededKey = 'gmail.auto_seeded.$owner';
+    final seenKey = 'gmail.seen.$owner';
+    final alreadySeeded = prefs.getBool(seededKey) ?? false;
+    final seenIds = List<String>.from(prefs.getStringList(seenKey) ?? const []);
+    final seenSet = seenIds.toSet();
+    final now = DateTime.now();
+
+    final existingExpenses =
+        ledger?.expenses ?? await DatabaseService.instance.getLocalExpenses();
+    final categories =
+        ledger?.categories.isNotEmpty == true
+            ? ledger!.categories
+            : DatabaseService.defaultCategories;
+    final methods =
+        ledger?.paymentMethods.isNotEmpty == true
+            ? ledger!.paymentMethods
+            : DatabaseService.defaultPaymentMethods;
+    final hidden = FamilyFinance.instance.home?['hidden'] == true;
+
+    final remainingForReview = <BankDebit>[];
+    var loggedAny = false;
+
+    for (final debit in alerts) {
+      if (seenSet.contains(debit.id)) continue;
+
+      final isRecent = now.difference(debit.date).abs() <= _recentOnSeedWindow;
+      if (!alreadySeeded && !isRecent) {
+        remainingForReview.add(debit);
+        continue;
+      }
+
+      final duplicate = existingExpenses.any(
+        (e) =>
+            e.isExpense &&
+            (e.amount - debit.amount).abs() < 0.01 &&
+            e.dateTime.difference(debit.date).abs() <= _duplicateWindow,
+      );
+      if (duplicate) {
+        seenSet.add(debit.id);
+        seenIds.add(debit.id);
+        continue;
+      }
+
+      final resolvedCategory =
+          categories
+              .where((c) => c.toLowerCase() == debit.category.toLowerCase())
+              .firstOrNull ??
+          (categories.contains('Other') ? 'Other' : categories.first);
+      final targetMethod =
+          debit.paymentMethod.isNotEmpty ? debit.paymentMethod : 'UPI';
+      final resolvedMethod =
+          methods
+              .where((m) => m.toLowerCase() == targetMethod.toLowerCase())
+              .firstOrNull ??
+          (methods.contains('UPI') ? 'UPI' : methods.first);
+      final comment =
+          debit.payee.isNotEmpty
+              ? '${debit.payee} · ${debit.bank}'
+              : 'Auto-logged from Gmail (${debit.bank})';
+
+      final ts = DateTime.now().millisecondsSinceEpoch;
+      final expense = Expense(
+        amount: debit.amount,
+        category: resolvedCategory,
+        paymentMethod: resolvedMethod,
+        comment: comment,
+        expenseDate: debit.date.millisecondsSinceEpoch,
+        createdAt: ts,
+        updatedAt: ts,
+        type: TransactionType.expense,
+        familyHidden: hidden,
+      );
+
+      if (ledger != null) {
+        await ledger.addExpense(expense, familyHidden: hidden);
+      } else {
+        await DatabaseService.instance.insertExpense(expense);
+      }
+
+      seenSet.add(debit.id);
+      seenIds.add(debit.id);
+      loggedAny = true;
+
+      final formattedAmount =
+          debit.amount % 1.0 == 0
+              ? debit.amount.toInt().toString()
+              : debit.amount.toStringAsFixed(2);
+      final title = '₹$formattedAmount Spent via $resolvedMethod';
+      final body =
+          'Logged ₹$formattedAmount in $resolvedCategory for $comment ($resolvedMethod).';
+
+      if (notify != null) {
+        await notify(title, body);
+      } else if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        try {
+          await _pushChannel.invokeMethod('showForegroundNotification', {
+            'title': title,
+            'body': body,
+          });
+        } catch (e) {
+          debugPrint('Gmail alert notification error: $e');
+        }
+      }
+    }
+
+    await prefs.setBool(seededKey, true);
+    await prefs.setStringList(
+      seenKey,
+      seenIds.length > 2000 ? seenIds.sublist(seenIds.length - 2000) : seenIds,
+    );
+
+    if (loggedAny && onLogged != null) {
+      try {
+        await onLogged();
+      } catch (e) {
+        debugPrint('Gmail alert post-log refresh error: $e');
+      }
+    }
+
+    return remainingForReview;
   }
 }

@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'package:expense_tracker/models/expense.dart';
+import 'package:expense_tracker/providers/expense_provider.dart';
 import 'package:expense_tracker/services/gmail_alerts.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   BankDebit? parse(
@@ -63,4 +66,95 @@ void main() {
       expect(parse(text), isNull);
     }
   });
+
+  test(
+    'auto-logs recent Gmail debit alerts with notification and skips SMS duplicates',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final ledger = _RecordingExpenseProvider()
+        ..setExpensesForTesting([
+          Expense(
+            id: 1,
+            amount: 50,
+            category: 'Food & Dining',
+            paymentMethod: 'UPI',
+            expenseDate: DateTime.now().millisecondsSinceEpoch,
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+            updatedAt: DateTime.now().millisecondsSinceEpoch,
+          ),
+        ]);
+
+      final now = DateTime.now();
+      final alerts = <BankDebit>[
+        (
+          id: 'recent-1',
+          date: now.subtract(const Duration(minutes: 2)),
+          amount: 1.0,
+          category: 'Food & Dining',
+          bank: 'hdfcbank.bank.in',
+          paymentMethod: 'UPI',
+          payee: 'Merchant',
+        ),
+        (
+          id: 'dup-50',
+          date: now.subtract(const Duration(minutes: 1)),
+          amount: 50.0,
+          category: 'Food & Dining',
+          bank: 'hdfcbank.bank.in',
+          paymentMethod: 'UPI',
+          payee: 'Cafe',
+        ),
+        (
+          id: 'old-unseeded',
+          date: now.subtract(const Duration(days: 2)),
+          amount: 2775.0,
+          category: 'Shopping',
+          bank: 'hdfcbank.bank.in',
+          paymentMethod: 'UPI',
+          payee: 'Store',
+        ),
+      ];
+
+      final notifications = <(String, String)>[];
+      final review = await GmailAlerts.instance.processDetectedAlerts(
+        owner: 'user-1',
+        alerts: alerts,
+        prefs: prefs,
+        ledger: ledger,
+        notify: (title, body) async => notifications.add((title, body)),
+      );
+
+      expect(ledger.expenses.where((e) => e.amount == 1.0).length, 1);
+      expect(ledger.expenses.where((e) => e.amount == 50.0).length, 1);
+      expect(ledger.expenses.where((e) => e.amount == 2775.0), isEmpty);
+      expect(review.map((e) => e.id).toList(), ['old-unseeded']);
+      expect(notifications.length, 1);
+      expect(notifications.single.$1, '₹1 Spent via UPI');
+      expect(
+        prefs.getStringList('gmail.seen.user-1'),
+        containsAll(['recent-1', 'dup-50']),
+      );
+    },
+  );
+}
+
+class _RecordingExpenseProvider extends ExpenseProvider {
+  _RecordingExpenseProvider() : super(autoFetch: false);
+
+  @override
+  Future<void> addExpense(
+    Expense expense, {
+    bool? familyHidden,
+    String? splitPayment,
+  }) async {
+    setExpensesForTesting([
+      expense.copyWith(
+        id: expenses.length + 10,
+        familyHidden: familyHidden ?? expense.familyHidden,
+        splitPaymentId: splitPayment ?? expense.splitPaymentId,
+      ),
+      ...expenses,
+    ]);
+  }
 }

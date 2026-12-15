@@ -25,7 +25,10 @@ class PersonalCloudAccess {
         _result = _check(client);
       }
       final result = await _result!;
-      if (result == CloudEligibility.unavailable) _checkedAt = null;
+      if (result == CloudEligibility.unavailable) {
+        _checkedAt = null;
+        _result = null;
+      }
       return client.auth.currentUser?.id == uid
           ? result
           : CloudEligibility.paidPlanRequired;
@@ -36,7 +39,10 @@ class PersonalCloudAccess {
 
   static Future<CloudEligibility> _check(SupabaseClient client) async {
     try {
-      return await client.rpc('personal_cloud_available') == true
+      return await client
+                  .rpc('personal_cloud_available')
+                  .timeout(const Duration(seconds: 8)) ==
+              true
           ? CloudEligibility.allowed
           : CloudEligibility.paidPlanRequired;
     } catch (_) {

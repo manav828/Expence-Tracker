@@ -401,9 +401,9 @@ class SplitExpensesView extends StatelessWidget {
                                               CrossAxisAlignment.start,
                                           children: [
                                             // Top Row: Available Balance + Members count
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
+                                            Wrap(
+                                              alignment:
+                                                  WrapAlignment
                                                       .spaceBetween,
                                               children: [
                                                 const Text(
@@ -511,8 +511,8 @@ class SplitExpensesView extends StatelessWidget {
                                                   ).withValues(alpha: 0.25),
                                                 ),
                                               ),
-                                              child: Row(
-                                                mainAxisSize: MainAxisSize.min,
+                                              child: Wrap(
+                                                crossAxisAlignment: WrapCrossAlignment.center,
                                                 children: [
                                                   Container(
                                                     width: 7,
@@ -687,7 +687,7 @@ class SplitExpensesView extends StatelessWidget {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                       Row(
+                                       Wrap(
                                         children: [
                                           Text(
                                             'Group Trip Balances ',
@@ -708,7 +708,7 @@ class SplitExpensesView extends StatelessWidget {
                                         ],
                                       ),
                                       const SizedBox(height: 2),
-                                      Row(
+                                      Wrap(
                                         children: [
                                           Text(
                                             '100% Free split calculator',

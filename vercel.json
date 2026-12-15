@@ -6,6 +6,7 @@
   "rewrites": [
     {"source": "/family", "destination": "/discover/family"},
     {"source": "/split", "destination": "/discover/split"},
+    {"source": "/delete-account", "destination": "/discover/delete-account"},
     {
       "source": "/privacy-policy",
       "destination": "/discover/privacy-policy"

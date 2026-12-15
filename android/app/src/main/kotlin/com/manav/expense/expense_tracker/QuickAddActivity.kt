@@ -71,6 +71,102 @@ open class QuickAddActivity : Activity() {
     private var incomingPaymentMethod: String? = null
     private var incomingComment: String? = null
 
+    private var uploadsUnavailable = false
+    private var receiptUri: android.net.Uri? = null
+    private var uploader: io.flutter.embedding.engine.FlutterEngine? = null
+
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        out.putString("receipt", receiptUri?.toString())
+        out.putBoolean("expanded", findViewById<View>(R.id.receiptPanel)?.visibility == View.VISIBLE)
+    }
+
+    @Deprecated("Legacy Activity result callback")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != 812 || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        if (uri.scheme != "content") return
+        receiptUri = uri
+        findViewById<Button>(R.id.attachReceipt).text = "Receipt selected · Remove"
+    }
+
+    override fun onDestroy() {
+        uploader?.destroy()
+        uploader = null
+        super.onDestroy()
+    }
+
+    private fun uploadReceipt(uri: android.net.Uri, done: (String?) -> Unit) {
+        Thread {
+            val image = runCatching {
+                val bytes = contentResolver.openInputStream(uri)!!.use { stream ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(16384)
+                    while (true) {
+                        val n = stream.read(buffer)
+                        if (n < 0) break
+                        require(out.size() + n <= 8 * 1024 * 1024)
+                        out.write(buffer, 0, n)
+                    }
+                    out.toByteArray()
+                }
+                val info = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, info)
+                require(info.outWidth > 0 && info.outHeight > 0)
+                val extension = when (info.outMimeType) {
+                    "image/jpeg" -> "jpg"
+                    "image/png" -> "png"
+                    "image/webp" -> "webp"
+                    else -> error("Unsupported image")
+                }
+                mapOf("bytes" to bytes, "extension" to extension)
+            }.getOrNull()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (image == null) return@runOnUiThread done(null)
+                // A background Dart isolate uses the same uploader as the in-app form.
+                val handler = android.os.Handler(mainLooper)
+                var finished = false
+                fun complete(url: String?) {
+                    if (finished || isFinishing || isDestroyed) return
+                    finished = true
+                    handler.removeCallbacksAndMessages(null)
+                    uploader?.destroy()
+                    uploader = null
+                    done(url)
+                }
+                handler.postDelayed({ complete(null) }, 60000)
+                try {
+                    val engine = io.flutter.embedding.engine.FlutterEngine(applicationContext, null, false)
+                    uploader = engine
+                    io.flutter.plugin.common.MethodChannel(engine.dartExecutor.binaryMessenger,
+                        "expencircle/receipt").setMethodCallHandler { call, reply ->
+                        when (call.method) {
+                            "image" -> reply.success(image)
+                            "unconfigured" -> {
+                                uploadsUnavailable = true
+                                reply.success(null)
+                                handler.post { complete(null) }
+                            }
+                            "complete" -> {
+                                reply.success(null)
+                                handler.post { complete(call.arguments as? String) }
+                            }
+                            else -> reply.notImplemented()
+                        }
+                    }
+                    engine.dartExecutor.executeDartEntrypoint(
+                        io.flutter.embedding.engine.dart.DartExecutor.DartEntrypoint(
+                            io.flutter.FlutterInjector.instance().flutterLoader().findAppBundlePath(),
+                            "uploadNotificationReceipt"))
+                } catch (_: Exception) {
+                    complete(null)
+                }
+            }
+        }.start()
+    }
+
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         if (intent != null) {
@@ -190,14 +286,46 @@ open class QuickAddActivity : Activity() {
         updateTypeUI()
 
         val more = findViewById<Button>(R.id.moreOptions)
-        var openDetails = false
+        val panel = findViewById<View>(R.id.receiptPanel)
+        val hidden = findViewById<android.widget.Switch>(R.id.hideTransaction)
+        val attach = findViewById<Button>(R.id.attachReceipt)
+        val family = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
+            .getBoolean("flutter.quickEditFamily", false)
         if (isEditMode) {
-            more.visibility = android.view.View.VISIBLE
-            more.setOnClickListener {
-                openDetails = true
-                btnSave.performClick()
-                openDetails = false
+            hidden.visibility = if (family) View.VISIBLE else View.GONE
+            findViewById<View>(R.id.privacyHint).visibility = hidden.visibility
+            more.visibility = View.VISIBLE
+            fun expand(show: Boolean) {
+                panel.visibility = if (show) View.VISIBLE else View.GONE
+                more.text = if (show) "Receipt & privacy  ▴" else "Receipt & privacy  ▾"
+                if (show) findViewById<ScrollView>(R.id.quickAddScrollView).apply {
+                    post { fullScroll(View.FOCUS_DOWN) }
+                }
             }
+            expand(savedInstanceState?.getBoolean("expanded") == true)
+            more.setOnClickListener {
+                (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager)
+                    .hideSoftInputFromWindow(more.windowToken, 0)
+                expand(panel.visibility != View.VISIBLE)
+            }
+            attach.setOnClickListener {
+                if (receiptUri != null) {
+                    receiptUri = null
+                    attach.text = "Attach receipt photo"
+                } else {
+                    try {
+                        startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).apply {
+                            type = "image/*"
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/jpeg","image/png","image/webp"))
+                        }, 812)
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        Toast.makeText(this, "No image picker available", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            receiptUri = savedInstanceState?.getString("receipt")?.let { android.net.Uri.parse(it) }
+            if (receiptUri != null) attach.text = "Receipt selected · Remove"
         }
 
         // Prefill amount and comments
@@ -318,27 +446,39 @@ open class QuickAddActivity : Activity() {
             val comment = editComment.text.toString().trim().ifEmpty { null }
             val expenseDate = selectedCalendar.timeInMillis
 
-            dismissNotificationIfPresent()
-
             if (isEditMode) {
-                // Update the existing auto-logged entry with selectedType
-                val rows = dbHelper.updateExpense(expenseId, amount, selectedCategory, selectedPaymentMethod, comment, expenseDate, selectedType, originalDate)
-                if (rows > 0) {
-                    ExpenseWidgetProvider.sendUpdateBroadcast(this)
-                    if (openDetails) {
-                        startActivity(Intent(this, MainActivity::class.java).apply {
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                            putExtra("EXTRA_EXPENSE_ID", expenseId)
-                            putExtra("EXTRA_SMS_EXPENSE_DATE", expenseDate)
-                        })
+                val privacy = hidden.isChecked.takeIf { family }
+                fun update(url: String?) {
+                    val rows = dbHelper.updateExpense(expenseId, amount, selectedCategory,
+                        selectedPaymentMethod, comment, expenseDate, selectedType, originalDate,
+                        privacy, url)
+                    if (rows > 0) {
+                        dismissNotificationIfPresent()
+                        ExpenseWidgetProvider.sendUpdateBroadcast(this)
+                        Toast.makeText(this, "Transaction updated", Toast.LENGTH_SHORT).show()
+                        finish()
+                    } else {
+                        Toast.makeText(this, "Transaction changed or removed", Toast.LENGTH_LONG).show()
                     }
-                    val actionWord = if (selectedType == "income") "income" else "spend"
-                    Toast.makeText(this, "Updated $actionWord in $selectedCategory!", Toast.LENGTH_SHORT).show()
-                    finish()
-                } else {
-                    Toast.makeText(this, "Error updating transaction", Toast.LENGTH_SHORT).show()
+                }
+                val uri = receiptUri
+                if (uri == null) update(null) else {
+                    val label = btnSave.text
+                    btnSave.text = "Uploading…"
+                    btnSave.isEnabled = false
+                    window.addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+                    uploadReceipt(uri) { url ->
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+                        btnSave.isEnabled = true
+                        btnSave.text = label
+                        if (url != null) update(url)
+                        else if (uploadsUnavailable) {
+                            Toast.makeText(this, "Receipt uploads aren’t configured in this build. Remove the photo to save without it.", Toast.LENGTH_LONG).show()
+                        } else Toast.makeText(this, "Receipt upload failed. Check your connection and use a JPG, PNG or WebP under 8 MB.", Toast.LENGTH_LONG).show()
+                    }
                 }
             } else {
+                dismissNotificationIfPresent()
                 // Insert brand new expense with selectedType
                 val id = dbHelper.insertExpense(amount, selectedCategory, selectedPaymentMethod, comment, expenseDate, selectedType)
                 if (id != -1L) {

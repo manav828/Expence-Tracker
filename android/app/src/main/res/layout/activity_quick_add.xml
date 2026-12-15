@@ -327,11 +327,38 @@
                 style="?android:attr/borderlessButtonStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Save and open receipt &amp; privacy"
+                android:text="Receipt &amp; privacy  ▾"
                 android:textAllCaps="false"
                 android:textColor="#315B46"
                 android:visibility="gone" />
-
+            <LinearLayout
+                android:id="@+id/receiptPanel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+                <Switch
+                    android:id="@+id/hideTransaction"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="Hide this transaction"
+                    android:textColor="#212510" />
+                <TextView
+                    android:id="@+id/privacyHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Only you see the details. The amount still counts in family totals."
+                    android:textColor="#50553D" />
+                <Button
+                    android:id="@+id/attachReceipt"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Attach receipt photo"
+                    android:textColor="#315B46"
+                    android:textAllCaps="false" />
+            </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

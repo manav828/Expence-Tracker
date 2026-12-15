@@ -20,9 +20,6 @@ class _CategoryPaymentManagerSheetState
   late TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-  String _categorySortMode = 'custom'; // 'custom', 'most_used', 'az'
-  String _incomeCategorySortMode = 'custom'; // 'custom', 'most_used', 'az'
-  String _paymentMethodSortMode = 'custom'; // 'custom', 'most_used', 'az'
 
   @override
   void initState() {
@@ -243,8 +240,9 @@ class _CategoryPaymentManagerSheetState
                         );
                         if (isCategory) {
                           final iconKey = selectedIconKey;
-                          if (iconKey != null)
+                          if (iconKey != null) {
                             await CategoryIcons.setCustomIcon(text, iconKey);
+                          }
                           if (isIncome) {
                             await provider.addIncomeCategory(text);
                           } else {
@@ -622,12 +620,10 @@ class _CategoryPaymentManagerSheetState
     required List<String> items,
     required bool isCategory,
     required bool isIncome,
-    required String sortMode,
     required String addButtonLabel,
     required String searchHint,
-    required Future<void> Function(int oldIndex, int newIndex) onReorder,
-    required Future<void> Function(String mode) onSelectSort,
   }) {
+    final kind = !isCategory ? 'payment' : isIncome ? 'income' : 'expense';
     final isSearching = _searchQuery.trim().isNotEmpty;
 
     return Column(
@@ -719,148 +715,6 @@ class _CategoryPaymentManagerSheetState
                 ),
               ),
               const SizedBox(width: 8),
-              PopupMenuButton<String>(
-                tooltip: 'Sort & Filter',
-                onSelected: onSelectSort,
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                itemBuilder:
-                    (ctx) => [
-                      PopupMenuItem(
-                        value: 'most_used',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.local_fire_department,
-                              size: 17,
-                              color:
-                                  sortMode == 'most_used'
-                                      ? AppPalette.adapt(
-                                        context,
-                                        AppColors.primary,
-                                        AppColorRole.accent,
-                                      )
-                                      : AppPalette.adapt(
-                                        context,
-                                        const Color(0xFF6D7A72),
-                                        AppColorRole.muted,
-                                      ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Most Used',
-                              style: TextStyle(
-                                fontWeight:
-                                    sortMode == 'most_used'
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                color:
-                                    sortMode == 'most_used'
-                                        ? AppPalette.adapt(
-                                          context,
-                                          AppColors.primary,
-                                          AppColorRole.accent,
-                                        )
-                                        : AppPalette.adapt(
-                                          context,
-                                          const Color(0xFF212510),
-                                          AppColorRole.text,
-                                        ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      PopupMenuItem(
-                        value: 'az',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.sort_by_alpha,
-                              size: 17,
-                              color:
-                                  sortMode == 'az'
-                                      ? AppPalette.adapt(
-                                        context,
-                                        AppColors.primary,
-                                        AppColorRole.accent,
-                                      )
-                                      : AppPalette.adapt(
-                                        context,
-                                        const Color(0xFF6D7A72),
-                                        AppColorRole.muted,
-                                      ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'A-Z',
-                              style: TextStyle(
-                                fontWeight:
-                                    sortMode == 'az'
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                color:
-                                    sortMode == 'az'
-                                        ? AppPalette.adapt(
-                                          context,
-                                          AppColors.primary,
-                                          AppColorRole.accent,
-                                        )
-                                        : AppPalette.adapt(
-                                          context,
-                                          const Color(0xFF212510),
-                                          AppColorRole.text,
-                                        ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                child: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color:
-                        sortMode != 'custom'
-                            ? AppColors.primary.withValues(alpha: 0.12)
-                            : AppPalette.adapt(
-                              context,
-                              const Color(0xFFF8FAFC),
-                              AppColorRole.subtle,
-                            ),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color:
-                          sortMode != 'custom'
-                              ? AppColors.primary
-                              : AppPalette.adapt(
-                                context,
-                                const Color(0xFFE2E8F0),
-                                AppColorRole.subtle,
-                              ),
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.tune_rounded,
-                    size: 19,
-                    color:
-                        sortMode != 'custom'
-                            ? AppPalette.adapt(
-                              context,
-                              AppColors.primary,
-                              AppColorRole.accent,
-                            )
-                            : AppPalette.adapt(
-                              context,
-                              const Color(0xFF484D33),
-                              AppColorRole.secondaryText,
-                            ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
               ElevatedButton.icon(
                 onPressed:
                     () => _promptAdd(context, isCategory, isIncome: isIncome),
@@ -908,13 +762,8 @@ class _CategoryPaymentManagerSheetState
                       ),
                     ),
                   )
-                  : ReorderableListView.builder(
-                    buildDefaultDragHandles: false,
+                  : ListView.builder(
                     itemCount: items.length,
-                    onReorder: (oldIndex, newIndex) async {
-                      if (isSearching) return;
-                      await onReorder(oldIndex, newIndex);
-                    },
                     itemBuilder: (ctx, i) {
                       final item = items[i];
                       final itemIcon =
@@ -1099,25 +948,17 @@ class _CategoryPaymentManagerSheetState
                                       isIncome: isIncome,
                                     ),
                               ),
-                              if (!isSearching)
-                                ReorderableDragStartListener(
-                                  index: i,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 8,
-                                    ),
-                                    child: Icon(
-                                      Icons.drag_indicator,
-                                      size: 22,
-                                      color: AppPalette.adapt(
-                                        context,
-                                        Color(0xFF6D7A72),
-                                        AppColorRole.muted,
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                              Switch.adaptive(
+                                value: provider.optionEnabled(kind, item),
+                                onChanged: (enabled) async {
+                                  final ok = await provider.setOptionEnabled(kind, item, enabled);
+                                  if (!ok && context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Keep at least one option enabled.')),
+                                    );
+                                  }
+                                },
+                              ),
                             ],
                           ),
                         ),
@@ -1133,40 +974,9 @@ class _CategoryPaymentManagerSheetState
   Widget build(BuildContext context) {
     final provider = Provider.of<ExpenseProvider>(context);
 
-    List<String> rawCategories;
-    if (_categorySortMode == 'most_used') {
-      rawCategories = provider.getSortedCategories(mostUsedFirst: true);
-    } else if (_categorySortMode == 'az') {
-      rawCategories = List<String>.from(provider.categories)
-        ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-    } else {
-      rawCategories = List<String>.from(provider.categories);
-    }
-    final categories = _dedupeAndFilter(rawCategories);
-
-    List<String> rawIncomeCategories;
-    if (_incomeCategorySortMode == 'most_used') {
-      rawIncomeCategories = provider.getSortedIncomeCategories(
-        mostUsedFirst: true,
-      );
-    } else if (_incomeCategorySortMode == 'az') {
-      rawIncomeCategories = List<String>.from(provider.incomeCategories)
-        ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-    } else {
-      rawIncomeCategories = List<String>.from(provider.incomeCategories);
-    }
-    final incomeCategories = _dedupeAndFilter(rawIncomeCategories);
-
-    List<String> rawPaymentMethods;
-    if (_paymentMethodSortMode == 'most_used') {
-      rawPaymentMethods = provider.getSortedPaymentMethods(mostUsedFirst: true);
-    } else if (_paymentMethodSortMode == 'az') {
-      rawPaymentMethods = List<String>.from(provider.paymentMethods)
-        ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-    } else {
-      rawPaymentMethods = List<String>.from(provider.paymentMethods);
-    }
-    final paymentMethods = _dedupeAndFilter(rawPaymentMethods);
+    final categories = _dedupeAndFilter(provider.pickerOptions('expense'));
+    final incomeCategories = _dedupeAndFilter(provider.pickerOptions('income'));
+    final paymentMethods = _dedupeAndFilter(provider.pickerOptions('payment'));
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.82,
@@ -1192,33 +1002,35 @@ class _CategoryPaymentManagerSheetState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Categories & Methods',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: AppPalette.adapt(
-                        context,
-                        Color(0xFF212510),
-                        AppColorRole.text,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Categories & Methods',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF212510),
+                          AppColorRole.text,
+                        ),
                       ),
                     ),
-                  ),
-                  Text(
-                    'Drag ⠿ to reorder • Tap pencil to edit',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppPalette.adapt(
-                        context,
-                        Color(0xFF6D7A72),
-                        AppColorRole.muted,
+                    Text(
+                      'Most used first • Switch off to hide',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppPalette.adapt(
+                          context,
+                          Color(0xFF6D7A72),
+                          AppColorRole.muted,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               IconButton(
                 icon: Icon(
@@ -1261,28 +1073,8 @@ class _CategoryPaymentManagerSheetState
                   items: categories,
                   isCategory: true,
                   isIncome: false,
-                  sortMode: _categorySortMode,
                   addButtonLabel: 'Add Category',
                   searchHint: 'Search categories...',
-                  onReorder: (oldIndex, newIndex) async {
-                    setState(() => _categorySortMode = 'custom');
-                    await provider.reorderCategories(oldIndex, newIndex);
-                  },
-                  onSelectSort: (mode) async {
-                    if (mode == 'most_used') {
-                      final sorted = provider.getSortedCategories(
-                        mostUsedFirst: true,
-                      );
-                      await provider.setCustomCategoryOrder(sorted);
-                    } else if (mode == 'az') {
-                      final sorted = List<String>.from(provider.categories)
-                        ..sort(
-                          (a, b) => a.toLowerCase().compareTo(b.toLowerCase()),
-                        );
-                      await provider.setCustomCategoryOrder(sorted);
-                    }
-                    setState(() => _categorySortMode = mode);
-                  },
                 ),
                 _buildManagerTab(
                   context: context,
@@ -1290,29 +1082,8 @@ class _CategoryPaymentManagerSheetState
                   items: incomeCategories,
                   isCategory: true,
                   isIncome: true,
-                  sortMode: _incomeCategorySortMode,
                   addButtonLabel: 'Add Income',
                   searchHint: 'Search income...',
-                  onReorder: (oldIndex, newIndex) async {
-                    setState(() => _incomeCategorySortMode = 'custom');
-                    await provider.reorderIncomeCategories(oldIndex, newIndex);
-                  },
-                  onSelectSort: (mode) async {
-                    if (mode == 'most_used') {
-                      final sorted = provider.getSortedIncomeCategories(
-                        mostUsedFirst: true,
-                      );
-                      await provider.setCustomIncomeCategoryOrder(sorted);
-                    } else if (mode == 'az') {
-                      final sorted = List<String>.from(
-                        provider.incomeCategories,
-                      )..sort(
-                        (a, b) => a.toLowerCase().compareTo(b.toLowerCase()),
-                      );
-                      await provider.setCustomIncomeCategoryOrder(sorted);
-                    }
-                    setState(() => _incomeCategorySortMode = mode);
-                  },
                 ),
                 _buildManagerTab(
                   context: context,
@@ -1320,28 +1091,8 @@ class _CategoryPaymentManagerSheetState
                   items: paymentMethods,
                   isCategory: false,
                   isIncome: false,
-                  sortMode: _paymentMethodSortMode,
                   addButtonLabel: 'Add Method',
                   searchHint: 'Search methods...',
-                  onReorder: (oldIndex, newIndex) async {
-                    setState(() => _paymentMethodSortMode = 'custom');
-                    await provider.reorderPaymentMethods(oldIndex, newIndex);
-                  },
-                  onSelectSort: (mode) async {
-                    if (mode == 'most_used') {
-                      final sorted = provider.getSortedPaymentMethods(
-                        mostUsedFirst: true,
-                      );
-                      await provider.setCustomPaymentMethodOrder(sorted);
-                    } else if (mode == 'az') {
-                      final sorted = List<String>.from(provider.paymentMethods)
-                        ..sort(
-                          (a, b) => a.toLowerCase().compareTo(b.toLowerCase()),
-                        );
-                      await provider.setCustomPaymentMethodOrder(sorted);
-                    }
-                    setState(() => _paymentMethodSortMode = mode);
-                  },
                 ),
               ],
             ),

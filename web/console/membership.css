@@ -1,10 +1,10 @@
 /* Membership has its own customer-facing shell. */
 .membership-page {
-  --membership-ink: #102b24;
-  --membership-muted: #4d665d;
-  --membership-border: #d6e4dc;
+  --membership-ink: #212510;
+  --membership-muted: #586524;
+  --membership-border: #d3d9ac;
   display: block;
-  background: #f7faf7;
+  background: #fff9f1;
 }
 .membership-page .sidebar {
   position: static;
@@ -15,7 +15,7 @@
   align-items: center;
   gap: 16px;
   border-bottom: 1px solid var(--membership-border);
-  background: #fff;
+  background: #fff9f1;
   color: var(--membership-ink);
 }
 .membership-page .brand {
@@ -33,36 +33,36 @@
   white-space: nowrap;
 }
 .membership-page .nav-link {
-  color: #305449;
+  color: #414c1b;
   font-size: 13px;
   padding: 5px 10px;
   min-height: 34px;
 }
 .membership-page .nav-link.active {
-  color: #00593f;
-  background: #e7f4ec;
+  color: #292d20;
+  background: #ececce;
   border-color: transparent;
   box-shadow: none;
 }
 .membership-page .nav-link:hover {
-  background: #eef7f1;
+  background: #faf3eb;
 }
 .membership-back {
   margin-inline-start: auto;
-  color: #205846;
+  color: #414c1b;
   font-weight: 650;
   text-underline-offset: 3px;
   white-space: nowrap;
 }
 .membership-page .signout {
   margin: 0;
-  color: #305449;
+  color: #414c1b;
   font-weight: 600;
-  border-color: #d6e4dc;
+  border-color: #d3d9ac;
   white-space: nowrap;
 }
 .membership-page .signout:hover {
-  background: #e7f4ec;
+  background: #ececce;
 }
 .membership-page .account {
   min-width: 0;
@@ -81,11 +81,11 @@
   overflow: hidden;
   padding: clamp(26px, 4vw, 46px);
   border-radius: 26px;
-  color: #fff;
+  color: #fff9f1;
   background:
-    radial-gradient(ellipse at 83% 25%, #166957 0%, transparent 52%),
-    linear-gradient(122deg, #102e27 15%, #0c4539 95%);
-  box-shadow: 0 16px 42px #123d2b26;
+    radial-gradient(ellipse at 83% 25%, #414c1b 0%, transparent 52%),
+    linear-gradient(122deg, #212510 15%, #292d20 95%);
+  box-shadow: 0 16px 42px #292d2026;
 }
 .membership-hero-copy {
   position: relative;
@@ -95,7 +95,7 @@
 .membership-kicker {
   display: inline-flex;
   align-items: center;
-  color: #d8fbea;
+  color: #ececce;
   font-size: 12px;
   font-weight: 700;
 }
@@ -112,7 +112,7 @@
 }
 .membership-hero p {
   font-size: clamp(14px, 1.5vw, 16px);
-  color: #d2ede2;
+  color: #d3d9ac;
   max-width: 405px;
   margin: 12px 0 18px;
 }
@@ -183,23 +183,23 @@
   transform: translateY(-50%);
   width: clamp(124px, 27vw, 290px);
   aspect-ratio: 1;
-  border: 1px solid #e0ffef3b;
+  border: 1px solid #ececce3b;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    #bbf9df19 0%,
-    #e4fff407 52%,
+    #d3d9ac19 0%,
+    #faf3eb07 52%,
     transparent 70%
   );
   box-shadow:
-    0 0 0 24px #a3e7ca12,
-    0 0 0 54px #8ae7c008,
-    0 0 0 55px #c1fce312;
+    0 0 0 24px #cadd9412,
+    0 0 0 54px #cadd9408,
+    0 0 0 55px #d3d9ac12;
 }
 .membership-hero-art img {
   width: 49%;
   transform: rotate(-7deg);
-  filter: drop-shadow(0 12px 19px #002719a6);
+  filter: drop-shadow(0 12px 19px #14150fa6);
 }
 .membership-pricing,
 .membership-features {
@@ -250,15 +250,15 @@
   padding: clamp(16px, 2.7vw, 26px);
   border: 1px solid var(--membership-border);
   border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 8px 24px #173f2a09;
+  background: #fff9f1;
+  box-shadow: 0 8px 24px #292d2009;
 }
 .membership-option-featured {
-  border-color: #28a787;
+  border-color: #68694d;
   box-shadow:
-    0 0 0 1px #28a787,
-    0 12px 30px #14533c15;
-  background: linear-gradient(145deg, #f0fbf4, #fff 72%);
+    0 0 0 1px #68694d,
+    0 12px 30px #33392315;
+  background: linear-gradient(145deg, #faf3eb, #fff9f1 72%);
 }
 .membership-option-heading {
   display: flex;
@@ -274,8 +274,8 @@
   color: var(--membership-ink);
 }
 .membership-saving {
-  color: #006145;
-  background: #d8f4e5;
+  color: #333923;
+  background: #ececce;
   font-weight: 700;
   font-size: 12px;
   padding: 4px 9px;
@@ -323,14 +323,14 @@
   padding: 16px;
   border-radius: 14px;
   border: 1px solid var(--membership-border);
-  background: #fff;
+  background: #fff9f1;
 }
 .membership-tick {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #e0f4e8;
-  color: #006648;
+  background: #ececce;
+  color: #333923;
   font-weight: 800;
   width: 26px;
   height: 26px;
@@ -346,7 +346,7 @@
   padding: 14px 17px;
   border: 1px solid var(--membership-border);
   border-radius: 13px;
-  background: #fff;
+  background: #fff9f1;
 }
 .membership-detail .sheet {
   margin: 11px 0 0;
@@ -361,10 +361,10 @@
   color: var(--membership-muted);
 }
 .membership-availability {
-  background: #e9f6ee;
+  background: #ececce;
   border-radius: 12px;
   padding: 10px 13px;
-  color: #245343;
+  color: #414c1b;
 }
 .membership-billing-phone {
   display: flex;
@@ -455,7 +455,7 @@
   }
 }
 .membership-reference {
-  color: #456b5d;
+  color: #586524;
   font-size: 19px;
   font-weight: 700;
 }
@@ -482,8 +482,8 @@
   margin-top: 22px;
   padding: 20px;
   border-radius: 19px;
-  border: 1px solid #c5e3d3;
-  background: linear-gradient(115deg, #e6f8ed, #f6fcf8);
+  border: 1px solid #d3d9ac;
+  background: linear-gradient(115deg, #ececce, #fff9f1);
 }
 .reward-revealed {
   animation: reward-reveal 320ms ease-out;
@@ -510,26 +510,26 @@
   padding-block: 9px;
 }
 .family-invite-row a {
-  color: #006948;
+  color: #333923;
 }
 .membership-scratch {
   display: block;
   width: min(100%, 280px);
   min-height: 54px;
-  color: #004d34;
-  border: 1px dashed #459a78;
+  color: #292d20;
+  border: 1px dashed #68694d;
   background: repeating-linear-gradient(
     125deg,
-    #d8f7e6,
-    #d8f7e6 9px,
-    #effcf3 9px,
-    #effcf3 19px
+    #ececce,
+    #ececce 9px,
+    #faf3eb 9px,
+    #faf3eb 19px
   );
 }
 
-.sms-preview { background: #eff7f2; }
-.sms-preview .membership-kicker { color: #215942; }
-.sms-preview .sms-example { display: inline-block; padding: 10px 16px; border-left: 3px solid #168560; background: white; border-radius: 4px 12px 12px 4px; font-weight: 650; }
+.sms-preview { background: #faf3eb; }
+.sms-preview .membership-kicker { color: #414c1b; }
+.sms-preview .sms-example { display: inline-block; padding: 10px 16px; border-left: 3px solid #586524; background: white; border-radius: 4px 12px 12px 4px; font-weight: 650; }
 
 .membership-option { grid-template-rows: auto auto auto 1fr auto; }
 .membership-highlights {
@@ -543,12 +543,12 @@
   font-size: 14px;
 }
 .membership-highlights li { display: flex; gap: 9px; }
-.membership-highlights li::before { content: "\2713"; color: #087654; font-weight: 800; }
+.membership-highlights li::before { content: "\2713"; color: #414c1b; font-weight: 800; }
 .membership-cta:disabled {
   opacity: 1;
-  color: #52645c;
-  background: #eef3ef;
-  border-color: #d9e4dd;
+  color: #586524;
+  background: #faf3eb;
+  border-color: #d3d9ac;
   cursor: default;
 }
 .membership-free { margin-top: 16px; }
@@ -557,8 +557,8 @@
 
 .membership-sub-card {
   margin-top: 18px;
-  border-color: #28a787;
-  background: linear-gradient(145deg, #f0fbf4, #fff 80%);
+  border-color: #68694d;
+  background: linear-gradient(145deg, #faf3eb, #fff9f1 80%);
 }
 .membership-sub-heading {
   display: flex;

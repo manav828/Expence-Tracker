@@ -3,6 +3,7 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'services/cloudflare_r2_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -35,6 +36,29 @@ final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
 /// Backward-compatible global function delegating to [InviteCodeParser].
 String? extractInviteCode(Uri uri) => InviteCodeParser.extractInviteCode(uri);
+
+@pragma('vm:entry-point')
+Future<void> uploadNotificationReceipt() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  const channel = MethodChannel('expencircle/receipt');
+  if (!AppConfig.hasR2Configured) {
+    await channel.invokeMethod<void>('unconfigured');
+    return;
+  }
+  String? url;
+  try {
+    final image = await channel.invokeMapMethod<String, dynamic>('image');
+    if (image != null) {
+      url = await CloudflareR2Service.instance.uploadImage(
+        bytes: image['bytes'] as Uint8List,
+        extension: image['extension'] as String,
+        folder: 'receipts',
+      );
+    }
+  } finally {
+    await channel.invokeMethod<void>('complete', url);
+  }
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

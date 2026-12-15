@@ -1,3 +1,4 @@
+import '../../services/auth_service.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'widgets/split_group_cover.dart';
 import 'package:flutter/material.dart';
@@ -91,6 +92,35 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
           behavior: SnackBarBehavior.floating,
         ),
       );
+    }
+  }
+
+  Future<void> _confirmDeleteGroup() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text('Delete “${_group.name}”?'),
+        content: const Text('This permanently removes the group, shared expenses and settlements for everyone. This cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(dialog).colorScheme.error),
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Delete group'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    try {
+      await context.read<SplitProvider>().deleteGroup(_group.id);
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not delete group. Check your connection and group ownership.')),
+        );
+      }
     }
   }
 
@@ -281,6 +311,14 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
                     ],
                   ),
                   actions: [
+                    if (_group.userId != null && _group.userId == AuthService.instance.currentUser?.id)
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          _confirmDeleteGroup();
+                        },
+                        child: Text('Delete group', style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
+                      ),
                     TextButton(
                       onPressed: () => Navigator.pop(ctx),
                       child: const Text('Cancel'),

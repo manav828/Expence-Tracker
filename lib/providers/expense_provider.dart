@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -52,12 +54,12 @@ class ExpenseProvider with ChangeNotifier {
   Iterable<String> get _incomeCatalog =>
       _incomeCategories.isEmpty ? DatabaseService.defaultIncomeCategories : _incomeCategories;
 
-  List<String> get categories => _categoryLabels([
+  List<String> get _allExpense => _categoryLabels([
     ..._expenseCatalog,
     ..._expenses.where((entry) => entry.isExpense).map((entry) => entry.category),
   ]).values.toList();
 
-  List<String> get incomeCategories => _categoryLabels([
+  List<String> get _allIncome => _categoryLabels([
     ..._incomeCatalog,
     ..._expenses.where((entry) => entry.isIncome).map((entry) => entry.category),
   ]).values.toList();
@@ -83,7 +85,7 @@ class ExpenseProvider with ChangeNotifier {
     }).toList();
   }
 
-  List<String> get paymentMethods {
+  List<String> get _allMethods {
     final raw = _paymentMethods.isNotEmpty
         ? _paymentMethods
         : List<String>.from(DatabaseService.defaultPaymentMethods);
@@ -97,16 +99,84 @@ class ExpenseProvider with ChangeNotifier {
     return list;
   }
 
+  final _disabled = <String>{};
+  final _ranked = <String,List<String>>{};
+  String get _pickerKey => 'picker.disabled.${_lastAuthUserId ?? "guest"}';
+
+  @override
+  void notifyListeners() {
+    _ranked.clear();
+    super.notifyListeners();
+  }
+
+  List<String> get categories => _visible('expense');
+  List<String> get incomeCategories => _visible('income');
+  List<String> get paymentMethods => _visible('payment');
+
+  List<String> pickerOptions(String kind) => _ranked.putIfAbsent(kind, () {
+    final items = kind == 'payment' ? _allMethods : kind == 'income' ? _allIncome : _allExpense;
+    final counts = <String,int>{};
+    for (final e in _expenses) {
+      if (kind != 'payment' && (kind == 'income') != e.isIncome) continue;
+      final key = categoryKey(kind == 'payment' ? e.paymentMethod : e.category);
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    final original = items.asMap().map((index, name) => MapEntry(name, index));
+    items.sort((a,b) {
+      final diff = (counts[categoryKey(b)] ?? 0).compareTo(counts[categoryKey(a)] ?? 0);
+      return diff != 0 ? diff : original[a]!.compareTo(original[b]!);
+    });
+    return List.unmodifiable(items);
+  });
+
+  bool optionEnabled(String kind, String name) => !_disabled.contains('$kind:${categoryKey(name)}');
+
+  List<String> _visible(String kind) {
+    final all = pickerOptions(kind);
+    final visible = all.where((v) => optionEnabled(kind,v)).toList();
+    return visible.isEmpty ? all.take(1).toList() : visible;
+  }
+
+  Future<void> loadPickerSettings() async {
+    final key = _pickerKey;
+    final prefs = await SharedPreferences.getInstance();
+    if (key != _pickerKey) return;
+    _disabled..clear()..addAll(List<String>.from(jsonDecode(prefs.getString(key) ?? '[]')));
+    await prefs.setString('picker.active', key);
+  }
+
+  Future<bool> setOptionEnabled(String kind, String name, bool enabled) async {
+    final id = '$kind:${categoryKey(name)}';
+    if (!enabled && _visible(kind).length <= 1) return false;
+    final key = _pickerKey;
+    final prefs = await SharedPreferences.getInstance();
+    if (key != _pickerKey) return false;
+    if (enabled) {
+      _disabled.remove(id);
+    } else {
+      _disabled.add(id);
+    }
+    notifyListeners();
+    return prefs.setString(key,jsonEncode(_disabled.toList()));
+  }
+
+  Future<void> _moveVisibility(String kind, String oldName, [String? newName]) async {
+    if (!_disabled.remove('$kind:${categoryKey(oldName)}')) return;
+    if (newName != null) _disabled.add('$kind:${categoryKey(newName)}');
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_pickerKey, jsonEncode(_disabled.toList()));
+  }
+
   void clearError() {
     _errorMessage = null;
     notifyListeners();
   }
 
   ExpenseProvider({bool autoFetch = true}) {
+    _initAuthListener(autoFetch: autoFetch);
     if (autoFetch) {
       fetchExpenses();
     }
-    _initAuthListener(autoFetch: autoFetch);
   }
 
   void _initAuthListener({required bool autoFetch}) {
@@ -140,6 +210,7 @@ class ExpenseProvider with ChangeNotifier {
   }
 
   void clearStateOnLogout() {
+    _disabled.clear();
     _expenses = [];
     _categories = [];
     _incomeCategories = [];
@@ -182,6 +253,7 @@ class ExpenseProvider with ChangeNotifier {
   }) async {
     // 1. FAST PATH: Instant local retrieval (<5ms) to prevent empty / 0-data flash
     try {
+      await loadPickerSettings();
       final local = await DatabaseService.instance.getLocalExpenses();
       final localCats = await DatabaseService.instance.getCategories();
       final localIncCats = await DatabaseService.instance.getIncomeCategories();
@@ -272,7 +344,14 @@ class ExpenseProvider with ChangeNotifier {
 
   /// Explicit pull-to-refresh or manual backup/restore action.
   Future<void> refreshFromPull() async {
-    await fetchExpenses(showLoading: false, forceCloudRefresh: true);
+    try {
+      await fetchExpenses(
+        showLoading: false,
+        forceCloudRefresh: true,
+      ).timeout(const Duration(seconds: 15));
+    } catch (e) {
+      debugPrint('refreshFromPull timed out or failed: $e');
+    }
   }
 
   Future<void> reloadForStorageMode() async {
@@ -305,6 +384,7 @@ class ExpenseProvider with ChangeNotifier {
 
   Future<void> updateCategory(String oldName, String newName) async {
     await DatabaseService.instance.updateCategory(oldName, newName);
+    await _moveVisibility('expense', oldName, newName);
     _categories = await DatabaseService.instance.getCategories();
     _expenses = _normalizeCategories(await DatabaseService.instance.getAllExpenses());
     notifyListeners();
@@ -312,6 +392,7 @@ class ExpenseProvider with ChangeNotifier {
 
   Future<void> deleteCategory(String name) async {
     await DatabaseService.instance.deleteCategory(name);
+    await _moveVisibility('expense', name);
     _categories = await DatabaseService.instance.getCategories();
     notifyListeners();
   }
@@ -325,6 +406,7 @@ class ExpenseProvider with ChangeNotifier {
 
   Future<void> updateIncomeCategory(String oldName, String newName) async {
     await DatabaseService.instance.updateIncomeCategory(oldName, newName);
+    await _moveVisibility('income', oldName, newName);
     _incomeCategories = await DatabaseService.instance.getIncomeCategories();
     _expenses = _normalizeCategories(await DatabaseService.instance.getAllExpenses());
     notifyListeners();
@@ -332,24 +414,9 @@ class ExpenseProvider with ChangeNotifier {
 
   Future<void> deleteIncomeCategory(String name) async {
     await DatabaseService.instance.deleteIncomeCategory(name);
+    await _moveVisibility('income', name);
     _incomeCategories = await DatabaseService.instance.getIncomeCategories();
     notifyListeners();
-  }
-
-  Future<void> reorderIncomeCategories(int oldIndex, int newIndex) async {
-    if (_incomeCategories.isEmpty) {
-      _incomeCategories = List<String>.from(DatabaseService.defaultIncomeCategories);
-    }
-    if (oldIndex < 0 || oldIndex >= _incomeCategories.length) return;
-    if (newIndex < 0) newIndex = 0;
-    if (newIndex > _incomeCategories.length) newIndex = _incomeCategories.length;
-    if (newIndex > oldIndex) {
-      newIndex -= 1;
-    }
-    final item = _incomeCategories.removeAt(oldIndex);
-    _incomeCategories.insert(newIndex, item);
-    notifyListeners();
-    await DatabaseService.instance.saveIncomeCategoryOrder(_incomeCategories);
   }
 
   Future<void> addPaymentMethod(String name) async {
@@ -360,6 +427,7 @@ class ExpenseProvider with ChangeNotifier {
 
   Future<void> updatePaymentMethod(String oldName, String newName) async {
     await DatabaseService.instance.updatePaymentMethod(oldName, newName);
+    await _moveVisibility('payment', oldName, newName);
     _paymentMethods = await DatabaseService.instance.getPaymentMethods();
     _expenses = _normalizeCategories(await DatabaseService.instance.getAllExpenses());
     notifyListeners();
@@ -367,58 +435,9 @@ class ExpenseProvider with ChangeNotifier {
 
   Future<void> deletePaymentMethod(String name) async {
     await DatabaseService.instance.deletePaymentMethod(name);
+    await _moveVisibility('payment', name);
     _paymentMethods = await DatabaseService.instance.getPaymentMethods();
     notifyListeners();
-  }
-
-  Future<void> reorderCategories(int oldIndex, int newIndex) async {
-    if (_categories.isEmpty) {
-      _categories = List<String>.from(DatabaseService.defaultCategories);
-    }
-    if (oldIndex < 0 || oldIndex >= _categories.length) return;
-    if (newIndex < 0) newIndex = 0;
-    if (newIndex > _categories.length) newIndex = _categories.length;
-    if (newIndex > oldIndex) {
-      newIndex -= 1;
-    }
-    final item = _categories.removeAt(oldIndex);
-    _categories.insert(newIndex, item);
-    notifyListeners();
-    await DatabaseService.instance.saveCategoryOrder(_categories);
-  }
-
-  Future<void> reorderPaymentMethods(int oldIndex, int newIndex) async {
-    if (_paymentMethods.isEmpty) {
-      _paymentMethods = List<String>.from(DatabaseService.defaultPaymentMethods);
-    }
-    if (oldIndex < 0 || oldIndex >= _paymentMethods.length) return;
-    if (newIndex < 0) newIndex = 0;
-    if (newIndex > _paymentMethods.length) newIndex = _paymentMethods.length;
-    if (newIndex > oldIndex) {
-      newIndex -= 1;
-    }
-    final item = _paymentMethods.removeAt(oldIndex);
-    _paymentMethods.insert(newIndex, item);
-    notifyListeners();
-    await DatabaseService.instance.savePaymentMethodOrder(_paymentMethods);
-  }
-
-  Future<void> setCustomCategoryOrder(List<String> newOrder) async {
-    _categories = List<String>.from(newOrder);
-    notifyListeners();
-    await DatabaseService.instance.saveCategoryOrder(_categories);
-  }
-
-  Future<void> setCustomIncomeCategoryOrder(List<String> newOrder) async {
-    _incomeCategories = List<String>.from(newOrder);
-    notifyListeners();
-    await DatabaseService.instance.saveIncomeCategoryOrder(_incomeCategories);
-  }
-
-  Future<void> setCustomPaymentMethodOrder(List<String> newOrder) async {
-    _paymentMethods = List<String>.from(newOrder);
-    notifyListeners();
-    await DatabaseService.instance.savePaymentMethodOrder(_paymentMethods);
   }
 
   int getCategoryUsageCount(String category) {

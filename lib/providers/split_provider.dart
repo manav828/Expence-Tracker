@@ -419,6 +419,7 @@ class SplitProvider with ChangeNotifier {
 
   Future<void> deleteGroup(String groupId) async {
     await SplitService.instance.deleteGroup(groupId);
+    if (activeTripGroupId == groupId) await disableTripMode();
     _groups.removeWhere((g) => g.id == groupId);
     _members.remove(groupId);
     _expenses.remove(groupId);

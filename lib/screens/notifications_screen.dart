@@ -484,15 +484,15 @@ class NotificationsScreen extends StatelessWidget {
                       expenseProvider: expProvider,
                       paidAmount: paidAmount,
                     );
-                  } catch (_) {
+                  } catch (error) {
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Could not mark this bill paid. Please try again.',
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(formatReminderPaymentError(error)),
                           ),
-                        ),
-                      );
+                        );
                     }
                   }
                 },

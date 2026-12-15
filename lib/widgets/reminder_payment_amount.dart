@@ -1,4 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+String formatReminderPaymentError(Object error) {
+  debugPrint('Mark bill paid error: $error');
+  if (error is StateError && error.message.trim().isNotEmpty) {
+    final msg = error.message.trim();
+    return msg.endsWith('.') ? msg : '$msg.';
+  }
+  if (error is ArgumentError && error.message != null) {
+    final msg = error.message.toString().trim();
+    if (msg.isNotEmpty) return msg.endsWith('.') ? msg : '$msg.';
+  }
+  if (error is PostgrestException) {
+    const safeMessages = {
+      'Bill changed. Refresh before editing.',
+      'Bill occurrence changed',
+      'Enter a valid payment amount',
+      'Family history is read only',
+      'Family access unavailable',
+      'Invalid family bill',
+      'Invalid bill payment update',
+    };
+    final msg = error.message.trim();
+    if (safeMessages.contains(msg)) {
+      return msg == 'Bill changed. Refresh before editing.' ||
+              msg == 'Bill occurrence changed'
+          ? 'This bill was updated elsewhere. Refresh and try again.'
+          : (msg.endsWith('.') ? msg : '$msg.');
+    }
+  }
+  return 'Could not mark this bill paid. Please try again.';
+}
 
 Future<double?> resolveReminderPaymentAmount(
   BuildContext context, {

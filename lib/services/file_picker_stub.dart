@@ -28,7 +28,7 @@ Future<PickedFileData?> pickImageFile({
           final res = await Permission.camera.request();
           if (!res.isGranted) return null;
         }
-      } else {
+      } else if (defaultTargetPlatform != TargetPlatform.android) {
         final status = await Permission.photos.status;
         if (!status.isGranted && !status.isLimited) {
           final storageStatus = await Permission.storage.status;
@@ -62,7 +62,7 @@ Future<PickedFileData?> pickImageFile({
 
 Future<List<PickedFileData>> pickMultipleImageFiles() async {
   try {
-    if (!kIsWeb) {
+    if (!kIsWeb && defaultTargetPlatform != TargetPlatform.android) {
       final status = await Permission.photos.status;
       if (!status.isGranted && !status.isLimited) {
         final storageStatus = await Permission.storage.status;

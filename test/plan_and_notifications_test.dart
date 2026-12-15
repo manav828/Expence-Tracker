@@ -107,7 +107,8 @@ void main() {
     await tester.tap(find.text('Plan'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Budgets & Bills'), findsOneWidget);
+    expect(find.text('Plan'), findsNWidgets(2));
+    expect(tester.widgetList<Text>(find.text('Plan')).any((t) => t.style?.fontSize == 16), isTrue);
     expect(find.byType(PlanScreen), findsOneWidget);
     expect(find.text('Budgets'), findsOneWidget);
     expect(find.text('Bills & Reminders'), findsOneWidget);
@@ -210,7 +211,8 @@ void main() {
     await tester.tap(find.text('Explore Plan'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Budgets & Bills'), findsOneWidget);
+    expect(find.text('Plan'), findsNWidgets(2));
+    expect(tester.widgetList<Text>(find.text('Plan')).any((t) => t.style?.fontSize == 16), isTrue);
     expect(AnnouncementService.instance.unreadCount, 0);
   });
 }
