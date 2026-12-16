@@ -1,5 +1,4 @@
 import 'gmail_consent.dart';
-import 'settings_heading.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/expense.dart';
@@ -24,8 +23,11 @@ class GmailTile extends StatelessWidget {
       builder:
           (context, _) => ListTile(
             leading: const Icon(Icons.mark_email_read_outlined),
-            title: SettingsHeading(
+            title: const Text(
               'Bank alerts from Gmail',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text(
               alerts.enabled
                   ? 'Review expenses (${alerts.items.length})'
                   : 'Connect Gmail to find missed expenses',

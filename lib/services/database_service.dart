@@ -929,18 +929,16 @@ class DatabaseService {
     final existing = _personalSyncLock;
     if (existing != null) {
       try {
-        await existing.timeout(const Duration(seconds: 15));
+        return await existing.timeout(const Duration(seconds: 8));
       } catch (_) {
-        // The next request can retry independently.
+        return 0;
       }
-      if (_personalSyncLock != null) return 0;
-      return syncAndReconcileCloud(pullFromCloud: pullFromCloud, pushToCloud: pushToCloud);
     }
 
     final future = _runSyncAndReconcileCloud(
       pullFromCloud: pullFromCloud,
       pushToCloud: pushToCloud,
-    ).timeout(const Duration(seconds: 18));
+    ).timeout(const Duration(seconds: 10));
     _personalSyncLock = future;
     try {
       return await future;
@@ -978,7 +976,7 @@ class DatabaseService {
     while (true) {
       var query = client.from('user_expenses').select().eq('user_id', currentUser.id);
       if (cursor != null) query = query.gt('id', cursor);
-      final rows = await query.order('id').limit(1000);
+      final rows = await query.order('id').limit(1000).timeout(const Duration(seconds: 6));
       if (client.auth.currentUser?.id != currentUser.id) return 0;
       if (rows.isEmpty) break;
       cloudList.addAll(rows.map((row) => Expense.fromMap(row)));
@@ -1025,14 +1023,38 @@ class DatabaseService {
 
     }
 
-    // 4. Mirror new or newer cloud entries into local SQLite / Web store
-    for (final exp in plan.toInsertLocally) {
-      await _upsertLocalExpense(exp);
-      syncedChanges++;
-    }
-    for (final exp in plan.toUpdateLocally) {
-      await _upsertLocalExpense(exp);
-      syncedChanges++;
+    // 4. Mirror new or newer cloud entries into local SQLite / Web store in batch
+    final toMirror = [...plan.toInsertLocally, ...plan.toUpdateLocally];
+    if (toMirror.isNotEmpty) {
+      if (kIsWeb) {
+        for (final exp in toMirror) {
+          await _upsertLocalExpense(exp);
+        }
+      } else {
+        final db = await instance.database;
+        await db.transaction((txn) async {
+          for (final exp in toMirror) {
+            final existing = await txn.query(
+              'expenses',
+              columns: ['id'],
+              where: 'created_at = ?',
+              whereArgs: [exp.createdAt],
+            );
+            final values = exp.toMap(forSqlite: true)..remove('id');
+            if (existing.isEmpty) {
+              await txn.insert('expenses', values);
+            } else {
+              await txn.update(
+                'expenses',
+                values,
+                where: 'created_at = ?',
+                whereArgs: [exp.createdAt],
+              );
+            }
+          }
+        });
+      }
+      syncedChanges += toMirror.length;
     }
     if (kIsWeb) {
       for (final exp in plan.localIdAlignments) {

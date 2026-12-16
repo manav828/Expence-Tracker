@@ -337,6 +337,15 @@ class _FamilyIndividualSharingTileState
             limitedHistory
                 ? 'Sharing is on for newer transactions only.'
                 : 'Let family members see your past and future synced transactions. Hidden details stay private. Income and spending count toward family totals.',
+            illustration: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.asset(
+                'screen/individual_view_illustration.png',
+                height: 140,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+            ),
           ),
           trailing: Switch(
             value: enabled ?? false,

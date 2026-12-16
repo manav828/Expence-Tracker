@@ -1,4 +1,5 @@
 import '../services/play_membership.dart';
+import '../utils/haptics.dart';
 import '../widgets/gmail_consent.dart';
 import '../services/auth_service.dart';
 import '../services/gmail_alerts.dart';
@@ -374,6 +375,7 @@ class _MainScreenState extends State<_MainScreenContent>
 
   void _selectTab(int index, {bool recordHistory = true}) {
     if (_currentIndex == index) return;
+    if (recordHistory) unawaited(AppHaptics.selectionPulse());
     final scope = context.read<FamilyAppScope?>();
     if (index != 1 && scope?.selectedMember != null) {
       unawaited(scope!.selectMember(null));

@@ -55,7 +55,8 @@ void main() {
         isNotNull,
       );
       expect(find.text('Categories & Payment Methods'), findsOneWidget);
-      expect(find.text('Payment Reminders & Bills'), findsOneWidget);
+      expect(find.text('Payment History'), findsOneWidget);
+      expect(find.text('Payment Reminders & Bills'), findsNothing);
       expect(find.text('Export Ledger Data'), findsOneWidget);
       expect(find.text('Currency & Formatting'), findsOneWidget);
       expect(find.text('Clear All Expenses'), findsOneWidget);

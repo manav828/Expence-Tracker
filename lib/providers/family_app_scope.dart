@@ -406,9 +406,7 @@ class FamilyExpenses extends ExpenseProvider {
   String? get scopeNotice =>
       _dayFailed
           ? 'Could not load day entries. Choose the day again to retry.'
-          : scope.selectedMember != null
-          ? 'Read-only member view. Hidden transactions are excluded.'
-          : 'Family totals include private monthly amounts. The ledger and daily calendar show shared details. Partial-month ranges exclude private monthly amounts.';
+          : null;
   @override
   bool canEditExpense(Expense e) =>
       scope.writable &&

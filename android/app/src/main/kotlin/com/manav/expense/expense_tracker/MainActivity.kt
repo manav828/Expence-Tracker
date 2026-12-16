@@ -11,8 +11,10 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
 import android.os.Build
 import android.os.Bundle
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -126,9 +128,22 @@ class MainActivity : FlutterActivity() {
         }
         if (vibrator == null || !vibrator.hasVibrator()) return false
         return runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val amplitude = if (vibrator.hasAmplitudeControl()) 220 else VibrationEffect.DEFAULT_AMPLITUDE
                 vibrator.vibrate(
-                    VibrationEffect.createOneShot(durationMs, VibrationEffect.DEFAULT_AMPLITUDE)
+                    VibrationEffect.createOneShot(durationMs, amplitude),
+                    VibrationAttributes.Builder()
+                        .setUsage(VibrationAttributes.USAGE_NOTIFICATION)
+                        .build()
+                )
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val amplitude = if (vibrator.hasAmplitudeControl()) 220 else VibrationEffect.DEFAULT_AMPLITUDE
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(
+                    VibrationEffect.createOneShot(durationMs, amplitude),
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                        .build()
                 )
             } else {
                 @Suppress("DEPRECATION")
@@ -226,13 +241,33 @@ class MainActivity : FlutterActivity() {
 
         ensurePushNotificationChannel()
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PUSH_CHANNEL).setMethodCallHandler { call, result ->
-            if (call.method == "showForegroundNotification") {
-                val title = call.argument<String>("title") ?: "Payment Reminder"
-                val body = call.argument<String>("body") ?: "You have a new payment reminder."
-                showPushNotification(title, body)
-                result.success(true)
-            } else {
-                result.notImplemented()
+            when (call.method) {
+                "showForegroundNotification" -> {
+                    val title = call.argument<String>("title") ?: "Payment Reminder"
+                    val body = call.argument<String>("body") ?: "You have a new payment reminder."
+                    showPushNotification(title, body)
+                    result.success(true)
+                }
+                "showTransactionNotification" -> {
+                    val expenseId = (call.argument<Number>("expenseId")?.toLong()) ?: -1L
+                    val expenseDate = (call.argument<Number>("expenseDate")?.toLong()) ?: System.currentTimeMillis()
+                    val amount = (call.argument<Number>("amount")?.toDouble()) ?: 0.0
+                    val category = call.argument<String>("category") ?: "Other"
+                    val paymentMethod = call.argument<String>("paymentMethod") ?: "UPI"
+                    val comment = call.argument<String>("comment") ?: "Bank alert"
+                    val type = call.argument<String>("type") ?: "expense"
+                    showTransactionNotification(
+                        expenseId = expenseId,
+                        expenseDate = expenseDate,
+                        amount = amount,
+                        category = category,
+                        paymentMethod = paymentMethod,
+                        comment = comment,
+                        txType = type,
+                    )
+                    result.success(true)
+                }
+                else -> result.notImplemented()
             }
         }
     }
@@ -273,6 +308,95 @@ class MainActivity : FlutterActivity() {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
+
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        manager?.notify(notificationId, builder.build())
+    }
+
+    private fun showTransactionNotification(
+        expenseId: Long,
+        expenseDate: Long,
+        amount: Double,
+        category: String,
+        paymentMethod: String,
+        comment: String,
+        txType: String,
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                "SMS_TRANSACTION_CHANNEL",
+                "Transaction Auto-Logging",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Notifies when a new bank or UPI transaction is detected and logged"
+                enableVibration(true)
+                enableLights(true)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            }
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            manager?.createNotificationChannel(channel)
+        }
+
+        val notificationId = (System.currentTimeMillis() % 100000).toInt()
+        val editIntent = Intent(this, SmsEditActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra("EXTRA_EXPENSE_ID", expenseId)
+            putExtra("EXTRA_SMS_EXPENSE_DATE", expenseDate)
+            putExtra("EXTRA_IS_EDIT_MODE", true)
+            putExtra("EXTRA_IS_AUTO_DETECTED", true)
+            putExtra("EXTRA_TYPE", txType)
+            putExtra("EXTRA_AMOUNT", amount)
+            putExtra("EXTRA_CATEGORY", category)
+            putExtra("EXTRA_PAYMENT_METHOD", paymentMethod)
+            putExtra("EXTRA_COMMENT", comment)
+            putExtra("EXTRA_NOTIFICATION_ID", notificationId)
+        }
+        val editPendingIntent = PendingIntent.getActivity(
+            this,
+            notificationId,
+            editIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val formattedAmount = if (amount % 1.0 == 0.0) {
+            amount.toInt().toString()
+        } else {
+            String.format(java.util.Locale.US, "%.2f", amount)
+        }
+        val isCredit = txType == "income"
+        val notifTitle = if (isCredit) "₹$formattedAmount Credited via $paymentMethod" else "₹$formattedAmount Spent via $paymentMethod"
+        val bigText = if (isCredit) {
+            "Credited ₹$formattedAmount in $category for $comment ($paymentMethod).\nTap to edit details, or tap Discard to delete."
+        } else {
+            "Logged ₹$formattedAmount in $category for $comment ($paymentMethod).\nTap to edit details, or tap Discard to delete."
+        }
+
+        val builder = NotificationCompat.Builder(this, "SMS_TRANSACTION_CHANNEL")
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(notifTitle)
+            .setContentText("$comment · $category ($paymentMethod)")
+            .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_EVENT)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(editPendingIntent)
+            .setAutoCancel(true)
+            .addAction(android.R.drawable.ic_menu_edit, "Edit", editPendingIntent)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+
+        if (expenseId > 0L) {
+            val discardIntent = Intent(this, NotificationDismissReceiver::class.java).apply {
+                putExtra("EXTRA_EXPENSE_ID", expenseId)
+                putExtra("EXTRA_NOTIFICATION_ID", notificationId)
+            }
+            val discardPendingIntent = PendingIntent.getBroadcast(
+                this,
+                notificationId + 1,
+                discardIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            builder.addAction(android.R.drawable.ic_menu_delete, "Discard", discardPendingIntent)
+        }
 
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
         manager?.notify(notificationId, builder.build())

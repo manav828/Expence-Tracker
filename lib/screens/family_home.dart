@@ -5,6 +5,7 @@ import '../widgets/family_member_controls.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'dart:async';
+import '../utils/haptics.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../services/family_finance.dart';
@@ -502,6 +503,7 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
                       ),
                       selected: {selected},
                       onSelectionChanged: (value) async {
+                        unawaited(AppHaptics.selectionPulse());
                         final next = value.first;
                         if (next && !service.joined) {
                           await settings(join: true);
@@ -581,16 +583,6 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
           ),
         if (selected && service.home?['readOnly'] == true)
           const ListTile(title: Text('Family history · read only')),
-        if (selected)
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              scope?.selectedMember == null
-                  ? 'Includes private monthly amounts. Daily views show shared details.'
-                  : 'Read-only member view. Hidden transactions are excluded.',
-              style: const TextStyle(fontSize: 11),
-            ),
-          ),
         Expanded(child: widget.personal),
       ],
     );

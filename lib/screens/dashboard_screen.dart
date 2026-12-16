@@ -44,6 +44,7 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   bool _isSafeguardsDismissed = false;
+  bool _isPullRefreshing = false;
   Timer? _dayChangeTimer;
 
   void _openAnalytics(BuildContext context, String mode) {
@@ -188,8 +189,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
         }
 
         return RefreshIndicator(
-          onRefresh: () => provider.refreshFromPull(),
-          color: AppColors.primary,
+          onRefresh: () async {
+            if (mounted) setState(() => _isPullRefreshing = true);
+            try {
+              await provider.refreshFromPull();
+            } finally {
+              if (mounted) setState(() => _isPullRefreshing = false);
+            }
+          },
+          color: Colors.transparent,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          displacement: 12,
+          strokeWidth: 1.0,
           child: ListView(
             padding: pagePad,
             physics: const AlwaysScrollableScrollPhysics(),
@@ -199,6 +211,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      child:
+                          _isPullRefreshing
+                              ? _buildPremiumSyncBanner(context, provider)
+                              : const SizedBox.shrink(),
+                    ),
                     // 1. Executive Header & Greeting Pill
                     _buildGreetingRow(context),
                     const SizedBox(height: 14),
@@ -272,6 +292,79 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildPremiumSyncBanner(
+    BuildContext context,
+    ExpenseProvider provider,
+  ) {
+    final accent = AppPalette.adapt(
+      context,
+      AppColors.primary,
+      AppColorRole.accent,
+    );
+    final label =
+        provider.isFamilyScope
+            ? 'Refreshing family ledger…'
+            : 'Syncing latest transactions…';
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      decoration: BoxDecoration(
+        color: AppPalette.adapt(
+          context,
+          AppColors.primary.withValues(alpha: 0.08),
+          AppColorRole.subtle,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: accent.withValues(alpha: 0.22),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(Icons.sync_rounded, size: 16, color: accent),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppPalette.adapt(
+                      context,
+                      AppColors.textPrimary,
+                      AppColorRole.text,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              minHeight: 3,
+              backgroundColor: accent.withValues(alpha: 0.14),
+              valueColor: AlwaysStoppedAnimation<Color>(accent),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

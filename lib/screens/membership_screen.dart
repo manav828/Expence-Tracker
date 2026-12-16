@@ -935,51 +935,6 @@ class _MembershipScreenState extends State<MembershipScreen> {
                               SizedBox(width: cardWidth, child: card),
                           ],
                         ),
-                        ExpansionTile(
-                          title: const Text('Payment history'),
-                          children: [
-                            if (orders.isEmpty)
-                              const ListTile(title: Text('No payments yet')),
-                            for (final order in orders)
-                              ListTile(
-                                title: Text(
-                                  '${order['plan_kind'] == 'family' ? 'Family' : 'Personal'} ${order['term']}',
-                                ),
-                                subtitle: Text(
-                                  [
-                                    order['status'] == 'paid'
-                                        ? 'Paid'
-                                        : 'Awaiting confirmation',
-                                    if (membershipDate(order['access_from'])
-                                        case final starts?)
-                                      'Starts $starts',
-                                    if (membershipDate(order['access_until'])
-                                        case final ends?)
-                                      'Ends $ends',
-                                  ].join(' · '),
-                                ),
-                                trailing: Text(
-                                  money(order['amount_paise'] as int),
-                                ),
-                              ),
-                          ],
-                        ),
-                        for (final row in subscriptions)
-                          ListTile(
-                            title: Text(
-                              '${row['plan_kind'] == 'family' ? 'Family' : 'Personal'} ${row['term']}',
-                            ),
-                            subtitle: Text('${row['status']}'),
-                            trailing: TextButton(
-                              onPressed:
-                                  busy
-                                      ? null
-                                      : () => run(
-                                        () => checkStatus(row['id'] as String),
-                                      ),
-                              child: const Text('Check status'),
-                            ),
-                          ),
                         if (ownsFamilyPlan)
                           ListTile(
                             leading: const Icon(Icons.group_add_outlined),
@@ -990,32 +945,34 @@ class _MembershipScreenState extends State<MembershipScreen> {
                             trailing: const Icon(Icons.chevron_right),
                             onTap: openFamilyInvitations,
                           ),
-                        ListTile(
-                          leading: const Icon(Icons.link),
-                          title: const Text('Join with a Family link'),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => openFamilyInviteFromLink(context),
-                        ),
-                        for (final invite
-                            in (family['incoming'] as List? ?? []))
+                        if (!ownsFamilyPlan && !hasFamilyAccess) ...[
                           ListTile(
-                            title: const Text('Family invitation'),
-                            trailing: TextButton(
-                              onPressed:
-                                  busy
-                                      ? null
-                                      : () => run(() async {
-                                        await client.rpc(
-                                          'membership_family',
-                                          params: {
-                                            'accept_order': invite['order'],
-                                          },
-                                        );
-                                        if (mounted) await refresh();
-                                      }),
-                              child: const Text('Accept'),
-                            ),
+                            leading: const Icon(Icons.link),
+                            title: const Text('Join with a Family link'),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => openFamilyInviteFromLink(context),
                           ),
+                          for (final invite
+                              in (family['incoming'] as List? ?? []))
+                            ListTile(
+                              title: const Text('Family invitation'),
+                              trailing: TextButton(
+                                onPressed:
+                                    busy
+                                        ? null
+                                        : () => run(() async {
+                                          await client.rpc(
+                                            'membership_family',
+                                            params: {
+                                              'accept_order': invite['order'],
+                                            },
+                                          );
+                                          if (mounted) await refresh();
+                                        }),
+                                child: const Text('Accept'),
+                              ),
+                            ),
+                        ],
                         for (final invite in (family['owned'] as List? ?? []))
                           ListTile(
                             title: Text('${invite['email']}'),

@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/config/app_config.dart';
 import '../models/expense.dart';
 import '../providers/expense_provider.dart';
@@ -145,6 +148,9 @@ Future<String?> authorizeIosGmail(
 
 class GmailAlerts extends ChangeNotifier {
   static final instance = GmailAlerts();
+  GmailAlerts() {
+    _initAuthListener();
+  }
   static bool get supported =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
@@ -168,6 +174,25 @@ class GmailAlerts extends ChangeNotifier {
   DateTime? lastCheck;
   ExpenseProvider? _ledgerProvider;
   Future<void> Function()? _onLogged;
+  StreamSubscription<AuthState>? _authSub;
+
+  void _initAuthListener() {
+    try {
+      _authSub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+        if ((data.event == AuthChangeEvent.signedIn ||
+                data.event == AuthChangeEvent.initialSession) &&
+            data.session?.user != null) {
+          unawaited(check());
+        }
+      });
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
+  }
 
   void bindLedger(
     ExpenseProvider? provider, {
@@ -250,25 +275,42 @@ class GmailAlerts extends ChangeNotifier {
       _enabled = prefs.getBool(key) ?? false;
       if (!connect && !enabled) return;
       notifyListeners();
-      final token =
-          defaultTargetPlatform == TargetPlatform.iOS
-              ? await authorizeIosGmail(
-                GoogleSignIn(
-                  clientId: AppConfig.googleIosClientId,
-                  serverClientId: AppConfig.googleWebClientId,
-                ),
-                email,
-                interactive: connect,
-              )
-              : await channel.invokeMethod<String>('authorize', {
-                'email': email,
-                'interactive': connect,
-              });
+      Future<String?> fetchToken() async {
+        if (defaultTargetPlatform == TargetPlatform.iOS) {
+          return authorizeIosGmail(
+            GoogleSignIn(
+              clientId: AppConfig.googleIosClientId,
+              serverClientId: AppConfig.googleWebClientId,
+            ),
+            email,
+            interactive: connect,
+          );
+        }
+        return channel.invokeMethod<String>('authorize', {
+          'email': email,
+          'interactive': connect,
+        });
+      }
+
+      var token = await fetchToken();
+      if (token == null && !connect) {
+        // Play Services authorization can briefly return null right on cold start.
+        await Future<void>.delayed(const Duration(seconds: 2));
+        if (owner != user || owner != _owner) return;
+        token = await fetchToken();
+      }
       if (owner != user || owner != _owner) return;
       if (token == null) {
         error =
             'Connect Gmail using the Google account matching your ExpenCircle email.';
         return;
+      }
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        try {
+          if (await Permission.notification.isDenied) {
+            await Permission.notification.request();
+          }
+        } catch (_) {}
       }
       Future<Map> get(String path, Map<String, String> query) async {
         final response = await client
@@ -420,10 +462,17 @@ class GmailAlerts extends ChangeNotifier {
         familyHidden: hidden,
       );
 
+      int? savedId;
       if (ledger != null) {
         await ledger.addExpense(expense, familyHidden: hidden);
+        savedId =
+            ledger.expenses
+                .where((e) => e.createdAt == ts)
+                .firstOrNull
+                ?.id;
       } else {
-        await DatabaseService.instance.insertExpense(expense);
+        final inserted = await DatabaseService.instance.insertExpense(expense);
+        savedId = inserted.id;
       }
 
       seenSet.add(debit.id);
@@ -442,9 +491,14 @@ class GmailAlerts extends ChangeNotifier {
         await notify(title, body);
       } else if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
         try {
-          await _pushChannel.invokeMethod('showForegroundNotification', {
-            'title': title,
-            'body': body,
+          await _pushChannel.invokeMethod('showTransactionNotification', {
+            'expenseId': savedId ?? -1,
+            'expenseDate': expense.expenseDate,
+            'amount': debit.amount,
+            'category': resolvedCategory,
+            'paymentMethod': resolvedMethod,
+            'comment': comment,
+            'type': 'expense',
           });
         } catch (e) {
           debugPrint('Gmail alert notification error: $e');

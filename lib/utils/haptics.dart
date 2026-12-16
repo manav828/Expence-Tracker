@@ -8,12 +8,16 @@ class AppHaptics {
   /// Emits a brief physical vibration pulse on Android (using the hardware
   /// Vibrator so subtle `selectionClick` taps are not swallowed by system
   /// touch-feedback settings) and falls back to [HapticFeedback.mediumImpact].
-  static Future<void> selectionPulse() async {
+  static Future<void> selectionPulse() => _pulse(42);
+
+  static Future<void> successPulse() => _pulse(55);
+
+  static Future<void> _pulse(int durationMs) async {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       try {
         final vibrated = await _channel.invokeMethod<bool>(
           'vibrate',
-          const <String, Object>{'durationMs': 30},
+          <String, Object>{'durationMs': durationMs},
         );
         if (vibrated == true) return;
       } on PlatformException {

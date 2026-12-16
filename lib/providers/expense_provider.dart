@@ -305,7 +305,8 @@ class ExpenseProvider with ChangeNotifier {
       _errorMessage = null;
 
       // If user selected Weekly / 2-Weekly / Monthly Cloud Backup, check due schedule silently
-      if (await DatabaseService.instance.runScheduledBackupIfDue()) {
+      if (!forceCloudRefresh &&
+          await DatabaseService.instance.runScheduledBackupIfDue()) {
         _expenses = _normalizeCategories(await DatabaseService.instance.getLocalExpenses());
       }
     } catch (e, st) {
@@ -348,7 +349,7 @@ class ExpenseProvider with ChangeNotifier {
       await fetchExpenses(
         showLoading: false,
         forceCloudRefresh: true,
-      ).timeout(const Duration(seconds: 15));
+      ).timeout(const Duration(seconds: 8));
     } catch (e) {
       debugPrint('refreshFromPull timed out or failed: $e');
     }

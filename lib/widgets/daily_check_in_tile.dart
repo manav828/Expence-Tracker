@@ -1,4 +1,3 @@
-import 'settings_heading.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../core/theme/app_palette.dart';
@@ -18,8 +17,11 @@ class DailyCheckInTile extends StatelessWidget {
               Icons.nights_stay_outlined,
               color: AppPalette.of(context).accent,
             ),
-            title: SettingsHeading(
+            title: const Text(
               'Evening check-in',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text(
               service.enabled
                   ? TimeOfDay(
                     hour: service.minutes ~/ 60,

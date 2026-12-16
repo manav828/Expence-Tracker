@@ -1,7 +1,10 @@
 import 'reminder_payment_amount.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import '../utils/haptics.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -255,6 +258,7 @@ class _ReminderCard extends StatelessWidget {
         paidAmount: paidAmount,
       );
       if (!messenger.mounted || paid == null) return;
+      unawaited(AppHaptics.successPulse());
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(

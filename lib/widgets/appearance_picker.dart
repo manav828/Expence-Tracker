@@ -1,4 +1,3 @@
-import 'settings_heading.dart';
 import 'package:flutter/material.dart';
 import '../core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
@@ -15,11 +14,25 @@ class AppearanceTile extends StatelessWidget {
             Icons.contrast_rounded,
             color: AppPalette.of(context).accent,
           ),
-          title: SettingsHeading(
+          title: const Text(
             'Appearance',
-            AppearanceController.instance.label,
+            style: TextStyle(fontWeight: FontWeight.w700),
           ),
-          trailing: const Icon(Icons.chevron_right_rounded),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                AppearanceController.instance.label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
+                  color: AppPalette.of(context).textSecondary,
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Icon(Icons.chevron_right_rounded),
+            ],
+          ),
           onTap:
               () => showModalBottomSheet<void>(
                 context: context,

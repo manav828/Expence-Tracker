@@ -23,7 +23,7 @@ import '../services/personal_cloud_access.dart';
 import '../widgets/export_data_sheet.dart';
 import '../widgets/legal_sheets.dart';
 import '../widgets/user_profile_avatar.dart';
-import 'payment_reminders_screen.dart';
+import 'payment_history_screen.dart';
 import 'family_invitations_screen.dart';
 import '../services/family_finance.dart';
 import '../core/theme/app_colors.dart';
@@ -227,6 +227,29 @@ class _SettingsScreenState extends State<SettingsScreen>
                           _refreshMembership();
                         },
                       ),
+                      const Divider(height: 1, indent: 56),
+                      ListTile(
+                        leading: Icon(
+                          Icons.receipt_long_outlined,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
+                        ),
+                        title: const Text(
+                          'Payment History',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const PaymentHistoryScreen(),
+                            ),
+                          );
+                        },
+                      ),
                       if (ownsFamilyPlan) ...[
                         const Divider(height: 1, indent: 56),
                         ListTile(
@@ -270,29 +293,6 @@ class _SettingsScreenState extends State<SettingsScreen>
                             isScrollControlled: true,
                             backgroundColor: Colors.transparent,
                             builder: (_) => const CategoryPaymentManagerSheet(),
-                          );
-                        },
-                      ),
-                      const Divider(height: 1, indent: 56),
-                      ListTile(
-                        leading: Icon(
-                          Icons.alarm_on_rounded,
-                          color: AppPalette.adapt(
-                            context,
-                            Color(0xFF426F8C),
-                            AppColorRole.secondary,
-                          ),
-                        ),
-                        title: const Text(
-                          'Payment Reminders & Bills',
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const PaymentRemindersScreen(),
-                            ),
                           );
                         },
                       ),

@@ -294,6 +294,7 @@ open class QuickAddActivity : Activity() {
         if (isEditMode) {
             hidden.visibility = if (family) View.VISIBLE else View.GONE
             findViewById<View>(R.id.privacyHint).visibility = hidden.visibility
+            findViewById<View>(R.id.receiptCard).visibility = View.VISIBLE
             more.visibility = View.VISIBLE
             fun expand(show: Boolean) {
                 panel.visibility = if (show) View.VISIBLE else View.GONE

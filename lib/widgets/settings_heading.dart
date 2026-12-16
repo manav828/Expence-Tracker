@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 class SettingsHeading extends StatelessWidget {
-  const SettingsHeading(this.label, this.info, {super.key});
+  const SettingsHeading(this.label, this.info, {super.key, this.illustration});
   final String label;
   final String info;
+  final Widget? illustration;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -21,7 +22,18 @@ class SettingsHeading extends StatelessWidget {
                   (dialog) => AlertDialog(
                     scrollable: true,
                     title: Text(label),
-                    content: Text(info),
+                    content:
+                        illustration == null
+                            ? Text(info)
+                            : Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                illustration!,
+                                const SizedBox(height: 14),
+                                Text(info),
+                              ],
+                            ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(dialog),
