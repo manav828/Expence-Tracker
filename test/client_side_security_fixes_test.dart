@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:expense_tracker/core/config/app_config.dart';
 import 'package:expense_tracker/services/cloudflare_r2_service.dart';
 import 'package:expense_tracker/services/data_export_service.dart';
 import 'package:expense_tracker/services/split_service.dart';
@@ -9,13 +8,7 @@ import 'package:expense_tracker/models/split_models.dart';
 
 void main() {
   group('[SEC-03] Cloudflare R2 Master Storage Secrets', () {
-    test('Default R2 credentials are empty strings and hasR2Configured is false', () {
-      expect(AppConfig.r2AccessKeyId, isEmpty);
-      expect(AppConfig.r2SecretAccessKey, isEmpty);
-      expect(AppConfig.hasR2Configured, isFalse);
-    });
-
-    test('CloudflareR2Service aborts gracefully when R2 is unconfigured', () async {
+    test('Media operations fail closed without a signed-in session', () async {
       final uploadRes = await CloudflareR2Service.instance.uploadBytes(
         bytes: Uint8List.fromList([1, 2, 3]),
         path: 'receipts/test.jpg',

@@ -47,32 +47,6 @@ class AppConfig {
     defaultValue: '54231264-d3ff3246617b74558e914701c',
   );
 
-  // --- Cloudflare R2 Storage (Receipts & Banners) ---
-  static const String r2AccountId = String.fromEnvironment(
-    'R2_ACCOUNT_ID',
-    defaultValue: 'e8acbf2339145c4be33e745c659773a1',
-  );
-
-  static const String r2BucketName = String.fromEnvironment(
-    'R2_BUCKET_NAME',
-    defaultValue: 'expencircle-storage',
-  );
-
-  static const String r2AccessKeyId = String.fromEnvironment(
-    'R2_ACCESS_KEY_ID',
-    defaultValue: '',
-  );
-
-  static const String r2SecretAccessKey = String.fromEnvironment(
-    'R2_SECRET_ACCESS_KEY',
-    defaultValue: '',
-  );
-
-  static const String r2PublicBaseUrl = String.fromEnvironment(
-    'R2_PUBLIC_BASE_URL',
-    defaultValue: 'https://pub-5931ad4398be42b6a8a7426e57c49b6b.r2.dev',
-  );
-
   // --- Feature Flags & Timeouts ---
   static const int apiTimeoutSeconds = 10;
   static const int imageSearchTimeoutSeconds = 5;
@@ -82,11 +56,4 @@ class AppConfig {
   static bool get hasPixabayConfigured =>
       pixabayApiKey.isNotEmpty &&
       pixabayApiKey != 'YOUR_PIXABAY_API_KEY_HERE';
-
-  /// Returns true if Cloudflare R2 credentials are configured.
-  static bool get hasR2Configured =>
-      r2AccountId.isNotEmpty &&
-      r2BucketName.isNotEmpty &&
-      r2AccessKeyId.isNotEmpty &&
-      r2SecretAccessKey.isNotEmpty;
 }

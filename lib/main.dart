@@ -41,12 +41,13 @@ String? extractInviteCode(Uri uri) => InviteCodeParser.extractInviteCode(uri);
 Future<void> uploadNotificationReceipt() async {
   WidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('expencircle/receipt');
-  if (!AppConfig.hasR2Configured) {
-    await channel.invokeMethod<void>('unconfigured');
-    return;
-  }
   String? url;
   try {
+    // Notification editing runs in a separate Flutter engine.
+    await Supabase.initialize(
+      url: AppConfig.supabaseUrl,
+      publishableKey: AppConfig.supabaseAnonKey,
+    );
     final image = await channel.invokeMapMethod<String, dynamic>('image');
     if (image != null) {
       url = await CloudflareR2Service.instance.uploadImage(

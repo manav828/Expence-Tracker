@@ -8,7 +8,7 @@ The architecture adheres to Clean Architecture principles:
 - **Separation of Concerns:** UI widgets represent declarative rendering state, delegating business rules, algorithms, and network operations to Providers and Services.
 - **Offline-First Resilience:** All essential functionality (expense tracking, category management, budgets, and split debts) functions smoothly offline using SQLite. Mutations made while offline are queued in `split_sync_queue` and drained to Supabase upon reconnection.
 - **Privacy & Security Invariant:** Cloud data isolation uses Supabase Row-Level Security (RLS) linked to `auth.uid()`. Third-party vendor identities (Supabase, Cloudflare R2, Pixabay) are sanitized by `ErrorHandler` and never leaked into user-facing UI messages.
-- **Config Decoupling:** Credentials, endpoints, and OAuth client IDs are compiled via `--dart-define` using `AppConfig`, avoiding hardcoded secrets in version control.
+- **Config Decoupling:** Public endpoints and OAuth client IDs are compiled via `--dart-define` using `AppConfig`, avoiding hardcoded secrets in version control.
 
 ---
 
@@ -52,7 +52,7 @@ lib/
 │   ├── auth_service.dart            # Supabase auth, Google In-App & Web OAuth, guest mode
 │   ├── database_service.dart        # SQLite and Supabase data access layer
 │   ├── split_service.dart           # Group collaboration, debt simplification, offline sync queue
-│   ├── cloudflare_r2_service.dart   # AWS SigV4 image/receipt upload & deletion pipeline
+│   ├── cloudflare_r2_service.dart   # Authenticated media client
 │   ├── pixabay_service.dart         # Contextual group cover search with curated fallbacks
 │   ├── google_sheets_service.dart   # Webhook background export to Google Sheets
 │   ├── data_export_service.dart     # CSV/JSON formula-injection-safe export service
@@ -90,12 +90,7 @@ To compile or test with specific custom keys:
 flutter run \
   --dart-define=SUPABASE_URL=https://your-project.supabase.co \
   --dart-define=SUPABASE_ANON_KEY=your_key \
-  --dart-define=PIXABAY_API_KEY=your_pixabay_key \
-  --dart-define=R2_ACCOUNT_ID=your_r2_id \
-  --dart-define=R2_BUCKET_NAME=your_r2_bucket \
-  --dart-define=R2_ACCESS_KEY_ID=your_r2_access_key \
-  --dart-define=R2_SECRET_ACCESS_KEY=your_r2_secret \
-  --dart-define=R2_PUBLIC_BASE_URL=https://your-cdn.r2.dev
+  --dart-define=PIXABAY_API_KEY=your_pixabay_key
 ```
 
 In development, default values configured in `AppConfig` provide out-of-the-box operation.
@@ -138,7 +133,7 @@ State is managed using `Provider` with `ChangeNotifier`:
 ## 6. Cloudflare R2 Media & Receipt Pipeline
 
 Receipts and group cover photos are stored in Cloudflare R2 object storage:
-- Direct upload using AWS Signature Version 4 HMAC-SHA256 authenticated `PUT` requests (`CloudflareR2Service`).
+- Authenticated media writes use the Supabase `r2-media` function. See [server setup](docs/R2.md).
 - Returns public CDN URLs (`https://pub-*.r2.dev/...`).
 - If an expense creation fails, uploaded receipt files are cleaned up via `deleteByUrl` to avoid orphaned objects.
 

@@ -4,7 +4,6 @@ import 'package:uuid/uuid.dart';
 import '../models/trip_photo.dart';
 import 'file_picker_service.dart';
 import 'cloudflare_r2_service.dart';
-import '../core/config/app_config.dart';
 
 class TripPhotoService {
   static final TripPhotoService instance = TripPhotoService._();
@@ -123,7 +122,7 @@ class TripPhotoService {
       String? photoUrl;
 
       // 1. Try Cloudflare R2 first (app's primary media storage)
-      if (AppConfig.hasR2Configured) {
+      if (client.auth.currentSession != null) {
         photoUrl = await CloudflareR2Service.instance.uploadBytes(
           bytes: file.bytes,
           path: storagePath,
@@ -198,7 +197,8 @@ class TripPhotoService {
     String url,
     String? storagePath,
   ) async {
-    if (url.contains('r2.dev') || url.contains('cloudflarestorage.com')) {
+    if (Uri.tryParse(url)?.path.contains('/media/vaults/') == true ||
+        url.contains('r2.dev') || url.contains('cloudflarestorage.com')) {
       await CloudflareR2Service.instance.deleteByUrl(url);
     } else if (storagePath != null && storagePath.isNotEmpty) {
       await client.storage.from(_bucketName).remove([storagePath]);

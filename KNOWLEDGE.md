@@ -112,22 +112,12 @@ Compile-time config lives in `lib/core/config/app_config.dart` (read via `String
 | `GOOGLE_ANDROID_CLIENT_ID` | Google Android OAuth Client ID | Android Google Sign-In |
 | `GOOGLE_IOS_CLIENT_ID` | Google iOS OAuth Client ID | iOS Google Sign-In |
 | `PIXABAY_API_KEY` | Pixabay image search key | Dynamic group banner search (`PixabayService`) |
-| `R2_ACCOUNT_ID` | Cloudflare account ID | R2 S3-compatible endpoint |
-| `R2_BUCKET_NAME` | Cloudflare R2 bucket name | Receipt, avatar & trip photo storage |
-| `R2_ACCESS_KEY_ID` | R2 S3 access key ID | AWS SigV4 signed `PUT`/`DELETE` requests |
-| `R2_SECRET_ACCESS_KEY` | R2 S3 secret key | HMAC-SHA256 SigV4 signing (keep secret!) |
-| `R2_PUBLIC_BASE_URL` | Public CDN base URL (`https://pub-*.r2.dev`) | Public image URLs stored in DB |
 
 Example parameterized run:
 ```bash
 flutter run \
   --dart-define=SUPABASE_URL=https://your-project.supabase.co \
   --dart-define=SUPABASE_ANON_KEY=your_publishable_key \
-  --dart-define=R2_ACCOUNT_ID=your_r2_account \
-  --dart-define=R2_BUCKET_NAME=your_bucket \
-  --dart-define=R2_ACCESS_KEY_ID=your_r2_key \
-  --dart-define=R2_SECRET_ACCESS_KEY=your_r2_secret \
-  --dart-define=R2_PUBLIC_BASE_URL=https://pub-your-cdn.r2.dev \
   --dart-define=PIXABAY_API_KEY=your_pixabay_key
 ```
 
@@ -302,7 +292,7 @@ The collaborative Split module (`lib/screens/split/*`, `lib/models/split_models.
 ### 4.10 48-Hour Ephemeral Trip Photo Vault
 Implemented across `TripPhoto`, `TripPhotoProvider`, `TripPhotoService`, `TripPhotoLocalLikesService`, and `lib/screens/split/trip_photo_vault_*`:
 - **Purpose:** Lets trip members drop raw trip photos into a shared group vault that automatically expires after **48 hours** (`expires_at = NOW() + 48h`).
-- **Storage Hierarchy:** Uploads via `CloudflareR2Service.uploadBytes()` first (`vaults/{group_id}/{uploader_id}/{timestamp}_{uuid}.{ext}`), falling back to Supabase Storage bucket `trip-vault-photos` when R2 isn't configured, then performs a single bulk `INSERT` into `split_group_photos`.
+- **Storage Hierarchy:** Uploads via `CloudflareR2Service.uploadBytes()` first (`media/vaults/{owner}/{uuid}.{ext}`), falling back to Supabase Storage bucket `trip-vault-photos` when R2 isn't configured, then performs a single bulk `INSERT` into `split_group_photos`.
 - **100% Private Local Likes:** Likes are stored solely in `SharedPreferences` via `TripPhotoLocalLikesService` — zero server writes/table bloat and completely private to the user's phone, with a 1-click **"Download All Liked"** helper (`PhotoDownloadHelper` supporting both Web download and Mobile share/save).
 - **Group Isolation & Ownership:** Enforced by RLS policies (`is_group_member(group_id)` for read/insert, `uploader_id = auth.uid()` for delete).
 
@@ -327,7 +317,7 @@ End-to-end free-tier push notifications (zero Blaze billing required) connecting
 4. **Foreground & Tap Handling:** When the app is foregrounded, `PushNotificationService._handleForegroundMessage` calls native Android `MethodChannel('com.manav.expense/push_notifications')` (`showForegroundNotification`) to display a heads-up system notification (falling back to a SnackBar elsewhere). Tapping the notification opens `SplitGroupDetailScreen` directly on the **Settle** tab (`initialTabIndex: 1`).
 
 ### 4.13 Media Pipeline (Cloudflare R2 & Pixabay)
-- **`CloudflareR2Service` (`lib/services/cloudflare_r2_service.dart`):** Implements pure-Dart **AWS Signature Version 4 (HMAC-SHA256)** `PUT` uploads and `DELETE` cleanup against `https://<accountId>.r2.cloudflarestorage.com/<bucket>/<key>`, returning public CDN URLs (`AppConfig.r2PublicBaseUrl`). Used for receipts, profile avatars, custom group covers, and trip vault photos. Includes `deleteByUrl()` cleanup if saving the associated record fails.
+- Authenticated media writes use the Supabase `r2-media` function. See [server setup](docs/R2.md).
 - **`PixabayService` (`lib/services/pixabay_service.dart`):** Powers `GroupBannerPickerSheet` to search contextual group cover photos with curated local fallback visuals when offline or unconfigured.
 
 ### 4.14 Data Export (CSV, JSON & Google Sheets Sync)
@@ -437,7 +427,7 @@ Personal tables (`user_expenses`, `payment_reminders`, `user_device_tokens`) enf
 - **Store Compliance (`lib/services/app_permission_service.dart` & `MainActivity.kt`):**
   - Never requests sensitive permissions (`RECEIVE_SMS`, `READ_SMS`, `CAMERA`, `PHOTOS`) on cold app launch.
   - Always presents clear in-app rationale bottom sheets before invoking OS prompts, plus Settings navigation links when permanently denied.
-- **Secrets Hygiene:** `.gitignore` ignores `lib/config/api_keys.dart`, build artifacts, and local metadata. Production keys should be supplied via `--dart-define`, GitHub Actions Secrets, and Supabase Edge Function Secrets rather than hardcoded into docs or client files.
+- **Secrets Hygiene:** `.gitignore` ignores `lib/config/api_keys.dart`, build artifacts, and local metadata. Use only public settings in client builds. Keep R2 keys in Supabase Edge Function Secrets.
 
 ---
 
@@ -586,7 +576,7 @@ flutter test --no-pub test/splitwise_test.dart
 
 ### 12.1 Web Deployment (`.github/workflows/deploy.yml` -> Vercel)
 - Automatically triggers on every `push` to `main` (or manual `workflow_dispatch`).
-- Generates `lib/config/api_keys.dart`, installs Flutter dependencies, compiles `flutter build web --release --base-href /` passing Cloudflare R2 `--dart-define`s, copies `vercel.json`, and deploys `./build/web` to production via Vercel CLI (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`).
+- Authenticated media writes use the Supabase `r2-media` function. See [server setup](docs/R2.md).
 
 ### 12.2 Android Release & In-Place Upgrade Safety
 ```powershell
