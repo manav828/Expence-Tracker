@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <script src="/discover/appearance.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#00583e">
+  <title>Auto-Track Bank &amp; UPI Expenses via SMS &amp; Gmail | ExpenCircle</title>
+  <meta name="description" content="Learn how ExpenCircle detects Indian bank debit alerts from Android SMS and Gmail on-device without uploading raw messages or OAuth tokens to any server.">
+  <link rel="canonical" href="https://www.expencircle.com/discover/guides/auto-track-expenses-gmail-sms-india">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-video-preview:-1">
+  <meta property="og:site_name" content="ExpenCircle">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:title" content="Auto-Track Bank &amp; UPI Expenses via SMS &amp; Gmail | ExpenCircle">
+  <meta property="og:description" content="Learn how ExpenCircle detects Indian bank debit alerts from Android SMS and Gmail on-device without uploading raw messages or OAuth tokens to any server.">
+  <meta property="og:url" content="https://www.expencircle.com/discover/guides/auto-track-expenses-gmail-sms-india">
+  <meta property="og:image" content="https://www.expencircle.com/discover/guide-images/sms-logging.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="ExpenCircle product and guide index">
+  <link rel="icon" href="/discover/brand.png">
+  <link rel="stylesheet" href="/discover/guides/guides.css">
+  <link rel="stylesheet" href="/discover/page.css">
+  <link rel="stylesheet" href="/discover/premium.css">
+  <script defer src="/discover/navigation.js"></script>
+  <link rel="stylesheet" href="/discover/appearance.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://www.expencircle.com/discover/guides/auto-track-expenses-gmail-sms-india#article","headline":"How to automatically track bank and UPI expenses using SMS and Gmail alerts safely","description":"Learn how ExpenCircle detects Indian bank debit alerts from Android SMS and Gmail on-device without uploading raw messages or OAuth tokens to any server.","mainEntityOfPage":"https://www.expencircle.com/discover/guides/auto-track-expenses-gmail-sms-india","inLanguage":"en-IN","datePublished":"2026-12-17","dateModified":"2026-12-17","author":{"@type":"Organization","name":"ExpenCircle Editorial Team","url":"https://www.expencircle.com/"},"publisher":{"@type":"Organization","name":"ExpenCircle","logo":{"@type":"ImageObject","url":"https://www.expencircle.com/discover/brand.png"}},"image":"https://www.expencircle.com/discover/guide-images/sms-logging.webp","about":"Auto-tracking"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ExpenCircle","item":"https://www.expencircle.com/"},{"@type":"ListItem","position":2,"name":"Feature guides","item":"https://www.expencircle.com/discover/guides"},{"@type":"ListItem","position":3,"name":"Auto-track expenses from SMS and Gmail","item":"https://www.expencircle.com/discover/guides/auto-track-expenses-gmail-sms-india"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do Android bank SMS detection and Gmail bank alerts work together?","acceptedAnswer":{"@type":"Answer","text":"SMS detection runs immediately when a supported Android bank SMS arrives. Optional Bank alerts from Gmail search up to 50 matching messages from the last 7 days when you open or return to the app, automatically logging new debits with duplicate protection so amounts already captured by SMS are not logged twice."}},{"@type":"Question","name":"Does ExpenCircle upload my Gmail emails or access token to its servers?","acceptedAnswer":{"@type":"Answer","text":"No. ExpenCircle uses the read-only token directly on your mobile device to check matching bank alert senders and parses transaction details locally. Raw email content and your Google OAuth token are never uploaded to ExpenCircle servers."}},{"@type":"Question","name":"Can ExpenCircle send, modify, or delete emails when Gmail is connected?","acceptedAnswer":{"@type":"Answer","text":"No. ExpenCircle requests only read-only Gmail access (gmail.readonly) to detect supported bank transaction alerts. It cannot send, edit, forward, or delete messages."}},{"@type":"Question","name":"Does signing in with Google automatically allow ExpenCircle to read Gmail?","acceptedAnswer":{"@type":"Answer","text":"No. Signing in with Google only authenticates your account. Connecting Bank alerts from Gmail requires a separate, explicit authorization inside Settings, and you can tap Stop checking or revoke Google access anytime."}}]}]}</script>
+  <script src="/discover/guides/guides.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><div class="mast shell"><a class="brand" href="/#top"><img src="/discover/brand.png" width="32" height="32" alt="">ExpenCircle</a>
+  <button class="menu-trigger" aria-controls="primary-links" aria-expanded="false" type="button">Menu <span aria-hidden="true">☰</span></button>
+  <nav id="primary-links" aria-label="Primary navigation"><a href="/#film">App tour</a><a href="/#story">How it works</a><a href="/family">Family</a><a href="/split">Split</a><a href="/#plans">Pricing</a><a href="/discover/guides">Blog</a></nav><a class="btn small" href="/login">Login <span aria-hidden="true">↗</span></a></div></header>
+
+  <main id="main">
+    <section class="article-hero guide-shell">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/discover/guides">Blog</a><span aria-hidden="true">/</span><span>Auto-tracking</span></nav>
+      <p class="eyebrow"><span></span>Auto-tracking · SMS &amp; Gmail privacy guide</p>
+      <h1>Auto-track bank &amp; UPI expenses from SMS and Gmail without server uploads</h1>
+      <p class="article-deck">Many banks skip SMS for small UPI debits but still send email alerts—or send both SMS and email together. See how ExpenCircle combines on-device SMS detection and Gmail bank alerts cleanly without uploading raw messages.</p>
+      <div class="article-meta"><span>By ExpenCircle Editorial Team</span><span>Updated <time datetime="2026-12-17">17 December 2026</time></span><span>6 min read</span></div>
+    </section>
+
+    <div class="article-layout guide-shell">
+      <aside class="article-toc">
+        <p>IN THIS GUIDE</p>
+        <nav aria-label="On this page">
+          <a href="#tldr">Quick answer</a>
+          <a href="#why-both">Why SMS + Gmail matters in India</a>
+          <a href="#compare">SMS vs Gmail comparison</a>
+          <a href="#privacy">Privacy &amp; Google data limits</a>
+          <a href="#setup">Step-by-step setup &amp; control</a>
+          <a href="#questions">Common questions</a>
+        </nav>
+        <a class="toc-back" href="/discover/guides">← All guides</a>
+      </aside>
+
+      <article class="article-body">
+        <section class="quick-answer" id="tldr">
+          <p class="eyebrow">The short answer</p>
+          <h2>How does automatic SMS and Gmail tracking work in ExpenCircle?</h2>
+          <p>On supported mobile builds, ExpenCircle parses bank debit alerts from both Android SMS and optional Gmail bank alerts directly on your phone. Matching new debits auto-log with a confirmation notification while duplicate-checking skips amounts already recorded, and zero raw emails or SMS bodies leave your device.</p>
+          <ul>
+            <li><strong>Instant SMS capture:</strong> Supported Android bank SMS trigger real-time auto-logging with quick Edit or Discard notifications.</li>
+            <li><strong>Gmail catch-up &amp; silent UPI alerts:</strong> Checks up to 50 recent matching bank emails from the past 7 days when you open or return to the app.</li>
+            <li><strong>Strict Limited Use compliance:</strong> Optional permissions can be stopped in one tap without deleting saved ledger entries.</li>
+          </ul>
+        </section>
+
+        <section class="prose-block" id="why-both">
+          <span class="section-index">01 / CLOSING THE ALERT GAP</span>
+          <h2>Why SMS alone misses Indian payments today</h2>
+          <p>Several major Indian banks (including HDFC, ICICI, SBI, and Axis variations depending on account tier) have raised minimum SMS thresholds for small UPI debits like ₹10 to ₹100 while continuing to deliver instant email notifications to your registered Gmail address. Meanwhile, web purchases and card alerts sometimes arrive via email faster than SMS in low-signal indoor areas.</p>
+          <p>Having both channels work side-by-side solves both problems:</p>
+          <ul>
+            <li>When a card swipe or larger UPI payment fires an <strong>Android SMS</strong>, it logs right away.</li>
+            <li>When a ₹10, ₹20, or ₹50 UPI debit only sends an <strong>email alert</strong> from your bank, Gmail detection catches it the next time you open or resume the app—and notifies you just like SMS logging.</li>
+            <li>If your bank sends <strong>both</strong> SMS and email for the same ₹450 transaction, built-in duplicate checks skip the second alert so your ledger stays accurate.</li>
+          </ul>
+        </section>
+
+        <section class="prose-block" id="compare">
+          <span class="section-index">02 / HOW CHANNELS COMPARE</span>
+          <h2>Android SMS vs. Gmail Bank Alerts vs. Manual Batch Entry</h2>
+
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead>
+                <tr>
+                  <th>Feature Detail</th>
+                  <th>Android Bank SMS</th>
+                  <th>Bank Alerts from Gmail</th>
+                  <th>Manual Guided / Batch Entry</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Supported Platforms</strong></td>
+                  <td>Android mobile app</td>
+                  <td>Supported Android &amp; mobile builds</td>
+                  <td>Android &amp; Web app</td>
+                </tr>
+                <tr>
+                  <td><strong>When Detection Runs</strong></td>
+                  <td>As supported debit/credit SMS arrive</td>
+                  <td>On app open, resume, or manual Check now</td>
+                  <td>Whenever you tap +</td>
+                </tr>
+                <tr>
+                  <td><strong>Lookback Window</strong></td>
+                  <td>Incoming messages from enablement</td>
+                  <td>Up to 50 matching messages in last 7 days</td>
+                  <td>Any past or future date</td>
+                </tr>
+                <tr>
+                  <td><strong>Raw Data Sent to Server?</strong></td>
+                  <td>No (parsed locally on phone)</td>
+                  <td>No (parsed locally; token stays on device)</td>
+                  <td>Only if you opt into Cloud backup</td>
+                </tr>
+                <tr>
+                  <td><strong>Permission Optional?</strong></td>
+                  <td>Yes — manual logging always works</td>
+                  <td>Yes — separate from Google Sign-In</td>
+                  <td>Requires zero extra permissions</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="prose-block" id="privacy">
+          <span class="section-index">03 / TRANSPARENT SECURITY</span>
+          <h2>What happens to your email and SMS data (and what never happens)</h2>
+          <p>Financial privacy matters more than convenience. ExpenCircle is architected around minimal exposure and <a href="/privacy-policy#google-data-limits">Google API Services Limited Use</a> rules:</p>
+          <ol>
+            <li><strong>On-device parsing only:</strong> The app uses the read-only access token right on your phone to query matching bank alert senders and parse amount/merchant locally. It never uploads your raw emails, full mailbox metadata, or OAuth token to ExpenCircle servers.</li>
+            <li><strong>No selling, ad targeting, or model training:</strong> ExpenCircle never uses bank alert or ledger entries in AdMob ad requests, never builds credit/loan offers from your spending, and never trains general-purpose AI models on Google user data.</li>
+            <li><strong>Read-only scope explanation:</strong> Google does not provide a separate scope restricted strictly to banking senders, so the prompt asks for <code>gmail.readonly</code>. That scope cannot send, alter, or delete emails.</li>
+            <li><strong>Saved entries follow your ledger rule:</strong> Only expenses saved into your ledger enter your storage mode (Local or Cloud backup), CSV/JSON exports, or Family totals if you use Family Finance.</li>
+          </ol>
+        </section>
+
+        <section class="prose-block" id="setup">
+          <span class="section-index">04 / ACTIVATION &amp; CONTROL</span>
+          <h2>How to turn on SMS and Gmail alerts—or stop anytime</h2>
+          <h3>Turn on Bank SMS logging</h3>
+          <p>Open <strong>Profile &amp; Settings → Bank SMS logging</strong> in the Android app, review the permission explanation, and test your bank's format using the built-in sample message tester.</p>
+
+          <h3>Turn on Bank alerts from Gmail</h3>
+          <p>Open <strong>Profile &amp; Settings → Bank alerts from Gmail → Connect Gmail</strong>. Complete Google's consent screen to review recent bank alerts. New debit alerts log automatically with a notification, while earlier alerts from the last 7 days appear neatly in the review queue to save or dismiss.</p>
+
+          <h3>Stop or revoke access cleanly</h3>
+          <p>You can stop Gmail checking immediately via <strong>Settings → Bank alerts from Gmail → Stop checking</strong> or remove access completely inside your Google Account connections. Disconnecting stops future scans while keeping your previously saved ledger entries untouched.</p>
+        </section>
+
+        <div class="author-trust">
+          <strong>Editorial verification · ExpenCircle Product &amp; Privacy Team</strong>
+          <p>All Gmail and SMS technical behaviors verified against ExpenCircle's <a href="/privacy-policy#gmail-bank-alerts">Privacy Policy (16 Dec 2026)</a> and Android/mobile runtime architecture.</p>
+        </div>
+
+        <section id="questions">
+          <h2>Frequently asked questions</h2>
+          <div class="faq-list">
+            <details><summary>How do Android bank SMS detection and Gmail bank alerts work together?</summary><p>SMS detection runs immediately when a supported Android bank SMS arrives. Optional Bank alerts from Gmail search up to 50 matching messages from the last 7 days when you open or return to the app, automatically logging new debits with duplicate protection so amounts already captured by SMS are not logged twice.</p></details>
+            <details><summary>Does ExpenCircle upload my Gmail emails or access token to its servers?</summary><p>No. ExpenCircle uses the read-only token directly on your mobile device to check matching bank alert senders and parses transaction details locally. Raw email content and your Google OAuth token are never uploaded to ExpenCircle servers.</p></details>
+            <details><summary>Can ExpenCircle send, modify, or delete emails when Gmail is connected?</summary><p>No. ExpenCircle requests only read-only Gmail access (gmail.readonly) to detect supported bank transaction alerts. It cannot send, edit, forward, or delete messages.</p></details>
+            <details><summary>Does signing in with Google automatically allow ExpenCircle to read Gmail?</summary><p>No. Signing in with Google only authenticates your account. Connecting Bank alerts from Gmail requires a separate, explicit authorization inside Settings, and you can tap Stop checking or revoke Google access anytime.</p></details>
+          </div>
+        </section>
+
+        <div class="article-end">
+          <span class="eyebrow">Skip Manual Typing</span>
+          <h2>Turn payment alerts into organized expenses.</h2>
+          <p>Try manual entry free on Web right now or enable optional on-device SMS &amp; Gmail detection on mobile.</p>
+          <a class="guide-cta" href="/app/">Open ExpenCircle ↗</a>
+        </div>
+      </article>
+    </div>
+
+    <section class="related-guides guide-shell">
+      <p class="eyebrow">Keep exploring</p>
+      <h2>Related automation &amp; privacy guides</h2>
+      <div>
+        <a href="/discover/guides/sms-logging"><small>Daily money</small><h3>Auto-Log Bank SMS Transactions on Android</h3><span>Read guide <span aria-hidden="true">↗</span></span></a>
+        <a href="/discover/guides/track-small-upi-payments-without-sms"><small>Everyday problems</small><h3>Track Small UPI Payments Without Bank SMS</h3><span>Read guide <span aria-hidden="true">↗</span></span></a>
+        <a href="/discover/guides/local-first-vs-cloud-expense-tracker-privacy"><small>Your data</small><h3>Local-First vs Cloud Sync Privacy Explained</h3><span>Read guide <span aria-hidden="true">↗</span></span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="guide-footer guide-shell">
+    <div><a class="guide-brand" href="/"><img src="/discover/brand.png" width="28" height="28" alt="">ExpenCircle</a><p>Understand your money.<br>Enjoy what it makes possible.</p></div>
+    <nav aria-label="Footer"><a href="/discover/guides">All feature guides</a><a href="/#plans">Compare plans</a><a href="/privacy-policy">Privacy Policy</a><a href="/app/">Open ExpenCircle</a></nav>
+    <small>© 2026 ExpenCircle · Personal Finance Guides</small>
+  </footer>
+</body>
+</html>

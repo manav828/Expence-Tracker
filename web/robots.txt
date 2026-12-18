@@ -1,4 +1,37 @@
 User-agent: *
-Allow: /discover/
+Allow: /
+Disallow: /admin
+Disallow: /console/
 
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /console/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /console/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /console/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /console/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /console/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /console/
+
+Sitemap: https://www.expencircle.com/sitemap.xml
 Sitemap: https://www.expencircle.com/discover/sitemap.xml

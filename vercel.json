@@ -4,6 +4,7 @@
     "deploymentEnabled": false
   },
   "rewrites": [
+    {"source": "/gmail", "destination": "/discover/gmail"},
     {"source": "/family", "destination": "/discover/family"},
     {"source": "/split", "destination": "/discover/split"},
     {"source": "/delete-account", "destination": "/discover/delete-account"},
@@ -30,6 +31,10 @@
     {
       "source": "/discover/guides/:slug",
       "destination": "/discover/guides/:slug/index"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/discover/sitemap.xml"
     },
     {
       "source": "/admin",
@@ -85,6 +90,16 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/guides",
+      "destination": "/discover/guides",
+      "permanent": true
+    },
+    {
+      "source": "/guides/:slug",
+      "destination": "/discover/guides/:slug",
+      "permanent": true
+    },
     {
       "source": "/family-invite/:token",
       "destination": "/app/?familyInvite=:token",

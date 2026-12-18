@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpenCircle | Hero Concept Showcase</title>
+  <meta name="description" content="ExpenCircle hero showcase featuring auto-logged SMS and Gmail capture, Personal and Family sync, and scroll-choreographed product motion.">
+  <meta name="theme-color" content="#f9f2da">
+  <link rel="icon" href="brand.png">
+  <style>
+    @font-face {
+      font-family: "Inter";
+      src: url("fonts/inter.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Caveat";
+      src: url("fonts/caveat.woff2") format("woff2");
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --cream: #faf8ef;
+      --sky-top: #f9f1d8;
+      --sky-mid: #faf8ef;
+      --sky-low: #ebf1db;
+      --surface: #ffffff;
+      --surface-soft: #f3f1e5;
+      --ink: #1b2412;
+      --muted: #566045;
+      --forest: #172716;
+      --olive: #556522;
+      --sage: #c6d99b;
+      --terracotta: #b84426;
+      --sun-gold: #f6be68;
+      --border: #d7dec0;
+      --emerald: #2d5a27;
+      --shadow-soft: 0 24px 56px -22px rgba(23, 39, 22, 0.22);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--sky-top);
+      color: var(--ink);
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      line-height: 1.5;
+      background: var(--sky-top);
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .shell {
+      width: min(1220px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    /* Scroll Progress Hairline */
+    .scroll-meter {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 3px;
+      z-index: 90;
+      background: transparent;
+      pointer-events: none;
+    }
+    .scroll-meter > span {
+      display: block;
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--terracotta), var(--olive), var(--sage));
+      transform-origin: left center;
+      transform: scaleX(var(--scroll-progress, 0));
+      transition: transform 0.05s linear;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1.2;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 12px 24px;
+      border: 1px solid transparent;
+      transition: transform 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out), background 0.22s ease;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+    .btn-primary {
+      background: var(--forest);
+      color: var(--cream);
+      box-shadow: 0 14px 26px -14px rgba(23, 39, 22, 0.58);
+    }
+    .btn-primary:hover {
+      background: var(--terracotta);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--forest);
+      padding: 10px 14px;
+    }
+    .btn-ghost:hover {
+      background: rgba(85, 101, 34, 0.1);
+    }
+
+    /* Pure Hero Track (100% Hero Focus) */
+    .hero-journey {
+      position: relative;
+      height: 225svh;
+      background: var(--sky-top);
+    }
+
+    /* Transparent Navbar integrated at top of stage */
+    .site-nav {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 72px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.12rem;
+      letter-spacing: -0.03em;
+      color: var(--forest);
+      flex-shrink: 0;
+    }
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .nav-links button,
+    .nav-links a {
+      background: transparent;
+      border: 0;
+      color: inherit;
+      padding: 6px 2px;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+    .nav-links button:hover,
+    .nav-links a:hover {
+      color: var(--terracotta);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .mobile-toggle {
+      display: none;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      flex-shrink: 0;
+      color: var(--forest);
+    }
+    .mobile-login-link {
+      display: none;
+    }
+
+    /* Sticky Full-Viewport Cinema Stage using Flex Flow to guarantee ZERO CTA-Phone Overlap */
+    .hero-stage {
+      --p: 0;
+      --rise: 0;
+      --flow: 0;
+      --mx: 0px;
+      --my: 0px;
+      --center-shift: -230px;
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      min-height: 580px;
+      overflow: hidden;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: clamp(72px, 10.2svh, 96px);
+      background:
+        radial-gradient(940px 520px at 20% 50%, rgba(246, 190, 104, 0.26), transparent 62%),
+        radial-gradient(840px 520px at 85% 24%, rgba(198, 217, 155, 0.34), transparent 64%),
+        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 54%, var(--sky-low) 100%);
+    }
+
+    /* Layer 1: Multi-Plane Sunlit Horizon + Moving Ledger Stream */
+    .horizon-world {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      transform-origin: 50% 72%;
+      transform:
+        translate3d(calc(var(--mx) * 0.35), calc(var(--my) * 0.35), 0)
+        scale(calc(1 + var(--p) * 0.14));
+      will-change: transform;
+    }
+
+    .dawn-sun {
+      position: absolute;
+      left: 26%;
+      top: 53%;
+      width: clamp(72px, 6.8vw, 108px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 36%, #ffe6a5 0%, var(--sun-gold) 52%, #e98a52 100%);
+      box-shadow: 0 0 68px 20px rgba(246, 190, 104, 0.44);
+      transform:
+        translate3d(-50%, calc(-24% - 135px * var(--p)), 0)
+        scale(calc(1 + 0.16 * var(--p)));
+      will-change: transform;
+    }
+
+    .contour-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .flow-arc {
+      fill: none;
+      stroke: rgba(85, 101, 34, 0.34);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-dasharray: 6 9;
+      animation: flowDash 16s linear infinite;
+    }
+    .flow-arc.alt {
+      stroke: rgba(184, 68, 38, 0.28);
+      animation-direction: reverse;
+      animation-duration: 20s;
+    }
+    @keyframes flowDash {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: -220; }
+    }
+
+    /* Kinetic Ledger Express Strip gliding cleanly beneath phones once they rise into center */
+    .moving-ledger-ribbon {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: clamp(24px, 4.4svh, 52px);
+      z-index: 22;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+      gap: clamp(16px, 3.2vw, 42px);
+      transform: translate3d(calc(4vw - 8vw * var(--flow)), calc(30px * (1 - var(--flow))), 0);
+      opacity: clamp(0, calc((var(--flow) - 0.14) * 1.45), 1);
+      will-change: transform, opacity;
+    }
+    .transit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(215, 222, 192, 0.95);
+      box-shadow: 0 10px 24px -14px rgba(23, 39, 22, 0.22);
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--forest);
+      animation: transitFloat 5.6s ease-in-out infinite;
+    }
+    .transit-pill:nth-child(2) { animation-delay: -1.8s; margin-top: -14px; }
+    .transit-pill:nth-child(3) { animation-delay: -3.6s; }
+    .transit-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--olive);
+    }
+    .transit-dot.red { background: var(--terracotta); }
+    @keyframes transitFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Layer 2: Moveable Sky Elements (Floating Coins/Receipts + Swooping Paper-Receipt Plane) */
+    .sky-orbit-left {
+      position: absolute;
+      left: clamp(28px, 5vw, 84px);
+      top: clamp(88px, 14.5svh, 142px);
+      z-index: 6;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 11px;
+      transform:
+        translate3d(calc(34px * var(--p) + var(--mx) * 0.7), calc(-46px * var(--p) + var(--my) * 0.7), 0);
+      will-change: transform;
+    }
+    .sky-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(215, 222, 192, 0.92);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--olive);
+      box-shadow: 0 8px 20px -12px rgba(23, 39, 22, 0.22);
+      animation: gentleBob 5.8s ease-in-out infinite;
+    }
+    .sky-badge.offset {
+      margin-left: 34px;
+      animation-delay: -2.6s;
+    }
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Custom Paper Receipt Plane soaring across open sky once headline clears (--flow) */
+    .sky-plane-flight {
+      position: absolute;
+      right: clamp(28px, 5.5vw, 88px);
+      top: clamp(92px, 14svh, 134px);
+      z-index: 15;
+      pointer-events: none;
+      transform:
+        translate3d(calc(-31vw * var(--flow) + var(--mx) * 0.9), calc(-32px * var(--flow) + var(--my) * 0.9), 0)
+        rotate(calc(-8deg * var(--flow)))
+        scale(calc(1 + 0.16 * var(--flow)));
+      will-change: transform;
+    }
+    .plane-craft {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: capsuleCruise 5.2s ease-in-out infinite;
+    }
+    .plane-svg {
+      width: 52px;
+      height: 44px;
+      filter: drop-shadow(0 12px 16px rgba(184, 68, 38, 0.28));
+    }
+    .plane-trail-tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--forest);
+      box-shadow: 0 10px 22px -12px rgba(23, 39, 22, 0.22);
+    }
+    @keyframes capsuleCruise {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-9px) rotate(1.5deg); }
+    }
+
+    /* Floating Rupee Coin Token */
+    .sky-coin {
+      position: absolute;
+      right: clamp(56px, 12vw, 190px);
+      top: clamp(185px, 28svh, 250px);
+      z-index: 5;
+      pointer-events: none;
+      transform:
+        translate3d(calc(-95px * var(--p) + var(--mx)), calc(-75px * var(--p) + var(--my)), 0)
+        rotate(calc(20deg * var(--p)));
+      will-change: transform;
+    }
+    .sky-coin-disc {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #fff0bb, #f2b755 68%, #cc7b2e 100%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 14px 28px -12px rgba(184, 68, 38, 0.36);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--forest);
+      animation: coinSpin 6.8s ease-in-out infinite;
+    }
+    @keyframes coinSpin {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Layer 3: Centered Hero Copy (Flow child — NEVER overlaps phone below at ANY screen height) */
+    .hero-opening {
+      position: relative;
+      width: min(760px, calc(100% - 40px));
+      text-align: center;
+      z-index: 20;
+      flex-shrink: 0;
+      transform: translate3d(0, calc(-150px * var(--p)), 0) scale(calc(1 - 0.04 * var(--p)));
+      opacity: clamp(0, calc(1.12 - var(--p) * 3.5), 1);
+      will-change: transform, opacity;
+    }
+    .hero-hook {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 13px 4px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--olive);
+      margin-bottom: 8px;
+      box-shadow: 0 6px 18px -12px rgba(23, 39, 22, 0.2);
+    }
+    .hero-hook .dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--forest);
+      color: var(--cream);
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+    .hero-preline {
+      font-family: "Caveat", cursive;
+      font-size: clamp(1.15rem, 1.65vw, 1.48rem);
+      color: var(--olive);
+      margin: 0 0 2px;
+      font-weight: 600;
+    }
+    .hero-opening h1 {
+      margin: 0 auto 10px;
+      font-size: clamp(2.1rem, 4.1vw, 3.8rem);
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+      color: var(--forest);
+    }
+    .editorial-accent {
+      font-family: "Georgia", "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--terracotta);
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      margin: 0 auto 16px;
+      font-size: clamp(0.9rem, 1.06vw, 1.02rem);
+      color: var(--muted);
+      max-width: 54ch;
+    }
+    .hero-cta-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Layer 4: Center Phone Cluster (Viewport-height adaptive; guaranteed spacing below CTA) */
+    .device-cluster {
+      position: relative;
+      z-index: 12;
+      flex-shrink: 0;
+      margin-top: clamp(22px, 3.8svh, 42px);
+      width: clamp(184px, min(15.2vw, 29svh), 240px);
+      transform:
+        translate3d(0, calc(var(--center-shift, -240px) * var(--rise)), 0)
+        scale(calc(1 + 0.08 * var(--rise)));
+      transform-origin: center top;
+      will-change: transform;
+    }
+
+    /* Rear Fanned App Screens */
+    .fan-screen {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      width: clamp(144px, min(11.8vw, 23svh), 184px);
+      background: #172716;
+      border-radius: 24px;
+      padding: 8px;
+      box-shadow: 0 28px 54px -22px rgba(23, 39, 22, 0.36);
+      border: 1px solid rgba(198, 217, 155, 0.28);
+      will-change: transform, opacity;
+    }
+    .fan-screen img {
+      width: 100%;
+      border-radius: 17px;
+    }
+    .fan-left {
+      z-index: 1;
+      opacity: clamp(0.3, calc(0.3 + var(--flow) * 0.74), 1);
+      transform:
+        translate3d(calc(-50% - 20px - clamp(144px, 13.2vw, 190px) * var(--flow)), calc(16px * (1 - var(--flow))), 0)
+        rotate(calc(-3deg - 5.5deg * var(--flow)))
+        scale(calc(0.84 + 0.1 * var(--flow)));
+    }
+    .fan-right {
+      z-index: 1;
+      opacity: clamp(0.3, calc(0.3 + var(--flow) * 0.74), 1);
+      transform:
+        translate3d(calc(-50% + 20px + clamp(144px, 13.2vw, 190px) * var(--flow)), calc(16px * (1 - var(--flow))), 0)
+        rotate(calc(3deg + 5.5deg * var(--flow)))
+        scale(calc(0.84 + 0.1 * var(--flow)));
+    }
+
+    .phone-frame {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      background: #162212;
+      border-radius: 32px;
+      padding: 9px;
+      box-shadow:
+        0 34px 70px -24px rgba(23, 39, 22, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.55) inset;
+    }
+    .phone-frame img {
+      width: 100%;
+      border-radius: 24px;
+    }
+
+    /* Interactive Floating Side Wings (Non-overlapping corridor at y=0 and p=1) */
+    .wing-card {
+      position: absolute;
+      z-index: 25;
+      pointer-events: auto;
+      width: clamp(212px, 16.5vw, 242px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow-soft);
+      will-change: transform;
+      transition: box-shadow 0.25s ease;
+    }
+    .wing-card:hover {
+      box-shadow: 0 28px 58px -18px rgba(23, 39, 22, 0.3);
+    }
+    .wing-left {
+      left: clamp(20px, 2.8vw, 44px);
+      bottom: clamp(74px, 12.2svh, 110px);
+      transform:
+        translate3d(calc(-6px * var(--flow) + var(--mx) * -0.45), calc(-1 * clamp(190px, 34svh, 290px) * var(--flow) + var(--my) * -0.45), 0)
+        rotate(calc(-1.5deg + 1.5deg * var(--flow)));
+    }
+    .wing-right {
+      right: clamp(20px, 2.8vw, 44px);
+      bottom: clamp(74px, 12.2svh, 110px);
+      transform:
+        translate3d(calc(6px * var(--flow) + var(--mx) * 0.45), calc(-1 * clamp(180px, 32svh, 275px) * var(--flow) + var(--my) * 0.45), 0)
+        rotate(calc(1.5deg - 1.5deg * var(--flow)));
+    }
+
+    .alert-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--emerald);
+      background: rgba(45, 90, 39, 0.11);
+      padding: 4px 9px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+    }
+    .wing-card strong {
+      display: block;
+      font-size: 0.94rem;
+      color: var(--forest);
+      line-height: 1.3;
+    }
+    .wing-card small {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .alert-tabs {
+      display: inline-flex;
+      gap: 5px;
+      margin-top: 10px;
+      background: var(--surface-soft);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .chip-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .chip-btn.active {
+      background: var(--forest);
+      color: var(--cream);
+    }
+
+    .family-mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 9px;
+      gap: 8px;
+    }
+    .family-mini-total {
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--forest);
+      letter-spacing: -0.02em;
+    }
+    .family-mini-avatars {
+      display: flex;
+      align-items: center;
+    }
+    .family-mini-avatars span {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: var(--sage);
+      color: var(--forest);
+      border: 2px solid var(--surface);
+      margin-left: -6px;
+    }
+    .family-mini-avatars span:first-child { margin-left: 0; }
+    .family-mini-avatars[hidden] { display: none; }
+
+    /* Layer 5: Foreground Depth Framing & Scroll Cue */
+    .fg-corner {
+      position: absolute;
+      bottom: -8px;
+      z-index: 18;
+      pointer-events: none;
+      width: clamp(190px, 24vw, 370px);
+      height: clamp(82px, 11vw, 155px);
+      will-change: transform;
+    }
+    .fg-corner-left {
+      left: -24px;
+      transform-origin: left bottom;
+      transform: scale(calc(1 + 0.52 * var(--p))) translate3d(calc(-24px * var(--p)), calc(16px * var(--p)), 0);
+    }
+    .fg-corner-right {
+      right: -24px;
+      transform-origin: right bottom;
+      transform: scale(calc(1 + 0.52 * var(--p))) translate3d(calc(24px * var(--p)), calc(16px * var(--p)), 0);
+    }
+
+    .scroll-cue {
+      position: absolute;
+      left: clamp(20px, 2.8vw, 44px);
+      bottom: 16px;
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--forest);
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      opacity: clamp(0, calc(1 - var(--p) * 5.2), 1);
+      transition: opacity 0.12s linear;
+    }
+    .scroll-mouse {
+      width: 16px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid var(--olive);
+      position: relative;
+    }
+    .scroll-mouse::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      width: 3px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--terracotta);
+      transform: translateX(-50%);
+      animation: wheelBounce 1.7s ease-in-out infinite;
+    }
+    @keyframes wheelBounce {
+      0%, 100% { transform: translate(-50%, 0); opacity: 1; }
+      65% { transform: translate(-50%, 7px); opacity: 0.25; }
+    }
+
+    /* Dark sculpted ground lip rising softly at bottom end of scroll sequence */
+    .stage-floor-crest {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      z-index: 19;
+      height: clamp(26px, 5svh, 58px);
+      pointer-events: none;
+      transform: translate3d(0, calc(42px * (1 - var(--flow))), 0);
+      opacity: clamp(0.15, calc(0.15 + var(--flow) * 0.9), 1);
+      will-change: transform, opacity;
+    }
+    .stage-floor-crest svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .fan-left {
+        transform:
+          translate3d(calc(-50% - 16px - 130px * var(--flow)), calc(14px * (1 - var(--flow))), 0)
+          rotate(calc(-3deg - 5deg * var(--flow)))
+          scale(calc(0.8 + 0.08 * var(--flow)));
+      }
+      .fan-right {
+        transform:
+          translate3d(calc(-50% + 16px + 130px * var(--flow)), calc(14px * (1 - var(--flow))), 0)
+          rotate(calc(3deg + 5deg * var(--flow)))
+          scale(calc(0.8 + 0.08 * var(--flow)));
+      }
+      .wing-card {
+        width: 206px;
+        padding: 12px 13px;
+      }
+      .sky-coin { display: none; }
+    }
+
+    @media (max-width: 900px) {
+      .hero-journey {
+        height: auto;
+      }
+      .hero-stage {
+        position: relative;
+        height: auto;
+        min-height: 100svh;
+        padding: 90px 0 48px;
+      }
+      .hero-opening {
+        transform: none !important;
+        opacity: 1 !important;
+      }
+      .device-cluster {
+        margin-top: 26px;
+        width: 232px;
+        transform: none !important;
+      }
+      .fan-screen,
+      .moving-ledger-ribbon,
+      .sky-orbit-left,
+      .sky-plane-flight,
+      .sky-coin,
+      .scroll-cue,
+      .fg-corner,
+      .stage-floor-crest {
+        display: none;
+      }
+      .wing-stack-mobile {
+        width: min(460px, calc(100% - 40px));
+        margin-top: 20px;
+        display: grid;
+        gap: 14px;
+        position: relative;
+        z-index: 25;
+      }
+      .wing-card {
+        position: relative;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        width: 100%;
+        transform: none !important;
+      }
+    }
+
+    @media (min-width: 901px) {
+      .wing-stack-mobile {
+        display: contents;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav-inner { gap: 10px; }
+      .brand { font-size: 1rem; gap: 8px; flex-shrink: 0; }
+      .brand img { width: 28px; height: 28px; }
+      .nav-links,
+      .nav-actions .btn-ghost {
+        display: none;
+      }
+      .nav-actions { gap: 8px; flex-shrink: 0; }
+      .nav-actions .btn-primary {
+        padding: 9px 14px;
+        font-size: 0.84rem;
+      }
+      .mobile-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 11px;
+        font-size: 0.84rem;
+      }
+      .nav-links.open {
+        display: flex;
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        top: 72px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 18px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: var(--shadow-soft);
+      }
+      .nav-links.open .mobile-login-link {
+        display: inline-block;
+        color: var(--forest);
+        font-weight: 700;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .hero-journey { height: auto; }
+      .hero-stage {
+        position: relative;
+        height: auto;
+        min-height: 100svh;
+        padding: 92px 0 56px;
+      }
+      .hero-opening,
+      .device-cluster,
+      .wing-card,
+      .horizon-world,
+      .dawn-sun,
+      .fan-screen,
+      .moving-ledger-ribbon,
+      .sky-orbit-left,
+      .sky-plane-flight,
+      .sky-coin {
+        transform: none !important;
+        opacity: 1 !important;
+      }
+      .transit-pill,
+      .sky-badge,
+      .plane-craft,
+      .sky-coin-disc,
+      .scroll-mouse::after,
+      .flow-arc { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-meter" aria-hidden="true"><span></span></div>
+
+  <!-- Dedicated Hero Showcase Track (100% Hero Focus) -->
+  <section class="hero-journey" id="heroJourney">
+    <header class="site-nav" id="siteNav">
+      <div class="shell nav-inner">
+        <a class="brand" href="#heroJourney">
+          <img src="brand.png" alt="ExpenCircle">
+          <span>ExpenCircle</span>
+        </a>
+
+        <nav class="nav-links" id="navLinks" aria-label="Hero showcase chapters">
+          <button type="button" data-jump="0">Overview</button>
+          <button type="button" data-jump="0.45">Auto-Capture</button>
+          <button type="button" data-jump="1">3-Screen Showcase</button>
+          <button type="button" data-jump="family">Family View</button>
+          <a class="mobile-login-link" href="/login">Login</a>
+        </nav>
+
+        <div class="nav-actions">
+          <a class="btn btn-ghost" href="/login">Login</a>
+          <a class="btn btn-primary" href="/app/">Start free</a>
+          <button class="mobile-toggle" id="menuBtn" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="hero-stage" id="heroStage">
+      <!-- Z-1: Sunlit Dawn Horizon & Organic Financial Contour Hills -->
+      <div class="horizon-world" aria-hidden="true">
+        <div class="dawn-sun"></div>
+        <svg class="contour-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+          <path d="M0,595 Q290,465 590,545 T1180,520 L1440,555 L1440,900 L0,900 Z" fill="#e5eccb" opacity="0.72" />
+          <path d="M0,668 Q350,555 720,635 T1440,605 L1440,900 L0,900 Z" fill="#d7e3b7" opacity="0.86" />
+          <path class="flow-arc" d="M160,720 C325,585 515,570 720,625" />
+          <path class="flow-arc alt" d="M1280,715 C1115,580 925,570 720,625" />
+        </svg>
+      </div>
+
+      <!-- Kinetic Gliding Ledger Pills along the Mid Horizon -->
+      <div class="moving-ledger-ribbon" aria-hidden="true">
+        <span class="transit-pill"><span class="transit-dot"></span>UPI ₹180 · Food</span>
+        <span class="transit-pill"><span class="transit-dot red"></span>Internet ₹799 · Bill Paid</span>
+        <span class="transit-pill"><span class="transit-dot"></span>Family Total ₹57,848</span>
+      </div>
+
+      <!-- Z-2: Moveable Sky Elements (Left drifting tags, Right swooping Paper-Receipt Plane & Floating Coin) -->
+      <div class="sky-orbit-left" aria-hidden="true">
+        <span class="sky-badge">☕ ₹25 Chai · UPI</span>
+        <span class="sky-badge offset">✓ Zero manual typing</span>
+      </div>
+
+      <div class="sky-plane-flight" aria-hidden="true">
+        <div class="plane-craft">
+          <svg class="plane-svg" viewBox="0 0 64 52" fill="none">
+            <path d="M4 23L60 6L43 44L29 30L4 23Z" fill="#b84426" />
+            <path d="M60 6L29 30L27 46L37 35" fill="#7c2814" />
+            <path d="M60 6L23 27" stroke="#faf8ef" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+          </svg>
+          <span class="plane-trail-tag">Live Sync · Instant</span>
+        </div>
+      </div>
+
+      <div class="sky-coin" aria-hidden="true"><span class="sky-coin-disc">₹</span></div>
+
+      <!-- Z-3: Centered Editorial Copy + Single Clean Hero CTA (Flex-flow guaranteed never to touch phone) -->
+      <div class="hero-opening" id="heroOpening">
+        <div class="hero-hook">
+          <span class="dot">₹</span>
+          <span>Personal Ledger · Family Sync · Trip Split</span>
+        </div>
+        <p class="hero-preline">You spend normally. ExpenCircle organizes every rupee.</p>
+        <h1>
+          Spend freely.<br>Watch clarity <span class="editorial-accent">happen.</span>
+        </h1>
+        <p class="hero-sub">
+          Capture bank SMS and Gmail alerts automatically on-device, share one household ledger in real time, and settle group trips without spreadsheets.
+        </p>
+        <div class="hero-cta-wrap">
+          <a class="btn btn-primary" href="/app/">Start free on Web &amp; Android ↗</a>
+        </div>
+      </div>
+
+      <!-- Z-4: Centerpiece Phone + Rear 3-Screen Fan Showcase -->
+      <div class="device-cluster" id="deviceCluster">
+        <div class="fan-screen fan-left" aria-hidden="true">
+          <img src="product-analytics.webp" alt="">
+        </div>
+        <div class="fan-screen fan-right" aria-hidden="true">
+          <img src="product-plan.webp" alt="">
+        </div>
+        <div class="phone-frame">
+          <img src="product-home.webp" alt="ExpenCircle Home screen showing monthly spend, budgets, bills and transactions">
+        </div>
+      </div>
+
+      <!-- Interactive Side Wings (desktop wings flanking cleanly; mobile stacked cleanly below phone) -->
+      <div class="wing-stack-mobile">
+        <div class="wing-card wing-left" id="alertCard">
+          <span class="alert-badge" id="alertSourceBadge">SMS · Auto-Logged</span>
+          <strong id="alertTitle">₹180.00 · UPI Lunch</strong>
+          <small id="alertSub">Food &amp; Dining · Edit or Discard in 1 tap</small>
+          <div class="alert-tabs" role="group" aria-label="Alert source preview">
+            <button class="chip-btn active" type="button" data-alert="sms">Bank SMS</button>
+            <button class="chip-btn" type="button" data-alert="gmail">Gmail Alert</button>
+          </div>
+        </div>
+
+        <div class="wing-card wing-right" id="familySwitchCard">
+          <div class="alert-tabs" role="group" aria-label="Ledger mode toggle" style="margin-top: 0;">
+            <button class="chip-btn active" type="button" data-mode="personal">Personal</button>
+            <button class="chip-btn" type="button" data-mode="family">Family</button>
+          </div>
+          <div class="family-mini-row">
+            <span class="family-mini-total" id="modeTotal">₹18,450</span>
+            <div class="family-mini-avatars" id="modeAvatars" aria-hidden="true" hidden>
+              <span>M</span><span>K</span><span>+1</span>
+            </div>
+          </div>
+          <small id="modeCaption">Personal monthly spend · Stored on your choice</small>
+        </div>
+      </div>
+
+      <!-- Z-5: Accelerating Foreground Ridges + Scroll Cue + Sculpted Dark Floor Horizon -->
+      <svg class="fg-corner fg-corner-left" viewBox="0 0 380 165" aria-hidden="true">
+        <path d="M0,165 L0,45 Q120,25 220,95 T380,165 Z" fill="#c7d89f" opacity="0.65" />
+      </svg>
+      <svg class="fg-corner fg-corner-right" viewBox="0 0 380 165" aria-hidden="true">
+        <path d="M380,165 L380,40 Q260,30 160,105 T0,165 Z" fill="#c7d89f" opacity="0.65" />
+      </svg>
+
+      <div class="stage-floor-crest" aria-hidden="true">
+        <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+          <path d="M0,40 Q260,6 540,34 T1080,24 Q1290,10 1440,36 L1440,60 L0,60 Z" fill="#172716" />
+        </svg>
+      </div>
+
+      <button class="scroll-cue" id="scrollCue" type="button" aria-label="Scroll through hero showcase">
+        <span class="scroll-mouse" aria-hidden="true"></span>
+        <span>Scroll to animate</span>
+      </button>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const root = document.documentElement;
+      const journey = document.getElementById('heroJourney');
+      const stage = document.getElementById('heroStage');
+      const heroOpening = document.getElementById('heroOpening');
+      const deviceCluster = document.getElementById('deviceCluster');
+
+      // 1. Mobile nav drawer & chapter jumps
+      const menuBtn = document.getElementById('menuBtn');
+      const navLinks = document.getElementById('navLinks');
+      menuBtn?.addEventListener('click', () => {
+        const open = navLinks.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      function scrollToProgress(targetP) {
+        if (!journey || !stage) return;
+        const travel = Math.max(0, journey.offsetHeight - stage.offsetHeight);
+        window.scrollTo({ top: Math.round(travel * targetP), behavior: reduced ? 'auto' : 'smooth' });
+      }
+
+      document.querySelectorAll('[data-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.jump;
+          if (val === 'family') {
+            document.querySelector('[data-mode="family"]')?.click();
+            scrollToProgress(0.85);
+          } else {
+            scrollToProgress(parseFloat(val) || 0);
+          }
+          navLinks?.classList.remove('open');
+          menuBtn?.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      document.getElementById('scrollCue')?.addEventListener('click', () => scrollToProgress(0.95));
+
+      // 2. Interactive Wing 1: SMS vs Gmail alert preview
+      const alertData = {
+        sms: {
+          badge: 'SMS · Auto-Logged',
+          title: '₹180.00 · UPI Lunch',
+          sub: 'Food & Dining · Edit or Discard in 1 tap'
+        },
+        gmail: {
+          badge: 'Gmail · Auto-Logged',
+          title: '₹1.00 · hdfcbank.bank.in',
+          sub: 'Parsed on-device · Duplicate-safe sync'
+        }
+      };
+      document.querySelectorAll('[data-alert]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-alert]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const d = alertData[btn.dataset.alert];
+          document.getElementById('alertSourceBadge').textContent = d.badge;
+          document.getElementById('alertTitle').textContent = d.title;
+          document.getElementById('alertSub').textContent = d.sub;
+        });
+      });
+
+      // 3. Interactive Wing 2: Personal vs Family preview
+      document.querySelectorAll('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-mode]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const isFamily = btn.dataset.mode === 'family';
+          document.getElementById('modeTotal').textContent = isFamily ? '₹57,848' : '₹18,450';
+          document.getElementById('modeCaption').textContent = isFamily
+            ? 'Combined household spend · Real-time'
+            : 'Personal monthly spend · Stored on your choice';
+          document.getElementById('modeAvatars').hidden = !isFamily;
+        });
+      });
+
+      // 4. Compute exact viewport-aware center shift on load/resize/image-decode
+      function updateCenterShift() {
+        if (!stage || !deviceCluster || window.innerWidth <= 900) return;
+        const stageH = stage.clientHeight;
+        const scaledH = deviceCluster.offsetHeight * 1.08;
+        if (scaledH < 120) return;
+        const targetTop = Math.max(46, (stageH - scaledH) / 2);
+        const shift = targetTop - deviceCluster.offsetTop;
+        stage.style.setProperty('--center-shift', `${shift.toFixed(1)}px`);
+      }
+
+      if ('ResizeObserver' in window && deviceCluster && stage) {
+        const ro = new ResizeObserver(updateCenterShift);
+        ro.observe(deviceCluster);
+        ro.observe(stage);
+      }
+      window.addEventListener('load', updateCenterShift);
+      deviceCluster?.querySelectorAll('img').forEach((img) => {
+        if (!img.complete) img.addEventListener('load', updateCenterShift, { once: true });
+      });
+
+      // 5. Scroll Choreography Engine (--p, --rise, --flow)
+      let rafQueued = false;
+      function clamp01(v) {
+        return Math.max(0, Math.min(1, v));
+      }
+
+      function paint() {
+        rafQueued = false;
+        const y = window.scrollY || window.pageYOffset;
+        const maxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
+        root.style.setProperty('--scroll-progress', clamp01(y / maxScroll).toFixed(4));
+
+        if (!reduced && journey && stage && window.innerWidth > 900) {
+          const travel = Math.max(1, journey.offsetHeight - stage.offsetHeight);
+          const p = clamp01(-journey.getBoundingClientRect().top / travel);
+          const rise = clamp01((p - 0.14) / 0.54);
+          const flow = clamp01((p - 0.24) / 0.76);
+
+          stage.style.setProperty('--p', p.toFixed(4));
+          stage.style.setProperty('--rise', rise.toFixed(4));
+          stage.style.setProperty('--flow', flow.toFixed(4));
+
+          if (heroOpening) {
+            heroOpening.inert = p > 0.32;
+          }
+        }
+      }
+
+      function schedulePaint() {
+        if (!rafQueued) {
+          rafQueued = true;
+          requestAnimationFrame(paint);
+        }
+      }
+
+      // 6. Subtle Pointer Depth Parallax on Desktop
+      window.addEventListener('pointermove', (e) => {
+        if (reduced || window.innerWidth <= 900 || !stage) return;
+        const nx = (e.clientX / window.innerWidth - 0.5) * 22;
+        const ny = (e.clientY / window.innerHeight - 0.5) * 14;
+        stage.style.setProperty('--mx', `${nx.toFixed(1)}px`);
+        stage.style.setProperty('--my', `${ny.toFixed(1)}px`);
+      }, { passive: true });
+
+      window.addEventListener('scroll', schedulePaint, { passive: true });
+      window.addEventListener('resize', () => {
+        updateCenterShift();
+        schedulePaint();
+      }, { passive: true });
+
+      updateCenterShift();
+      paint();
+    })();
+  </script>
+</body>
+</html>

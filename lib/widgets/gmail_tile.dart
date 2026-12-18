@@ -29,7 +29,9 @@ class GmailTile extends StatelessWidget {
             ),
             subtitle: Text(
               alerts.enabled
-                  ? 'Review expenses (${alerts.items.length})'
+                  ? alerts.items.isEmpty
+                      ? 'Connected'
+                      : '${alerts.items.length} to review'
                   : 'Connect Gmail to find missed expenses',
             ),
             trailing: const Icon(Icons.chevron_right),
@@ -184,6 +186,9 @@ class _InboxState extends State<_Inbox> {
       listenable: alerts,
       builder: (context, _) {
         final locked = alerts.busy || saving;
+        final logged = alerts.recentEntries(
+          context.watch<ExpenseProvider>().expenses,
+        );
         return ListView(
           padding: const EdgeInsets.all(20),
           children: [
@@ -216,7 +221,6 @@ class _InboxState extends State<_Inbox> {
               'Checks up to 50 recent matching emails from the last 7 days when you open or return to the app. Dates use email arrival time. Some bank formats may be missed.',
             ),
             const SizedBox(height: 16),
-            if (locked) const LinearProgressIndicator(),
             if (alerts.error != null) Text(alerts.error!),
             if (!alerts.enabled || alerts.error != null)
               FilledButton(
@@ -238,7 +242,11 @@ class _InboxState extends State<_Inbox> {
                             await alerts.check(connect: true);
                           }
                         },
-                child: const Text('Connect Gmail'),
+                child: _GmailActionLabel(
+                  busy: locked && !alerts.enabled,
+                  label: 'Connect Gmail',
+                  progress: 'Connecting…',
+                ),
               ),
             if (alerts.enabled) ...[
               Wrap(
@@ -246,7 +254,11 @@ class _InboxState extends State<_Inbox> {
                 children: [
                   OutlinedButton(
                     onPressed: locked ? null : () => alerts.check(force: true),
-                    child: const Text('Check now'),
+                    child: _GmailActionLabel(
+                      busy: locked,
+                      label: 'Check now',
+                      progress: saving ? 'Saving…' : 'Checking…',
+                    ),
                   ),
                   TextButton(
                     onPressed:
@@ -255,8 +267,34 @@ class _InboxState extends State<_Inbox> {
                   ),
                 ],
               ),
-              if (!locked && alerts.items.isEmpty && alerts.error == null)
-                const Text('No new supported debits to review.'),
+              if (logged.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                const Text(
+                  'Automatically logged',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                for (final expense in logged)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.check_circle_outline),
+                    title: Text(
+                      '₹${expense.amount.toStringAsFixed(2)} · ${expense.category}',
+                    ),
+                    subtitle: Text(
+                      '${DateFormat('d MMM, h:mm a').format(expense.dateTime)} · ${expense.paymentMethod}',
+                    ),
+                  ),
+              ],
+              if (alerts.items.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                const Text(
+                  'Needs review',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ] else if (!locked && alerts.error == null)
+                const Text(
+                  'Nothing needs review. Automatically saved expenses appear in your ledger.',
+                ),
               for (final item in alerts.items)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -278,5 +316,45 @@ class _InboxState extends State<_Inbox> {
         );
       },
     ),
+  );
+}
+
+class _GmailActionLabel extends StatelessWidget {
+  const _GmailActionLabel({
+    required this.busy,
+    required this.label,
+    required this.progress,
+  });
+
+  final bool busy;
+  final String label;
+  final String progress;
+
+  @override
+  Widget build(BuildContext context) => IndexedStack(
+    alignment: Alignment.center,
+    index: busy ? 1 : 0,
+    children: [
+      Text(label),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox.square(
+            dimension: 15,
+            child:
+                busy && !MediaQuery.disableAnimationsOf(context)
+                    ? CircularProgressIndicator.adaptive(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation(
+                        Theme.of(context).colorScheme.primary,
+                      ),
+                    )
+                    : const Icon(Icons.sync_rounded, size: 15),
+          ),
+          const SizedBox(width: 8),
+          Text(progress),
+        ],
+      ),
+    ],
   );
 }

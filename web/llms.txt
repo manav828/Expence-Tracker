@@ -4,19 +4,20 @@
 
 ## Official sources
 
+- [Bank alerts from Gmail](https://www.expencircle.com/gmail): Mobile setup, read-only access, automatic entries, review and revocation.
 - [Family finances](https://www.expencircle.com/family): Invitations, personal and household views, budgets and transaction privacy.
 - [Split expenses](https://www.expencircle.com/split): Interactive example, participant selection and settling group balances.
 
 - [ExpenCircle homepage](https://www.expencircle.com/): Product overview, interactive examples, plans and frequently asked questions.
 - [Feature tours](https://www.expencircle.com/#film): Narrated demonstrations for expense entry, budgets, reminders, group trips and Family mode.
 - [Plans and pricing](https://www.expencircle.com/#plans): Check current Personal monthly, Personal yearly and Family pricing here. Family prices depend on the number of people selected. Demo spending amounts are examples, not subscription prices.
-- [Guide library](https://www.expencircle.com/discover/guides): Public walkthroughs with examples and app screens.
-- [Sitemap](https://www.expencircle.com/discover/sitemap.xml): Canonical public URLs.
+- [Guide library (48 playbooks & feature guides)](https://www.expencircle.com/discover/guides): Personal finance playbooks, saving frameworks, narrated app walkthroughs and interactive guides.
+- [Sitemap](https://www.expencircle.com/sitemap.xml): Canonical public URLs.
 
 ## How ExpenCircle works
 
-- Record spending: On Home, tap plus. In the guided entry flow, choosing a category opens the payment method picker. Choosing a payment method focuses the amount field. Enter the amount and save. Multiple entries can keep separate categories, dates and payment methods.
-- Bank alerts: Optional Android SMS detection can suggest transactions from supported debit and credit alerts. Users can review the details. A payment without a supported alert may need manual entry. The website does not read phone SMS.
+- Record spending: On Home, tap plus. In the guided entry flow, choosing a category opens the payment method picker automatically, then focuses the amount field before optional note, date and Save.
+- Bank alerts (SMS & Gmail): Optional Android SMS detection and on-device Bank alerts from Gmail can detect supported debit alerts and log/notify transactions locally on your phone without uploading raw messages or OAuth tokens to ExpenCircle servers. Manual entry works cleanly on Android and Web without granting either permission.
 - Analytics: Select a period to review transactions in Ledger, examine individual days in Calendar or compare categories in Breakdown. Income is separate from expenses.
 - Budgets: In Plan, set a monthly limit for a category and check how much remains as spending changes.
 - Bills: Schedule a reminder with a due date and recurrence. Leave the amount blank if it varies. Mark Paid records the payment after review. Snooze postpones a reminder.
@@ -96,9 +97,9 @@ Compare the amount, merchant, payment method and time against the original payme
 
 ### Bank alerts and Gmail
 
-**How do Android SMS detection and Gmail suggestions differ?**
+**How do Android SMS detection and Gmail checks differ?**
 
-With permission, a supported SMS can create an entry automatically. Gmail presents suggestions for you to review and save.
+With permission, a supported SMS can create an entry automatically. On Android and iOS, eligible new Gmail debits can also be logged automatically. Older matches may appear for review.
 
 **Does a missing SMS mean my payment failed?**
 
@@ -106,7 +107,7 @@ No. ExpenCircle only sees the alerts available to it. Check the payment status w
 
 **Can ExpenCircle detect a small payment if my bank sends no SMS?**
 
-A supported Gmail alert may provide a suggestion if you have connected Gmail. Otherwise, record the payment manually.
+A supported Gmail alert may create an expense if you have connected Gmail. Otherwise, record the payment manually.
 
 **Does signing in with Google give ExpenCircle permission to read Gmail?**
 
@@ -771,3 +772,19 @@ Their shared external income contributes to household income. Transfers between 
 - [Privacy Policy](https://www.expencircle.com/privacy-policy): Data handling, optional permissions, storage and account choices.
 - [Terms of Service](https://www.expencircle.com/terms-of-service): Membership conditions, responsibilities and cancellation terms.
 - [Contact ExpenCircle](mailto:expencircle.help@gmail.com): Product support and privacy questions.
+
+
+## Personal Finance, Saving & App Comparison Playbooks (Added December 2026)
+
+- [Best expense tracker app in India](https://www.expencircle.com/discover/guides/best-expense-tracker-app-india): Seven evaluation tests (income vs expense separation, UPI speed, zero loan spam, double-count protection, variable bills, built-in group splits, CSV/JSON portability).
+- [Auto-track bank & UPI expenses from SMS and Gmail](https://www.expencircle.com/discover/guides/auto-track-expenses-gmail-sms-india): How Android SMS auto-logging and on-device Gmail bank alerts (up to 50 matches from last 7 days) work together with duplicate protection and Google API Limited Use compliance.
+- [How to track daily expenses consistently in India](https://www.expencircle.com/discover/guides/how-to-track-daily-expenses-india): Sustainable 5-minute daily routine pairing passive alerts, a 2-minute 9:30 PM batch sweep, and 7 core starter categories.
+- [How to save money from salary every month in India](https://www.expencircle.com/discover/guides/how-to-save-money-from-salary-every-month): Reverse salary routing (pay savings first on Salary Day + 2), fixed bill isolation, and 80% warning limits on discretionary categories.
+- [50-30-20 budget rule for Indian salaries](https://www.expencircle.com/discover/guides/50-30-20-budget-rule-india): Rupee breakdowns across ₹35k, ₹60k, ₹90k, and ₹1.5L take-home pay plus 60-20-20 metro rent adaptation.
+- [Manage household & couple expenses cleanly](https://www.expencircle.com/discover/guides/how-to-manage-household-expenses-family): Single-source Family ledger (Personal ↔ Family switch), excluding spouse transfers, and Hide this transaction privacy for surprise gifts.
+- [Stop overspending on small UPI scans and food delivery](https://www.expencircle.com/discover/guides/how-to-stop-overspending-on-upi-and-food-delivery): Five practical brakes including the Two-Account UPI Spend Wallet rule and separating Cooking Groceries from Delivered Takeout.
+- [Emergency fund vs. sinking fund guide](https://www.expencircle.com/discover/guides/how-to-build-emergency-fund-and-sinking-funds): Measuring 3–6 months of core Essentials via Analytics plus reserving monthly sinking buffers for insurance, festivals, and annual bills.
+- [Split group expenses with flatmates and trips](https://www.expencircle.com/discover/guides/how-to-split-group-expenses-flatmates-and-trips): Fair room-rent splits, participant subsets, placeholder friends, debt simplification, and 48-hour trip photos with zero daily paywalls.
+- [Track UPI, cash & credit cards together](https://www.expencircle.com/discover/guides/track-upi-cash-and-credit-card-spending-together): Clean multi-rail tracking without double-counting ATM withdrawals, self-transfers, or monthly credit card bill payments.
+- [15-minute month-end money checklist](https://www.expencircle.com/discover/guides/monthly-15-minute-money-reset-checklist): Timed monthly close-out across Calendar, Pie Breakdown, Split balances, Plan renewals, and CSV/JSON archival.
+- [Local-first vs. cloud sync expense tracker privacy](https://www.expencircle.com/discover/guides/local-first-vs-cloud-expense-tracker-privacy): Comparing offline local device storage against scheduled or real-time Cloud backup and multi-device web/phone sync.

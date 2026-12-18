@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 import 'package:http/http.dart' as http;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,15 +16,16 @@ import 'database_service.dart';
 import 'family_finance.dart';
 import 'sms_parser.dart';
 
-typedef BankDebit = ({
-  String id,
-  DateTime date,
-  double amount,
-  String category,
-  String bank,
-  String paymentMethod,
-  String payee,
-});
+typedef BankDebit =
+    ({
+      String id,
+      DateTime date,
+      double amount,
+      String category,
+      String bank,
+      String paymentMethod,
+      String payee,
+    });
 const bankDomains = [
   'bank.in',
   'hdfcbank.net',
@@ -146,6 +148,41 @@ Future<String?> authorizeIosGmail(
   return token == null || token.isEmpty ? null : token;
 }
 
+class GmailAccessRequired implements Exception {}
+
+// One recovery attempt per check, shared by list and message requests.
+class GmailSession {
+  GmailSession(this._token, this.clear, this.authorize, this.active);
+  String _token;
+  final Future<void> Function(String) clear;
+  final Future<String?> Function() authorize;
+  final bool Function() active;
+  bool _retried = false;
+
+  Future<http.Response> request(
+    Future<http.Response> Function(String) send,
+  ) async {
+    while (active()) {
+      final response = await send(_token);
+      final denied =
+          response.statusCode == 401 ||
+          (response.statusCode == 403 &&
+              RegExp(
+                r'"reason"\s*:\s*"(insufficientPermissions|ACCESS_TOKEN_SCOPE_INSUFFICIENT)"',
+              ).hasMatch(response.body));
+      if (!denied) return response;
+      if (!active()) break;
+      await clear(_token);
+      if (_retried || !active()) break;
+      _retried = true;
+      final fresh = await authorize();
+      if (fresh == null || fresh.isEmpty) break;
+      _token = fresh;
+    }
+    throw GmailAccessRequired();
+  }
+}
+
 class GmailAlerts extends ChangeNotifier {
   static final instance = GmailAlerts();
   GmailAlerts() {
@@ -171,6 +208,23 @@ class GmailAlerts extends ChangeNotifier {
   String? error;
   List<BankDebit> _items = [];
   List<BankDebit> get items => enabled ? _items : [];
+  Set<String> _logged = {};
+  List<Expense> recentEntries(Iterable<Expense> expenses) =>
+      enabled ? matchAutoLogs(user!, _logged, expenses) : [];
+
+  static List<Expense> matchAutoLogs(
+    String owner,
+    Set<String> keys,
+    Iterable<Expense> expenses,
+  ) =>
+      expenses
+          .where(
+            (e) =>
+                (e.userId == null || e.userId == owner) &&
+                keys.contains(e.createdAt.toString()),
+          )
+          .take(10)
+          .toList();
   DateTime? lastCheck;
   ExpenseProvider? _ledgerProvider;
   Future<void> Function()? _onLogged;
@@ -218,6 +272,7 @@ class GmailAlerts extends ChangeNotifier {
   Future<void> stop({bool declined = false}) async {
     final owner = _owner;
     _owner = null;
+    _logged = {};
     _enabled = false;
     _items = [];
     error = null;
@@ -255,6 +310,7 @@ class GmailAlerts extends ChangeNotifier {
     if (owner == null || email == null) return;
     if (_owner != owner) {
       _owner = owner;
+      _logged = {};
       _items = [];
       lastCheck = null;
       _enabled = false;
@@ -273,18 +329,20 @@ class GmailAlerts extends ChangeNotifier {
       if (owner != user || owner != _owner) return;
       final key = 'gmail.enabled.$owner';
       _enabled = prefs.getBool(key) ?? false;
+      _logged = (prefs.getStringList('gmail.logged.$owner') ?? []).toSet();
       if (!connect && !enabled) return;
       notifyListeners();
+      final ios = defaultTargetPlatform == TargetPlatform.iOS;
+      final google =
+          ios
+              ? GoogleSignIn(
+                clientId: AppConfig.googleIosClientId,
+                serverClientId: AppConfig.googleWebClientId,
+              )
+              : null;
       Future<String?> fetchToken() async {
-        if (defaultTargetPlatform == TargetPlatform.iOS) {
-          return authorizeIosGmail(
-            GoogleSignIn(
-              clientId: AppConfig.googleIosClientId,
-              serverClientId: AppConfig.googleWebClientId,
-            ),
-            email,
-            interactive: connect,
-          );
+        if (google != null) {
+          return authorizeIosGmail(google, email, interactive: connect);
         }
         return channel.invokeMethod<String>('authorize', {
           'email': email,
@@ -312,17 +370,31 @@ class GmailAlerts extends ChangeNotifier {
           }
         } catch (_) {}
       }
+      final session = GmailSession(
+        token,
+        (rejected) async {
+          if (google != null) {
+            if (connect) await google.signOut();
+          } else {
+            await GoogleSignInPlatform.instance.clearAuthCache(token: rejected);
+          }
+        },
+        fetchToken,
+        () => owner == user && owner == _owner,
+      );
       Future<Map> get(String path, Map<String, String> query) async {
-        final response = await client
-            .get(
-              Uri.https(
-                'gmail.googleapis.com',
-                '/gmail/v1/users/me/$path',
-                query,
-              ),
-              headers: {'Authorization': 'Bearer $token'},
-            )
-            .timeout(const Duration(seconds: 15));
+        final response = await session.request(
+          (accessToken) => client
+              .get(
+                Uri.https(
+                  'gmail.googleapis.com',
+                  '/gmail/v1/users/me/$path',
+                  query,
+                ),
+                headers: {'Authorization': 'Bearer $accessToken'},
+              )
+              .timeout(const Duration(seconds: 15)),
+        );
         if (response.statusCode != 200) throw StateError('Gmail unavailable');
         return jsonDecode(utf8.decode(response.bodyBytes)) as Map;
       }
@@ -356,14 +428,22 @@ class GmailAlerts extends ChangeNotifier {
         if (debit != null) found.add(debit);
       }
       if (owner == user && owner == _owner) {
-        _items = await processDetectedAlerts(
+        final review = await processDetectedAlerts(
           owner: owner,
           alerts: found,
           prefs: prefs,
           ledger: _ledgerProvider,
           onLogged: _onLogged,
         );
+        if (owner != user || owner != _owner) return;
+        _items = review;
+        _logged = (prefs.getStringList('gmail.logged.$owner') ?? []).toSet();
         lastCheck = DateTime.now();
+      }
+    } on GmailAccessRequired {
+      if (owner == user && owner == _owner) {
+        error =
+            'Gmail access is unavailable. Tap Connect Gmail to grant read-only access.';
       }
     } catch (_) {
       if (owner == user && owner == _owner) {
@@ -466,10 +546,7 @@ class GmailAlerts extends ChangeNotifier {
       if (ledger != null) {
         await ledger.addExpense(expense, familyHidden: hidden);
         savedId =
-            ledger.expenses
-                .where((e) => e.createdAt == ts)
-                .firstOrNull
-                ?.id;
+            ledger.expenses.where((e) => e.createdAt == ts).firstOrNull?.id;
       } else {
         final inserted = await DatabaseService.instance.insertExpense(expense);
         savedId = inserted.id;
@@ -478,6 +555,13 @@ class GmailAlerts extends ChangeNotifier {
       seenSet.add(debit.id);
       seenIds.add(debit.id);
       loggedAny = true;
+      // Keep only ledger references. Edits and deletions follow the live ledger.
+      final historyKey = 'gmail.logged.$owner';
+      final history = prefs.getStringList(historyKey) ?? [];
+      await prefs.setStringList(historyKey, [
+        ts.toString(),
+        ...history.take(49),
+      ]);
 
       final formattedAmount =
           debit.amount % 1.0 == 0

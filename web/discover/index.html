@@ -3,11 +3,11 @@
 <head><meta charset="utf-8"><script src="/discover/appearance.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <base href="/discover/"><title>ExpenCircle | Expense Tracker, Family Budgets &amp; Bill Splitting</title>
-<meta name="description" content="Track daily expenses, set monthly budgets, manage family spending and split trip bills with ExpenCircle. Review supported bank SMS alerts on Android. Start free.">
+<meta name="description" content="Track UPI payments from supported bank alerts, add cash expenses, manage a shared family ledger, set budgets and split trip bills.">
 <link rel="canonical" href="https://www.expencircle.com/"><meta property="og:url" content="https://www.expencircle.com/"><meta name="twitter:card" content="summary_large_image">
 <meta name="android-download-url" content="">
 <meta name="theme-color" content="#f9f7ee"><link rel="icon" href="brand.png">
-<meta property="og:title" content="ExpenCircle | Expense Tracker, Family Budgets &amp; Bill Splitting"><meta property="og:description" content="Track daily expenses, set monthly budgets, manage family spending and split trip bills with ExpenCircle. Review supported bank SMS alerts on Android. Start free."><meta property="og:image" content="https://www.expencircle.com/discover/media/demos/multiple-entries.jpg">
+<meta property="og:title" content="ExpenCircle | Expense Tracker, Family Budgets &amp; Bill Splitting"><meta property="og:description" content="Track UPI payments from supported bank alerts, add cash expenses, manage a shared family ledger, set budgets and split trip bills."><meta property="og:image" content="https://www.expencircle.com/discover/media/demos/multiple-entries.jpg">
 <script src="site-entry.js"></script><link rel="stylesheet" href="page.css"><link rel="stylesheet" href="blog-section.css"><link rel="stylesheet" href="premium.css"><script src="navigation.js" defer></script><script src="split-demo.js" defer></script><script src="page.js" defer></script><script type="module" src="/discover/plan-pricing.js"></script><script src="premium.js" defer></script>
 <link rel="stylesheet" href="/discover/appearance.css"><meta property="og:type" content="website">
 <meta property="og:site_name" content="ExpenCircle">
@@ -18,10 +18,26 @@
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "Organization",
+      "@id": "https://www.expencircle.com/#organization",
+      "name": "ExpenCircle",
+      "url": "https://www.expencircle.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.expencircle.com/discover/brand.png"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "email": "expencircle.help@gmail.com"
+      }
+    },
+    {
       "@type": "WebSite",
       "@id": "https://www.expencircle.com/#website",
       "name": "ExpenCircle",
       "url": "https://www.expencircle.com/",
+      "publisher": {"@id": "https://www.expencircle.com/#organization"},
       "inLanguage": "en-IN"
     },
     {
@@ -29,16 +45,18 @@
       "@id": "https://www.expencircle.com/#product",
       "name": "ExpenCircle",
       "url": "https://www.expencircle.com/",
-      "description": "Track daily expenses, set monthly budgets, manage family spending and split trip bills with ExpenCircle. Review supported bank SMS alerts on Android. Start free.",
+      "description": "Track UPI payments from supported bank alerts, add cash expenses, manage a shared family ledger, set budgets and split trip bills.",
       "applicationCategory": "FinanceApplication",
       "operatingSystem": "Android, Web",
       "featureList": [
         "Expense and income tracking",
-        "Category budgets",
-        "Bill reminders",
-        "Family spending and member budgets",
-        "Trip expense splitting",
-        "Optional Android bank SMS detection"
+        "On-device Android bank SMS auto-logging",
+        "On-device Gmail bank alert auto-tracking",
+        "Category budgets with near-limit warnings",
+        "Recurring and variable bill reminders",
+        "Single-source Family shared ledger and privacy toggle",
+        "Group trip and flatmate expense splitting",
+        "Local-first storage, optional Cloud backup, CSV & JSON export"
       ],
       "screenshot": "https://www.expencircle.com/discover/product-home.webp",
       "offers": {
@@ -54,7 +72,7 @@
       "@id": "https://www.expencircle.com/#page",
       "url": "https://www.expencircle.com/",
       "name": "ExpenCircle | Expense Tracker, Family Budgets & Bill Splitting",
-      "description": "Track daily expenses, set monthly budgets, manage family spending and split trip bills with ExpenCircle. Review supported bank SMS alerts on Android. Start free.",
+      "description": "Track UPI payments from supported bank alerts, add cash expenses, manage a shared family ledger, set budgets and split trip bills.",
       "isPartOf": {
         "@id": "https://www.expencircle.com/#website"
       },
@@ -62,6 +80,52 @@
         "@id": "https://www.expencircle.com/#product"
       },
       "inLanguage": "en-IN"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type": "Question", "name": "Does Google sign-in give ExpenCircle access to my emails?", "acceptedAnswer": {"@type": "Answer", "text": "No. Bank alerts from Gmail requires separate read-only permission. On Android and iOS, the app checks supported Indian bank alerts on your device and can log new debits automatically. You can skip this and enter expenses manually."}},
+        {
+          "@type": "Question",
+          "name": "Can I use ExpenCircle just for myself?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Record income and expenses, review spending by category, set budgets and schedule bill reminders. Create a Split group when you have something to share."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do my friends need to join before I record a bill?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can add them by name and assign their shares straight away. When they join, link their account to the existing member so their earlier shares stay with them."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I enter yesterday's expenses in one sitting?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Open the entry form, add a row for each purchase and set the date on each row. Review the combined total and save the entries together."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How long are trip photos available?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each upload has a 48-hour sharing window. Save the photos you want to keep to your device before their window ends."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I take my expense data with me?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Export your personal transactions as a CSV for a spreadsheet, or choose JSON for a structured copy."
+          }
+        }
+      ]
     }
   ]
 }</script>
@@ -149,7 +213,7 @@
 <section class="insights shell guide-grid" id="insights"><figure class="ledger-capture"><img src="record-analytics.webp" loading="lazy" width="618" height="1264" alt="ExpenCircle Analytics showing Food and Dining expenses of ₹220 across lunch and morning chai."><figcaption class="screen-switch" aria-label="Preview a screen"><button type="button" data-screen="home" aria-pressed="false">Home</button><button type="button" data-screen="analytics" aria-pressed="true">Analytics</button></figcaption></figure><div><p class="kicker"><i></i> Spending insights</p><h2>See where your <em>money went.</em></h2><p class="guide-intro">Open <strong>Analytics</strong> and select a period. Use <strong>Ledger</strong> to search for a transaction by its note or merchant. Switch to <strong>Breakdown</strong> to compare spending across categories.</p><p class="guide-intro">Record salary as income and purchases as expenses. The chart counts purchases, so payday never makes it look like you spent more.</p></div></section>
 <section class="extras shell" id="details"><p class="kicker"><i></i> Beyond the weekend</p><h2>The things you’d<br><em>otherwise forget.</em></h2>
 <div class="pair"><article><img src="bill.webp" width="130" height="130" alt="" loading="lazy"><div><h3>That bill due tomorrow.</h3><p>Open <strong>Plan → Bills &amp; Reminders → Add Bill</strong>. Enter the amount, due date and frequency. When the reminder appears on Home, mark it paid or snooze it.</p></div></article><article><img src="photos.webp" width="130" height="130" alt="" loading="lazy"><div><h3>Who took that photo?</h3><p>Open the photo vault inside your Split group and choose <strong>Upload Photos</strong>. Group members can view the pictures and save their favourites during the 48-hour sharing window.</p></div></article></div></section>
-<section class="utility"><div class="shell guide-grid"><div><p class="kicker"><i></i> Capture &amp; storage</p><h2>Less typing.<br><em>More control.</em></h2></div><div class="utility-list"><article><h3>Start from a bank SMS on Android.</h3><p>Enable transaction detection to turn supported debit and credit alerts into suggested entries. Review the amount and category before saving one to your ledger.</p></article><article><h3>Keep the receipt with the purchase.</h3><p>Add a note, choose how you paid, or attach a receipt. A café visit and a grocery run can each have their own details, even when you enter them together.</p></article><article><h3>Choose how to back up your ledger.</h3><p>Personal expenses start in local storage. If you choose cloud backup, set a schedule or use Back up now in Settings. Shared Split groups use cloud storage so members can see their balances.</p></article></div></div></section>
+<section class="utility"><div class="shell guide-grid"><div><p class="kicker"><i></i> Capture &amp; storage</p><h2>Less typing.<br><em>More control.</em></h2></div><div class="utility-list"><article><h3>Start from bank SMS or Gmail alerts.</h3><p>Missed the SMS? With your permission, ExpenCircle can log eligible debits from Indian bank emails on Android and iOS. Messages are processed on your phone. SMS detection is also available on Android.</p><p><a href="/gmail"><strong>See how Gmail access works →</strong></a></p></article><article><h3>Keep the receipt with the purchase.</h3><p>Add a note, choose how you paid, or attach a receipt. A café visit and a grocery run can each have their own details, even when you enter them together.</p></article><article><h3>Choose how to back up your ledger.</h3><p>Personal expenses start in local storage. If you choose cloud backup, set a schedule or use Back up now in Settings. Shared Split groups use cloud storage so members can see their balances.</p></article></div></div></section>
 <section class="plans" id="plans"><div class="shell"><p class="kicker"><i></i> Membership</p><h2>Choose how you <em>use ExpenCircle.</em></h2><p class="plan-intro">Start with everyday tracking. Add more room for trip photos and recurring bills when you need it.</p><div class="plan-grid">
 <article><h3>Free</h3><p>Your everyday ledger and group trips.</p><div class="price">₹0</div><ul><li>Auto-log expenses from bank SMS (Android)</li><li>Track expenses, set budgets and filter by date</li><li>Split bills and track balances</li><li>1 GB of photos per group you create</li></ul><a href="/app/">Start tracking ↗</a></article>
 <article class="monthly-plan"><h3>Personal monthly</h3><p>For a month when you want closer tracking.</p><div class="price"><span id="personal-monthly-price">See in app</span><small> / month</small></div><p class="offer" id="personal-monthly-offer" hidden><del></del></p><p class="offer">Billed monthly. Cancel auto-renewal in Membership.</p><ul><li>Auto-log expenses from bank SMS (Android)</li><li>Spending calendar</li><li>Unlimited recurring reminders</li><li>2 GB of photos per Split group you create</li></ul><a href="/app/">View monthly membership ↗</a></article>
@@ -159,13 +223,14 @@
 <section class="blog-section shell" id="guides" aria-labelledby="blog-title">
 <div class="blog-heading"><div><p class="kicker"><i></i> From the ExpenCircle blog</p><h2 id="blog-title">Small reads.<br><em>Clearer money habits.</em></h2><p>See how each feature helps with a real situation, with app walkthroughs, useful examples and screenshots that show exactly where to tap.</p></div><a class="blog-see-more" href="/discover/guides">See more blogs <span aria-hidden="true">↗</span></a></div>
 <div class="blog-grid">
-<article class="blog-featured"><a href="/discover/guides/track-small-upi-payments-without-sms"><div class="blog-cover"><img src="/discover/guide-images/multiple-entries.webp" width="824" height="1684" alt="Multiple expense rows in ExpenCircle’s entry form" loading="lazy"><span class="blog-cover-note">One form. Your whole day.</span></div><div class="blog-card-copy"><p class="blog-meta"><span>Daily money</span><span>3 min read · Video</span></p><h3>How do I track small UPI payments when I get no SMS?</h3><p>Use your UPI history to catch missed chai, snack and auto payments in one sitting, without counting purchases twice.</p><span class="blog-read">Read the article <span aria-hidden="true">↗</span></span></div></a></article>
+<article class="blog-featured"><a href="/discover/guides/auto-track-expenses-gmail-sms-india"><div class="blog-cover"><img src="/discover/guide-images/sms-logging.webp" width="824" height="1684" alt="Automatic on-device bank SMS and Gmail transaction detection in ExpenCircle" loading="lazy"><span class="blog-cover-note">On-device SMS &amp; Gmail</span></div><div class="blog-card-copy"><p class="blog-meta"><span>Auto-tracking</span><span>6 min read</span></p><h3>Auto-track bank &amp; UPI expenses from SMS and Gmail without server uploads</h3><p>Combine Android bank SMS detection and on-device Gmail bank alerts cleanly—with duplicate protection and zero raw message uploads.</p><span class="blog-read">Read the article <span aria-hidden="true">↗</span></span></div></a></article>
 <div class="blog-list">
-<article><a href="/discover/guides/where-did-my-upi-money-go"><div class="blog-thumb"><img src="/discover/guide-images/spending-analytics.webp" width="824" height="1684" alt="Expense breakdown in ExpenCircle" loading="lazy"></div><div><p class="blog-meta"><span>Plan the month</span><span>3 min read</span></p><h3>Where did my UPI money go this month?</h3><p>Find out whether food delivery, quick commerce or travel explains the jump in spending. Compare the same number of days and check the purchases behind each total.</p><span class="blog-read">Read the article <span aria-hidden="true">↗</span></span></div></a></article>
-<article><a href="/discover/guides/split-trip-costs-couples-kids-solo-travellers"><div class="blog-thumb"><img src="/discover/guide-images/trip-splits.webp" width="824" height="1684" alt="Payer, split type and participant controls for a shared expense" loading="lazy"></div><div><p class="blog-meta"><span>Shared trips</span><span>3 min read</span></p><h3>How do you split a trip between couples, children and solo travellers?</h3><p>Work through a six-person holiday with one family, a couple and a solo traveller. See who owes what when only three people take a cab.</p><span class="blog-read">Read the article <span aria-hidden="true">↗</span></span></div></a></article>
-<article><a href="/discover/guides/hide-gift-in-shared-family-budget"><div class="blog-thumb family-thumb"><img src="/discover/guide-images/family-finance.webp" width="824" height="1684" alt="Family spending and member budgets in the shared Home layout" loading="lazy"></div><div><p class="blog-meta"><span>Family finance</span><span>4 min read</span></p><h3>How can I keep a gift private in a shared family budget?</h3><p>Keep a surprise purchase out of shared transaction details while still accounting for the money in your family’s monthly spending.</p><span class="blog-read">Read the article <span aria-hidden="true">↗</span></span></div></a></article>
+<article><a href="/discover/guides/best-expense-tracker-app-india"><div class="blog-thumb"><img src="/discover/product-home.webp" width="412" height="842" alt="ExpenCircle Home dashboard showing monthly spend, budgets and reminders" loading="lazy"></div><div><p class="blog-meta"><span>Save &amp; budget</span><span>6 min read</span></p><h3>How to choose the best expense tracker app in India without loan spam</h3><p>Compare manual, SMS, Gmail, and Family features—local-first privacy, zero instant-loan clutter, and built-in bill splitting.</p><span class="blog-read">Read the article <span aria-hidden="true">↗</span></span></div></a></article>
+<article><a href="/discover/guides/how-to-save-money-from-salary-every-month"><div class="blog-thumb"><img src="/discover/guide-images/monthly-budget.webp" width="824" height="1684" alt="Monthly category budgets in ExpenCircle Plan" loading="lazy"></div><div><p class="blog-meta"><span>Save &amp; budget</span><span>7 min read</span></p><h3>How to save money from salary every month in India (without starving your month)</h3><p>Pay yourself first after payday, isolate leaky categories, schedule bills, and use 80% budget warnings to protect monthly savings.</p><span class="blog-read">Read the article <span aria-hidden="true">↗</span></span></div></a></article>
+<article><a href="/discover/guides/how-to-manage-household-expenses-family"><div class="blog-thumb family-thumb"><img src="/discover/guide-images/family-finance.webp" width="824" height="1684" alt="Family spending and member budgets in the shared Home layout" loading="lazy"></div><div><p class="blog-meta"><span>Family finance</span><span>6 min read</span></p><h3>How couples &amp; families manage household expenses without summing screenshots</h3><p>Run one real-time household ledger without duplicate tables, internal transfer inflation, or sacrificing gift surprises.</p><span class="blog-read">Read the article <span aria-hidden="true">↗</span></span></div></a></article>
 </div></div></section>
 <section class="questions shell guide-grid" id="questions"><div><p class="kicker"><i></i> Before you start</p><h2>Good <em>questions.</em></h2></div><div>
+<details><summary>Does Google sign-in give ExpenCircle access to my emails?</summary><p>No. Bank alerts from Gmail requires separate read-only permission. On Android and iOS, the app checks supported Indian bank alerts on your device and can log new debits automatically. You can skip this and enter expenses manually.</p></details>
 <details open><summary>Can I use ExpenCircle just for myself?</summary><p>Yes. Record income and expenses, review spending by category, set budgets and schedule bill reminders. Create a Split group when you have something to share.</p></details>
 <details><summary>Do my friends need to join before I record a bill?</summary><p>You can add them by name and assign their shares straight away. When they join, link their account to the existing member so their earlier shares stay with them.</p></details>
 <details><summary>Can I enter yesterday’s expenses in one sitting?</summary><p>Yes. Open the entry form, add a row for each purchase and set the date on each row. Review the combined total and save the entries together.</p></details>
@@ -173,6 +238,6 @@
 <details><summary>Can I take my expense data with me?</summary><p>Export your personal transactions as a CSV for a spreadsheet, or choose JSON for a structured copy.</p></details></div></section>
 <section class="closing" id="get"><div class="shell"><p class="kicker"><i></i> Get ExpenCircle</p><h2>Start with your<br><em>next expense.</em></h2><a id="launch" class="btn light" href="/app/">Open the web app <span aria-hidden="true">↗</span></a><p id="platform">Available in your phone or desktop browser.</p></div></section>
 </main><footer class="site-footer"><div class="shell"><div class="footer-grid"><div><a class="brand" href="/#top"><img src="brand.png" alt="" width="32" height="32">ExpenCircle</a><p>A clearer home for personal spending, household planning and the costs you share.</p></div>
-<div><h3>Learn the app</h3><a href="/discover/guides">Blog &amp; feature guides</a><a href="/discover/guides/monthly-budget">Budget walkthrough</a><a href="/discover/guides/multiple-entries">Add multiple expenses</a><a href="/discover/guides/family-finance">Understand Family finance</a></div>
+<div><h3>Learn the app</h3><a href="/gmail">Bank alerts from Gmail</a><a href="/discover/guides">Blog &amp; feature guides</a><a href="/discover/guides/monthly-budget">Budget walkthrough</a><a href="/discover/guides/multiple-entries">Add multiple expenses</a><a href="/discover/guides/family-finance">Understand Family finance</a></div>
 <div><h3>Plan &amp; share</h3><a href="/split">Manage a group trip</a><a href="/#sunday">Set a budget</a><a href="/#details">Bills and trip photos</a></div>
 <div><h3>Get started</h3><a href="/#plans">Compare memberships</a><a href="/#questions">Common questions</a><a href="/app/">Open ExpenCircle ↗</a></div></div><div class="footer-base" style="flex-wrap:wrap;gap:14px"><span>ExpenCircle</span><a href="/privacy-policy">Privacy Policy</a><a href="/terms-of-service">Terms of Service</a><a href="/#top">Back to top ↑</a></div></div></footer></body></html>

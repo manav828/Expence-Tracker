@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../services/membership_access.dart';
+import '../services/gmail_alerts.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -193,6 +194,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             if (mounted) setState(() => _isPullRefreshing = true);
             try {
               await provider.refreshFromPull();
+              if (mounted && GmailAlerts.instance.enabled) {
+                await GmailAlerts.instance.check(force: true);
+              }
             } finally {
               if (mounted) setState(() => _isPullRefreshing = false);
             }

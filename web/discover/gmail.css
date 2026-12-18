@@ -1,0 +1,18 @@
+.mail .feature-intro img { width:100%; height:auto; border-radius:28px }
+.mail .btn { width:fit-content; margin-top:10px }
+.mail #setup { scroll-margin-top:100px }
+.mail-steps,.mail-info { display:grid; gap:clamp(22px,3vw,52px); margin-top:36px }
+.mail-steps { grid-template-columns:repeat(3,1fr) }
+.mail-steps article { display:flex; flex-direction:column }
+.mail h3 { font-size:clamp(20px,1.7vw,26px); margin:0; letter-spacing:-.035em }
+.mail-steps img { width:min(90%,295px); margin:auto auto 0; border:6px solid #28291d; border-radius:32px; box-shadow:0 16px 26px #43341b15 }
+.mail-steps p { font-size:16px; margin-bottom:28px }
+.mail-info { grid-template-columns:2fr 3fr; border-top:1px solid #d7d3bb; padding-top:48px; margin-top:72px }
+.mail-info a { color:#515c1e; font-weight:650; text-decoration:underline; text-underline-offset:4px }
+.mail-info p + h3 { margin-top:32px }
+@media(max-width:850px){
+ .mail-steps,.mail-info,.mail .feature-intro { grid-template-columns:1fr }
+ .mail-steps { gap:48px }
+ .mail-info { margin-top:44px; padding-top:34px }
+ .mail .feature-intro img { max-width:460px; margin:auto }
+}

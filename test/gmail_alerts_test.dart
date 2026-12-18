@@ -72,18 +72,18 @@ void main() {
     () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      final ledger = _RecordingExpenseProvider()
-        ..setExpensesForTesting([
-          Expense(
-            id: 1,
-            amount: 50,
-            category: 'Food & Dining',
-            paymentMethod: 'UPI',
-            expenseDate: DateTime.now().millisecondsSinceEpoch,
-            createdAt: DateTime.now().millisecondsSinceEpoch,
-            updatedAt: DateTime.now().millisecondsSinceEpoch,
-          ),
-        ]);
+      final ledger =
+          _RecordingExpenseProvider()..setExpensesForTesting([
+            Expense(
+              id: 1,
+              amount: 50,
+              category: 'Food & Dining',
+              paymentMethod: 'UPI',
+              expenseDate: DateTime.now().millisecondsSinceEpoch,
+              createdAt: DateTime.now().millisecondsSinceEpoch,
+              updatedAt: DateTime.now().millisecondsSinceEpoch,
+            ),
+          ]);
 
       final now = DateTime.now();
       final alerts = <BankDebit>[
@@ -130,6 +130,17 @@ void main() {
       expect(ledger.expenses.where((e) => e.amount == 2775.0), isEmpty);
       expect(review.map((e) => e.id).toList(), ['old-unseeded']);
       expect(notifications.length, 1);
+      final keys = prefs.getStringList('gmail.logged.user-1')!.toSet();
+      expect(keys, hasLength(1));
+      expect(
+        GmailAlerts.matchAutoLogs(
+          'user-1',
+          keys,
+          ledger.expenses,
+        ).single.amount,
+        1,
+      );
+      expect(GmailAlerts.matchAutoLogs('user-1', keys, []), isEmpty);
       expect(notifications.single.$1, '₹1 Spent via UPI');
       expect(
         prefs.getStringList('gmail.seen.user-1'),

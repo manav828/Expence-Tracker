@@ -319,6 +319,8 @@ class _MainScreenState extends State<_MainScreenContent>
       return;
     }
     pending.value = false;
+    // A reminder can be opened while the app is already in the foreground.
+    unawaited(GmailAlerts.instance.check(force: true));
     _selectTab(0);
     _openAddExpenseSheet(context);
   }

@@ -8,7 +8,7 @@ from io import BytesIO
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'web'
-routes = {r['source']: r['destination'] + '.html'
+routes = {r['source']: r['destination'] + ('' if Path(r['destination']).suffix else '.html')
           for r in json.loads((ROOT / 'vercel.json').read_text())['rewrites']
           if r['destination'].startswith('/discover/') and ':' not in r['source']}
 
