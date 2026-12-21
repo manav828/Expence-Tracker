@@ -30,7 +30,7 @@ guide('multiple-entries','Daily money','Catch up on a whole day in one sitting',
  ('Two purchases, one save','Morning chai is ₹40 and lunch is ₹180. The form total is ₹220. Saving the batch produces two ledger entries, so you can still find lunch by its note later.'),
  'A batch is a convenient entry flow. It does not combine distinct purchases into one transaction. Review amounts and dates before saving.',
  [('Do all rows have to use the same category?','No. Set the category and other details for each row.'),('Will the ledger show one combined purchase?','No. Saved purchases remain individual entries.')],
- ['daily-expenses','receipt-attachments','spending-analytics'])
+ ['daily-expenses','split-one-receipt-across-budget-categories','spending-analytics'])
 
 guide('sms-logging','Daily money','Turn a bank SMS into a reviewed entry',
  'See how Android bank SMS suggestions reduce typing in ExpenCircle, and what to check before saving a detected purchase.',
@@ -50,7 +50,7 @@ guide('receipt-attachments','Daily money','Keep the receipt with the purchase',
  ('Remember what was in a large shop','A ₹1,250 shopping entry tells you the total. Its attached receipt helps you check the item details when you need them, without turning the ledger note into a long item list.'),
  'An attachment is supporting evidence. It does not mean ExpenCircle automatically reads every item or extracts totals from a receipt.',
  [('Does attaching a receipt create an automatic item breakdown?','No. Enter and check the transaction details yourself.'),('Can I still save without a receipt?','Yes. Bill & Receipt is optional.')],
- ['multiple-entries','daily-expenses','data-export'])
+ ['multiple-entries','keep-receipts-for-warranty-claims','data-export'])
 
 guide('spending-analytics','Understand spending','Find the categories taking the biggest share',
  'Read ExpenCircle’s spending ledger and category breakdown using a selected period, with income kept outside expense totals.',
@@ -70,7 +70,7 @@ guide('spending-calendar','Understand spending','See which days carried the spen
  ('A large weekend total','Several purchases made on a Saturday may explain a weekly spike. Seeing their dates together helps you plan the next shopping trip with more context.'),
  'The calendar depends on the transaction dates you enter. Calendar access is a Plus benefit; check the current membership screen for availability.',
  [('Is the calendar a separate set of transactions?','No. It is a date-based view of the ledger.'),('What if I enter yesterday’s purchase today?','Use the purchase date in the entry so it appears on the intended day.')],
- ['spending-analytics','multiple-entries','membership-plans'])
+ ['spending-analytics','multiple-entries','find-no-spend-days-in-calendar'])
 
 guide('monthly-budget','Plan the month','Give a category a clear monthly limit',
  'Set an ExpenCircle category budget, compare recorded spending with the limit and understand near-limit alerts.',
@@ -160,7 +160,7 @@ guide('group-photos','Shared trips','Share the trip photos while everyone is tog
  ('A short shared handoff','After sightseeing, travellers can put their pictures in the trip group and save the ones they like. The vault supports a temporary exchange rather than a permanent photo archive.'),
  'Photo sharing is available to Free users too. The creator’s allowance is 1 GB on Free and 2 GB on paid plans. Storage allowance and upload expiry are separate: extra capacity does not make photos permanent.',
  [('Are trip photos stored forever?','No. Each upload has a 48-hour sharing window.'),('Who sets the group’s base allowance?','It follows the group creator’s plan.')],
- ['photo-boosts','trip-mode','membership-plans'])
+ ['photo-boosts','trip-mode','collect-trip-photos-without-losing-them-in-chat'])
 
 guide('photo-boosts','Shared trips','Add temporary photo room to a busy trip',
  'Understand ExpenCircle group photo boosts: temporary capacity, included paid-plan boosts and why extra room does not extend photo expiry.',

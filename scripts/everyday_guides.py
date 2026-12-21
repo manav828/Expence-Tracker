@@ -107,14 +107,14 @@ def add_articles(problem):
 
     problem('keep-receipts-for-warranty-claims', 'receipt-attachments',
         'How can I find a purchase receipt months later for a warranty claim?',
-        'Keep a readable invoice with the expense and use a consistent note so you can locate it when something breaks.',
-        'Attach the invoice to the purchase while you still have it. Include the product and shop in the transaction note. Later, use the purchase month and those details to identify the right entry in the Ledger.',
-        [('Capture the important lines', 'Before leaving the shop, check the image for the seller, date, item, invoice number and total. A cropped photo showing only the payment amount may be hard to match to a particular product.'),
-         ('Use a note you would remember', 'Enter the amount and purchase date. Try Mixer grinder · City Appliances instead of Shopping. Expand the receipt section and use Attach Bill or Invoice.'),
-         ('Test retrieval', 'Save the entry, reopen it from the Ledger and check that the important details are readable. Keep the original invoice separately if the seller requires it.')],
+        'Lost a receipt? Check your order history, request a duplicate from the seller or look up a saved invoice in ExpenCircle before making a warranty claim.',
+        'First check your order history and email. If neither has a copy, use the payment date and amount to ask the shop for a duplicate. If you attached the invoice in ExpenCircle, open Analytics → Ledger, select the purchase month and search for the shop or product in your notes. Open the matching entry to check the attachment. ExpenCircle cannot recreate a missing invoice from a bank alert.',
+        [('Search for an existing copy', 'Check the retailer’s order history for an invoice download. Search your email for the shop name alongside “invoice”, “receipt” or the order number. For an in-store purchase, check your photos and any receipt link the shop sent by SMS.'),
+         ('Ask the seller to trace the sale', 'Use your UPI or card history to narrow down the date, branch and amount. Ask the seller for a duplicate invoice and give the transaction reference if needed. For a cash purchase, try the approximate time and item model. Never send an OTP, PIN or full card number.'),
+         ('Check what the warranty provider accepts', 'If the seller cannot reissue the invoice, ask whether an order confirmation, warranty registration or serial number will help. A payment record can show who was paid and when, but may leave out the product and model.')],
         ('Two purchases at the same shop', 'You paid ₹2,800 for headphones in March and ₹2,800 for a speaker in May. Searching your memory by price is unhelpful. The product name and purchase month lead to the right entry, and the invoice number distinguishes the two purchases.'),
         'A receipt attachment does not establish warranty coverage. Check the seller’s requirements. Avoid uploading images that expose unrelated personal or payment details.',
-        [('Does the app read the whole receipt for me?', 'The attachment keeps the document with your entry. Check the amount, date and category yourself.'),
+        [('How can I make the next receipt easier to find?', 'Open the expense, add a note such as Mixer grinder · City Appliances and use Attach Bill or Invoice. Save and reopen the entry to check that the date, model, seller and invoice number are legible. Keep the original if required.'),
          ('What if I paid for several products on one invoice?', 'Keep the complete invoice. If you created separate entries, include a shared identifying note so you know where you attached the document.')],
         ['receipt-attachments','split-one-receipt-across-budget-categories','data-export'], 'personalfinance/comments/h9cog7/')
 
