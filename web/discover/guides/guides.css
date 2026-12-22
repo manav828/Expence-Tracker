@@ -11,3 +11,153 @@
 
 .quick-answer ul{margin:14px 0 0;padding-left:20px;color:var(--ink);font-size:1rem;line-height:1.65}.quick-answer li+li{margin-top:8px}.prose-block p{margin:0 0 18px;font-size:1.02rem;line-height:1.72;color:var(--ink)}.prose-block h3{margin:28px 0 10px;font-size:1.28rem;color:var(--green)}.prose-block ul,.prose-block ol{max-width:720px;padding-left:22px;margin:14px 0 22px;color:var(--ink);line-height:1.7}.prose-block li+li{margin-top:8px}.guide-table-wrap{max-width:760px;overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:#fffdf6;margin:22px 0}.guide-table{width:100%;border-collapse:collapse;font-size:.92rem;text-align:left;font-variant-numeric:tabular-nums}.guide-table th{background:var(--mint);color:var(--ink);font-weight:700;padding:13px 16px;border-bottom:1px solid var(--line);white-space:nowrap}.guide-table td{padding:13px 16px;border-bottom:1px solid var(--line);color:var(--ink);vertical-align:top;line-height:1.55}.guide-table tr:last-child td{border-bottom:0}.callout-formula{max-width:720px;background:#f0ede0;border-left:4px solid var(--muted);border-radius:0 14px 14px 0;padding:20px 24px;margin:20px 0}.callout-formula strong{display:block;color:var(--green);margin-bottom:6px;font-size:.95rem}.author-trust{max-width:720px;border:1px solid var(--line);background:#fffdf6;border-radius:16px;padding:18px 22px;margin:34px 0;display:flex;flex-direction:column;gap:6px}.author-trust strong{font-size:.92rem;color:var(--green)}.author-trust p{margin:0;font-size:.84rem;line-height:1.55}.card-label.is-editorial{background:#292d20;color:#faf8ef;border-color:#292d20}
 @media(max-width:600px){.guide-table th,.guide-table td{padding:11px 12px;font-size:.84rem}}
+
+/* Keep blog typography independent of the landing page's display headings. */
+.guide-shell.article-hero,
+.guide-shell.article-layout {
+  max-width: 1080px;
+}
+.guide-shell.article-hero {
+  padding-bottom: 28px;
+}
+.guide-shell.article-hero h1,
+.guide-shell.library-hero h1 {
+  max-width: 36ch;
+  margin: 14px 0 16px;
+  font-size: clamp(1.875rem, 1.45rem + 1.2vw, 2.5rem);
+  line-height: 1.18;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.article-hero .article-deck {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.guide-shell.article-layout {
+  margin-top: 32px;
+}
+.article-layout .article-body > section {
+  margin-bottom: 40px;
+}
+.article-body h2,
+.related-guides h2 {
+  font-size: clamp(1.375rem, 1.25rem + .4vw, 1.625rem);
+  line-height: 1.3;
+  letter-spacing: -.02em;
+  margin: 8px 0 14px;
+  text-wrap: pretty;
+}
+.article-body .quick-answer h2 {
+  font-size: 1.25rem;
+}
+.quick-answer p + h2 {
+  margin-top: 22px;
+}
+.article-body .quick-answer p:not(.eyebrow),
+.article-body .prose-block p,
+.article-body .faq-list p {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+.article-body h3,
+.related-guides h3,
+.feature-card .card-copy h2 {
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  letter-spacing: -.015em;
+}
+@media (max-width: 1000px) {
+  .guide-shell.article-layout,
+  .guide-shell.article-hero {
+    max-width: 850px;
+  }
+}
+
+.article-body .reading-figure {
+  max-width: 680px;
+  margin: 0 0 40px;
+}
+.reading-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.article-body .reading-figure figcaption {
+  margin: 12px 0 0;
+  font-family: inherit;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.article-body .reading-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 248px) minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--mint);
+}
+.reading-screen img {
+  border-radius: 14px;
+  box-shadow: 0 4px 18px rgb(32 45 25 / 12%);
+}
+@media (max-width: 600px) {
+  .article-body .reading-screen {
+    display: block;
+    padding: 18px;
+  }
+  .reading-screen img {
+    max-width: 265px;
+    margin-inline: auto;
+  }
+}
+
+.article-body .money-tool {
+  margin: 24px 0;
+  padding: clamp(16px, 4vw, 28px);
+  background: var(--mint);
+  color: var(--ink);
+  border-radius: 16px;
+}
+.money-tool .money-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 16px;
+}
+.money-tool label {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: .95rem;
+  gap: 6px;
+}
+.money-tool input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: inherit;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 1rem;
+  padding: 10px;
+}
+.money-tool output {
+  display: block;
+  padding: 18px 0 6px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.money-tool button {
+  color: inherit;
+  text-decoration: underline;
+  background: transparent;
+  border: 0;
+  min-height: 44px;
+  cursor: pointer;
+  padding: 0;
+}

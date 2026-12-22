@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="325" viewBox="0 0 600 325" font-family="Segoe UI,Arial,sans-serif" fill="#233626">
+<title>One order, two dates</title>
+<rect width="600" height="325" rx="18" fill="#eff1dd"/>
+<text x="30" y="50" font-size="30" font-weight="700">One order, two dates</text>
+<text x="30" y="100" font-size="24">January purchase</text><text x="568" y="100" text-anchor="end" font-weight="700" font-size="24">₹2,400</text><rect x="31" y="113" width="536" height="18" rx="5" fill="#365b43"/>
+<text x="30" y="178" font-size="24">February refund</text><text x="568" y="178" text-anchor="end" font-weight="700" font-size="24">₹900</text><rect x="31" y="191" width="201" height="18" rx="5" fill="#c48024"/>
+<text x="30" y="256" font-size="24">Cost after return</text><text x="568" y="256" text-anchor="end" font-weight="700" font-size="24">₹1,500</text><rect x="31" y="269" width="335" height="18" rx="5" fill="#42758b"/>
+</svg>

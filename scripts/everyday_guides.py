@@ -133,7 +133,7 @@ def add_articles(problem):
 
     problem('split-hotel-bill-different-nights', 'trip-splits',
         'How do you split a hotel bill when friends stay different nights?',
-        'Compare a nightly split with a person-night split and enter the agreed shares in ExpenCircle, even when one person paid the booking.',
+        'Split a ₹6,000 hotel bill for three friends staying different nights. Compare actual nightly rates with a flat price per guest-night.',
         'If the people staying should cover each night’s actual cost, enter each night separately and select its guests. If everyone agrees to a flat rate per person-night, calculate the shares first and enter one unequal split.',
         [('Write down the guest list for each night', 'Use the final invoice, including the charges everyone agreed to share. Keep individual extras such as one person’s room service separate.'),
          ('Agree on the method', 'A nightly split makes the people present responsible for that night’s rate. A person-night split spreads the whole booking across the total number of nights each guest used. These can produce different results.'),
@@ -146,8 +146,8 @@ def add_articles(problem):
 
     problem('collect-trip-photos-without-losing-them-in-chat', 'group-photos',
         'How can friends collect trip photos without digging through group chats?',
-        'Use the Photos tab in your existing Split group for a short handoff, then save the pictures you want before they expire.',
-        'Open the trip’s Photos tab, check who belongs to the group and review the available storage. Upload a selection and ask everyone to download their favourites within the 48-hour sharing window.',
+        'Plan a trip photo handoff, check group access and save originals before the 48-hour ExpenCircle sharing window ends.',
+        'Agree on one shared location, who will keep the originals and when everyone should download their copies. In ExpenCircle, open the trip’s Photos tab, check members and space, then save favourites within 48 hours of upload. Check the displayed countdown for each batch.',
         [('Check the audience', 'Open the right trip before uploading. Review its members and ask before sharing pictures of others. Keep tickets, identity documents and private screenshots out of a group album.'),
          ('Start with a small batch', 'Use Upload Photos and select a few pictures. Ask one friend to confirm they can see and save them. Check remaining capacity before everyone adds more.'),
          ('Set a pickup time', 'Agree on a time to download the pictures well before expiry. Open the saved copies outside the app to make sure you have them. Keep your originals until everyone has what they need.')],

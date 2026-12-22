@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="301" viewBox="0 0 600 301" font-family="Segoe UI, Arial, sans-serif">
+<title>A ₹240 basket costs ₹275 with delivery or ₹320 with extra items to qualify for free delivery.</title>
+<rect x="0" y="0" width="600" height="301" rx="18" fill="#eff1dd"/>
+<text x="32" y="52" font-size="30" font-weight="700" text-anchor="start" fill="#233626">Is free delivery cheaper?</text>
+<text x="32" y="112" font-size="24" font-weight="500" text-anchor="start" fill="#233626">Pay the ₹35 fee</text>
+<text x="565" y="112" font-size="26" font-weight="700" text-anchor="end" fill="#233626">₹275</text>
+<rect x="32" y="127" width="396" height="34" rx="5" fill="#365b43"/>
+<rect x="431" y="127" width="57.75" height="34" rx="5" fill="#e3a148"/>
+<text x="230" y="152" font-size="21" font-weight="600" text-anchor="middle" fill="white">₹240 basket</text>
+<text x="459.875" y="152" font-size="20" font-weight="650" text-anchor="middle" fill="#233626">₹35</text>
+<text x="32" y="212" font-size="24" font-weight="500" text-anchor="start" fill="#233626">Add ₹80 of items</text>
+<text x="565" y="212" font-size="26" font-weight="700" text-anchor="end" fill="#233626">₹320</text>
+<rect x="32" y="227" width="396" height="34" rx="5" fill="#365b43"/>
+<rect x="431" y="227" width="132.0" height="34" rx="5" fill="#e3a148"/>
+<text x="230" y="252" font-size="21" font-weight="600" text-anchor="middle" fill="white">₹240 basket</text>
+<text x="497.0" y="252" font-size="20" font-weight="650" text-anchor="middle" fill="#233626">₹80</text>
+</svg>

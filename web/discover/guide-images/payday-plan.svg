@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="371" viewBox="0 0 600 371" font-family="Segoe UI, Arial, sans-serif">
+<title>Where ₹60,000 goes. Essentials ₹32,000, Required payments ₹6,000, Annual bill reserves ₹4,000, Flexible spending ₹10,000, Left for savings ₹8,000</title>
+<rect x="0" y="0" width="600" height="371" rx="18" fill="#eff1dd"/>
+<text x="32" y="49" font-size="30" font-weight="700" text-anchor="start" fill="#233626">Where ₹60,000 goes</text>
+<rect x="32" y="78" width="283" height="31" rx="4" fill="#365b43"/>
+<rect x="32" y="137" width="17" height="17" rx="4" fill="#365b43"/>
+<text x="64" y="154" font-size="24" font-weight="500" text-anchor="start" fill="#233626">Essentials</text>
+<text x="564" y="154" font-size="24" font-weight="650" text-anchor="end" fill="#233626">₹32,000</text>
+<rect x="318" y="78" width="50" height="31" rx="4" fill="#648da3"/>
+<rect x="32" y="181" width="17" height="17" rx="4" fill="#648da3"/>
+<text x="64" y="198" font-size="24" font-weight="500" text-anchor="start" fill="#233626">Required payments</text>
+<text x="564" y="198" font-size="24" font-weight="650" text-anchor="end" fill="#233626">₹6,000</text>
+<rect x="371" y="78" width="33" height="31" rx="4" fill="#e3a148"/>
+<rect x="32" y="225" width="17" height="17" rx="4" fill="#e3a148"/>
+<text x="64" y="242" font-size="24" font-weight="500" text-anchor="start" fill="#233626">Annual bill reserves</text>
+<text x="564" y="242" font-size="24" font-weight="650" text-anchor="end" fill="#233626">₹4,000</text>
+<rect x="407" y="78" width="87" height="31" rx="4" fill="#c67155"/>
+<rect x="32" y="269" width="17" height="17" rx="4" fill="#c67155"/>
+<text x="64" y="286" font-size="24" font-weight="500" text-anchor="start" fill="#233626">Flexible spending</text>
+<text x="564" y="286" font-size="24" font-weight="650" text-anchor="end" fill="#233626">₹10,000</text>
+<rect x="497" y="78" width="68" height="31" rx="4" fill="#97b85a"/>
+<rect x="32" y="313" width="17" height="17" rx="4" fill="#97b85a"/>
+<text x="64" y="330" font-size="24" font-weight="500" text-anchor="start" fill="#233626">Left for savings</text>
+<text x="564" y="330" font-size="24" font-weight="650" text-anchor="end" fill="#233626">₹8,000</text>
+</svg>

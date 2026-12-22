@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="325" viewBox="0 0 600 325" font-family="Segoe UI,Arial,sans-serif" fill="#233626">
+<title>A personal balance sheet</title>
+<rect width="600" height="325" rx="18" fill="#eff1dd"/>
+<text x="30" y="50" font-size="28" font-weight="700">A personal balance sheet</text>
+<text x="30" y="100" font-size="24">Assets</text><text x="568" y="100" text-anchor="end" font-weight="700" font-size="24">₹8,50,000</text><rect x="31" y="113" width="536" height="18" rx="5" fill="#365b43"/>
+<text x="30" y="178" font-size="24">Debts</text><text x="568" y="178" text-anchor="end" font-weight="700" font-size="24">₹3,20,000</text><rect x="31" y="191" width="202" height="18" rx="5" fill="#c48024"/>
+<text x="30" y="256" font-size="24">Net worth</text><text x="568" y="256" text-anchor="end" font-weight="700" font-size="24">₹5,30,000</text><rect x="31" y="269" width="334" height="18" rx="5" fill="#42758b"/>
+<path transform="translate(523 17)" d="M20 3v33 M8 36h24 M4 9h32 M9 9L2 24h14z M31 9l-7 15h14z" stroke="#365b43" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

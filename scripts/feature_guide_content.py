@@ -33,10 +33,10 @@ guide('multiple-entries','Daily money','Catch up on a whole day in one sitting',
  ['daily-expenses','split-one-receipt-across-budget-categories','spending-analytics'])
 
 guide('sms-logging','Daily money','Turn a bank SMS into a reviewed entry',
- 'See how Android bank SMS suggestions reduce typing in ExpenCircle, and what to check before saving a detected purchase.',
- 'On Android, supported bank messages can suggest an entry after you grant the required permission. Review the suggested amount and payment method, choose the category, and save when the details are right.',
+ 'Check Android bank SMS entries against your payment history and spot missing or duplicate purchases in ExpenCircle.',
+ 'With permission, ExpenCircle can log supported bank messages on Android. Check the ledger first. If the payment is already there, review the amount, date and category. Add it manually only if missing.',
  '01-daily-money',5,'01-daily-money-05',
- [('Enable it on your phone','Use the Android app and review its SMS permission request. Profile & Settings → Bank SMS logging also provides a sample-message tester.'),('Review the suggestion','Check the amount, date and payment method. Bank message formats vary, so a suggestion still needs your attention.'),('Add the context the bank cannot know','Choose the category and a useful note, then save. Check the ledger if you are unsure whether the payment is already recorded.')],
+ [('Enable it on your phone','Use the Android app and review its SMS permission request. Profile & Settings → Bank SMS logging also provides a sample-message tester.'),('Review the detected payment','Check the amount, date and payment method. Bank message formats vary, so a suggestion still needs your attention.'),('Add the context the bank cannot know','Edit the category or note on the saved entry. If your version offers a suggestion, check for an existing entry before saving it.')],
  ('Less typing after lunch','A supported ₹450 debit message can prefill the amount. You decide whether it belongs under Food & Dining and whether the note should say Team lunch.'),
  'SMS detection runs on Android. This browser walkthrough shows a sample suggested-entry screen; it does not demonstrate receiving a real bank SMS. Detection depends on permission and a supported message format.',
  [('Does the web app read phone messages?','No. Phone SMS detection is an Android feature.'),('Can I correct a suggestion?','Yes. Review the proposed entry and adjust its details before saving.')],
@@ -78,7 +78,7 @@ guide('monthly-budget','Plan the month','Give a category a clear monthly limit',
  '03-budgets-and-bills',1,'03-budgets-and-bills-01',
  [('Open Plan → Budgets','Review the existing categories before setting a new limit. Pick a category that answers a useful question, such as how much room remains for food this month.'),('Set a realistic amount','Use the budget action and enter a monthly limit for the category. Base the amount on your recorded spending and what you can reasonably change.'),('Check before the next purchase','Return to the progress card during the month. Budget alerts appear when recorded spending is near or over its limit.')],
  ('₹2,500 for food','If recorded food spending reaches ₹2,000, you have used 80% of the budget and ₹500 remains. A near-limit alert is a prompt to review the plan before spending more.'),
- 'Budgets track recorded expenses; they do not stop a bank payment or reserve money. Near-limit alerts start at 80%. A Family view uses the selected household scope.',
+ 'Budgets track recorded expenses; they do not stop a bank payment or reserve money. The example uses an 80% warning threshold. A Family view uses the selected household scope.',
  [('Does income use up a spending budget?','No. Budget progress is based on expenses.'),('Will a budget block my purchase?','No. It provides visibility and an alert, not a payment restriction.')],
  ['payment-reminders','notifications','family-finance'])
 
@@ -99,7 +99,7 @@ guide('notifications','Plan the month','Find the alerts that need your attention
  [('Open the bell','Use the bell in the app header. Review the alert sections rather than treating every badge as the same kind of message.'),('Take the relevant next action','For a bill, confirm whether it has been paid. For a budget alert, inspect the spending and the monthly limit.'),('Keep updates separate','Read app updates and offers when useful. Follow a relevant action or dismiss a message you no longer need.')],
  ('One short check-in','Before the weekend, review tomorrow’s bill and a category at 80% of its budget from the same screen. Open the relevant feature when you need more detail.'),
  'The in-app centre is separate from device notification permission. A visible in-app alert does not guarantee that a push or system notification was delivered.',
- [('When does a budget become an alert?','The centre includes budgets at or above 80% and those over their limit.'),('Does the bell open a popup?','It opens the app’s dedicated Notifications screen.')],
+ [('When does a budget become an alert?','The version shown flags categories at 80% of the limit and above. Check your current budget screen for the threshold.'),('Does the bell open a popup?','It opens the app’s dedicated Notifications screen.')],
  ['payment-reminders','monthly-budget','spending-analytics'])
 
 guide('trip-splits','Shared trips','Split each bill between the people who joined',
@@ -158,17 +158,17 @@ guide('group-photos','Shared trips','Share the trip photos while everyone is tog
  '04-shared-trips',6,'04-shared-trips-06',
  [('Open the group’s Photos tab','Check that you are sharing with the intended trip members.'),('Review the allowance','Read the storage indicator before uploading. The group creator’s plan determines the base allowance.'),('Upload, view and save','Use Upload Photos, then view the shared images. Download the ones you want to keep before their 48-hour sharing window expires.')],
  ('A short shared handoff','After sightseeing, travellers can put their pictures in the trip group and save the ones they like. The vault supports a temporary exchange rather than a permanent photo archive.'),
- 'Photo sharing is available to Free users too. The creator’s allowance is 1 GB on Free and 2 GB on paid plans. Storage allowance and upload expiry are separate: extra capacity does not make photos permanent.',
+ 'Photo sharing is available to Free users too. Check the current allowance in the group before choosing files. Storage allowance and upload expiry are separate: extra capacity does not make photos permanent.',
  [('Are trip photos stored forever?','No. Each upload has a 48-hour sharing window.'),('Who sets the group’s base allowance?','It follows the group creator’s plan.')],
  ['photo-boosts','trip-mode','collect-trip-photos-without-losing-them-in-chat'])
 
 guide('photo-boosts','Shared trips','Add temporary photo room to a busy trip',
  'Understand ExpenCircle group photo boosts: temporary capacity, included paid-plan boosts and why extra room does not extend photo expiry.',
- 'A group photo boost adds 5 GB of temporary space for 48 hours. An eligible paid member can boost the group even when its creator is on Free, subject to their remaining included allowance.',
+ 'A group photo boost adds temporary space. The example here uses 5 GB for 48 hours. An eligible paid member can boost the group even when its creator is on Free, subject to their remaining included allowance.',
  '09-photo-boosts',2,'09-photo-boosts-02',
  [('Review the vault’s capacity','Check how much space the group is using and whether the next set of uploads needs extra room.'),('Choose Boost your group','Use the available boost action. Read the confirmation for capacity, duration and your remaining included boosts.'),('Confirm when it is useful','Apply the boost for the intended group. Save wanted photos before their individual sharing windows expire.')],
  ('A Free-created group can still get help','The group creator may use Free while another traveller has a paid plan. That eligible traveller can use an included boost for the group, so the creator does not have to change plans just for that upload session.'),
- 'Paid accounts receive five included boosts per paid year. A boost is +5 GB for 48 hours. The screenshot shows the boost action before applying it. Read the live confirmation before using an allowance; this guide does not promise an unimplemented per-GB purchase.',
+ 'The illustrated offer adds 5 GB for 48 hours. The screenshot shows the boost action before applying it. Check the current terms and remaining allowance before confirming.',
  [('Does a boost extend photo lifetime?','No. Temporary capacity and each upload’s expiry are different.'),('Are Family boosts pooled?','No. Paid Family members have their own individual benefit allowance.')],
  ['group-photos','membership-plans','trip-splits'], frame='start.png')
 
@@ -196,9 +196,9 @@ guide('membership-plans','Membership','Choose a plan around the features you wil
  'Understand ExpenCircle Free, Personal and yearly Family membership, launch pricing, individual benefits and group photo allowances.',
  'Free covers the core tracking and sharing flow. Personal adds individual Plus benefits. Yearly Family gives each invited member their own Personal-level benefits rather than a pooled allowance.',
  '07-membership',1,'07-membership-01',
- [('Start with what you already use','Core expense recording, budgets and splitting are available on Free. Every plan includes automatic expense logging from supported bank SMS on Android. Group photos are also available, with the creator’s Free storage allowance.'),('Compare Personal benefits','Review calendar and custom-date access, recurring reminders, 2 GB per created Split group and five included photo boosts per paid year.'),('Consider Family for individual access','Yearly Family starts with the main member and adds invited members by email. Each paid member gets their own features and allowances. Review the live checkout details before confirming payment.')],
- ('One additional family member','At the configured launch price, the yearly base is ₹399 and one additional member is ₹349, giving ₹748 per year for two people. Personal is ₹59 monthly or a launch ₹399 yearly, with ₹599 shown as the regular yearly reference.'),
- 'Prices and eligibility can change in the live app. Family is yearly and benefits are individual, including 2 GB per created group and five boosts per paid year. Trial rewards and offers depend on account eligibility; they are not guaranteed to every visitor.',
+ [('Start with what you already use','Core expense recording, budgets and splitting are available on Free. Check whether your Android version offers bank SMS logging and review the storage shown in your group.'),('Compare Personal benefits','Compare calendar access, recurring reminders, storage per created group and the number of included boosts shown in the current plan details.'),('Consider Family for individual access','Yearly Family starts with the main member and adds invited members by email. Each paid member gets their own features and allowances. Review the live checkout details before confirming payment.')],
+ ('One additional family member','If a yearly base costs ₹399 and one additional member costs ₹349, two people would pay ₹748 for the year. These are sample figures. Compare the final checkout total with the cost of the individual plans you would otherwise use.'),
+ 'Prices and eligibility can change in the live app. Family is yearly and benefits are individual, so check the storage and boost allowance for each account. Trial rewards and offers depend on account eligibility; they are not guaranteed to every visitor.',
  [('Is the Family allowance shared across members?','No. Each paid member gets individual Personal-level features.'),('Is photo sharing paid-only?','No. Free users can share photos too, within the group’s allowance and expiry window.')],
  ['family-finance','spending-calendar','photo-boosts'])
 
@@ -235,8 +235,8 @@ problem('track-small-upi-payments-without-sms', 'multiple-entries',
 
 problem('where-did-my-upi-money-go', 'spending-analytics',
     'Where did my UPI money go this month?',
-    'Find out whether food delivery, quick commerce or travel explains the jump in spending. Compare the same number of days and check the purchases behind each total.',
-    'UPI tells you how you paid. To see what you bought, open Analytics, choose a date range and look at Expense Breakdown. Check the largest categories against the Ledger before deciding which habit to change.',
+    'Reconcile UPI debits with actual purchases, separate transfers and card repayments, then compare categories over equal periods.',
+    'Choose the month and match successful UPI payments to purchases. Set aside self-transfers and repayments, then group purchases by purpose. In ExpenCircle, use Analytics → Expense Breakdown to find large categories and check the payment method in the Ledger. The chart can include cash and cards too.',
     [('Choose a fair comparison', 'On the 12th, compare the first 12 days of this month with the first 12 days of last month. A full previous month makes a partial month look deceptively cheap.'),
      ('Look for the biggest change', 'Write down each large category total for both periods. Subtract the earlier amount from the later one. Rent may be your biggest expense while delivery accounts for most of the increase.'),
      ('Check the orders behind the change', 'Review the category in the Ledger. Count purchases and check their notes. If supermarket orders and takeaway share a category, separate them consistently before setting a monthly category budget in Plan.')],

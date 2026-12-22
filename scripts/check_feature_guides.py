@@ -2,6 +2,7 @@
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 from html.parser import HTMLParser
+from html import unescape
 import json, os, re
 from playwright.sync_api import sync_playwright
 from feature_guide_content import ARTICLES
@@ -9,8 +10,8 @@ from guide_annotations import ANNOTATIONS
 
 ROOT=Path(__file__).resolve().parents[1]
 WEB=ROOT/'web'
-URL=os.environ.get('EC_GUIDE_URL','http://127.0.0.1:8782')
-REPORT=ROOT/'output/guide-review';REPORT.mkdir(exist_ok=True,parents=True)
+URL=os.environ.get('EC_GUIDE_URL','http://127.0.0.1:8783')
+REPORT=Path(os.environ.get('EC_GUIDE_REPORT',ROOT/'output/guide-review'));REPORT.mkdir(exist_ok=True,parents=True)
 class Parser(HTMLParser):
     def __init__(self): super().__init__();self.links=[];self.meta={};self.schema=[];self._json=False;self.buffer=''
     def handle_starttag(self,tag,attrs):
@@ -26,22 +27,50 @@ class Parser(HTMLParser):
         if tag=='script' and self._json:self.schema.append(json.loads(self.buffer));self._json=False
 
 titles=set();descriptions=set()
-for a in ARTICLES:
-    file=WEB/'discover/guides'/a['slug']/'index.html';source=file.read_text('utf8');parser=Parser();parser.feed(source)
-    assert source.count('<h1>')==1,a['slug']
+features = {a['slug']: a for a in ARTICLES}
+library = WEB/'discover/guides'
+pages = {file.parent.name:file for file in library.glob('*/index.html')}
+collection = Parser()
+collection.feed((library/'index.html').read_text('utf8'))
+items = collection.schema[0]['mainEntity']['itemListElement']
+catalogue = {item['url']:item['name'] for item in items}
+assert len(items)==len(catalogue)==len(pages) and features.keys() <= pages.keys()
+for slug,file in pages.items():
+    source=file.read_text('utf8');parser=Parser();parser.feed(source)
+    canonical = 'https://www.expencircle.com/discover/guides/'+slug
+    assert canonical in catalogue and parser.meta['og:url']==canonical,slug
+    assert source.count('rel="canonical" href="'+canonical+'"')==1,slug
+    graph = parser.schema[0]['@graph']
+    nodes = {node['@type']:node for node in graph}
+    expected_types = {'Article','BreadcrumbList'}
+    if slug in features:expected_types.add('VideoObject')
+    assert set(nodes)==expected_types and len(nodes)==len(graph),slug
+    article = nodes['Article']
+    heading = unescape(re.search(r'<h1>(.*?)</h1>',source)[1])
+    assert article['headline']==heading==catalogue[canonical],slug
+    assert article['mainEntityOfPage']==canonical,slug
+    assert nodes['BreadcrumbList']['itemListElement'][-1]['item']==canonical,slug
+    assert article['description']==parser.meta['description']==parser.meta['og:description'],slug
+    assert 'real-life example' not in source.lower() and '](' not in source,slug
+    assert source.count('<h1>')==1,slug
     title=re.search(r'<title>(.*?)</title>',source)[1];assert title not in titles; titles.add(title)
     description=parser.meta['description'];assert description not in descriptions;descriptions.add(description)
-    assert f'rel="canonical" href="https://www.expencircle.com/discover/guides/{a["slug"]}"' in source
-    assert {s['@type'] for s in parser.schema[0]['@graph']}=={'Article','BreadcrumbList','VideoObject'}
-    for link in parser.links:
+    assert unescape(title)==parser.meta["og:title"],slug
+    for link in parser.links+[article['image'],parser.meta['og:image']]:
         path=unquote(urlsplit(link).path)
         if not path.startswith('/discover/'):continue
         target=WEB/path.lstrip('/')
-        assert target.is_file() or (target/'index.html').is_file(),(a['slug'],link)
+        assert target.is_file() or (target/'index.html').is_file(),(slug,link)
+    body = source.split('<article class="article-body">',1)[1].split('</article>',1)[0]
+    assert re.search(r'<img [^>]*alt="[^"]+"', body), (slug, 'missing article image or alt text')
+    if slug not in features:continue
+    a=features[slug]
+    assert 'ILLUSTRATIVE EXAMPLE' in source and 'id="example"' in source,slug
+    assert article['video']['@id']==nodes['VideoObject']['@id'],slug
     assert len(re.findall('class="screen-marker region-',source))==len(ANNOTATIONS.get(a['slug'], ANNOTATIONS[a.get('screen',a['slug'])]))
     assert f"/discover/media/demos/{a['slug']}.mp4" in source and '#t=' not in source and 'data-full-video' not in source
     assert '<track ' in source and '<video ' in source
-print(f'Static checks passed for all {len(ARTICLES)} guides, structured data and local links.',flush=True)
+print(f'Static checks passed for all {len(pages)} guides, structured data and local links.',flush=True)
 
 with sync_playwright() as p:
     browser=p.chromium.launch(channel='chrome')
@@ -87,14 +116,65 @@ with sync_playwright() as p:
                 assert page.locator('.is-highlighted').count()==2
                 page.locator('#screen').scroll_into_view_if_needed()
                 page.screenshot(path=str(REPORT/f'{a["slug"]}-{width}.png'))
+        examples = {
+            'salary': '₹300 per day', 'goal': '₹8,400', 'housing': 'PG costs ₹6,000 less',
+            'rent': '₹14,500', 'autopay': '₹798', 'orders': '₹3,100', 'petrol': '₹3,360',
+            'wedding': '₹4,50,000', 'statement': '₹16,000', 'worth': '₹5,30,000',
+        }
+        for path in (WEB/'discover/guides').glob('*/index.html'):
+            if path.parent.name in features:continue
+            response=page.goto(URL+'/discover/guides/'+path.parent.name+'/')
+            assert response.status==200 and page.locator('h1').count()==1,path
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(path,width)
+            assert page.locator('.article-toc nav a').evaluate_all(
+                '(links)=>links.every(a=>document.querySelector(a.hash))'),path
+            tool = page.locator('[data-money-tool]')
+            if tool.count():
+                key = tool.get_attribute('data-money-tool')
+                assert tool.is_visible(),key
+                result = tool.locator('output')
+                initial = result.inner_text()
+                assert examples.pop(key) in initial,(key,initial)
+                field = tool.locator('input').first
+                field.fill('')
+                assert result.inner_text()!=initial and field.evaluate('e=>!e.validity.valid')
+                field.fill('1')
+                assert result.inner_text()!=initial,key
+                tool.locator('button').click()
+                assert result.inner_text()==initial,key
+        assert not examples,examples
         page.goto(URL+'/discover/guides/')
-        assert page.locator('.feature-card:visible').count()==len(ARTICLES)
-        page.locator('[data-filter="Everyday problems"]').click()
-        assert page.locator('.feature-card:visible').count()==sum('discussion' in a for a in ARTICLES)
-        page.get_by_role('button',name='Shared trips',exact=True).click()
-        assert page.locator('.feature-card:visible').count()==7
+        expected = {p.parent.name for p in (WEB/'discover/guides').glob('*/index.html')}
+        links = page.locator('.feature-card:visible a').evaluate_all('(links)=>links.map(a=>a.pathname.split("/").pop())')
+        assert len(links)==len(expected) and set(links)==expected
+        def visible_slugs():
+            return set(page.locator('.feature-card:visible a').evaluate_all(
+                '(links)=>links.map(a=>a.pathname.split("/").pop())'))
+        # Cards are searched by displayed text, within the selected category.
+        # A source-only community discussion URL is neither a tag nor card copy.
+        budget = {
+            'manage-30000-salary-india','save-one-lakh-in-one-year','indian-wedding-budget-calculator',
+            "budget-with-irregular-income",
+            'best-expense-tracker-app-india', 'how-to-save-money-from-salary-every-month',
+            '50-30-20-budget-rule-india', 'how-to-build-emergency-fund-and-sinking-funds',
+            'split-one-receipt-across-budget-categories', 'hide-gift-in-shared-family-budget',
+            'stretch-grocery-budget-until-month-end', 'monthly-budget', 'notifications', 'family-finance',
+        }
+        for query, matches in [('discussion', set()), (' Budget ', budget), ('', expected)]:
+            page.get_by_role('searchbox').fill(query)
+            assert visible_slugs()==matches,query
+            assert page.locator('.no-results').is_visible()==(not matches)
+            assert page.locator('.filter-status').inner_text()==f'Showing {len(matches)} of {len(expected)} feature guides'
+        editorial = {
+            'Everyday problems': {'how-to-stop-overspending-on-upi-and-food-delivery',
+                                  'track-upi-cash-and-credit-card-spending-together'},
+            'Shared trips': {'how-to-split-group-expenses-flatmates-and-trips'},
+        }
+        for category, extras in editorial.items():
+            page.locator(f'[data-filter="{category}"]').click()
+            assert visible_slugs()==extras | {a['slug'] for a in ARTICLES if a['category']==category}
         page.get_by_role('searchbox').fill('photo')
-        assert page.locator('.feature-card:visible').count()==2
+        assert visible_slugs()=={'group-photos','photo-boosts'}
         page.get_by_role('searchbox').fill('zz-no-feature-zz')
         assert page.locator('.no-results').is_visible()
         page.get_by_role('button',name=re.compile('All articles')).click()

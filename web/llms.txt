@@ -11,7 +11,7 @@
 - [ExpenCircle homepage](https://www.expencircle.com/): Product overview, interactive examples, plans and frequently asked questions.
 - [Feature tours](https://www.expencircle.com/#film): Narrated demonstrations for expense entry, budgets, reminders, group trips and Family mode.
 - [Plans and pricing](https://www.expencircle.com/#plans): Check current Personal monthly, Personal yearly and Family pricing here. Family prices depend on the number of people selected. Demo spending amounts are examples, not subscription prices.
-- [Guide library (48 playbooks & feature guides)](https://www.expencircle.com/discover/guides): Personal finance playbooks, saving frameworks, narrated app walkthroughs and interactive guides.
+- [Guide library (62 playbooks & feature guides)](https://www.expencircle.com/discover/guides): Personal finance playbooks, saving frameworks, narrated app walkthroughs and interactive guides.
 - [Sitemap](https://www.expencircle.com/sitemap.xml): Canonical public URLs.
 
 ## How ExpenCircle works
@@ -788,3 +788,23 @@ Their shared external income contributes to household income. Transfers between 
 - [Track UPI, cash & credit cards together](https://www.expencircle.com/discover/guides/track-upi-cash-and-credit-card-spending-together): Clean multi-rail tracking without double-counting ATM withdrawals, self-transfers, or monthly credit card bill payments.
 - [15-minute month-end money checklist](https://www.expencircle.com/discover/guides/monthly-15-minute-money-reset-checklist): Timed monthly close-out across Calendar, Pie Breakdown, Split balances, Plan renewals, and CSV/JSON archival.
 - [Local-first vs. cloud sync expense tracker privacy](https://www.expencircle.com/discover/guides/local-first-vs-cloud-expense-tracker-privacy): Comparing offline local device storage against scheduled or real-time Cloud backup and multi-device web/phone sync.
+
+## Worked examples
+
+- [How to track partial refunds across two months](https://www.expencircle.com/discover/guides/track-partial-refunds): Match a refund to the original order, keep monthly cash movements accurate and calculate what you actually spent after a return.
+- [How to track work expenses and reimbursements](https://www.expencircle.com/discover/guides/track-work-expense-reimbursements): Build a claim log, match a combined payment to individual receipts and find what your employer still owes after a partial reimbursement.
+- [How to budget with irregular freelance income](https://www.expencircle.com/discover/guides/budget-with-irregular-income): Map bills to actual payment dates, spot a shortfall before a client pays and test a late-invoice scenario with a simple cash-flow calendar.
+- [How to total monthly expenses by category in Excel](https://www.expencircle.com/discover/guides/excel-monthly-expenses-sumifs): Use a copyable SUMIFS formula and four sample purchases to calculate one month of spending, including transactions on the last evening.
+
+## Personal finance calculators
+
+- [How to manage a ₹30,000 monthly salary in India](https://www.expencircle.com/discover/guides/manage-30000-salary-india): Plan a ₹30,000 take-home salary around rent, family support and a five-week pay cycle. See what you can spend each week after commitments.
+- [How to save ₹1 lakh in one year](https://www.expencircle.com/discover/guides/save-one-lakh-in-one-year): Calculate a monthly target for ₹1,00,000, allow for a starting balance and revise the plan after a missed contribution without assuming investment returns.
+- [PG vs flat in Bengaluru: compare your real monthly cost](https://www.expencircle.com/discover/guides/pg-vs-flat-bangalore): Compare a paying guest room with a shared flat in Bangalore using rent, meals, commute, moving costs and the cash needed for a deposit.
+- [How much rent can I afford on my salary?](https://www.expencircle.com/discover/guides/how-much-rent-can-i-afford): Calculate a personal rent ceiling after family support, EMIs, maintenance and commuting. Compare two homes on the same take-home salary.
+- [How to check UPI AutoPay mandates in Google Pay](https://www.expencircle.com/discover/guides/check-autopay-google-pay-india): Find Live, Pending and Completed mandates in GPay, compare them with bank debits and estimate what is due before your next payday.
+- [How to check your total spending on Zomato](https://www.expencircle.com/discover/guides/total-spent-on-zomato): Calculate your monthly or yearly Zomato spend from order receipts, refunds and shared meals. Compare the checkout total with your personal food cost.
+- [How to calculate petrol cost per km for a car or bike](https://www.expencircle.com/discover/guides/petrol-cost-per-km-calculator): Use actual fill-ups to measure mileage, estimate petrol cost per kilometre and compare the monthly cost of two commute routes.
+- [Indian wedding budget calculator and vendor checklist](https://www.expencircle.com/discover/guides/indian-wedding-budget-calculator): Estimate wedding costs from guest count, minimum plates, venue quotes and advances. Check how many guests fit under your spending limit.
+- [How to track expenses from a bank statement](https://www.expencircle.com/discover/guides/track-expenses-from-bank-statement): Reconcile opening and closing balances, separate transfers from purchases and turn statement rows into a monthly expense list.
+- [How to calculate your personal net worth in India](https://www.expencircle.com/discover/guides/calculate-personal-net-worth-india): Make a dated list of assets and debts, handle a home loan without double counting and distinguish net worth from cash available today.

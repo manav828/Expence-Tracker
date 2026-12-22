@@ -1,10 +1,10 @@
 # ExpenCircle feature guides
 
-The 36 static articles live under `web/discover/guides/`. The landing page links
-to the searchable library. All article content is rendered into HTML, including
+The library includes 36 generated walkthroughs and 26 hand-authored articles under `web/discover/guides/`. The builder preserves the hand-authored pages, library index and sitemap. Keep the card copy, CollectionPage list and sitemap aligned manually when changing guide titles or URLs. The landing page links
+to the searchable library. Walkthrough content is rendered into HTML, including
 the quick answer, instructions, example, limitations, FAQs and narration.
 
-- Editorial source: `scripts/feature_guide_content.py`.
+- Walkthrough sources include `scripts/feature_guide_content.py`, `scripts/everyday_guides.py` and `scripts/guide_media/practical_notes.json` for the page titles and practical sections.
 - Layout/publishing: `scripts/build_feature_guides.py`.
 - Shared presentation: `web/discover/guides/guides.css` and `guides.js`.
 - Topic storyboards: `scripts/guide_media/demos.txt`. Each slug has ordered rows of capture key, title, narration and zoom start (in 412 × 842 coordinates).
@@ -32,17 +32,17 @@ python scripts/check_feature_guides.py
 ```
 
 The preview supports HTTP byte ranges, which are needed for reliable video
-video seeking. The checker validates all guides at 390px and 1440px, local
+seeking. The checker validates all guides at 390px and 1440px, local
 assets, JSON-LD, unique metadata, filters, control bounds, annotations active sidebar links in both scroll directions and 4K
 playback. Review screenshots are saved under `output/guide-review/`.
 
-Each article references a chapter of one shared, narrated 4K film. Video assets
+Each generated article has a separate narrated 4K video. Video assets
 use `preload="none"`; image assets load lazily. Captions and transcripts are
 provided. No third-party video embed is required.
 
 SEO includes canonical URLs, Open Graph metadata, Article/BreadcrumbList/
 VideoObject structured data, `web/discover/sitemap.xml`, and `web/robots.txt`.
-The sitemap lists public guides only. Publication dates describe the guide
+Run `python scripts/check_search_pages.py` to validate the full public sitemap and link graph. Publication dates describe the guide
 release; update them deliberately when republishing substantive revisions.
 
 Screens use sample data. Android SMS is a suggested-entry demonstration, Cloud

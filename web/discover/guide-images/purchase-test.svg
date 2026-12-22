@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380" viewBox="0 0 600 380" font-family="Segoe UI, Arial, sans-serif">
+<title>Receipt illustration showing ₹80 for breakfast, ₹120 for a ride and ₹900 for a card purchase, totalling ₹1,100.</title>
+<rect x="0" y="0" width="600" height="380" rx="18" fill="#eff1dd"/>
+<rect x="28" y="22" width="544" height="335" rx="10" fill="#fffdf7"/>
+<text x="54" y="66" font-size="30" font-weight="700" text-anchor="start" fill="#233626">The purchase test</text>
+<path transform="translate(55 95)" d="M2 5h23v10a10 10 0 0 1-10 10h-3A10 10 0 0 1 2 15Z M25 8h3a5 5 0 0 1 0 10h-3 M0 29h29" fill="none" stroke="#365b43" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="119" font-size="24" font-weight="500" text-anchor="start" fill="#233626">UPI breakfast</text>
+<text x="542" y="119" font-size="25" font-weight="600" text-anchor="end" fill="#233626">₹80</text>
+<path transform="translate(55 148)" d="M2 13l5-9h18l5 9v12H2Z M2 13h28 M7 19h3 M22 19h3 M6 26v3 M26 26v3" fill="none" stroke="#365b43" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="172" font-size="24" font-weight="500" text-anchor="start" fill="#233626">Cash ride</text>
+<text x="542" y="172" font-size="25" font-weight="600" text-anchor="end" fill="#233626">₹120</text>
+<path transform="translate(55 201)" d="M1 4h30v23H1Z M1 11h30 M6 21h7" fill="none" stroke="#365b43" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="225" font-size="24" font-weight="500" text-anchor="start" fill="#233626">Card purchase</text>
+<text x="542" y="225" font-size="25" font-weight="600" text-anchor="end" fill="#233626">₹900</text>
+<path d="M54 255H546" stroke="#98a38c" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="54" y="311" font-size="26" font-weight="700" text-anchor="start" fill="#233626">Total spending</text>
+<text x="542" y="311" font-size="34" font-weight="700" text-anchor="end" fill="#365b43">₹1,100</text>
+</svg>

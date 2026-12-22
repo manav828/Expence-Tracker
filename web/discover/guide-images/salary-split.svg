@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="283" viewBox="0 0 600 283" font-family="Segoe UI, Arial, sans-serif">
+<title>₹60,000 take-home pay. Needs · 50% ₹30,000, Wants · 30% ₹18,000, Savings · 20% ₹12,000</title>
+<rect x="0" y="0" width="600" height="283" rx="18" fill="#eff1dd"/>
+<text x="32" y="49" font-size="30" font-weight="700" text-anchor="start" fill="#233626">₹60,000 take-home pay</text>
+<rect x="32" y="78" width="265" height="31" rx="4" fill="#365b43"/>
+<rect x="32" y="137" width="17" height="17" rx="4" fill="#365b43"/>
+<text x="64" y="154" font-size="24" font-weight="500" text-anchor="start" fill="#233626">Needs · 50%</text>
+<text x="564" y="154" font-size="24" font-weight="650" text-anchor="end" fill="#233626">₹30,000</text>
+<rect x="300" y="78" width="158" height="31" rx="4" fill="#e3a148"/>
+<rect x="32" y="181" width="17" height="17" rx="4" fill="#e3a148"/>
+<text x="64" y="198" font-size="24" font-weight="500" text-anchor="start" fill="#233626">Wants · 30%</text>
+<text x="564" y="198" font-size="24" font-weight="650" text-anchor="end" fill="#233626">₹18,000</text>
+<rect x="461" y="78" width="104" height="31" rx="4" fill="#97b85a"/>
+<rect x="32" y="225" width="17" height="17" rx="4" fill="#97b85a"/>
+<text x="64" y="242" font-size="24" font-weight="500" text-anchor="start" fill="#233626">Savings · 20%</text>
+<text x="564" y="242" font-size="24" font-weight="650" text-anchor="end" fill="#233626">₹12,000</text>
+</svg>

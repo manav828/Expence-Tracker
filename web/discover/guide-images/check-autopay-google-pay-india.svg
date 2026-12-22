@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="325" viewBox="0 0 600 325" font-family="Segoe UI,Arial,sans-serif" fill="#233626">
+<title>Expected before payday</title>
+<rect width="600" height="325" rx="18" fill="#eff1dd"/>
+<text x="30" y="50" font-size="28" font-weight="700">Expected before payday</text>
+<text x="30" y="100" font-size="24">Music plan</text><text x="568" y="100" text-anchor="end" font-weight="700" font-size="24">₹199</text><rect x="31" y="113" width="134" height="18" rx="5" fill="#365b43"/>
+<text x="30" y="178" font-size="24">Mobile bill</text><text x="568" y="178" text-anchor="end" font-weight="700" font-size="24">₹599</text><rect x="31" y="191" width="402" height="18" rx="5" fill="#c48024"/>
+<text x="30" y="256" font-size="24">Expected total</text><text x="568" y="256" text-anchor="end" font-weight="700" font-size="24">₹798</text><rect x="31" y="269" width="536" height="18" rx="5" fill="#42758b"/>
+<path transform="translate(523 17)" d="M5 16a16 16 0 0 1 29-5l2 4 M36 5v10H26 M35 24a16 16 0 0 1-29 5l-2-4 M4 35V25h10" stroke="#365b43" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,182 @@
+{
+  "daily-expenses": {
+    "title": "Track Daily Expenses Without Mixing Income",
+    "heading": "Classify the movement before adding it",
+    "body": "Ask what changed hands. A ₹500 transfer from your bank to your own wallet leaves you with the same money. A ₹120 lunch from that wallet is an expense. If your bank feed shows the transfer, keep it out of the purchase total and check that ₹380 remains."
+  },
+  "multiple-entries": {
+    "title": "Log Multiple Daily Expenses in One Sitting",
+    "heading": "Check a batch before saving",
+    "body": "Mark each source line as recorded, new or unresolved. If three receipts total ₹650 and the ₹200 cab is already in your ledger, the two new rows should total ₹450. Compare dates too, especially when entering yesterday’s purchases after midnight."
+  },
+  "sms-logging": {
+    "title": "How Android Bank SMS Expense Logging Works",
+    "heading": "When a bank alert appears twice",
+    "body": "Compare the alert with the bank history and the saved entry before adding anything. Two messages can describe one debit, while two identical fares can be separate rides. Use the time and payment reference to tell them apart. Check pending items again when their status changes."
+  },
+  "receipt-attachments": {
+    "title": "Attach Bills & Receipts to Expense Entries",
+    "heading": "Check whether the receipt is usable",
+    "body": "Open the saved file and zoom in on the seller, date, line items and final amount. For a long bill, include the bottom with discounts and the payment total. Keep the original separately if you may need to return the item."
+  },
+  "spending-analytics": {
+    "title": "Spending Analytics & Category Breakdown",
+    "heading": "Calculate a category’s share of spending",
+    "body": "Divide the category total by all recorded expenses for the same dates and multiply by 100. For example, ₹3,000 of ₹12,000 is 25%. If next month’s total falls to ₹10,000, the same ₹3,000 becomes 30%. Check rupees as well as percentages before deciding what changed."
+  },
+  "spending-calendar": {
+    "title": "Daily Spending Calendar & Day-by-Day Log",
+    "heading": "Separate a busy day from a recurring pattern",
+    "body": "Compare the same weekday across several weeks. If one Saturday includes an annual ₹3,600 membership, write down the remaining Saturday total too. Keep the charge on its actual date so the monthly ledger still matches your records."
+  },
+  "monthly-budget": {
+    "title": "Set Monthly Category Budgets & Alerts",
+    "heading": "Test the limit against the rest of the month",
+    "body": "With a ₹6,000 limit and ₹4,200 spent, ₹1,800 remains. Reserve ₹600 for a planned purchase and divide the remaining ₹1,200 across two shopping trips. If ₹600 per trip is unrealistic, identify what can move before raising the limit."
+  },
+  "payment-reminders": {
+    "title": "Track Bill Reminders & Variable Due Dates",
+    "heading": "Distinguish a due date from a payment",
+    "body": "Record the provider, due date and whether payment is automatic. For a variable bill, check the new statement before scheduling payment. Mark it complete only after confirming the payment went through. Keep a reference in case the bill appears overdue."
+  },
+  "notifications": {
+    "title": "Manage Bill Alerts & Budget Notifications",
+    "heading": "Decide what each alert needs",
+    "body": "For a bill alert, check payment status. For a budget warning, open the category and check for duplicates. For a detected purchase, compare it with the bank record. Dismissing a notification alone tells you nothing about whether a payment cleared."
+  },
+  "trip-splits": {
+    "title": "Split Trip & Flatmate Bills Fairly",
+    "heading": "Account for a payer who skipped the activity",
+    "body": "If Dev pays ₹900 for a cab used by three other people, each passenger owes ₹300. Dev paid the full fare but owes no share. Check that the participant list contains only the riders and that their shares add back to ₹900."
+  },
+  "placeholder-members": {
+    "title": "Split Bills Before Every Friend Joins",
+    "heading": "Avoid two balances for one traveller",
+    "body": "Before sending invitations, agree on a distinct name for each guest. If two people are called Sam, add initials. When someone joins, compare one earlier bill with them and verify that their old share still appears exactly once."
+  },
+  "participant-groups": {
+    "title": "Split Bills Faster With Participant Groups",
+    "heading": "Select a family without changing the split",
+    "body": "A couple and a solo traveller sharing a ₹900 taxi equally per person owe ₹600 and ₹300 by household. Splitting by household instead would give ₹450 each. Agree on the unit first, then review the individual names and amounts on the bill."
+  },
+  "group-settlements": {
+    "title": "Simplify Group Debts & Record Settlements",
+    "heading": "Reconcile a partial repayment",
+    "body": "Subtract each person’s share from what they paid. Someone who paid ₹1,500 and owes a ₹600 share should receive ₹900. After a confirmed ₹400 repayment, only ₹500 remains. Record the transfer once and check both balances before sending another request."
+  },
+  "trip-mode": {
+    "title": "Track Live Travel Expenses With Trip Mode",
+    "heading": "Keep personal purchases off the group bill",
+    "body": "At each stop, ask who benefited. For a ₹700 fuel purchase and a ₹90 personal snack, log just the fuel against the trip if that is what everyone agreed to share. Review the active group again when switching trips or returning home."
+  },
+  "group-photos": {
+    "title": "Share Trip Photos in ExpenCircle Vault",
+    "heading": "Decide who should see the photos",
+    "body": "Review group membership before uploading. If a traveller prefers a photo kept private, leave it out of the shared selection. Ask one recipient to download a file and open it outside the vault before the group relies on the transfer."
+  },
+  "photo-boosts": {
+    "title": "Expand Trip Photo Storage With Photo Boosts",
+    "heading": "Work out whether extra space will help",
+    "body": "Compare the size of the selected files with free space. A 3 GB selection with 1 GB free needs 2 GB extra. If the problem is a friend who cannot download in time, arrange a separate handoff instead of buying more capacity."
+  },
+  "cloud-backup": {
+    "title": "Local-First Ledger vs Cloud Backup Schedule",
+    "heading": "Choose a backup interval by recovery effort",
+    "body": "Count how many entries you could reconstruct if a device failed before the next backup. At six entries a day, a week could mean rebuilding 42 purchases. Check the last successful backup before changing phones and keep the old copy until you verify the new one."
+  },
+  "data-export": {
+    "title": "Export Expense Ledger to CSV or JSON",
+    "heading": "Check the exported file before you need it",
+    "body": "Open a copy. Check the first and last dates, count the rows and compare one month’s expense total with the ledger using the same filters. Preserve the untouched file before sorting. A readable transaction list alone does not prove that attachments or settings can be restored."
+  },
+  "membership-plans": {
+    "title": "Compare Free, Plus & Family Membership",
+    "heading": "Compare plans against one real task",
+    "body": "Write down the feature, who needs it and how often. A household that only splits occasional meals can try a single shared bill first. For a paid feature, check the current checkout price, billing period and eligible accounts before comparing the cost per user."
+  },
+  "family-finance": {
+    "title": "Family Expense Tracker & Shared Budgets",
+    "heading": "Agree on a household boundary",
+    "body": "List shared categories and decide who records each purchase. If one partner buys ₹1,200 of groceries and the other sends ₹600 back, count the grocery bill once. Review the combined total together before assuming a private entry behaves like a shared one."
+  },
+  "track-small-upi-payments-without-sms": {
+    "title": "Track Small UPI Payments Without Bank SMS",
+    "heading": "Match two payments for the same amount",
+    "body": "For two ₹40 payments to the same stall, compare the times and references with the bank record. Tick off each successful debit once. Leave a pending payment on a follow-up list and check for a reversal before treating it as another purchase."
+  },
+  "where-did-my-upi-money-go": {
+    "title": "Where Did My UPI Money Go? Reconcile Monthly Spending",
+    "heading": "Reconcile UPI outflows with actual purchases",
+    "body": "Start with successful debits across the accounts you used. In an illustrative ₹8,000 total, a ₹2,000 transfer to yourself and a ₹1,000 card repayment for purchases already logged leave ₹5,000 of purchases. Group those by merchant, then category. Check refunds separately and compare only UPI entries with that subtotal."
+  },
+  "split-trip-costs-couples-kids-solo-travellers": {
+    "title": "Split Group Trip Costs: Couples & Families",
+    "heading": "Calculate weighted shares for children",
+    "body": "If everyone agrees that two adults count as one share each and a child counts as half, divide a ₹2,500 activity by 2.5. Each adult owes ₹1,000 and the child’s share is ₹500. Assign that ₹500 to the agreed payer for settlement."
+  },
+  "hide-gift-in-shared-family-budget": {
+    "title": "Hide a Gift Inside a Shared Family Budget",
+    "heading": "Check what could still reveal the gift",
+    "body": "A shared bank statement, delivery notification or emailed invoice may reveal a merchant even when the ledger detail is hidden. Agree on a surprise spending allowance first. Check the household total after entering the gift so you know how much remains available."
+  },
+  "remember-multiple-credit-card-due-dates": {
+    "title": "Track Multiple Credit Card Due Dates",
+    "heading": "Keep a separate checklist for each card",
+    "body": "Use a nickname, statement date, actual due date, amount due and payment status. When the statement arrives, replace the estimate and verify the next date against the issuer’s notice. If autopay is enabled, check whether it cleared before paying manually."
+  },
+  "remember-annual-subscription-renewals": {
+    "title": "Catch Annual Subscription Renewals Early",
+    "heading": "Count backwards from the cancellation cutoff",
+    "body": "Read the provider’s renewal terms. If a plan renews on 20 June and cancellation must reach the provider by 17 June, a 15 June review leaves two days to act. Save the cancellation confirmation and check the next statement."
+  },
+  "track-atm-withdrawals-and-cash-spending": {
+    "title": "Track Cash Spending & ATM Withdrawals Right",
+    "heading": "Reconcile the cash left in your wallet",
+    "body": "Start with ₹300, withdraw ₹2,000 and spend ₹850. You would expect ₹1,450 left. If you count ₹1,350, investigate the ₹100 gap. Check tips, shared fares and cash handed to someone else before assigning it to a category."
+  },
+  "avoid-double-counting-credit-card-payments": {
+    "title": "Stop Double-Counting Credit Card Bills",
+    "heading": "Separate statement charges from repayment",
+    "body": "Suppose a statement includes ₹4,000 in recorded purchases and a ₹200 fee. The fee is a new cost. Add it once if missing. A ₹4,200 payment clears the balance in this example. Counting it as another purchase would show ₹8,400 spent."
+  },
+  "split-one-receipt-across-budget-categories": {
+    "title": "Split One Grocery Bill Across Categories",
+    "heading": "Allocate a discount across categories",
+    "body": "For ₹600 of groceries and ₹400 of cleaning supplies with a ₹100 basket discount, one option is to divide the discount in proportion to price. Record ₹540 and ₹360. If the coupon applies only to detergent, assign the entire discount there instead."
+  },
+  "stretch-grocery-budget-until-month-end": {
+    "title": "Stretch Your Grocery Budget Until Month-End",
+    "heading": "Adjust the next shop after an overrun",
+    "body": "If ₹2,400 remains for three shops, the starting allowance is ₹800 each. A ₹950 shop leaves ₹1,450 for two, or ₹725 each. Check what the larger shop already covered before cutting essentials from the next list."
+  },
+  "find-no-spend-days-in-calendar": {
+    "title": "Find True No-Spend Days in Your Calendar",
+    "heading": "Choose what counts as a no-spend day",
+    "body": "Decide whether you mean no purchases at all or no discretionary purchases. A day with only an automatic electricity payment qualifies under the second definition. Use the same definition throughout the month and mark unchecked dates separately."
+  },
+  "restart-expense-tracking-after-missing-days": {
+    "title": "Restart Expense Tracking After Missed Days",
+    "heading": "Draw a line under the missing period",
+    "body": "Write down the first date you know is complete. If you restart on the 12th, compare spending from the 12th onward with an equal number of days elsewhere. Keep uncertain cash amounts in a separate note until you can confirm them."
+  },
+  "keep-receipts-for-warranty-claims": {
+    "title": "How to Find a Lost Receipt for a Warranty Claim",
+    "heading": "What to send when requesting a duplicate invoice",
+    "body": "Try this request with the seller. “I bought [model] at [branch or website] around [date] for [amount]. My order reference is [reference]. Can you resend the itemised invoice and confirm which proof of purchase you accept?” Check the model and serial number against the item. A payment record may help locate the sale without identifying the product."
+  },
+  "export-expenses-to-excel-without-duplicates": {
+    "title": "Export Expenses to Excel Without Duplicates",
+    "heading": "Handle corrections inside an old export",
+    "body": "If a January purchase changes from ₹850 to ₹580, appending February alone leaves January ₹270 too high. Replace the affected period from a fresh export and recheck the totals. Keep spreadsheet-only notes separately so a refresh cannot erase them."
+  },
+  "split-hotel-bill-different-nights": {
+    "title": "How to Split a Hotel Bill for Different Nights",
+    "heading": "Choose the calculation before dividing the bill",
+    "body": "For nightly pricing, divide each night’s room charge by the guests present that night and add each guest’s shares. For a flat rate, divide the room total by all guest-nights, then multiply by each person’s nights. Allocate extras such as breakfast separately. Subtract deposits already paid when working out who still owes money."
+  },
+  "collect-trip-photos-without-losing-them-in-chat": {
+    "title": "How to Collect Trip Photos Before Shared Access Expires",
+    "heading": "Make a handoff plan before leaving",
+    "body": "Pick one person to collect originals, agree on a folder name such as Jaipur-Day-2 and set a download deadline. Ask each traveller to confirm how many files arrived and open a few at full size. Keep the originals until everyone confirms. If someone is offline for the 48-hour window, arrange a later transfer from that saved folder."
+  }
+}

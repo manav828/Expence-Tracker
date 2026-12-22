@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <script src="/discover/appearance.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#00583e">
+  <title>How to total monthly expenses by category in Excel | ExpenCircle</title>
+  <meta name="description" content="Use a copyable SUMIFS formula and four sample purchases to calculate one month of spending, including transactions on the last evening.">
+  <link rel="canonical" href="https://www.expencircle.com/discover/guides/excel-monthly-expenses-sumifs">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-video-preview:-1">
+  <meta property="og:site_name" content="ExpenCircle">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:title" content="How to total monthly expenses by category in Excel | ExpenCircle">
+  <meta property="og:description" content="Use a copyable SUMIFS formula and four sample purchases to calculate one month of spending, including transactions on the last evening.">
+  <meta property="og:url" content="https://www.expencircle.com/discover/guides/excel-monthly-expenses-sumifs">
+  <meta property="og:image" content="https://www.expencircle.com/discover/guide-images/data-export.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="ExpenCircle product and guide index">
+  <link rel="icon" href="/discover/brand.png">
+  <link rel="stylesheet" href="/discover/guides/guides.css">
+  <link rel="stylesheet" href="/discover/page.css">
+  <link rel="stylesheet" href="/discover/premium.css">
+  <script defer src="/discover/navigation.js"></script>
+  <link rel="stylesheet" href="/discover/appearance.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://www.expencircle.com/discover/guides/excel-monthly-expenses-sumifs#article","headline":"How to total monthly expenses by category in Excel","description":"Use a copyable SUMIFS formula and four sample purchases to calculate one month of spending, including transactions on the last evening.","mainEntityOfPage":"https://www.expencircle.com/discover/guides/excel-monthly-expenses-sumifs","inLanguage":"en-IN","publisher":{"@type":"Organization","name":"ExpenCircle","logo":{"@type":"ImageObject","url":"https://www.expencircle.com/discover/brand.png"}},"image":"https://www.expencircle.com/discover/guide-images/data-export.webp","about":"Your data"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ExpenCircle","item":"https://www.expencircle.com/"},{"@type":"ListItem","position":2,"name":"Feature guides","item":"https://www.expencircle.com/discover/guides"},{"@type":"ListItem","position":3,"name":"How to total monthly expenses by category in Excel","item":"https://www.expencircle.com/discover/guides/excel-monthly-expenses-sumifs"}]}]}</script>
+  <script src="/discover/guides/guides.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><div class="mast shell"><a class="brand" href="/#top"><img src="/discover/brand.png" width="32" height="32" alt="">ExpenCircle</a>
+  <button class="menu-trigger" aria-controls="primary-links" aria-expanded="false" type="button">Menu <span aria-hidden="true">☰</span></button>
+  <nav id="primary-links" aria-label="Primary navigation"><a href="/#film">App tour</a><a href="/#story">How it works</a><a href="/family">Family</a><a href="/split">Split</a><a href="/#plans">Pricing</a><a href="/discover/guides">Blog</a></nav><a class="btn small" href="/login">Login <span aria-hidden="true">↗</span></a></div></header>
+
+  <main id="main">
+    <section class="article-hero guide-shell">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/discover/guides">Blog</a><span aria-hidden="true">/</span><span>Your data</span></nav>
+      <p class="eyebrow"><span></span>Your data · Practical guide</p>
+      <h1>How to total monthly expenses by category in Excel</h1>
+      <p class="article-deck">Use a copyable SUMIFS formula and four sample purchases to calculate one month of spending, including transactions on the last evening.</p>
+      <div class="article-meta"><span>ExpenCircle guides</span></div>
+    </section>
+
+    <div class="article-layout guide-shell">
+      <aside class="article-toc">
+        <p>IN THIS GUIDE</p>
+        <nav aria-label="On this page"><a href="#tldr">Quick answer</a>
+<a href="#prepare-a-small-test-sheet">Prepare a small test sheet</a>
+<a href="#copy-the-formula-into-h2">Copy the formula into H2</a>
+<a href="#why-use-the-first-day-of-next-month">Why use the first day of next month?</a>
+<a href="#apply-it-to-your-own-export">Apply it to your own export</a></nav>
+        <a class="toc-back" href="/discover/guides">← All guides</a>
+      </aside>
+
+      <article class="article-body"><section class="quick-answer" id="tldr"><p class="eyebrow">The short answer</p><h2>How do I sum one category for one month?</h2>
+<p>Use SUMIFS with three conditions. Match the category, include dates on or after the first day of your month and exclude dates from the first day of the next month. This also includes a purchase made late on the final day when your dates contain times.</p>
+</section>
+<figure class="reading-figure reading-chart"><img src="/discover/guide-images/excel-monthly-expenses-sumifs.svg" width="600" height="325" alt="1 March · Food ₹250. 31 March · Food ₹450. March food total ₹700"><figcaption>Illustrative example. The two March food purchases add to ₹700. The ride and the April purchase do not meet all three conditions.</figcaption></figure>
+<section class="prose-block" id="prepare-a-small-test-sheet"><span class="section-index">01</span><h2>Prepare a small test sheet</h2>
+<p>Use A for date and time, B for category and C for amount. Put the headers in row 1. Enter the following four illustrative purchases in rows 2 through 5. Make sure Excel recognises the dates and amounts as numbers. In E2 type Food, in F2 enter 1 March 2026 and in G2 enter 1 April 2026.</p>
+<div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>A · Date and time</th><th>B · Category</th><th>C · Amount (₹)</th></tr></thead><tbody><tr><td>1 Mar 2026 09:00</td><td>Food</td><td>250</td></tr><tr><td>12 Mar 2026 15:00</td><td>Travel</td><td>120</td></tr><tr><td>31 Mar 2026 20:00</td><td>Food</td><td>450</td></tr><tr><td>1 Apr 2026 08:00</td><td>Food</td><td>300</td></tr></tbody></table></div>
+</section>
+<section class="prose-block" id="copy-the-formula-into-h2"><span class="section-index">02</span><h2>Copy the formula into H2</h2>
+<p><code style="overflow-wrap:anywhere;user-select:all">=SUMIFS($C$2:$C$1000,$B$2:$B$1000,E2,$A$2:$A$1000,&quot;&gt;=&quot;&amp;F2,$A$2:$A$1000,&quot;&lt;&quot;&amp;G2)</code></p>
+<p>The first range holds amounts. The next pair selects the category in E2. The last two pairs compare each date with the boundaries in F2 and G2. The dollar signs keep the source columns fixed when you copy the formula down. See <a href="https://support.microsoft.com/en-us/excel/functions/sumifs-function">Microsoft’s SUMIFS reference</a> for the argument order.</p>
+<p>The result should be 700. Change E2 to Travel and the result should become 120. Return E2 to Food and move the dates to 1 April and 1 May. The same formula should now return 300.</p>
+</section>
+<section class="prose-block" id="why-use-the-first-day-of-next-month"><span class="section-index">03</span><h2>Why use the first day of next month?</h2>
+<p>A comparison ending at midnight at the start of 31 March can miss a purchase at 8 pm that day. A strict upper bound of 1 April includes the whole evening and excludes the first instant of April. For December, use 1 January of the following year.</p>
+</section>
+<section class="prose-block" id="apply-it-to-your-own-export"><span class="section-index">04</span><h2>Apply it to your own export</h2>
+<p>Open the ExpenCircle CSV in a separate sheet and keep a copy unchanged. Map the date, category and amount columns to A, B and C on a working sheet. Use expense rows only and check how your file represents negative amounts. The example assumes positive purchase amounts.</p>
+<p>If the total is zero, try ISNUMBER on one date and one amount, then check the category for extra spaces. If it is too high, check for overlapping exports. Extend every range together if your data continues beyond row 1000.</p>
+</section>
+<div class="article-end"><a class="guide-cta" href="/app/">Open ExpenCircle ↗</a></div></article>
+    </div>
+
+    <section class="related-guides guide-shell">
+      <p class="eyebrow">Keep exploring</p>
+      <h2>Recommended next reads</h2>
+      <div><a href="/discover/guides/export-expenses-to-excel-without-duplicates"><small>Guide</small><h3>How do I update my Excel expense sheet without duplicating last month?</h3><span>Read article ↗</span></a>
+<a href="/discover/guides/data-export"><small>Guide</small><h3>Take a copy of your ledger with you</h3><span>Read article ↗</span></a>
+<a href="/discover/guides/spending-analytics"><small>Guide</small><h3>Find the categories taking the biggest share</h3><span>Read article ↗</span></a></div>
+    </section>
+  </main>
+
+  <footer class="guide-footer guide-shell">
+    <div><a class="guide-brand" href="/"><img src="/discover/brand.png" width="28" height="28" alt="">ExpenCircle</a><p>Understand your money.<br>Enjoy what it makes possible.</p></div>
+    <nav aria-label="Footer"><a href="/discover/guides">All feature guides</a><a href="/#plans">Compare plans</a><a href="/privacy-policy">Privacy Policy</a><a href="/app/">Open ExpenCircle</a></nav>
+    <small>© 2026 ExpenCircle · Personal Finance Guides</small>
+  </footer>
+</body>
+</html>
