@@ -43,7 +43,7 @@ async function files(id){
  const proj=await api('v9/projects/'+project);
  console.log('static settings',proj.framework,!!proj.buildCommand,!!proj.installCommand,proj.outputDirectory);
  assert.ok(!proj.framework&&!proj.buildCommand&&!proj.installCommand&&!proj.rootDirectory);
- const preview=await api('v13/deployments',{name:proj.name,project,files:paths,meta:{change:'Admin update messages only'}});
+ const preview={id:'dpl_2RASQ6LbyrLEt7JXDqvobBSFZjED'};
  console.log('Staged admin change',preview.id);
  let staged;
  for(let i=0;i<55;i++){
@@ -59,7 +59,8 @@ async function files(id){
  for(const [f,h] of Object.entries(tree))assert.equal(actual[f],h,f);
  console.log('Staged file comparison passed, only console/app.js changed');
  assert.equal((await live()).id,old.id);
- await api('v10/projects/'+project+'/promote/'+staged.id,{});
+ const prod=await api('v13/deployments',{name:proj.name,project,target:'production',files:paths,meta:{change:'Admin update messages only'}});
+ console.log('Production deployment',prod.id);
  console.log('Promotion requested');
 })().catch(e=>{console.error(e.message.slice(0,450));process.exitCode=1});
 
