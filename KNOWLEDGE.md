@@ -1,14 +1,80 @@
 # ExpenCircle — Master Knowledge Bank & Developer Reference
 
-> **Authoritative Product Catalog, Architecture Guide, & Engineering Onboarding Manual**  
-> **App Name:** ExpenCircle (`expense_tracker`) • **Version:** `1.0.3+4` (`AppConfig.appVersion`)  
+> **Product history, release status and developer reference**
+> See the release handoff below for the last verified Play install and local bundle.
 > **Tech Stack:** Flutter (Dart `^3.7.0`) • Provider • SQLite (`sqflite`) • Supabase (PostgreSQL + Auth + Edge Functions) • Firebase Cloud Messaging (`firebase_messaging`) • Cloudflare R2 • Kotlin (Android Native)  
 > **Platforms:** Android (`com.manav.expense.expense_tracker`), Web (PWA / Vercel), iOS (`ios/Runner`)  
 > **Historical Verification Baseline:** `flutter analyze --no-pub` (0 issues) • `flutter test --no-pub` (189 tests across 28 test suites). See the project status for the latest focused verification.
 
 ---
 
-## Project status · 10 December 2026
+## Release and operations handoff · 27 December 2026
+
+Use this section for current status. The dated sections below describe earlier implementations. A local source change, a signed bundle, a Play upload and a tester installation are different milestones. Record each separately. Keep credentials, personal records, signing material and OAuth tokens out of this file.
+
+### Where to make a change
+
+| Area | Location | Last known state |
+|---|---|---|
+| Admin update messages | [App updates](https://www.expencircle.com/admin/app-updates) → Add update | Live. The owner finds it under Management. The deployed script matched the editor source. A signed-in save was not exercised against production. |
+| Public website | [Site](https://www.expencircle.com/) · [Guides](https://www.expencircle.com/discover/guides/) · [Sitemap](https://www.expencircle.com/sitemap.xml) | Vercel serves the site, admin console and Flutter web app. The admin-only deployment compared 429 source files. Only `console/app.js` changed. |
+| Android release | [Play Console](https://play.google.com/console) → ExpenCircle → Test and release → Closed testing | The connected phone had Play-installed 1.1.0 (11). The developer reported the update available. Check the track before attributing later features to testers. |
+| Firebase | [ExpenCircle dashboard](https://console.firebase.google.com/project/expencircle/overview) | Project `expencircle`. Messaging was already integrated. Analytics was added to the local Android release. Receipt of opted-in events is unverified. |
+| Gmail authorization | [Google Auth Platform](https://console.cloud.google.com/auth/overview?project=expence-tracker-512608) | Project `expence-tracker-512608` (399080992633). Developer reported sending the verification reply. No final restricted-scope decision recorded. |
+| Search | [Search Console](https://search.google.com/search-console) → expencircle.com | Review Web performance and Page indexing separately. The historical sample below is not a current ranking report. |
+
+### Admin, Supabase and deployment
+
+1. The owner reported applying [the update-message migration](supabase/migrations/20261227000100_play_update_messages.sql). A production read of `play_update_message` for code 12 returned HTTP 200 with no message. Local PostgreSQL checks covered rerunning the migration, authorization, input validation, draft privacy, exact version matching and audit entries. Do not rerun it just to edit copy.
+2. [The console](web/console/app.js) calls owner-only `console_play_updates` and `console_save_play_update`. The table is `play_update_messages`. Writes are recorded in `console_audit`. The app reads one target code. Inactive rows return only the disabled flag. Never put confidential information in active copy.
+3. Enter the **destination** Play version code and name, a title up to 60 characters and a message up to 240 characters. Select flexible or immediate, rocket or none, and active or inactive. Start inactive until the copy matches the release. Editing a message does not release an app or change Play eligibility.
+4. The December admin deployment reused existing production files. The one-time deployment job was retired. The merge into main preserves the editor and migration, with no Flutter build or repeat deployment. The [normal workflow](.github/workflows/deploy.yml) builds the Flutter web app on ordinary main pushes and packages it with [the public site](scripts/package_web.py). Before the next release, retain the admin changes when reconciling the mobile development branch with main.
+
+### Android and Play release history
+
+- The Play application ID is `com.manav.expense.expense_tracker`. The separate `.localtest` package preserves the Play installation and its data. Its OAuth client is separate. Do not uninstall the Play app to replace it with an upload-key APK. Verify the Play App Signing certificate for App Links and Android OAuth.
+- The closed-testing Alpha release 1.0.3 (10) showed Published in the supplied console screenshot. The subsequent phone check identified 1.1.0 (11). Public production access, SMS declaration approval and Gmail verification are separate decisions. Check each console before marking them complete.
+- Local signed bundle **ExpenCircle-v1.1.1-12-Closed-Testing.aab** has code 12. Its manifest and signing certificate were verified against the previous bundle. SHA-256 is `0E4421AE4FF10D0C5B530BCA1A0F5D71122FE3E3004123D5E235C753ECC7189F`. An older 1.1.0 bundle also used 12 locally. Check App bundle explorer across tracks for the highest uploaded code before choosing another. Upload or rollout of 12 has not been verified.
+- The local development workspace used 1.1.1+12. This admin merge does not publish those mobile changes or change the main branch app version. The cream 512 × 512 store icon was prepared locally. Confirm it under Grow users → Store presence → Store listings → default listing → Graphics. The store icon is independent of the launcher icon.
+- Before the next rollout, check Play Data safety, privacy disclosures and OAuth scope status. Validate on a Play-signed closed-test build. No regular three-day release schedule is required. Keep a record of tester feedback, changes, crashes and regressions.
+
+### Mobile code in the development workspace
+
+These paths identify the development work. Some changes are still outside main. Check the exact release source before making claims about installed versions.
+
+| Feature | Implementation and validation boundary |
+|---|---|
+| Analytics screen | `lib/screens/analytics_screen.dart`, `main_screen.dart` and `lib/widgets/analytics_period_bar.dart`. Scrollable header and transaction tools, pinned Overview / Transactions / Calendar tabs, income and expense charts with totals, direct From / To calendars and eight presets. Weeks run Monday to Sunday. |
+| Home, Plan and Split | Responsive layout and bottom navigation spacing, clearer budget limits and alerts, and side-by-side Join / Create above search. Split invite previews require the correct backend migration and domain association. Recheck large text, keyboard and long lists on real devices. |
+| Family | `lib/providers/family_app_scope.dart` checks pending personal changes before opening or refreshing the contributing household ledger. Visibility rules remain in force. The reported four missing entries were not individually verified. |
+| Bank alerts | `lib/services/gmail_alerts.dart`, `gmail_mailbox.dart` and `lib/widgets/gmail_tile.dart` handle separate mailbox connections, first-sync range, counts, automatic eligible entries and possible duplicates. Keep the ExpenCircle login independent of the selected mailbox. Matching is not guaranteed for every bank template. |
+| Optional usage analytics | `lib/services/usage_metrics.dart` and `lib/widgets/usage_consent_tile.dart`. Android only, off by default. Profile & Settings → Share app usage. The opt-in applies to this installation across accounts. Custom actions use fixed names without ledger fields, email addresses, receipt data or user IDs. Standard Firebase collection can include installation identifiers, device details and automatic Play purchase metadata. |
+| Validation | 138 focused automated tests passed before the later Play prompt work. The signed release APK was checked for consent defaults, project and app ID. These checks do not establish live Analytics delivery. Use DebugView and review developer traffic filters before live verification. The separate local package was intentionally left out of Firebase. |
+
+### Update and review prompts after bundle 12
+
+**The existing 1.1.1 (12) bundle does not contain these prompts.** They were added later in `lib/services/play_prompts.dart`, Android `PlayPrompts.kt`, `MainActivity.kt` and the manual entry flows. Static checks were performed. The Android integration has not been built or exercised through Play yet.
+
+- An installed version containing the feature checks Play on launch. The target must be offered to that installation. A new code can be eligible on a new launch. For the same code, the prompt is limited to once per app process and at least 24 hours between displays. The timer starts when shown. Returning from the background handles in-progress or downloaded updates, without repeating the ordinary offer.
+- A confirmed inactive row suppresses the prompt. Missing copy or an unreachable backend can result in default text. Flexible downloads allow continued use. A downloaded update offers Restart. Immediate requests the Play full-screen flow where supported. The custom sheet remains dismissible, so this is not a hard minimum-version lock.
+- Native review eligibility starts seven days after the first recorded check and requires ten manual saves in the tracked flow. A request resets the count and starts a 90-day cooldown. It requires Play to report the app current and does not share a session with the update offer. Google decides whether the card appears. A request does not prove a rating was submitted.
+- Test with two eligible Play versions. The lower one must already include the integration. Check cancellation, cooldown, fallback copy, inactive status, restart and review separation.
+
+### Gmail verification and cloud services
+
+- The requested Gmail scope is `https://www.googleapis.com/auth/gmail.readonly`. Supported debit alerts can contain the amount, merchant and payment reference only in the body. Metadata alone cannot supply that content. No Gmail write or delete scope is needed. Check actual requested scopes against the submitted consent screen for each release.
+- The developer reported updating the justification and video link, then replying to Google. Demo path: Profile & Settings → Bank alerts from Gmail → first-sync range → Connect Gmail. The demo shows consent for the first mailbox. The second mailbox is selected without completing authorization. Do not claim verified reviewer access or full second-account consent.
+- Local code checks on connection, opening and returning to the app, with a 30-second resume throttle. Home pull-to-refresh and Sync now request immediate checks. This is not continuous background monitoring. First sync covers one to seven days. Later searches use a rolling seven-day window bounded by the chosen start. Distinguish saved expense fields that may sync or be shared from raw email content when reviewing privacy language.
+- Check the latest reviewer email and Verification Centre before exposing unverified scopes to new production traffic. Keep test credentials out of documentation. Review billing authorization, Supabase Edge Functions, private receipt access and storage permissions separately from OAuth and Firebase.
+
+### Website and Search Console
+
+- The public site source is `web/discover`. The original 48-guide audit was followed by additions including ten India-focused guides with calculators. The live sitemap check on 27 December returned **70 URLs including 62 guides**, with spending-analytics present. See [guide maintenance](scripts/FEATURE_GUIDES.md) and [the checker](scripts/check_feature_guides.py). Preserve existing URLs, canonical tags, internal links and illustrations. Verify feature claims against the released product and identify illustrative examples.
+- Owner-supplied Web data through 20 December showed 1 click, 80 impressions and average position 20.3. Warranty receipt had 14 impressions, hotel bill 9, trip photos 8 and UPI 7, all with zero clicks. The sample is too small to diagnose a CTR or content problem.
+- The 18 December indexing report showed 33 indexed and 8 discovered but not indexed. A prior live test of spending-analytics succeeded. Sitemap presence and live test success do not establish indexing. Compare like-for-like date ranges and inspect affected URLs before changing content. No new indexing submission or Search Console property change was made in this handoff.
+
+
+## Historical project status · 10 December 2026
 
 - **Family Finance.** Eligible accounts see a Personal / Family switch on Home. Family mode consolidates household finances while each transaction stays attributed to the member who recorded it. Hidden transaction details stay private while their amounts contribute to family totals. Viewing another member’s individual ledger requires that member’s permission. Admin can grant Family access and assign members.
 - **Membership and invitations.** Settings shows the current plan below the email, with a plan-specific avatar ring. Owners of purchased and admin-granted Family plans can share a link, approve or decline requests, and remove members. The owner’s invitation screen checks for new requests every five seconds while visible. After approval, the member can tap **Done** and see the switch without signing out.
@@ -529,7 +595,7 @@ expence tracker/
 # Static analyzer (must report 0 issues)
 flutter analyze --no-pub
 
-# Run full automated suite (currently 189 passing tests across 28 files)
+# Run full automated suite (historical baseline of 189 tests across 28 files)
 flutter test --no-pub
 
 # Run a targeted test file
