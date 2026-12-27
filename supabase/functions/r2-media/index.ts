@@ -20,6 +20,12 @@ export function ownedKey(input: unknown, base: string, user: string) {
   const key = input.slice(base.length + 1);
   const parts = key.split("/");
   if (
+    parts[1] === "split-receipts" && parts.length === 5 && uuid.test(parts[3])
+  ) {
+    parts.splice(3, 1);
+    parts[1] = "receipts";
+  }
+  if (
     parts.length !== 4 || parts[0] !== "media" || !folders.includes(parts[1]) ||
     parts[2] !== user || !uuid.test(parts[3].split(".")[0]) ||
     !/^[a-f0-9-]+\.(jpg|png|webp|gif|heic)$/.test(parts[3])
@@ -72,11 +78,17 @@ export async function handle(req: Request) {
       service: "s3",
       retries: 1,
     });
-    const endpoint = "https://" + account + ".r2.cloudflarestorage.com/" +
-      bucket + "/";
-    const deleting =
+    const origin = "https://" + account + ".r2.cloudflarestorage.com/";
+    const endpoint = origin + bucket + "/";
+    const privateBucket = env("R2_RECEIPTS_BUCKET_NAME");
+    const privateEndpoint =
+      /^[a-z0-9-]{3,63}$/.test(privateBucket) && privateBucket !== bucket
+        ? origin + privateBucket + "/"
+        : null;
+    const prefix = "r2-private:";
+    const jsonRequest =
       req.headers.get("content-type")?.split(";")[0] === "application/json";
-    const limit = deleting ? 2048 : maxSize;
+    const limit = jsonRequest ? 2048 : maxSize;
     const length = Number(req.headers.get("content-length"));
     if (length > limit) return fail(413);
     if (!req.body) return fail(400);
@@ -99,25 +111,58 @@ export async function handle(req: Request) {
       data.set(c, offset);
       offset += c.length;
     }
-    if (deleting) {
-      const key = ownedKey(
-        JSON.parse(new TextDecoder().decode(data))?.delete,
-        base,
-        id,
-      );
-      if (!key) return fail(403);
-      const response = await s3.fetch(endpoint + key, {
+    if (jsonRequest) {
+      const action = JSON.parse(new TextDecoder().decode(data));
+      const read = action?.read !== undefined;
+      const ref = read ? action.read : action?.delete;
+      if (typeof ref !== "string") return fail(400);
+      const privateRef = ref.startsWith(prefix + "/media/receipts/") ||
+        ref.startsWith(prefix + "/media/split-receipts/");
+      const owner = privateRef ? ref.split("/")[3] : id;
+      if (!uuid.test(owner)) return fail(403);
+      const key = ownedKey(ref, privateRef ? prefix : base, owner);
+      if (!key || (!privateRef && key.split("/")[1].endsWith("receipts"))) {
+        return fail(403);
+      }
+      const target = privateRef ? privateEndpoint : endpoint;
+      if (!target) return fail(503);
+      if (read) {
+        if (!privateRef) return fail(403);
+        if (id !== owner) {
+          const access = await fetch(
+            supabase + "/rest/v1/rpc/can_read_receipt",
+            {
+              method: "POST",
+              headers: { ...headers, "Content-Type": "application/json" },
+              body: JSON.stringify({ p_receipt: ref, p_owner: owner }),
+            },
+          );
+          if (!access.ok || await access.json() !== true) return fail(403);
+        }
+        const signed = await s3.sign(target + key + "?X-Amz-Expires=300", {
+          method: "GET",
+          aws: { signQuery: true },
+        });
+        return reply({ url: signed.url });
+      }
+      if (id !== owner) return fail(403);
+      const response = await s3.fetch(target + key, {
         method: "DELETE",
         redirect: "error",
       });
       return response.ok ? reply({ deleted: true }) : fail(502);
     }
     const params = new URL(req.url).searchParams;
-    const folder = params.get("folder") ?? "";
+    const requested = params.get("folder");
+    if (requested === "receipts") return fail(426);
+    const split = requested === "private-split-receipts";
+    const receipt = requested === "private-receipts" || split;
+    const folder = receipt ? "receipts" : requested ?? "";
+    if (receipt && !privateEndpoint) return fail(503);
     if (!folders.includes(folder)) return fail(400);
     const type = imageType(data);
     if (!type) return fail(415);
-    if (folder === "vaults") {
+    if (folder === "vaults" || split) {
       const group = params.get("group") ?? "";
       if (!uuid.test(group)) return fail(400);
       const member = await fetch(
@@ -127,16 +172,30 @@ export async function handle(req: Request) {
       );
       if (!member.ok || !(await member.json()).length) return fail(403);
     }
-    const key = ["media", folder, id, crypto.randomUUID() + "." + type[0]].join(
+    const key = [
+      "media",
+      split ? "split-receipts" : folder,
+      id,
+      ...(split ? [params.get("group")] : []),
+      crypto.randomUUID() + "." + type[0],
+    ].join(
       "/",
     );
-    const response = await s3.fetch(endpoint + key, {
-      method: "PUT",
-      body: data,
-      headers: { "Content-Type": type[1] },
-      redirect: "error",
-    });
-    return response.ok ? reply({ url: base + "/" + key }) : fail(502);
+    const response = await s3.fetch(
+      (receipt ? privateEndpoint : endpoint) + key,
+      {
+        method: "PUT",
+        body: data,
+        headers: {
+          "Content-Type": type[1],
+          ...(receipt ? { "Cache-Control": "private, no-store" } : {}),
+        },
+        redirect: "error",
+      },
+    );
+    return response.ok
+      ? reply({ url: (receipt ? prefix : base) + "/" + key })
+      : fail(502);
   } catch (e) {
     return fail(e instanceof SyntaxError ? 400 : 502);
   }
