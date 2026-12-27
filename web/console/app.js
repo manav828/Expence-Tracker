@@ -357,7 +357,7 @@ const navigation = customer
   ? [["Account", ["Membership", "Support"]]]
   : [
       ["Business", ["Overview", "Sales report", "Geography"]],
-      ["Management", ["Users", "Plans & pricing", "Messages", "Support"]],
+      ["Management", ["Users", "Plans & pricing", "App updates", "Messages", "Support"]],
       [
         "Finance",
         [
@@ -385,6 +385,7 @@ const pageDescriptions = {
   "Payment integration":
     "Manage gateway credentials and the provider for new payments.",
   Messages: "Schedule and manage in-app announcements.",
+  "App updates": "Manage Android update prompts by Google Play version code.",
   Support: "Track issues reported by customers.",
   Activity: "Review changes made by workspace administrators.",
   Settings: "Manage checkout availability and Plus access rules.",
@@ -1074,6 +1075,40 @@ async function render(out) {
         ]),
       ),
       pager(list.length),
+    );
+    return;
+  }
+  if (section === "App updates") {
+    const rows = await rpc("console_play_updates");
+    function edit(row = {}) {
+      form("Android update message", [
+        ["code", "Play version code", "number", row.version_code, { min: 1, step: 1 }],
+        ["version", "Version name", "text", row.version_name],
+        ["title", "Title (60 characters)", "text", row.title ?? "Update available"],
+        ["message", "Message (240 characters)", "textarea", row.message],
+        ["mode", "Google Play update flow", ["flexible", "immediate"], row.mode,
+          { helper: "Flexible downloads in the background. Immediate opens Play’s full-screen flow if supported. Reserve it for critical fixes." }],
+        ["illustration", "Illustration", ["rocket", "none"], row.illustration],
+        ["status", "Status", ["Inactive", "Active"], row.active ? "Active" : "Inactive"],
+      ], async (f) => {
+        const code = Number(f.code);
+        if (!row.version_code && rows.some(r => r.version_code === code))
+          throw new Error("This version code already exists. Edit its message instead.");
+        await rpc("console_save_play_update", {
+          p_code: code, p_version: f.version, p_title: f.title, p_message: f.message,
+          p_mode: f.mode, p_illustration: f.illustration, p_active: f.status === "Active",
+        });
+      });
+      $("#fields [name=code]").readOnly = !!row.version_code;
+      for (const [key, size] of [["version", 30], ["title", 60], ["message", 240]])
+        $("#fields [name=" + key + "]").maxLength = size;
+    }
+    out.append(
+      button("Add update", () => edit(), "primary"),
+      el("p", "Use the target release code. Only users offered that update by Google Play can see the prompt. Inactive hides it. Missing entries use default text."),
+      table(["Version", "Code", "Title", "Message", "Flow", "Status", ""],
+        rows.map(r => [r.version_name, String(r.version_code), r.title, r.message,
+          r.mode, r.active ? "Active" : "Inactive", button("Edit", () => edit(r))])),
     );
     return;
   }
