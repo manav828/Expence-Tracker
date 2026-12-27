@@ -21,7 +21,13 @@ async function files(id){
    else {assert.equal(item.type,'file');assert.match(item.uid,/^[a-f0-9]{40}$/);result[file]=item.uid;}
   }
  }
- add(list,'');return result;
+ add(list,'');
+ const anchor=Object.keys(result).find(f=>f.endsWith('/console/app.js'));
+ console.log('Source layout',Object.keys(result).slice(0,3),anchor);
+ if(!anchor)return result;
+ const prefix=anchor.slice(0,-'console/app.js'.length);
+ assert.ok(Object.keys(result).every(f=>f.startsWith(prefix)));
+ return Object.fromEntries(Object.entries(result).map(([f,h])=>[f.slice(prefix.length),h]));
 }
 (async()=>{
  const old=await live();
