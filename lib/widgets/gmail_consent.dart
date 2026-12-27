@@ -2,14 +2,91 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_palette.dart';
 
 class GmailConsent extends StatelessWidget {
-  const GmailConsent({super.key, required this.email});
+  const GmailConsent({super.key, required this.email, this.onDaysChanged});
   final String email;
+  final ValueChanged<int>? onDaysChanged;
 
-  static Future<bool?> show(BuildContext context, String email) =>
-      showDialog<bool>(
-        context: context,
-        builder: (_) => GmailConsent(email: email),
-      );
+  static Future<bool?> show(
+    BuildContext context,
+    String email, {
+    ValueChanged<int>? onDaysChanged,
+  }) => showDialog<bool>(
+    context: context,
+    builder: (_) => GmailConsent(email: email, onDaysChanged: onDaysChanged),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    final palette = AppPalette.of(context);
+    return Dialog(
+      backgroundColor: palette.surface,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Import bank alerts?',
+                  style: theme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  email,
+                  style: theme.bodyMedium?.copyWith(
+                    color: palette.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Google grants read-only access to this whole mailbox. On this device, ExpenCircle checks bank emails and saves supported debits when you open the app. Only possible duplicates need review.',
+                  style: theme.bodyMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Saved expenses follow your backup and Family settings. Disconnect anytime in Settings.',
+                  style: theme.bodySmall,
+                ),
+                if (onDaysChanged != null) ...[
+                  const SizedBox(height: 16),
+                  FirstSyncDays(onDaysChanged: onDaysChanged!),
+                ],
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Connect Gmail'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('No, thanks'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SmsConsent {
+  static Future<bool?> show(BuildContext context) => showDialog<bool>(
+    context: context,
+    builder: (_) => const _SmsConsentDialog(),
+  );
+}
+
+class _SmsConsentDialog extends StatelessWidget {
+  const _SmsConsentDialog();
 
   @override
   Widget build(BuildContext context) {
@@ -61,12 +138,12 @@ class GmailConsent extends StatelessWidget {
               Center(
                 child: CustomPaint(
                   size: const Size(224, 114),
-                  painter: _BankEnvelope(palette.isDark),
+                  painter: _BankIllustration(palette.isDark, true),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                'Catch expenses SMS missed',
+                'Less typing with bank SMS',
                 textAlign: TextAlign.center,
                 style: theme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
@@ -75,37 +152,38 @@ class GmailConsent extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                email,
+                'Let bank alerts fill in your expenses, even on busy days.',
                 textAlign: TextAlign.center,
                 style: theme.bodyMedium?.copyWith(color: palette.textSecondary),
               ),
+
               point(
-                Icons.mail_outline_rounded,
-                'Read-only Gmail access',
-                'Google grants access to your whole mailbox. ExpenCircle searches for bank alerts from the last 7 days when you open or return to the app.',
+                Icons.sms_outlined,
+                'How SMS access works',
+                'ExpenCircle receives new SMS even when the app is closed. It checks them on this phone for supported bank debits and credits.',
+              ),
+              point(
+                Icons.edit_note_rounded,
+                'You stay in control',
+                'Matching transactions are logged automatically. Review, edit or discard them anytime.',
               ),
               point(
                 Icons.phonelink_lock_rounded,
-                'Emails stay on your phone',
-                'Matching messages are processed on this device. ExpenCircle never uploads your emails to its servers.',
-              ),
-              point(
-                Icons.check_circle_outline_rounded,
-                'Auto-logged with easy control',
-                'New bank alerts log automatically with a notification; older matches stay for review. Edit or delete any entry anytime.',
+                'We don\'t upload your SMS',
+                'We don’t sell your data. We save transaction details to track spending and prevent duplicates. Entries may sync to the cloud and be shared with your family according to your settings.',
               ),
               const SizedBox(height: 20),
               FilledButton(
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 50)),
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Connect Gmail'),
+                child: const Text('Enable bank SMS'),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
                 child: const Text('No, thanks'),
               ),
               Text(
-                'Change this anytime in Settings → Bank alerts from Gmail.',
+                'Turn off SMS access anytime in Android Settings.',
                 textAlign: TextAlign.center,
                 style: theme.bodySmall?.copyWith(color: palette.textSecondary),
               ),
@@ -119,9 +197,9 @@ class GmailConsent extends StatelessWidget {
 }
 
 // A bank slip tucked into a folded envelope with a verified seal.
-class _BankEnvelope extends CustomPainter {
-  const _BankEnvelope(this.dark);
-  final bool dark;
+class _BankIllustration extends CustomPainter {
+  const _BankIllustration(this.dark, this.sms);
+  final bool dark, sms;
   @override
   void paint(Canvas c, Size size) {
     c.scale(size.width / 224, size.height / 114);
@@ -148,8 +226,26 @@ class _BankEnvelope extends CustomPainter {
     c.save();
     c.translate(109, 60);
     c.rotate(-.09);
-    rect(-51, -23, 102, 62, 9, ink);
-    rect(-37, -51, 74, 72, 7, paper);
+    if (sms) {
+      // An incoming bank alert on a phone, with a speech bubble tail.
+      rect(-45, -55, 68, 98, 12, ink);
+      rect(-41, -51, 60, 90, 9, const Color(0xffafc485));
+      rect(-21, -47, 20, 4, 2, ink);
+      rect(-23, 31, 24, 3, 1.5, ink);
+      c.translate(10, 24);
+      rect(-37, -51, 82, 46, 10, paper);
+      c.drawPath(
+        Path()
+          ..moveTo(-25, -7)
+          ..lineTo(-25, 3)
+          ..lineTo(-12, -7)
+          ..close(),
+        p..color = paper,
+      );
+    } else {
+      rect(-51, -23, 102, 62, 9, ink);
+      rect(-37, -51, 74, 72, 7, paper);
+    }
     rect(-27, -40, 19, 19, 9.5, gold);
     final mark = TextPainter(
       text: const TextSpan(
@@ -163,29 +259,31 @@ class _BankEnvelope extends CustomPainter {
     rect(-1, -37, 28, 4, 2, ink);
     rect(-1, -28, 19, 4, 2, const Color(0xffb7c4b5));
     rect(-27, -14, 54, 3, 2, const Color(0xffc9d4c7));
-    c.drawPath(
-      Path()
-        ..moveTo(-51, -20)
-        ..lineTo(0, 10)
-        ..lineTo(51, -20)
-        ..lineTo(51, 30)
-        ..quadraticBezierTo(51, 39, 42, 39)
-        ..lineTo(-42, 39)
-        ..quadraticBezierTo(-51, 39, -51, 30)
-        ..close(),
-      p..color = const Color(0xff829860),
-    );
-    c.drawPath(
-      Path()
-        ..moveTo(-49, 34)
-        ..lineTo(-5, 3)
-        ..quadraticBezierTo(0, 0, 5, 3)
-        ..lineTo(49, 34)
-        ..quadraticBezierTo(47, 39, 42, 39)
-        ..lineTo(-42, 39)
-        ..quadraticBezierTo(-47, 39, -49, 34),
-      p..color = const Color(0xffafc485),
-    );
+    if (!sms) {
+      c.drawPath(
+        Path()
+          ..moveTo(-51, -20)
+          ..lineTo(0, 10)
+          ..lineTo(51, -20)
+          ..lineTo(51, 30)
+          ..quadraticBezierTo(51, 39, 42, 39)
+          ..lineTo(-42, 39)
+          ..quadraticBezierTo(-51, 39, -51, 30)
+          ..close(),
+        p..color = const Color(0xff829860),
+      );
+      c.drawPath(
+        Path()
+          ..moveTo(-49, 34)
+          ..lineTo(-5, 3)
+          ..quadraticBezierTo(0, 0, 5, 3)
+          ..lineTo(49, 34)
+          ..quadraticBezierTo(47, 39, 42, 39)
+          ..lineTo(-42, 39)
+          ..quadraticBezierTo(-47, 39, -49, 34),
+        p..color = const Color(0xffafc485),
+      );
+    }
     c.restore();
     c.drawCircle(const Offset(155, 78), 20, p..color = paper);
     c.drawCircle(const Offset(155, 78), 17, p..color = ink);
@@ -219,5 +317,40 @@ class _BankEnvelope extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BankEnvelope oldDelegate) => oldDelegate.dark != dark;
+  bool shouldRepaint(_BankIllustration oldDelegate) =>
+      oldDelegate.dark != dark || oldDelegate.sms != sms;
+}
+
+class FirstSyncDays extends StatelessWidget {
+  const FirstSyncDays({
+    super.key,
+    required this.onDaysChanged,
+    this.daysBack = 7,
+    this.enabled = true,
+  });
+  final ValueChanged<int> onDaysChanged;
+  final int daysBack;
+  final bool enabled;
+  @override
+  Widget build(BuildContext context) => DropdownButtonFormField<int>(
+    value: daysBack,
+    isExpanded: true,
+    decoration: const InputDecoration(
+      labelText: 'First sync',
+      border: OutlineInputBorder(),
+    ),
+    items: [
+      for (var days = 1; days <= 7; days++)
+        DropdownMenuItem(
+          value: days,
+          child: Text(days == 1 ? 'Past 24 hours' : 'Past $days days'),
+        ),
+    ],
+    onChanged:
+        !enabled
+            ? null
+            : (days) {
+              if (days != null) onDaysChanged(days);
+            },
+  );
 }

@@ -10,14 +10,17 @@ class AppHaptics {
   /// touch-feedback settings) and falls back to [HapticFeedback.mediumImpact].
   static Future<void> selectionPulse() => _pulse(42);
 
+  /// Reserve the stronger impact for deliberate taps on a chart segment.
+  static Future<void> chartPulse() => _pulse(68, strong: true);
+
   static Future<void> successPulse() => _pulse(55);
 
-  static Future<void> _pulse(int durationMs) async {
+  static Future<void> _pulse(int durationMs, {bool strong = false}) async {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       try {
         final vibrated = await _channel.invokeMethod<bool>(
           'vibrate',
-          <String, Object>{'durationMs': durationMs},
+          <String, Object>{'durationMs': durationMs, if (strong) 'amplitude': 255},
         );
         if (vibrated == true) return;
       } on PlatformException {
@@ -26,6 +29,10 @@ class AppHaptics {
         // Widget tests or unattached platform channels fall back cleanly.
       }
     }
-    await HapticFeedback.mediumImpact();
+    if (strong) {
+      await HapticFeedback.heavyImpact();
+    } else {
+      await HapticFeedback.mediumImpact();
+    }
   }
 }

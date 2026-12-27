@@ -1,3 +1,4 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../services/pixabay_service.dart';
@@ -203,7 +204,11 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
           ),
 
           // Tab Bar
-          TabBar(
+          TabWalkthrough('covers', controller: _tabController, tips: const [
+            ('Choose a cover', 'Select a ready-made image for the group.'),
+            ('Search for an image', 'Search for a place or theme and select a result for the group cover.'),
+            ('Use your own photo', 'Choose a photo from your device that you are happy to share with the group.'),
+          ], child: TabBar(
             controller: _tabController,
             labelColor: _primaryColor,
             unselectedLabelColor: AppPalette.adapt(
@@ -230,7 +235,7 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
                 text: 'Upload',
               ),
             ],
-          ),
+          )),
 
           // Content Tabs
           Expanded(

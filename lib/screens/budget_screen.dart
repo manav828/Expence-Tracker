@@ -1,3 +1,6 @@
+import 'package:intl/intl.dart' show NumberFormat;
+import '../widgets/common/reading_layout.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../core/utils/responsive.dart';
@@ -134,7 +137,7 @@ class BudgetScreen extends StatelessWidget {
     final currentMonthStr = '${monthNames[now.month - 1]} ${now.year}';
 
     if (budgets.isEmpty) {
-      return Scaffold(
+      return Walkthrough('budgets', child: Scaffold(
         backgroundColor: AppPalette.adapt(
           context,
           AppColors.background,
@@ -166,7 +169,7 @@ class BudgetScreen extends StatelessWidget {
               child: Padding(
                 padding: Responsive.pagePadding(
                   context,
-                  bottomMobile: 110,
+                  bottomMobile: 16,
                   bottomWeb: 32,
                 ).copyWith(top: 0),
                 child: ResponsiveCenter(
@@ -178,12 +181,11 @@ class BudgetScreen extends StatelessWidget {
             ),
           ],
         ),
-      );
+      ));
     }
 
     final List<Expense> expenses = expenseProvider.budgetExpenses;
     final allProgress = budgetProvider.getAllBudgetProgress(expenses);
-    final overspentList = budgetProvider.getOverspentBudgets(expenses);
     final totalBudget = budgetProvider.getTotalBudgetLimit();
     final totalSpent = budgetProvider.getTotalBudgetSpent(expenses);
     final overallPercentage =
@@ -198,7 +200,7 @@ class BudgetScreen extends StatelessWidget {
       return b.percentage.compareTo(a.percentage);
     });
 
-    return Scaffold(
+    return Walkthrough('budgets', child: Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
         const Color(0xFFFAF3EB),
@@ -207,7 +209,7 @@ class BudgetScreen extends StatelessWidget {
       body: ListView(
         padding: Responsive.pagePadding(
           context,
-          bottomMobile: 110,
+          bottomMobile: 16,
           bottomWeb: 32,
         ),
         children: [
@@ -221,93 +223,33 @@ class BudgetScreen extends StatelessWidget {
                 _buildCycleHeader(context, currentMonthStr, daysRemaining),
                 const SizedBox(height: 16),
 
-                // 2. Hero Visual Donut Breakdown Card
-                _buildHeroDonutCard(
-                  context,
-                  totalBudget: totalBudget,
-                  totalSpent: totalSpent,
-                  overallPercentage: overallPercentage,
-                  allProgress: sortedProgress,
-                ),
-                const SizedBox(height: 16),
-
-                // 3. Overspent Alert Banner
-                if (overspentList.isNotEmpty) ...[
-                  _buildOverspendAlertBanner(context, overspentList),
-                  const SizedBox(height: 16),
+                // For one category its limit is already the monthly total.
+                if (sortedProgress.length > 1) ...[
+                  TourTip(3, 'How much is left?', 'See the remaining budget across categories.', child: _buildHeroDonutCard(
+                    context,
+                    totalBudget: totalBudget,
+                    totalSpent: totalSpent,
+                    overallPercentage: overallPercentage,
+                    allProgress: sortedProgress,
+                  )),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Active Categories',
+                    style: TextStyle(
+                      fontSize: ReadingLayout.section,
+                      fontWeight: FontWeight.w700,
+                      color: AppPalette.of(context).textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                 ],
-
-                // 4. Active Category Budgets Header
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          'Active Categories',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppPalette.adapt(
-                              context,
-                              Color(0xFF212510),
-                              AppColorRole.text,
-                            ),
-                            letterSpacing: -0.3,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppPalette.adapt(
-                              context,
-                              const Color(0xFFEAEDFF),
-                              AppColorRole.subtle,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            '${budgets.length} ${budgets.length == 1 ? 'Budget' : 'Budgets'}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppPalette.adapt(
-                                context,
-                                Color(0xFF484D33),
-                                AppColorRole.secondaryText,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      'Sorted by risk',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFF6D7A72),
-                          AppColorRole.muted,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-
                 ResponsiveGrid(
                   columns: Responsive.useWebRail(context) ? 2 : 1,
                   spacing: 12,
                   runSpacing: 10,
                   children: [
                     for (final progress in sortedProgress)
-                      _buildEnvelopeCard(context, progress, daysRemaining),
+                      _buildEnvelopeCard(context, progress),
                   ],
                 ),
               ],
@@ -315,7 +257,7 @@ class BudgetScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 
   // 1. Cycle Pill Selector & Add Button
@@ -325,10 +267,9 @@ class BudgetScreen extends StatelessWidget {
     int daysRemaining, {
     bool showAdd = true,
   }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return FlowHeader(
       children: [
-        Row(
+        TourTip(1, 'Plan your month', 'Check the budget month and remaining days. Switch to Bills & Reminders to track due dates.', child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, runSpacing: 6,
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -392,7 +333,7 @@ class BudgetScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 10),
+
             Text(
               '$daysRemaining days left',
               style: TextStyle(
@@ -406,9 +347,9 @@ class BudgetScreen extends StatelessWidget {
               ),
             ),
           ],
-        ),
+        )),
         if (showAdd && context.read<BudgetProvider>().canManageBudgets)
-          ElevatedButton.icon(
+          TourTip(2, 'Set a category limit', 'Choose a spending category and set its monthly limit. Your expenses update the remaining amount.', child: ElevatedButton.icon(
             onPressed: () => _openSetBudgetSheet(context),
             icon: const Icon(Icons.add, size: 16, color: Colors.white),
             label: const Text(
@@ -426,7 +367,7 @@ class BudgetScreen extends StatelessWidget {
               elevation: 2,
               shadowColor: AppColors.primary.withValues(alpha: 0.25),
             ),
-          ),
+          )),
       ],
     );
   }
@@ -490,107 +431,9 @@ class BudgetScreen extends StatelessWidget {
 
     // Top categories for donut legend
     final legendItems = allProgress.take(4).toList();
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: AppPalette.adapt(
-            context,
-            const Color(0xFFC9C3AB),
-            AppColorRole.outline,
-          ).withValues(alpha: 0.2),
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A131B2E),
-            blurRadius: 12,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header Row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'OVERALL HEALTH',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                      color: AppPalette.adapt(
-                        context,
-                        Color(0xFF6D7A72),
-                        AppColorRole.muted,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    totalBudget > 0
-                        ? '${overallPercentage.toStringAsFixed(1)}% of monthly ceiling deployed'
-                        : 'No category budgets active',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppPalette.adapt(
-                        context,
-                        Color(0xFF6D7A72),
-                        AppColorRole.muted,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: healthBadgeBg,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  healthLabel,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: healthBadgeText,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-
-          // Donut Chart & Legend Row
-          Row(
-            children: [
-              // Custom Donut Ring
-              SizedBox(
-                width: 130,
-                height: 130,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    CustomPaint(
-                      size: const Size(130, 130),
-                      painter: BudgetDonutPainter(
-                        items: allProgress,
-                        totalBudget: totalBudget > 0 ? totalBudget : 1.0,
-                        strokeWidth: 12.0,
-                      ),
-                    ),
-                    Column(
+    final separateFigures = MediaQuery.textScalerOf(context).scale(18) > 20 ||
+        (totalSpent - totalBudget).abs() >= 100000;
+    final figures = Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
@@ -642,15 +485,109 @@ class BudgetScreen extends StatelessWidget {
                           ),
                         ),
                       ],
+                    );
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: AppPalette.adapt(
+            context,
+            const Color(0xFFC9C3AB),
+            AppColorRole.outline,
+          ).withValues(alpha: 0.2),
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A131B2E),
+            blurRadius: 12,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Row
+          FlowHeader(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Monthly budget',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
                     ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    totalBudget > 0
+                        ? '${overallPercentage.toStringAsFixed(1)}% used'
+                        : 'No category budgets active',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppPalette.adapt(
+                        context,
+                        Color(0xFF6D7A72),
+                        AppColorRole.muted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: healthBadgeBg,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  healthLabel,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: healthBadgeText,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+
+          // Donut Chart & Legend Row
+          ReadingPair(minimum: 305, gap: 18, expandTrailing: true, leading: Column(mainAxisSize: MainAxisSize.min, children: [
+              // Custom Donut Ring
+              SizedBox(
+                width: 130,
+                height: 130,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    CustomPaint(
+                      size: const Size(130, 130),
+                      painter: BudgetDonutPainter(
+                        items: allProgress,
+                        totalBudget: totalBudget > 0 ? totalBudget : 1.0,
+                        strokeWidth: 12.0,
+                      ),
+                    ),
+                  if (!separateFigures) figures,
                   ],
                 ),
               ),
-              const SizedBox(width: 18),
-
-              // Donut Legend
-              Expanded(
-                child: Column(
+              if (separateFigures) ...[const SizedBox(height: 12), figures], ]), trailing: Column(
                   mainAxisSize: MainAxisSize.min,
                   children:
                       legendItems.isEmpty
@@ -743,407 +680,69 @@ class BudgetScreen extends StatelessWidget {
                             );
                           }).toList(),
                 ),
-              ),
-            ],
+
           ),
         ],
       ),
     );
   }
 
-  // 3. Overspent Alert Banner
-  Widget _buildOverspendAlertBanner(
-    BuildContext context,
-    List<BudgetProgress> overspent,
-  ) {
-    final topOverspent = overspent.first;
-    final excess = topOverspent.spentThisMonth - topOverspent.limit;
+  static final _money = NumberFormat('#,##,##0.##', 'en_IN');
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppPalette.adapt(
-          context,
-          const Color(0xFFFBE0D8),
-          AppColorRole.dangerFill,
-        ).withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: AppPalette.adapt(
-            context,
-            const Color(0xFFA63832),
-            AppColorRole.danger,
-          ).withValues(alpha: 0.25),
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06A63832),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
+  Widget _buildEnvelopeCard(BuildContext context, BudgetProgress progress) {
+    final palette = AppPalette.of(context);
+    final editable = context.read<BudgetProvider>().canManageBudgets;
+    final statusColor = progress.isOverspent
+        ? palette.danger
+        : progress.isNearLimit ? palette.warning : palette.accent;
+    final balance = _money.format(progress.remaining.abs());
+    final status = progress.isOverspent ? '₹$balance over budget' : '₹$balance left';
+
+    return Material(
+      color: palette.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: palette.border),
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 28,
-            height: 28,
-            decoration: const BoxDecoration(
-              color: Color(0x20A63832),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.error,
-              color: AppPalette.adapt(
-                context,
-                Color(0xFFA63832),
-                AppColorRole.danger,
-              ),
-              size: 17,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: RichText(
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              text: TextSpan(
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppPalette.adapt(
-                    context,
-                    Color(0xFF212510),
-                    AppColorRole.text,
-                  ),
-                ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: editable ? () => _openSetBudgetSheet(context, budget: progress.budget) : null,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
                 children: [
-                  TextSpan(
-                    text: topOverspent.category,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  const TextSpan(text: ' exceeds cap by '),
-                  TextSpan(
-                    text: '₹${excess.toStringAsFixed(0)}',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: AppPalette.adapt(
-                        context,
-                        Color(0xFFA63832),
-                        AppColorRole.danger,
-                      ),
-                    ),
-                  ),
+                  Icon(CategoryIcons.get(progress.category), size: 20, color: palette.accent),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(progress.category, style: TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w700, color: palette.textPrimary,
+                  ))),
+                  if (editable) Icon(Icons.edit_outlined, size: 18, color: palette.textSecondary),
                 ],
               ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          InkWell(
-            onTap:
-                () => _openSetBudgetSheet(context, budget: topOverspent.budget),
-            borderRadius: BorderRadius.circular(20),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-              decoration: BoxDecoration(
-                color: AppPalette.adapt(
-                  context,
-                  const Color(0xFFFBE0D8),
-                  AppColorRole.dangerFill,
-                ).withValues(alpha: 0.8),
-                borderRadius: BorderRadius.circular(20),
+              const SizedBox(height: 14),
+              Text(status, style: TextStyle(
+                fontSize: 18, fontWeight: FontWeight.w700, color: statusColor,
+              )),
+              const SizedBox(height: 10),
+              LinearProgressIndicator(
+                value: progress.progress,
+                minHeight: 6,
+                borderRadius: BorderRadius.circular(4),
+                color: statusColor,
+                backgroundColor: palette.surfaceSubtle,
               ),
-              child: Text(
-                'Adjust',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: AppPalette.adapt(
-                    context,
-                    Color(0xFFA63832),
-                    AppColorRole.danger,
-                  ),
-                ),
+              const SizedBox(height: 8),
+              DefaultTextStyle.merge(
+                style: TextStyle(color: palette.textSecondary, fontSize: 12, fontWeight: FontWeight.w500),
+                child: FlowHeader(children: [
+                  Text('₹${_money.format(progress.spentThisMonth)} of ₹${_money.format(progress.limit)}'),
+                  if (progress.limit > 0) Text('${_formatPercent(progress.percentage)}% used'),
+                ]),
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // 4b. Category Envelope Card (Pill Envelope Architecture)
-  Widget _buildEnvelopeCard(
-    BuildContext context,
-    BudgetProgress progress,
-    int daysRemaining,
-  ) {
-    final percent = progress.percentage;
-    final isOver = progress.isOverspent;
-    final isNear = progress.isNearLimit;
-
-    Color cardBorder;
-    Color iconBg;
-    Color iconColor;
-    Color badgeBg;
-    Color badgeText;
-    String badgeLabel;
-    Color meterFill;
-    String footerLeftText;
-    Color footerLeftColor;
-    String footerRightText;
-
-    final categoryIcon = CategoryIcons.get(progress.category);
-
-    if (isOver) {
-      final excess = progress.spentThisMonth - progress.limit;
-      cardBorder = AppPalette.adapt(
-        context,
-        const Color(0xFFA63832),
-        AppColorRole.danger,
-      ).withValues(alpha: 0.25);
-      iconBg = AppPalette.adapt(
-        context,
-        const Color(0xFFFBE0D8),
-        AppColorRole.dangerFill,
-      ).withValues(alpha: 0.6);
-      iconColor = AppPalette.adapt(
-        context,
-        const Color(0xFFA63832),
-        AppColorRole.danger,
-      );
-      badgeBg = AppPalette.adapt(
-        context,
-        const Color(0xFFFBE0D8),
-        AppColorRole.dangerFill,
-      ).withValues(alpha: 0.7);
-      badgeText = AppPalette.adapt(
-        context,
-        const Color(0xFFA63832),
-        AppColorRole.danger,
-      );
-      badgeLabel = 'Over Budget (${_formatPercent(percent)}%)';
-      meterFill = AppPalette.adapt(
-        context,
-        const Color(0xFFA63832),
-        AppColorRole.danger,
-      );
-      footerLeftText = 'Exceeded by ₹${excess.toStringAsFixed(0)}';
-      footerLeftColor = AppPalette.adapt(
-        context,
-        const Color(0xFFA63832),
-        AppColorRole.danger,
-      );
-      footerRightText = 'Tap to edit';
-    } else if (isNear) {
-      final left = progress.limit - progress.spentThisMonth;
-      cardBorder = const Color(0xFFC66737).withValues(alpha: 0.3);
-      iconBg = AppPalette.adapt(
-        context,
-        const Color(0xFFFCE8D2),
-        AppColorRole.warningFill,
-      );
-      iconColor = AppPalette.adapt(
-        context,
-        const Color(0xFFB45309),
-        AppColorRole.warning,
-      );
-      badgeBg = AppPalette.adapt(
-        context,
-        const Color(0xFFFCE8D2),
-        AppColorRole.warningFill,
-      );
-      badgeText = AppPalette.adapt(
-        context,
-        const Color(0xFFB45309),
-        AppColorRole.warning,
-      );
-      badgeLabel = '${_formatPercent(percent)}% used';
-      meterFill = const Color(0xFFC66737);
-      footerLeftText = '₹${left.toStringAsFixed(0)} left to spend';
-      footerLeftColor = AppPalette.adapt(
-        context,
-        const Color(0xFFB45309),
-        AppColorRole.warning,
-      );
-      footerRightText = 'Near Limit • ${daysRemaining}d left';
-    } else {
-      final left = progress.limit - progress.spentThisMonth;
-      cardBorder = AppPalette.adapt(
-        context,
-        AppColors.primaryBorder,
-        AppColorRole.accentBorder,
-      );
-      iconBg = AppPalette.adapt(
-        context,
-        AppColors.primaryLight,
-        AppColorRole.accentFill,
-      );
-      iconColor = AppColors.primary;
-      badgeBg = AppPalette.adapt(
-        context,
-        AppColors.primaryLight,
-        AppColorRole.accentFill,
-      );
-      badgeText = AppPalette.adapt(
-        context,
-        AppColors.primaryDark,
-        AppColorRole.accent,
-      );
-      badgeLabel = 'On Track (${_formatPercent(percent)}%)';
-      meterFill = AppColors.primary;
-      footerLeftText = '₹${left.toStringAsFixed(0)} left';
-      footerLeftColor = AppPalette.adapt(
-        context,
-        AppColors.primaryDark,
-        AppColorRole.accent,
-      );
-      footerRightText = '$daysRemaining days left';
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: cardBorder, width: isOver ? 1.4 : 1.0),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x06131B2E),
-            blurRadius: 6,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => _openSetBudgetSheet(context, budget: progress.budget),
-          borderRadius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top Row: Icon + Names + Status Badge
-                Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: iconBg,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(categoryIcon, color: iconColor, size: 20),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            progress.category,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: AppPalette.adapt(
-                                context,
-                                Color(0xFF212510),
-                                AppColorRole.text,
-                              ),
-                              letterSpacing: -0.2,
-                            ),
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            '₹${progress.spentThisMonth.toStringAsFixed(0)} spent of ₹${progress.limit.toStringAsFixed(0)}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: AppPalette.adapt(
-                                context,
-                                Color(0xFF6D7A72),
-                                AppColorRole.muted,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: badgeBg,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        badgeLabel,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: badgeText,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-
-                // Micro Meter Bar
-                Container(
-                  height: 8,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: AppPalette.adapt(
-                      context,
-                      const Color(0xFFEAEDFF),
-                      AppColorRole.subtle,
-                    ),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: FractionallySizedBox(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: (percent / 100).clamp(0.0, 1.0),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: meterFill,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-
-                // Footer Row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      footerLeftText,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: footerLeftColor,
-                      ),
-                    ),
-                    Text(
-                      footerRightText,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFF6D7A72),
-                          AppColorRole.muted,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            ],
           ),
         ),
       ),
@@ -1209,11 +808,11 @@ class BudgetScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          FilledButton.icon(
+          TourTip(2, 'Set a category limit', 'Choose a spending category and set its monthly limit. Your expenses update the remaining amount.', child: FilledButton.icon(
             onPressed: () => _openSetBudgetSheet(context),
             icon: const Icon(Icons.add_rounded),
             label: const Text('Add Budget'),
-          ),
+          )),
         ],
       ),
     );

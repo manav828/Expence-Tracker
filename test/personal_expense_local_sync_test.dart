@@ -37,7 +37,7 @@ void main() {
   });
 
   group('StoragePreferenceService & Manual Cloud Opt-In Tests', () {
-    test('Defaults to Local Storage (never auto-selects cloud)', () async {
+    test('Defaults to This Device Only (never auto-selects cloud)', () async {
       expect(await StoragePreferenceService.getMode(), StorageMode.local);
       expect(await StoragePreferenceService.isCloud(), isFalse);
       expect(await StoragePreferenceService.hasChosenMode(), isFalse);
@@ -394,9 +394,9 @@ void main() {
             .width,
         lessThanOrEqualTo(520),
       );
-      await tester.tap(find.text('Cloud Storage'));
+      await tester.tap(find.text('Online Access'));
       await tester.pumpAndSettle();
-      final save = find.text('Save storage settings');
+      final save = find.text('Save changes');
       await tester.ensureVisible(save);
       await tester.tap(save);
       await tester.pumpAndSettle();
@@ -415,7 +415,7 @@ void main() {
 
   group('StorageChoiceDialog Backup Frequency UI Tests', () {
     testWidgets(
-      'Selecting Cloud Storage reveals Weekly / 2 Weeks / Monthly / Real-time schedule chips',
+      'Selecting Online Access reveals Weekly / 2 Weeks / Monthly / Real-time schedule chips',
       (tester) async {
         final provider = ExpenseProvider(autoFetch: false);
 
@@ -434,10 +434,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Defaults to Local Storage (no cloud chips until Cloud Storage is tapped)
+        // Defaults to This Device Only (no cloud chips until Online Access is tapped)
         expect(find.text('Backup Frequency'), findsNothing);
 
-        await tester.tap(find.text('Cloud Storage'));
+        await tester.tap(find.text('Online Access'));
         await tester.pumpAndSettle();
 
         expect(find.text('Backup Frequency'), findsOneWidget);

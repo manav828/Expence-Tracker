@@ -1,3 +1,4 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -192,12 +193,12 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
   @override
   Widget build(BuildContext context) {
     if (_photos.isEmpty) {
-      return const Scaffold(
+      return const Walkthrough('split.viewer', child: Scaffold(
         backgroundColor: Color(0xFF0A0D14),
         body: Center(
           child: Text('No photos', style: TextStyle(color: Colors.white)),
         ),
-      );
+      ));
     }
 
     final photo = _photos[_currentIndex];
@@ -223,7 +224,7 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
         ),
         actions: [
           // 1. Personal Private Like (Heart) button
-          IconButton(
+          TourTip(1, 'Save a favourite', 'Tap the heart to mark a photo privately. Find it in the Liked filter.', child: IconButton(
             icon: Icon(
               isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
               color:
@@ -238,10 +239,10 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
             ),
             tooltip: isLiked ? 'Unlike' : 'Like (Personal)',
             onPressed: () => provider.toggleLike(widget.groupId, photo.id),
-          ),
+          )),
 
           // 2. Download Photo to Camera Roll button
-          IconButton(
+          TourTip(2, 'Keep a copy', 'Download this photo to your device before the vault expires.', child: IconButton(
             icon:
                 _isDownloading
                     ? const SizedBox(
@@ -259,7 +260,7 @@ class _TripPhotoViewerScreenState extends State<TripPhotoViewerScreen> {
                     ),
             tooltip: 'Save to Phone',
             onPressed: _handleDownload,
-          ),
+          )),
 
           // 3. Delete Photo button (STRICTLY OWNER ONLY)
           if (_isCurrentPhotoOwner)

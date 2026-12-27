@@ -159,7 +159,7 @@ class ExpenseReceiptSection extends StatelessWidget {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Image.network(
+                          ReceiptImage(
                             receiptUrl!,
                             fit: BoxFit.cover,
                             errorBuilder:

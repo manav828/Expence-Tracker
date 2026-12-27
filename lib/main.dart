@@ -1,3 +1,5 @@
+import 'services/usage_metrics.dart';
+import 'services/split_invites.dart';
 import 'dart:async';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
@@ -24,6 +26,7 @@ import 'screens/auth/login_screen.dart';
 import 'screens/auth/onboarding_screen.dart';
 import 'screens/main_screen.dart';
 import 'services/auth_service.dart';
+import 'services/database_service.dart';
 import 'services/daily_check_in_service.dart';
 import 'services/family_invite_links.dart';
 import 'services/mobile_ads_service.dart';
@@ -64,11 +67,20 @@ Future<void> uploadNotificationReceipt() async {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await FamilyInviteLinks.restore();
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+  final savedInvite = (await SharedPreferences.getInstance())
+      .getString(AppConstants.keyPendingInviteCode);
+  if (savedInvite != null && SplitInvite.valid.hasMatch(savedInvite)) {
+    SplitInvite.pending.value = savedInvite;
+  }
+  if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.android ||
+      defaultTargetPlatform == TargetPlatform.iOS)) {
     final links = AppLinks();
     Future<void> handle(Uri uri) async {
       if (FamilyInviteLinks.isAndroidAppLink(uri)) {
         await FamilyInviteLinks.remember(uri);
+      } else {
+        final code = SplitInvite.nativeCode(uri);
+        if (code != null) await SplitInvite.remember(code);
       }
     }
 
@@ -84,10 +96,13 @@ void main() async {
     url: AppConfig.supabaseUrl,
     publishableKey: AppConfig.supabaseAnonKey,
   );
+  await DatabaseService.bindExistingLedger(AuthService.instance.currentUser?.id);
   await AuthService.instance.initUserCache();
   await PushNotificationService.instance.initialize(
     navigatorKey: appNavigatorKey,
   );
+
+  await UsageMetrics.initialize();
 
   if (kIsWeb) {
     await FamilyInviteLinks.remember(Uri.base);
@@ -99,6 +114,7 @@ void main() async {
           AppConstants.keyPendingInviteCode,
           initialCode.toUpperCase(),
         );
+        SplitInvite.pending.value = initialCode.toUpperCase();
         await prefs.setBool(AppConstants.keyOnboardingCompleted, true);
       } catch (_) {}
     }
@@ -189,6 +205,7 @@ class _AppRootState extends State<AppRoot> {
   void initState() {
     super.initState();
     FamilyInviteLinks.pending.addListener(_onFamilyInvite);
+    SplitInvite.pending.addListener(_onFamilyInvite);
     _checkAuthState();
     _authSubscription = Supabase.instance.client.auth.onAuthStateChange.listen((
       data,
@@ -202,12 +219,13 @@ class _AppRootState extends State<AppRoot> {
   @override
   void dispose() {
     FamilyInviteLinks.pending.removeListener(_onFamilyInvite);
+    SplitInvite.pending.removeListener(_onFamilyInvite);
     _authSubscription?.cancel();
     super.dispose();
   }
 
   void _onFamilyInvite() {
-    if (FamilyInviteLinks.pending.value != null &&
+    if ((FamilyInviteLinks.pending.value != null || SplitInvite.pending.value != null) &&
         !AuthService.instance.isAuthenticated) {
       unawaited(_checkAuthState());
     }
@@ -218,6 +236,26 @@ class _AppRootState extends State<AppRoot> {
     final isGuest = await AuthService.instance.isGuest();
     final isAuth = AuthService.instance.isAuthenticated;
 
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      final prefs = await SharedPreferences.getInstance();
+      final uid = AuthService.instance.currentUser?.id;
+      final previousOwner = prefs.getString('alerts.owner');
+      if (uid == null) {
+        await prefs.remove('alerts.owner');
+      } else {
+        await prefs.setString('alerts.owner', uid);
+      }
+      if (previousOwner != uid) {
+        try {
+          await const MethodChannel('com.manav.expense/widget')
+              .invokeMethod<void>('updateWidget');
+        } on PlatformException catch (error) {
+          debugPrint('Unable to refresh expense widget: ${error.code}');
+        } on MissingPluginException {
+          // No widget bridge in a headless engine.
+        }
+      }
+    }
     final nextIdentity =
         isAuth
             ? (AuthService.instance.currentUser?.id ?? 'authenticated')
@@ -267,13 +305,13 @@ class _AppRootState extends State<AppRoot> {
     // The public website's /login link opens our existing sign-in screen.
     // Existing sessions still open their dashboard without signing in again.
     final requestedLogin = kIsWeb && isLoginEntryUri(Uri.base);
-    if (!_hasSeenOnboarding && !_isAuthenticatedOrGuest && !requestedLogin) {
+    if (!_hasSeenOnboarding && !_isAuthenticatedOrGuest && !requestedLogin && SplitInvite.pending.value == null) {
       return const OnboardingScreen();
     }
 
     if (!_isAuthenticatedOrGuest ||
         (_lastSessionIdentity == 'guest' &&
-            FamilyInviteLinks.pending.value != null)) {
+            (FamilyInviteLinks.pending.value != null || SplitInvite.pending.value != null))) {
       return const LoginScreen();
     }
 

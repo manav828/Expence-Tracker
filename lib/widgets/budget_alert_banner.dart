@@ -1,84 +1,102 @@
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class BudgetAlertBanner extends StatelessWidget {
-  final String message;
+  final String category;
+  final double excess;
   final VoidCallback onDismiss;
-  final VoidCallback? onViewBudgets;
+  final VoidCallback onViewBudgets;
 
   const BudgetAlertBanner({
     super.key,
-    required this.message,
+    required this.category,
+    required this.excess,
     required this.onDismiss,
-    this.onViewBudgets,
+    required this.onViewBudgets,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppPalette.adapt(
-          context,
-          const Color(0xFFA63832),
-          AppColorRole.danger,
+    final palette = AppPalette.of(context);
+    final amount = NumberFormat('#,##,##0.##', 'en_IN').format(excess);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Material(
+        color: Color.alphaBlend(
+          palette.danger.withValues(alpha: 0.08),
+          palette.surface,
         ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x33A63832),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.warning_rounded,
-              color: Colors.white,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                height: 1.3,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: palette.danger.withValues(alpha: 0.24)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                button: true,
+                liveRegion: true,
+                hint: 'View budgets',
+                child: InkWell(
+                  onTap: onViewBudgets,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 14,
+                      top: 12,
+                      bottom: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.error_outline_rounded,
+                          size: 21,
+                          color: palette.danger,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                category,
+                                style: TextStyle(
+                                  color: palette.textPrimary,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '₹$amount over budget',
+                                style: TextStyle(
+                                  color: palette.danger,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right,
+                          size: 20,
+                          color: palette.textSecondary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-          if (onViewBudgets != null) ...[
-            TextButton(
-              onPressed: onViewBudgets,
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-              ),
-              child: const Text(
-                'VIEW',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-              ),
+            IconButton(
+              tooltip: 'Dismiss budget alert',
+              icon: Icon(Icons.close, color: palette.textSecondary, size: 18),
+              onPressed: onDismiss,
             ),
           ],
-          IconButton(
-            icon: const Icon(Icons.close, color: Colors.white, size: 18),
-            onPressed: onDismiss,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-          ),
-        ],
+        ),
       ),
     );
   }

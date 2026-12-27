@@ -21,7 +21,58 @@ class GoogleSheetsService {
     return prefs.getString(_prefKeyUrl) ?? defaultWebhookUrl;
   }
 
+  static bool isSecureWebhook(String value) {
+    final uri = Uri.tryParse(value.trim());
+    return uri != null &&
+        uri.scheme == 'https' &&
+        uri.host.isNotEmpty &&
+        uri.userInfo.isEmpty &&
+        !uri.hasFragment;
+  }
+
+  // Validate stored settings too. Only follow safe response redirects as GET,
+  // never replay the financial payload at a redirect destination.
+  Future<http.Response> _post(String value, Object payload) async {
+    if (!isSecureWebhook(value)) {
+      throw const FormatException('HTTPS webhook required');
+    }
+    final client = http.Client();
+    try {
+      var uri = Uri.parse(value.trim());
+      var request =
+          http.Request('POST', uri)
+            ..followRedirects = false
+            ..headers['Content-Type'] = 'text/plain;charset=utf-8'
+            ..body = jsonEncode(payload);
+      for (var redirects = 0; ; redirects++) {
+        final response = await http.Response.fromStream(
+          await client.send(request),
+        );
+        if (response.statusCode < 300 || response.statusCode >= 400) {
+          return response;
+        }
+        final location = response.headers['location'];
+        if (redirects >= 4 ||
+            location == null ||
+            location.isEmpty ||
+            ![301, 302, 303].contains(response.statusCode)) {
+          throw const FormatException('Unsupported webhook redirect');
+        }
+        uri = uri.resolve(location);
+        if (!isSecureWebhook(uri.toString())) {
+          throw const FormatException('HTTPS redirect required');
+        }
+        request = http.Request('GET', uri)..followRedirects = false;
+      }
+    } finally {
+      client.close();
+    }
+  }
+
   Future<void> setWebhookUrl(String url) async {
+    if (!isSecureWebhook(url)) {
+      throw const FormatException('HTTPS webhook required');
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_prefKeyUrl, url.trim());
   }
@@ -74,17 +125,16 @@ class GoogleSheetsService {
 
       final payload = _expenseToPayload(expense);
 
-      final response = await http.post(
-        Uri.parse(url),
-        headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: jsonEncode(payload),
-      );
+      final response = await _post(url, payload);
 
       // Google Apps Script usually returns 200 or 302 redirect
-      if (response.statusCode >= 200 && response.statusCode < 400) {
+      if (response.statusCode >= 200 && response.statusCode < 300) {
         // Check for Google permission error page in response body
-        if (response.body.contains('You need access') || response.body.contains('accounts.google.com')) {
-          debugPrint('GoogleSheetsService: 403 Permission error (access not set to Anyone)');
+        if (response.body.contains('You need access') ||
+            response.body.contains('accounts.google.com')) {
+          debugPrint(
+            'GoogleSheetsService: 403 Permission error (access not set to Anyone)',
+          );
           return false;
         }
         await setLastSyncTime(DateTime.now().millisecondsSinceEpoch);
@@ -92,7 +142,7 @@ class GoogleSheetsService {
       }
       return false;
     } catch (e) {
-      debugPrint('GoogleSheetsService error sending expense: $e');
+      debugPrint('GoogleSheetsService error sending expense');
       return false;
     }
   }
@@ -103,7 +153,7 @@ class GoogleSheetsService {
     if (autoSync) {
       final url = await getWebhookUrl();
       if (url.trim().isNotEmpty && url != defaultWebhookUrl) {
-        sendExpense(expense);
+        await sendExpense(expense);
       }
     }
   }
@@ -117,24 +167,26 @@ class GoogleSheetsService {
     try {
       final url = await getWebhookUrl();
       if (url.trim().isEmpty) {
-        return {'success': false, 'count': 0, 'message': 'Google Sheets Webhook URL is not configured.'};
+        return {
+          'success': false,
+          'count': 0,
+          'message': 'Google Sheets Webhook URL is not configured.',
+        };
       }
 
       final batch = expenses.map(_expenseToPayload).toList();
       final payload = {'batch': batch};
 
-      final response = await http.post(
-        Uri.parse(url),
-        headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: jsonEncode(payload),
-      );
+      final response = await _post(url, payload);
 
-      if (response.statusCode >= 200 && response.statusCode < 400) {
-        if (response.body.contains('You need access') || response.body.contains('accounts.google.com')) {
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        if (response.body.contains('You need access') ||
+            response.body.contains('accounts.google.com')) {
           return {
             'success': false,
             'count': 0,
-            'message': 'Permission Denied: In Apps Script Deploy settings, change "Who has access" to "Anyone".',
+            'message':
+                'Permission Denied: In Apps Script Deploy settings, change "Who has access" to "Anyone".',
           };
         }
 
@@ -142,7 +194,8 @@ class GoogleSheetsService {
         return {
           'success': true,
           'count': expenses.length,
-          'message': 'Successfully synced ${expenses.length} expenses to Google Sheets!',
+          'message':
+              'Successfully synced ${expenses.length} expenses to Google Sheets!',
         };
       } else {
         return {
@@ -155,7 +208,7 @@ class GoogleSheetsService {
       return {
         'success': false,
         'count': 0,
-        'message': 'Network error while syncing: $e',
+        'message': 'Sync failed. Check the HTTPS webhook URL.',
       };
     }
   }
@@ -163,7 +216,10 @@ class GoogleSheetsService {
   /// Tests the connection to the Google Apps Script Webhook
   Future<Map<String, dynamic>> testConnection([String? customUrl]) async {
     try {
-      final targetUrl = customUrl?.trim().isNotEmpty == true ? customUrl!.trim() : await getWebhookUrl();
+      final targetUrl =
+          customUrl?.trim().isNotEmpty == true
+              ? customUrl!.trim()
+              : await getWebhookUrl();
       if (targetUrl.isEmpty) {
         return {'success': false, 'message': 'Webhook URL cannot be empty.'};
       }
@@ -178,24 +234,26 @@ class GoogleSheetsService {
         'timestamp': DateTime.now().millisecondsSinceEpoch,
       };
 
-      final response = await http.post(
-        Uri.parse(targetUrl),
-        headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: jsonEncode(testPayload),
-      );
+      final response = await _post(targetUrl, testPayload);
 
-      if (response.statusCode >= 200 && response.statusCode < 400) {
-        if (response.body.contains('You need access') || response.body.contains('accounts.google.com')) {
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        if (response.body.contains('You need access') ||
+            response.body.contains('accounts.google.com')) {
           return {
             'success': false,
-            'message': 'Permission Denied: In Google Apps Script -> Deploy -> Manage deployments -> Change "Who has access" to "Anyone".',
+            'message':
+                'Permission Denied: In Google Apps Script -> Deploy -> Manage deployments -> Change "Who has access" to "Anyone".',
           };
         }
-        return {'success': true, 'message': 'Connected! Test ping recorded in your Google Sheet.'};
+        return {
+          'success': true,
+          'message': 'Connected! Test ping recorded in your Google Sheet.',
+        };
       } else if (response.statusCode == 403) {
         return {
           'success': false,
-          'message': '403 Forbidden: In Google Apps Script Deploy settings, set "Who has access" to "Anyone".',
+          'message':
+              '403 Forbidden: In Google Apps Script Deploy settings, set "Who has access" to "Anyone".',
         };
       } else {
         return {
@@ -204,7 +262,10 @@ class GoogleSheetsService {
         };
       }
     } catch (e) {
-      return {'success': false, 'message': 'Connection error: $e'};
+      return {
+        'success': false,
+        'message': 'Connection failed. Check the HTTPS webhook URL.',
+      };
     }
   }
 

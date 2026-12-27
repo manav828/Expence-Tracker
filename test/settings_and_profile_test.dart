@@ -43,7 +43,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Retained clean tiles without descriptions
-      expect(find.text('Personal Expense Storage'), findsOneWidget);
+      expect(find.text('Expense Saving Options'), findsOneWidget);
       expect(find.text('Membership'), findsOneWidget);
       expect(
         tester.widget<ListTile>(

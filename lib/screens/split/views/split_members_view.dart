@@ -1,5 +1,7 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
+import '../../../services/split_invites.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../widgets/common/responsive_layout.dart';
 import 'package:intl/intl.dart';
@@ -49,7 +51,9 @@ class _SplitMembersViewState extends State<SplitMembersView> {
   static const _surfaceLow = Color(0xFFF2F4F6);
   static const _brandDark = Color(0xFF13353B);
 
-  void _showGroupQrModal(BuildContext context) {
+  Future<void> _showGroupQrModal(BuildContext context) async {
+    final code = await SplitInvite.shareCode(widget.group.id, widget.group.inviteCode);
+    if (!context.mounted) return;
     showDialog(
       context: context,
       builder:
@@ -147,7 +151,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                           border: Border.all(color: const Color(0xFFD3D9AC)),
                         ),
                         child: Text(
-                          widget.group.inviteCode,
+                          code,
                           style:  TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 18,
@@ -480,7 +484,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                   return matchGroup || matchMembers;
                 }).toList();
 
-        return Scaffold(
+        return Walkthrough('split.members.$_selectedFilterIndex', child: Scaffold(
           backgroundColor: AppPalette.adapt(
             context,
             const Color(0xFFF8F9FC),
@@ -612,7 +616,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               // A. CheQ Style Compact Trip Overview Card
-                              _buildTripOverviewCard(context),
+                              TourTip(1, 'Group members', 'Check who is taking part and add people to the group.', child: _buildTripOverviewCard(context)),
                               const SizedBox(height: 12),
 
                               // B. Minimal Filter Chips & Invite Action
@@ -782,7 +786,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
               ),
             ],
           ),
-        );
+        ));
       },
     );
   }
@@ -1155,7 +1159,8 @@ class _SplitMembersViewState extends State<SplitMembersView> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Container(
+        TourTip(2, _selectedFilterIndex == 0 ? 'All members' : 'Combined balances',
+          _selectedFilterIndex == 0 ? 'View people individually or switch to Combined to see grouped balances.' : 'Use a combined group when people want to settle their shares together.', child: Container(
           padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
             color: AppPalette.adapt(context, Color(0xFFF2F4F6), AppColorRole.subtle),
@@ -1167,8 +1172,8 @@ class _SplitMembersViewState extends State<SplitMembersView> {
               _buildFilterTab(1, 'Combined ($totalCombined)'),
             ],
           ),
-        ),
-        ElevatedButton.icon(
+        )),
+        TourTip(3, 'Share an invitation', 'Send the group invitation so another person can join.', child: ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppPalette.adapt(
               context,
@@ -1188,7 +1193,7 @@ class _SplitMembersViewState extends State<SplitMembersView> {
             'Invite',
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
           ),
-        ),
+        )),
       ],
     );
   }

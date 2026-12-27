@@ -1,3 +1,4 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -80,8 +81,8 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Payment History')),
+    return Walkthrough('payments', child: Scaffold(
+      appBar: AppBar(title: TourTip(1, 'Membership payments', 'Find your subscription renewals and membership invoices here.', child: const Text('Payment History'))),
       body: FutureBuilder<void>(
         future: _loading,
         builder: (context, snapshot) {
@@ -259,6 +260,6 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
           );
         },
       ),
-    );
+    ));
   }
 }

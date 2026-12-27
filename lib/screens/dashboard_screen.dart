@@ -1,3 +1,5 @@
+import '../widgets/common/reading_layout.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../widgets/common/animated_progress.dart';
 import 'dart:async';
@@ -177,7 +179,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         }
 
         final isDesktop = Responsive.isDesktop(context);
-        final pagePad = Responsive.pagePadding(context);
+        final pagePad = Responsive.pagePadding(context, bottomMobile: 16);
 
         Widget? activeTripBanner;
         SplitProvider? sp;
@@ -230,10 +232,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     if (activeTripBanner != null) activeTripBanner,
 
                     if (provider.analysisExpenses.isEmpty) ...[
-                      ReminderCarouselBanner(
+                      TourTip(4, 'Stay ahead of bills', 'Mark a bill paid or snooze it for later. Use the arrows to see other reminders.', child: ReminderCarouselBanner(
                         margin: const EdgeInsets.only(bottom: 10),
                         onTapBanner: widget.onOpenReminders,
-                      ),
+                      )),
                       _buildBudgetSnapshotCard(context, provider),
                       if (context.watch<FamilyAppScope?>()?.selectedMember !=
                           null)
@@ -244,7 +246,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ),
                         )
                       else
-                        _buildFirstTransactionCard(context),
+                        TourTip(6, 'Start your ledger', 'Once you add a transaction, Home shows your spending and recent entries here.', child: _buildFirstTransactionCard(context)),
                     ] else if (isDesktop) ...[
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -254,10 +256,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                _buildTopSpendHeroCard(context, provider),
+                                TourTip(2, 'Your monthly spending', 'See how much you have spent this month and how many purchases make up the total.', child: _buildTopSpendHeroCard(context, provider)),
                                 const SizedBox(height: 14),
                                 _buildBudgetSnapshotCard(context, provider),
-                                _buildWhereYouSpendCard(context, provider),
+                                TourTip(5, 'Where your money goes', 'Compare categories by colour. Open View All to explore the breakdown.', child: _buildWhereYouSpendCard(context, provider)),
                               ],
                             ),
                           ),
@@ -267,27 +269,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                ReminderCarouselBanner(
+                                TourTip(4, 'Stay ahead of bills', 'Mark a bill paid or snooze it for later. Use the arrows to see other reminders.', child: ReminderCarouselBanner(
                                   margin: const EdgeInsets.only(bottom: 14),
                                   onTapBanner: widget.onOpenReminders,
-                                ),
-                                _buildVerifiedLedgerSection(context, provider),
+                                )),
+                                TourTip(6, 'Today’s transactions', 'Review recent entries here. Tap one to check the details or make a correction.', child: _buildVerifiedLedgerSection(context, provider)),
                               ],
                             ),
                           ),
                         ],
                       ),
                     ] else ...[
-                      _buildTopSpendHeroCard(context, provider),
+                      TourTip(2, 'Your monthly spending', 'See how much you have spent this month and how many purchases make up the total.', child: _buildTopSpendHeroCard(context, provider)),
                       const SizedBox(height: 10),
-                      ReminderCarouselBanner(
+                      TourTip(4, 'Stay ahead of bills', 'Mark a bill paid or snooze it for later. Use the arrows to see other reminders.', child: ReminderCarouselBanner(
                         margin: const EdgeInsets.only(bottom: 10),
                         onTapBanner: widget.onOpenReminders,
-                      ),
+                      )),
                       _buildBudgetSnapshotCard(context, provider),
-                      _buildWhereYouSpendCard(context, provider),
+                      TourTip(5, 'Where your money goes', 'Compare categories by colour. Open View All to explore the breakdown.', child: _buildWhereYouSpendCard(context, provider)),
                       const SizedBox(height: 16),
-                      _buildVerifiedLedgerSection(context, provider),
+                      TourTip(6, 'Today’s transactions', 'Review recent entries here. Tap one to check the details or make a correction.', child: _buildVerifiedLedgerSection(context, provider)),
                     ],
                   ],
                 ),
@@ -524,17 +526,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ? 'Good afternoon'
             : 'Good evening';
 
-    final isWide = Responsive.useWebRail(context);
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Text(
+    return ReadingPair(minimum: 337, leading: Text(
             timeGreeting,
             style: TextStyle(
-              fontSize: isWide ? 28 : 24,
+              fontSize: 24,
               fontWeight: FontWeight.w700,
               color: AppPalette.adapt(
                 context,
@@ -543,12 +538,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               letterSpacing: -0.5,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Semantics(
+          ), trailing:
+        TourTip(3, 'Explore a day', 'Tap the date range to open the spending calendar and check individual days.', child: Semantics(
           button: true,
           label: 'Open calendar',
           child: GestureDetector(
@@ -600,8 +591,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
           ),
-        ),
-      ],
+        )),
+
     );
   }
 
@@ -635,7 +626,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
-      child: Container(
+      child: TourTip(7, 'Check your budgets', 'Compare spending with your limits. Open Plan to adjust your budgets.', child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
@@ -662,10 +653,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            FlowHeader(
+
               children: [
-                Row(
+                Row(mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
                       width: 32,
@@ -685,10 +676,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
+                    Flexible(child: Text(
                       'Budget Safeguards',
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: ReadingLayout.section,
                         fontWeight: FontWeight.w700,
                         color: AppPalette.adapt(
                           context,
@@ -696,10 +687,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           AppColorRole.text,
                         ),
                       ),
-                    ),
+                    )),
                   ],
                 ),
-                Row(
+                Row(mainAxisSize: MainAxisSize.min,
                   children: [
                     InkWell(
                       onTap: () {
@@ -788,8 +779,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    FlowHeader(
+
                       children: [
                         Text(
                           p.category,
@@ -870,7 +861,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ],
         ),
-      ),
+      )),
     );
   }
 
@@ -902,7 +893,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final currency = NumberFormat.currency(
       locale: 'en_IN',
       symbol: '₹',
-      decimalDigits: 2,
+      decimalDigits: thisMonthSpend % 1 == 0 &&
+          ReadingLayout.tight(context, MediaQuery.sizeOf(context).width, 320) ? 0 : 2,
     );
 
     final String comparisonText;
@@ -949,7 +941,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
         const SizedBox(height: 5),
-        Text(
+        SingleChildScrollView(scrollDirection: Axis.horizontal, child: Text(
           currency.format(thisMonthSpend),
           style: TextStyle(
             fontSize: 36,
@@ -961,7 +953,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             letterSpacing: -0.6,
           ),
-        ),
+        )),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -1167,13 +1159,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 14),
               // Compact Horizontal Breakdown Columns
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                ResponsiveGrid(columns: segments.length, spacing: 6,
+
                 children: [
                   for (int i = 0; i < segments.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 6),
-                    Expanded(
-                      child: InkWell(
+
+
+                      InkWell(
                         onTap: () {
                           if (segments[i].isOthers) {
                             _openAnalytics(context, 'chart');
@@ -1235,9 +1227,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
+                            SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+
                               child: Text(
                                 inrFmt.format(segments[i].amount),
                                 style: TextStyle(
@@ -1254,7 +1246,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ],
                         ),
                       ),
-                    ),
+
                   ],
                 ],
               ),
@@ -1271,8 +1263,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     String title,
     String analyticsMode,
   ) {
-    return Row(
-      children: [
+    return ReadingPair(minimum: 290, leading: Row(children: [
         Icon(
           icon,
           size: 19,
@@ -1287,7 +1278,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Text(
             title,
             style: TextStyle(
-              fontSize: 16,
+              fontSize: ReadingLayout.section,
               fontWeight: FontWeight.w700,
               color: AppPalette.adapt(
                 context,
@@ -1297,7 +1288,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        ]), trailing:
         InkWell(
           onTap: () => _openAnalytics(context, analyticsMode),
           borderRadius: BorderRadius.circular(14),
@@ -1342,7 +1333,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
         ),
-      ],
+
     );
   }
 

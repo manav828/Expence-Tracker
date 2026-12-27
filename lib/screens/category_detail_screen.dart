@@ -1,3 +1,5 @@
+import '../widgets/common/reading_layout.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -180,7 +182,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
     );
     final totalSpent = filteredExpenses.fold(0.0, (sum, e) => sum + e.amount);
 
-    return Scaffold(
+    return Walkthrough('category', child: Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
         const Color(0xFFFAF3EB),
@@ -240,16 +242,16 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _buildCategorySelector(provider),
+                            TourTip(1, 'Explore one category', 'Select a category to see its spending and the transactions behind it.', child: _buildCategorySelector(provider)),
                             const SizedBox(height: 16),
                             _buildSummaryCard(
                               totalSpent,
                               filteredExpenses.length,
                             ),
                             const SizedBox(height: 16),
-                            _buildCalendarFilterCard(),
+                            TourTip(2, 'Choose your dates', 'Narrow the period to compare spending over time.', child: _buildCalendarFilterCard()),
                             const SizedBox(height: 16),
-                            _buildChartCard(filteredExpenses),
+                            TourTip(3, 'See the trend', 'Switch between line and bar charts to spot changes in spending.', child: _buildChartCard(filteredExpenses)),
                           ],
                         ),
                       ),
@@ -263,20 +265,20 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                   : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildCategorySelector(provider),
+                      TourTip(1, 'Explore one category', 'Select a category to see its spending and the transactions behind it.', child: _buildCategorySelector(provider)),
                       const SizedBox(height: 16),
                       _buildSummaryCard(totalSpent, filteredExpenses.length),
                       const SizedBox(height: 16),
-                      _buildCalendarFilterCard(),
+                      TourTip(2, 'Choose your dates', 'Narrow the period to compare spending over time.', child: _buildCalendarFilterCard()),
                       const SizedBox(height: 16),
-                      _buildChartCard(filteredExpenses),
+                      TourTip(3, 'See the trend', 'Switch between line and bar charts to spot changes in spending.', child: _buildChartCard(filteredExpenses)),
                       const SizedBox(height: 20),
                       _buildExpenseList(filteredExpenses),
                     ],
                   ),
         ),
       ),
-    );
+    ));
   }
 
   // --- 1. Searchable Category Selector Card ---
@@ -640,7 +642,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Row(
+                          Wrap(
                             children: [
                               Text(
                                 'From: ',
@@ -669,7 +671,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                             ],
                           ),
                           const SizedBox(height: 2),
-                          Row(
+                          Wrap(
                             children: [
                               Text(
                                 'To:     ',
@@ -740,9 +742,9 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          FlowHeader(
             children: [
-              Icon(
+              Row(mainAxisSize: MainAxisSize.min, children: [Icon(
                 _isLineChart ? Icons.show_chart : Icons.bar_chart,
                 size: 18,
                 color: AppPalette.adapt(
@@ -752,10 +754,10 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
+              Flexible(child: Text(
                 'Spending Trend',
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: ReadingLayout.section,
                   fontWeight: FontWeight.w700,
                   color: AppPalette.adapt(
                     context,
@@ -764,7 +766,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                   ),
                 ),
               ),
-              const Spacer(),
+              )]),
               // Toggle Bar / Line
               Container(
                 decoration: BoxDecoration(
@@ -776,7 +778,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 padding: const EdgeInsets.all(2),
-                child: Row(
+                child: Row(mainAxisSize: MainAxisSize.min,
                   children: [
                     GestureDetector(
                       onTap: () => setState(() => _isLineChart = false),
@@ -1470,7 +1472,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Row(
+                  Wrap(crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         '${expense.paymentMethod} · $dateStr',

@@ -1,3 +1,4 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../../core/utils/responsive.dart';
@@ -88,7 +89,7 @@ class SplitExpensesView extends StatelessWidget {
           groupedExpenses.putIfAbsent(dateKey, () => []).add(exp);
         }
 
-        return Scaffold(
+        return Walkthrough('split.expenses', child: Scaffold(
           backgroundColor: AppPalette.adapt(
             context,
             const Color(0xFFF6F7F9),
@@ -282,7 +283,7 @@ class SplitExpensesView extends StatelessWidget {
                               ),
 
                               // Main Stitched Card
-                              Container(
+                              TourTip(1, 'Group balance', 'Review the balance and member count before adding a shared expense.', child: Container(
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
                                     colors: [
@@ -557,7 +558,7 @@ class SplitExpensesView extends StatelessWidget {
                                             Row(
                                               children: [
                                                 Expanded(
-                                                  child: ElevatedButton.icon(
+                                                  child: TourTip(2, 'Split a purchase', 'Choose who paid, who shared the expense and how much each person owes.', child: ElevatedButton.icon(
                                                     style: ElevatedButton.styleFrom(
                                                       backgroundColor:
                                                           const Color(
@@ -590,11 +591,11 @@ class SplitExpensesView extends StatelessWidget {
                                                         fontSize: 12,
                                                       ),
                                                     ),
-                                                  ),
+                                                  )),
                                                 ),
                                                 const SizedBox(width: 8),
                                                 Expanded(
-                                                  child: ElevatedButton.icon(
+                                                  child: TourTip(3, 'Settle balances', 'See who owes whom and record payments after money changes hands.', child: ElevatedButton.icon(
                                                     style: ElevatedButton.styleFrom(
                                                       backgroundColor:
                                                           const Color(
@@ -627,7 +628,7 @@ class SplitExpensesView extends StatelessWidget {
                                                         fontSize: 12,
                                                       ),
                                                     ),
-                                                  ),
+                                                  )),
                                                 ),
                                               ],
                                             ),
@@ -637,7 +638,7 @@ class SplitExpensesView extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                              ),
+                              )),
                             ],
                           ),
                         ],
@@ -1030,7 +1031,7 @@ class SplitExpensesView extends StatelessWidget {
               ),
             ),
           ),
-        );
+        ));
       },
     );
   }

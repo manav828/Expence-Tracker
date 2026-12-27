@@ -1,3 +1,4 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -1046,7 +1047,11 @@ class _CategoryPaymentManagerSheetState
             ],
           ),
           const SizedBox(height: 12),
-          TabBar(
+          TabWalkthrough('options', controller: _tabController, tips: const [
+            ('Expense categories', 'Tap a category to edit it or its icon to change it. Disable a category to hide it from new entries.'),
+            ('Income categories', 'Add or rename income sources. Disabled sources stay in your past transactions.'),
+            ('Payment methods', 'Manage how you pay. Frequently used methods appear first when you record an entry.'),
+          ], child: TabBar(
             controller: _tabController,
             labelColor: AppColors.primary,
             unselectedLabelColor: AppPalette.adapt(
@@ -1061,7 +1066,7 @@ class _CategoryPaymentManagerSheetState
               Tab(text: 'Income'),
               Tab(text: 'Methods'),
             ],
-          ),
+          )),
           const SizedBox(height: 12),
           Expanded(
             child: TabBarView(

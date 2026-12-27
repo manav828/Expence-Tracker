@@ -20,7 +20,9 @@ class CloudflareR2Service {
       final response = await client.functions.invoke(
         'r2-media',
         queryParameters: {
-          'folder': parts.first,
+          'folder':
+              parts.first == 'receipts' ? 'private-receipts' : parts.first,
+          if (parts.first == 'private-split-receipts') 'group': parts[1],
           if (parts.first == 'vaults' && parts.length > 1) 'group': parts[1],
         },
         headers: {'Content-Type': contentType},
@@ -48,6 +50,17 @@ class CloudflareR2Service {
             : (extension.toLowerCase() == 'webp' ? 'image/webp' : 'image/jpeg');
 
     return uploadBytes(bytes: bytes, path: path, contentType: contentType);
+  }
+
+  Future<String> receiptUrl(String reference) async {
+    final client = Supabase.instance.client;
+    if (client.auth.currentSession == null)
+      throw StateError('Sign in to view receipts');
+    final response = await client.functions.invoke(
+      'r2-media',
+      body: {'read': reference},
+    );
+    return response.data['url'] as String;
   }
 
   Future<bool> deleteFile(String path) => deleteByUrl(path);

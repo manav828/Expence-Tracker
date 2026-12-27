@@ -79,12 +79,14 @@ void main() {
     );
 
     expect(find.byType(BudgetScreen), findsOneWidget);
-    expect(find.text('OVERALL HEALTH'), findsOneWidget);
-    expect(find.text('Active Categories'), findsOneWidget);
-    expect(find.text('Food & Dining'), findsWidgets);
+    expect(find.text('Monthly budget'), findsNothing);
+    expect(find.text('Active Categories'), findsNothing);
+    expect(find.text('Food & Dining'), findsOneWidget);
+    expect(find.text('₹5,000 left'), findsOneWidget);
+    expect(find.text('₹0 of ₹5,000'), findsOneWidget);
   });
 
-  testWidgets('Tapping add icon on MainScreen opens AddExpenseSheet directly without Bank SMS Auto-Log option', (WidgetTester tester) async {
+  testWidgets('Main add button offers income before category selection', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
@@ -125,6 +127,17 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('main-add-transaction')));
     await tester.pumpAndSettle();
 
+    expect(find.byType(AddExpenseSheet), findsNothing);
+    expect(find.text('Money out'), findsOneWidget);
+    await tester.tap(find.byType(CloseButton).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(AddExpenseSheet), findsNothing);
+    expect(find.text('Money in'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('main-add-transaction')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Money in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Select Income Category'), findsOneWidget);
     expect(find.byType(AddExpenseSheet), findsOneWidget);
     expect(find.text('Bank SMS Auto-Log'), findsNothing);
     expect(find.text('Quick Action'), findsNothing);

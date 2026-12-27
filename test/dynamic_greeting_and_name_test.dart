@@ -86,6 +86,8 @@ void main() {
       expect(addTransaction, findsOneWidget);
       await tester.tap(addTransaction);
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Money out'));
+      await tester.pumpAndSettle();
       expect(find.text('Entries (1)'), findsOneWidget);
     });
   });

@@ -1,3 +1,4 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -339,7 +340,10 @@ class _ExportDataSheetState extends State<ExportDataSheet>
           ),
           const SizedBox(height: 16),
 
-          TabBar(
+          TabWalkthrough('export', controller: _tabController, tips: const [
+            ('Spreadsheet export', 'Use CSV to open your ledger in a spreadsheet. Keep the downloaded file private.'),
+            ('JSON backup', 'Export a structured copy of your records. Store it securely because it contains financial details.'),
+          ], child: TabBar(
             controller: _tabController,
             labelColor: AppColors.primary,
             unselectedLabelColor: AppPalette.adapt(
@@ -352,7 +356,7 @@ class _ExportDataSheetState extends State<ExportDataSheet>
               Tab(text: 'Excel / CSV (.csv)'),
               Tab(text: 'Full JSON Backup (.json)'),
             ],
-          ),
+          )),
           const SizedBox(height: 16),
 
           Expanded(

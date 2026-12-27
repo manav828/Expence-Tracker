@@ -1,3 +1,4 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import '../widgets/reminder_payment_amount.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
@@ -86,14 +87,14 @@ class NotificationsScreen extends StatelessWidget {
           locale: 'en_IN',
         );
 
-        return Scaffold(
+        return Walkthrough('notifications', child: Scaffold(
           backgroundColor: AppPalette.adapt(
             context,
             AppColors.background,
             AppColorRole.background,
           ),
           appBar: AppBar(
-            title: const Text('Notifications'),
+            title: TourTip(1, 'Your updates', 'Check upcoming bills, budget alerts and app announcements in one place.', child: const Text('Notifications')),
             backgroundColor: AppPalette.adapt(
               context,
               AppColors.surface,
@@ -106,10 +107,10 @@ class NotificationsScreen extends StatelessWidget {
             ),
             actions: [
               if (annService.unreadCount > 0)
-                TextButton(
+                TourTip(2, 'Clear unread updates', 'Mark announcements as read when you have caught up.', child: TextButton(
                   onPressed: annService.markAllRead,
                   child: const Text('Mark read'),
-                ),
+                )),
               const SizedBox(width: 8),
             ],
           ),
@@ -188,7 +189,7 @@ class NotificationsScreen extends StatelessWidget {
               ),
             ),
           ),
-        );
+        ));
       },
     );
   }

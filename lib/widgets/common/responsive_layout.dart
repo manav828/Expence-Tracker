@@ -51,6 +51,17 @@ class ResponsiveGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (children.isEmpty) return const SizedBox.shrink();
+    if (columns <= 1) return _grid(1);
+    return LayoutBuilder(builder: (context, box) {
+      final scaled = MediaQuery.textScalerOf(context).scale(14) / 14;
+      final count = box.maxWidth.isFinite && scaled > 1
+          ? ((box.maxWidth + spacing) / (240 * scaled + spacing)).floor().clamp(1, columns)
+          : columns;
+      return _grid(count);
+    });
+  }
+
+  Widget _grid(int columns) {
     if (columns <= 1) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -49,6 +49,12 @@ class _GoogleSheetsSyncSheetState extends State<GoogleSheetsSyncSheet> {
 
   Future<void> _saveUrl() async {
     final url = _urlController.text.trim();
+    if (!GoogleSheetsService.isSecureWebhook(url)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a valid HTTPS webhook URL.')),
+      );
+      return;
+    }
     await GoogleSheetsService.instance.setWebhookUrl(url);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

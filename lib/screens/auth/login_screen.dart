@@ -177,8 +177,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Image.asset(
                         Theme.of(context).brightness == Brightness.dark
@@ -192,7 +193,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         'ExpenCircle',
                         style: TextStyle(
-                          fontSize: 26,
+                          fontSize: 24,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.5,
                           color: AppPalette.adapt(
@@ -471,9 +472,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 10),
 
                 // Sign In Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 52),
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
@@ -497,13 +497,13 @@ class _LoginScreenState extends State<LoginScreen> {
                             : const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(
+                                Flexible(child: Text(textAlign: TextAlign.center,
                                   'Sign In',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
                                   ),
-                                ),
+                                )),
                                 SizedBox(width: 8),
                                 Icon(Icons.arrow_forward_rounded, size: 18),
                               ],
@@ -554,9 +554,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 18),
 
                 // Continue with Google Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 50),
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       backgroundColor: AppPalette.adapt(
@@ -586,7 +585,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         GoogleLogoIcon(size: 20),
                         SizedBox(width: 10),
-                        Text(
+                        Flexible(child: Text(textAlign: TextAlign.center,
                           'Continue with Google',
                           style: TextStyle(
                             fontSize: 14.5,
@@ -597,7 +596,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               AppColorRole.text,
                             ),
                           ),
-                        ),
+                        )),
                       ],
                     ),
                   ),

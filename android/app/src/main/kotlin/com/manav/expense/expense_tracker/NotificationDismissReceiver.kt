@@ -20,7 +20,10 @@ class NotificationDismissReceiver : BroadcastReceiver() {
         val expenseId = intent.getLongExtra("EXTRA_EXPENSE_ID", -1L)
         if (expenseId != -1L) {
             val dbHelper = DatabaseHelper(context)
-            val deletedCount = dbHelper.deleteExpense(expenseId)
+            val deletedCount = dbHelper.deleteExpense(
+                expenseId, intent.getLongExtra("EXTRA_SMS_EXPENSE_DATE", -1L),
+                intent.getBooleanExtra("FROM_SMS", false), intent.getStringExtra("REF_DIGEST")
+            )
             if (deletedCount > 0) {
                 ExpenseWidgetProvider.sendUpdateBroadcast(context)
                 Log.d("NotificationDismiss", "Auto-logged expense $expenseId deleted upon Discard.")

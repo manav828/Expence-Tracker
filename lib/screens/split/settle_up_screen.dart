@@ -1,3 +1,4 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -62,7 +63,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
         widget.debt.fromGroupMemberIds ?? [_selectedFromMemberId];
     final toMembers = widget.debt.toGroupMemberIds ?? [_selectedToMemberId];
 
-    return Container(
+    return Walkthrough('split.payment', child: Container(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom + 16,
       ),
@@ -296,7 +297,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
               ],
 
               const SizedBox(height: 18),
-              TextField(
+              TourTip(1, 'Record a payment', 'Enter the amount already paid, in full or in part. This records a payment without transferring money.', child: TextField(
                 controller: _amountCtrl,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -342,9 +343,9 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                     ),
                   ),
                 ),
-              ),
+              )),
               const SizedBox(height: 12),
-              TextField(
+              TourTip(2, 'Add a note', 'Record how you paid so the group can identify this settlement.', child: TextField(
                 controller: _noteCtrl,
                 decoration: InputDecoration(
                   labelText: 'Note (optional)',
@@ -374,7 +375,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                     ),
                   ),
                 ),
-              ),
+              )),
               const SizedBox(height: 18),
 
               // Save to Personal Expenses Switch
@@ -605,7 +606,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

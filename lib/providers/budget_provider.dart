@@ -38,7 +38,7 @@ class BudgetProvider with ChangeNotifier {
   List<Budget> _budgets = [];
   bool _isLoading = false;
   String? _errorMessage;
-  String? _recentOverspendWarning;
+  ({String category, String message})? _recentOverspendWarning;
   StreamSubscription<AuthState>? _authSub;
   String? _lastAuthUserId;
   int _sessionGeneration = 0;
@@ -46,7 +46,8 @@ class BudgetProvider with ChangeNotifier {
   List<Budget> get budgets => _budgets;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
-  String? get recentOverspendWarning => _recentOverspendWarning;
+  String? get recentOverspendWarning => _recentOverspendWarning?.message;
+  String? get recentOverspendCategory => _recentOverspendWarning?.category;
 
   void clearError() {
     _errorMessage = null;
@@ -265,12 +266,12 @@ class BudgetProvider with ChangeNotifier {
     if (isOver) {
       final excess = totalSpentWithNew - budget.monthlyLimit;
       final warning = '⚠️ Budget exceeded for ${budget.category}! Limit: ₹${budget.monthlyLimit.toStringAsFixed(0)} • Spent: ₹${totalSpentWithNew.toStringAsFixed(0)} (Over by ₹${excess.toStringAsFixed(0)})';
-      _recentOverspendWarning = warning;
+      _recentOverspendWarning = (category: budget.category, message: warning);
       notifyListeners();
       return warning;
     } else {
       // If no longer overspent, clear warning for this category
-      if (_recentOverspendWarning != null && _recentOverspendWarning!.toLowerCase().contains(budget.category.trim().toLowerCase())) {
+      if (recentOverspendCategory == budget.category) {
         _recentOverspendWarning = null;
         notifyListeners();
       }
@@ -282,7 +283,7 @@ class BudgetProvider with ChangeNotifier {
   void clearRecentWarningIfResolved(List<Expense> expenses) {
     if (_recentOverspendWarning == null) return;
     final overspent = getOverspentBudgets(expenses);
-    final isStillOverspent = overspent.any((p) => _recentOverspendWarning!.contains(p.category));
+    final isStillOverspent = overspent.any((p) => p.category == recentOverspendCategory);
     if (!isStillOverspent) {
       _recentOverspendWarning = null;
       notifyListeners();

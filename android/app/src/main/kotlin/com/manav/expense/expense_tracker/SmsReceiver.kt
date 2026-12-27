@@ -212,7 +212,14 @@ class SmsReceiver : BroadcastReceiver() {
         val categories = if (txType == "income") dbHelper.getIncomeCategories() else dbHelper.getCategories()
         suggestedCategory = dbHelper.categoryLabel(suggestedCategory, categories, txType)
         val expenseDate = System.currentTimeMillis()
-        val expenseId = dbHelper.insertExpense(amount, suggestedCategory, paymentMethod, comment, expenseDate, txType)
+        val referenceDigest = Regex("""(?i)\b(?:utr|rrn|ref(?:erence)?|upi)[\s.:/#-]*(?:no|number|id)?[\s.:/#-]*([0-9]{12})\b""")
+            .find(messageBody)?.groupValues?.get(1)?.let { ref ->
+                java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(ref.toByteArray()).joinToString("") { "%02x".format(it) }
+            }
+        val expenseId = dbHelper.insertExpense(amount, suggestedCategory, paymentMethod, comment, expenseDate, txType,
+            sms = true, reference = referenceDigest)
+        if (expenseId == -2L) return
         if (expenseId != -1L) {
             ExpenseWidgetProvider.sendUpdateBroadcast(context)
         }
@@ -244,6 +251,9 @@ class SmsReceiver : BroadcastReceiver() {
         // 8. Intent to DISCARD (Delete) the auto-logged expense
         val discardIntent = Intent(context, NotificationDismissReceiver::class.java).apply {
             putExtra("EXTRA_EXPENSE_ID", expenseId)
+            putExtra("EXTRA_SMS_EXPENSE_DATE", expenseDate)
+            putExtra("FROM_SMS", true)
+            referenceDigest?.let { putExtra("REF_DIGEST", it) }
             putExtra("EXTRA_NOTIFICATION_ID", notificationId)
         }
         val discardPendingIntent = PendingIntent.getBroadcast(

@@ -1,3 +1,5 @@
+import 'package:expense_tracker/services/usage_metrics.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../widgets/common/responsive_layout.dart';
@@ -28,6 +30,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
+    UsageMetrics.record(UsageEvent.search);
     _filter = SearchFilter.initial();
     if (widget.initialCategory != null && widget.initialCategory!.isNotEmpty) {
       _filter = _filter.copyWith(categories: {widget.initialCategory!});
@@ -122,7 +125,7 @@ class _SearchScreenState extends State<SearchScreen> {
     );
     final incomeTotal = incomeItems.fold(0.0, (sum, item) => sum + item.amount);
 
-    return Scaffold(
+    return Walkthrough('search', child: Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
         const Color(0xFFFAF3EB),
@@ -131,22 +134,22 @@ class _SearchScreenState extends State<SearchScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            _buildSearchHeader(context),
+            TourTip(1, 'Search your ledger', 'Enter a merchant, note or amount. Use filters for categories and payment methods.', child: _buildSearchHeader(context)),
             Expanded(
               child: ResponsiveCenter(
                 maxWidth: 980,
                 padding: EdgeInsets.zero,
                 child: Column(
                   children: [
-                    _buildDatePresetBar(),
+                    TourTip(2, 'Narrow the dates', 'Pick a preset or choose a custom range to limit your results.', child: _buildDatePresetBar()),
                     if (_filter.hasActiveFilters) _buildActiveFiltersBar(),
-                    _buildSummaryRow(
+                    TourTip(3, 'Check the totals', 'The summary updates as you change the search and filters.', child: _buildSummaryRow(
                       count: results.length,
                       expenseTotal: expenseTotal,
                       incomeTotal: incomeTotal,
                       hasExpenses: expenseItems.isNotEmpty,
                       hasIncome: incomeItems.isNotEmpty,
-                    ),
+                    )),
                     if (provider.isFamilyScope)
                       ListTile(
                         dense: true,
@@ -174,7 +177,7 @@ class _SearchScreenState extends State<SearchScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildSearchHeader(BuildContext context) {
@@ -969,7 +972,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
+                            Wrap(crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 Text(
                                   expense.category,

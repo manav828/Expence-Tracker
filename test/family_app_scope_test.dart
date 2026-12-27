@@ -141,11 +141,18 @@ class SampleScopeService extends ChangeNotifier implements FamilyFinance {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class ContributingService extends SampleScopeService {
+  @override
+  bool get contributing => true;
+}
+
 class ResumeLedger extends ExpenseProvider {
   ResumeLedger() : super(autoFetch: false);
   int resumes = 0;
+  Future<void> Function()? beforeSync;
   @override
   Future<void> syncLocalOnResume() async {
+    await beforeSync?.call();
     resumes++;
   }
 }
@@ -157,6 +164,25 @@ void main() {
       'storage_mode_has_chosen_v1': true,
     }),
   );
+  test('Family entry and pull wait for pending writes before reading the ledger', () async {
+    final service = ContributingService();
+    final personal = ResumeLedger();
+    final scope = FamilyAppScope(service: service)..personalExpenses = personal;
+    addTearDown(personal.dispose);
+    addTearDown(scope.dispose);
+    personal.beforeSync = () async {
+      await Future<void>.delayed(Duration.zero);
+      service.rpcActions.add('sync');
+    };
+    await scope.select(true);
+    expect(service.rpcActions, containsAllInOrder(['sync', 'period']));
+    service.rpcActions.clear();
+    await scope.expenses.refreshFromPull();
+    expect(service.rpcActions, containsAllInOrder(['sync', 'period']));
+    await scope.refresh();
+    expect(personal.resumes, 2);
+  });
+
   test('Family resume processes personal changes before refreshing shared data', () async {
     final service = SampleScopeService();
     final personal = ResumeLedger();
@@ -315,6 +341,8 @@ void main() {
           tester.element(find.byType(DashboardScreen)),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Money out'));
       await tester.pumpAndSettle();
       expect(
         tester

@@ -121,8 +121,8 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('Data Storage Choice'), findsOneWidget);
-    expect(find.text('Cloud Storage'), findsOneWidget);
+    expect(find.text('Expense Saving Options'), findsOneWidget);
+    expect(find.text('Online Access'), findsOneWidget);
     final radios = tester.widgetList<Radio<StorageMode>>(
       find.byType(Radio<StorageMode>),
     );
@@ -130,11 +130,11 @@ void main() {
       radios.singleWhere((radio) => radio.value == StorageMode.cloud).onChanged,
       isNull,
     );
-    await tester.tap(find.text('Cloud Storage'), warnIfMissed: false);
+    await tester.tap(find.text('Online Access'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(find.text('Backup Frequency'), findsNothing);
-    expect(find.text('Local Storage'), findsOneWidget);
-    expect(find.text('Save storage settings'), findsOneWidget);
+    expect(find.text('This Device Only'), findsOneWidget);
+    expect(find.text('Save changes'), findsOneWidget);
   });
 
   test('isLoginEntryUri supports clean /login and legacy ?login=1 URLs', () {
@@ -149,7 +149,7 @@ void main() {
     expect(isLoginEntryUri(Uri.parse('https://www.expencircle.com/app/?code=TRIP1')), isFalse);
   });
 
-  testWidgets('StorageChoiceDialog pre-selects Cloud Storage when Family Finance requires it', (
+  testWidgets('StorageChoiceDialog pre-selects Online Access when Family Finance requires it', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({});

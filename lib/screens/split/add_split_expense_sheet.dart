@@ -1,3 +1,5 @@
+import 'package:expense_tracker/services/usage_metrics.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -263,6 +265,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
         );
       }
       _isSaved = true;
+      UsageMetrics.record(UsageEvent.splitSaved);
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (_newlyUploadedReceiptUrl != null) {
@@ -939,7 +942,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                 context: context,
                 isScrollControlled: true,
                 backgroundColor: Colors.transparent,
-                builder: (_) => const ReceiptAttachmentSheet(),
+                builder: (_) => ReceiptAttachmentSheet(groupId: widget.groupId),
               );
               if (chosen != null && chosen.isNotEmpty) {
                 setState(() {
@@ -1064,7 +1067,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Image.network(
+                          ReceiptImage(
                             _receiptUrl!,
                             fit: BoxFit.cover,
                             errorBuilder:
@@ -1213,7 +1216,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
       }
     }
 
-    return Container(
+    return Walkthrough('split.entry', child: Container(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
@@ -1281,7 +1284,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
             ),
             const SizedBox(height: 12),
             // Amount
-            _Field(
+            TourTip(1, 'Enter the full bill', 'Name the purchase and enter the whole amount before splitting it.', child: _Field(
               controller: _amountCtrl,
               label: 'Total Amount (₹)',
               hint: '0.00',
@@ -1289,7 +1292,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-            ),
+            )),
             const SizedBox(height: 12),
             // Paid by
             Text(
@@ -1305,7 +1308,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            SingleChildScrollView(
+            TourTip(2, 'Who paid?', 'Choose the person who covered this bill.', child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children:
@@ -1360,7 +1363,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                         )
                         .toList(),
               ),
-            ),
+            )),
             const SizedBox(height: 16),
             // Split type
             Text(
@@ -1376,7 +1379,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            Row(
+            TourTip(3, 'Divide the cost', 'Pick a split method and select the participants below.', child: Row(
               children:
                   SplitType.values
                       .map(
@@ -1437,7 +1440,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                         ),
                       )
                       .toList(),
-            ),
+            )),
             const SizedBox(height: 16),
             // Group-aware participant selection
             _buildParticipantsSection(allFolderGroups, currentTotal),
@@ -1451,7 +1454,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
             ),
             const SizedBox(height: 14),
             // Bill & Receipt Attachment
-            _buildReceiptSection(),
+            TourTip(4, 'Keep the receipt', 'Attach the bill so the group can check the details.', child: _buildReceiptSection()),
             const SizedBox(height: 24),
             Text(
               'Added by: ${widget.members.where((member) => member.id == _addedByMemberId).firstOrNull?.name ?? 'Member'}',
@@ -1536,7 +1539,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

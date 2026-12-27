@@ -218,6 +218,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Transactions'));
+    await tester.pumpAndSettle();
+    expect(find.text('All transactions · 3'), findsOneWidget);
+    await tester.tap(find.byTooltip('Filter and sort'));
+    await tester.pumpAndSettle();
     expect(find.text('All (3)'), findsOneWidget);
     expect(find.text('All (2)'), findsNothing);
   });

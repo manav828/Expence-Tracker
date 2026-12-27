@@ -1,3 +1,6 @@
+import '../widgets/usage_consent_tile.dart';
+import 'package:expense_tracker/services/usage_metrics.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import '../widgets/play_account_controls.dart';
 import '../widgets/settings_heading.dart';
 import '../widgets/gmail_tile.dart';
@@ -68,6 +71,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   @override
   void initState() {
     super.initState();
+    UsageMetrics.record(UsageEvent.settings);
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -96,7 +100,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     ProfilePlan? plan,
     bool ownsFamilyPlan,
   ) {
-    return Scaffold(
+    return Walkthrough('settings', child: Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
         const Color(0xFFFAF3EB),
@@ -151,7 +155,7 @@ class _SettingsScreenState extends State<SettingsScreen>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (Responsive.isDesktop(context)) const SizedBox(height: 20),
-                _buildUserProfileHeader(context, plan),
+                TourTip(1, 'Your account', 'Check your profile here. Membership and payment history are available below.', child: _buildUserProfileHeader(context, plan)),
                 const SizedBox(height: 20),
 
                 // Section Title
@@ -187,10 +191,23 @@ class _SettingsScreenState extends State<SettingsScreen>
                   ),
                   child: Column(
                     children: [
-                      const AppearanceTile(),
+                      if (TourHistory.enabled) ...[
+                        ListTile(
+                          key: const ValueKey('replay-walkthroughs'),
+                          leading: const Icon(Icons.tour_outlined),
+                          title: const Text(
+                            'Replay walkthroughs',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          trailing: const Icon(Icons.replay_rounded),
+                          onTap: () => TourHistory.replay(context),
+                        ),
+                        const Divider(height: 1, indent: 56),
+                      ],
+                      TourTip(2, 'Make it yours', 'Choose the appearance you prefer. You can change it any time.', child: const AppearanceTile()),
                       const FamilyIndividualSharingTile(),
-                      const DailyCheckInTile(),
-                      const GmailTile(),
+                      TourTip(3, 'Daily check-in', 'Set a reminder to log anything you missed during the day.', child: const DailyCheckInTile()),
+                      TourTip(4, 'Bank email alerts', 'Choose whether to connect Gmail for automatic detection of supported bank alerts.', child: const GmailTile()),
                       const BankSmsAccessTile(),
                       if (plan != ProfilePlan.family)
                         ListenableBuilder(
@@ -273,7 +290,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                         ),
                       ],
                       const Divider(height: 1, indent: 56),
-                      ListTile(
+                      TourTip(5, 'Customise your lists', 'Manage spending categories, income categories and payment methods. Hide options you no longer use.', child: ListTile(
                         leading: Icon(
                           Icons.category_outlined,
                           color: AppPalette.adapt(
@@ -295,7 +312,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                             builder: (_) => const CategoryPaymentManagerSheet(),
                           );
                         },
-                      ),
+                      )),
                       const Divider(height: 1, indent: 56),
                       ListTile(
                         leading: Icon(
@@ -463,6 +480,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                           }
                         },
                       ),
+                      if (UsageMetrics.available) const UsageConsentTile(),
                       ListTile(
                         leading: Icon(
                           Icons.privacy_tip_outlined,
@@ -608,7 +626,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildUserProfileHeader(BuildContext context, ProfilePlan? plan) {
@@ -1224,7 +1242,7 @@ class _StorageModeTileState extends State<_StorageModeTile> {
   @override
   Widget build(BuildContext context) {
     final isCloud = _mode == StorageMode.cloud;
-    final badgeText = isCloud ? 'Cloud • ${_schedule.shortLabel}' : 'Local';
+    final badgeText = isCloud ? 'Online Access • ${_schedule.shortLabel}' : 'This Device Only';
     return ListTile(
       leading: Icon(
         isCloud ? Icons.cloud_done_outlined : Icons.sd_storage_outlined,
@@ -1241,7 +1259,7 @@ class _StorageModeTileState extends State<_StorageModeTile> {
                   AppColorRole.secondary,
                 ),
       ),
-      title: SettingsHeading('Personal Expense Storage', 'Current storage: $badgeText'),
+      title: SettingsHeading('Expense Saving Options', 'Saving to: $badgeText'),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => _showStorageDialog(context),
     );

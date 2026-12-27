@@ -10,7 +10,7 @@ import 'package:expense_tracker/providers/budget_provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:expense_tracker/core/theme/app_theme.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
-import 'package:intl/intl.dart';
+import 'package:expense_tracker/widgets/analytics_period_bar.dart';
 
 void main() {
   testWidgets('dark Analytics date pickers use dark surfaces and custom ranges are available', (tester) async {
@@ -23,7 +23,7 @@ void main() {
       home: const AnalyticsScreen(),
     )));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(DateFormat('MMMM yyyy').format(DateTime.now())));
+    await tester.tap(find.byKey(const ValueKey('analytics-From')));
     await tester.pumpAndSettle();
     var pickerContext = tester.element(find.byType(DatePickerDialog));
     expect(Theme.of(pickerContext).brightness, Brightness.dark);
@@ -31,12 +31,10 @@ void main() {
     expect(AppPalette.of(pickerContext).surface.computeLuminance(), lessThan(.1));
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Select Date'));
+    await tester.tap(find.byKey(const ValueKey('analytics-To')));
     await tester.pumpAndSettle();
-    expect(find.text('Pick a Custom Date Range'), findsOneWidget);
-    await tester.tap(find.text('Pick a Custom Date Range'));
-    await tester.pumpAndSettle();
-    pickerContext = tester.element(find.byType(DateRangePickerDialog));
+    expect(find.text('Pick a Custom Date Range'), findsNothing);
+    pickerContext = tester.element(find.byType(DatePickerDialog));
     expect(Theme.of(pickerContext).brightness, Brightness.dark);
     expect(Theme.of(pickerContext).colorScheme.surface.computeLuminance(), lessThan(.1));
     expect(tester.takeException(), isNull);
@@ -166,27 +164,24 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Keep the month/date control; remove the redundant horizontal shortcuts.
-      expect(find.text('This Month'), findsNothing);
-      expect(find.text('Last Month'), findsNothing);
-      expect(find.text('Last 30 Days'), findsNothing);
-      expect(find.text('This Year'), findsNothing);
-      expect(find.text('Select Date'), findsOneWidget);
+      expect(find.text('This month'), findsOneWidget);
+      expect(find.text('Last month'), findsNothing);
+      await tester.tap(find.byTooltip('Choose period'));
+      await tester.pumpAndSettle();
+      for (final period in AnalyticsPeriod.values) {
+        expect(find.text(period.label), findsWidgets);
+      }
+      await tester.tap(find.byType(CheckedPopupMenuItem<AnalyticsPeriod>).at(4));
+      await tester.pumpAndSettle();
 
-      // Verify Total Expenses Card
-      expect(find.text('TOTAL EXPENSES'), findsOneWidget);
-      expect(find.textContaining('2,950.00'), findsWidgets);
-      expect(find.textContaining('2 transactions'), findsOneWidget);
-
-      // Verify 3-Way Mode Switcher
-      expect(find.text('Ledger'), findsOneWidget);
+      expect(find.text('Overview'), findsOneWidget);
+      expect(find.text('Transactions'), findsOneWidget);
       expect(find.text('Calendar'), findsOneWidget);
-      expect(find.text('Breakdown'), findsOneWidget);
-
-      // Verify Category filter chips are present in Ledger view
-      expect(find.textContaining('Food & Dining'), findsWidgets);
-      expect(find.textContaining('Tech & Gear'), findsWidgets);
-
+      expect(find.text('₹2,950'), findsOneWidget);
+      expect(find.text('Lunch with team'), findsNothing);
+      await tester.tap(find.text('Transactions'));
+      await tester.pumpAndSettle();
+      expect(find.text('All transactions · 2'), findsOneWidget);
       // Verify Transactions Ledger & record entries
       expect(find.text('Lunch with team'), findsOneWidget);
       expect(find.text('Mechanical Keyboard'), findsOneWidget);
@@ -198,23 +193,28 @@ void main() {
       expect(find.text('Rest'), findsNothing);
 
       // Switch to Breakdown mode
-      await tester.tap(find.text('Breakdown'));
+      await tester.tap(find.text('Overview'));
       await tester.pumpAndSettle();
       expect(find.text('Categories'), findsOneWidget);
 
-      // Switch back to Ledger mode and verify continuous timeline custom paints
-      await tester.tap(find.text('Ledger'));
+      await tester.tap(find.text('Transactions'));
       await tester.pumpAndSettle();
-
-      // Verify CustomPaint widgets used for timeline vertical tracks are present
-      final customPaints = find.byType(CustomPaint);
-      expect(customPaints, findsWidgets);
+      expect(find.byType(TextField), findsNothing);
+      await tester.tap(find.byTooltip('Search transactions'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField),'lunch');
+      await tester.pumpAndSettle();
+      expect(find.text('Mechanical Keyboard'),findsNothing);
+      expect(find.text('Lunch with team'),findsOneWidget);
+      await tester.tap(find.text('Show all'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mechanical Keyboard'),findsOneWidget);
 
       // Open Filter & Sort bottom sheet via tune icon
       await tester.tap(find.byIcon(Icons.tune_rounded));
       await tester.pumpAndSettle();
 
-      expect(find.text('Filter & Sort Ledger'), findsOneWidget);
+      expect(find.text('Filter & sort'), findsOneWidget);
       // User created payment methods should be present
       expect(find.text('All'), findsWidgets);
       expect(find.text('UPI'), findsOneWidget);
@@ -228,7 +228,7 @@ void main() {
   );
 
   testWidgets(
-    'AnalyticsScreen strictly separates income from expenses in Hero card, Calendar, and Breakdown',
+    'AnalyticsScreen strictly separates income from expenses in Overview and Calendar',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 1.0;
@@ -292,33 +292,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // 1. Verify Total Expenses Hero Card strictly shows 2,000.00 (NOT 47,000.00!)
-      expect(find.text('TOTAL EXPENSES'), findsOneWidget);
-      expect(find.textContaining('2,000.00'), findsWidgets);
+      expect(find.text('₹2,000'), findsOneWidget);
+      expect(find.text('₹45,000'), findsOneWidget);
       expect(find.textContaining('47,000'), findsNothing);
-      expect(find.textContaining('2 transactions'), findsOneWidget);
-
-      // 2. Verify Avg/Highest/Lowest small cards are removed and Hero card never leaks income (45,000)
-      expect(find.text('Avg. per day'), findsNothing);
-      expect(find.text('Highest day'), findsNothing);
-      expect(find.text('Lowest day'), findsNothing);
-      final heroCardFinder =
-          find
-              .ancestor(
-                of: find.text('TOTAL EXPENSES'),
-                matching: find.byType(Container),
-              )
-              .first;
-      expect(
-        find.descendant(
-          of: heroCardFinder,
-          matching: find.textContaining('45,000'),
-        ),
-        findsNothing,
-      );
-
-      // 3. Switch to Breakdown tab
-      await tester.tap(find.text('Breakdown'));
-      await tester.pumpAndSettle();
+      expect(find.text('TOTAL EXPENSES'), findsNothing);
 
       // Verify Expense Breakdown & Income Breakdown cards are separate
       expect(find.text('Expense Breakdown'), findsOneWidget);
@@ -385,6 +362,15 @@ void main() {
       expect(calloutRect.top, greaterThanOrEqualTo(donutRect.top));
       expect(calloutRect.bottom, lessThanOrEqualTo(donutRect.bottom));
       expect(vibrationCalls, hasLength(1));
+
+      if (vibrationCalls.single.method == 'vibrate') {
+        expect(vibrationCalls.single.arguments, {
+          'durationMs': 68,
+          'amplitude': 255,
+        });
+      } else {
+        expect(vibrationCalls.single.arguments, 'HapticFeedbackType.heavyImpact');
+      }
 
       // Tapping the same slice toggles the callout off with another pulse
       await tester.tapAt(tester.getCenter(donut) + const Offset(65, 0));

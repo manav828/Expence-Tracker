@@ -1,3 +1,5 @@
+import 'package:expense_tracker/services/usage_metrics.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import '../services/play_membership.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart';
@@ -18,6 +20,12 @@ class MembershipScreen extends StatefulWidget {
 }
 
 class _MembershipScreenState extends State<MembershipScreen> {
+  @override
+  void initState() {
+    super.initState();
+    UsageMetrics.record(UsageEvent.membership);
+  }
+
   static const ink = Color(0xFF232D16);
   static const mint = Color(0xFFC6D99B);
   final currency = NumberFormat.currency(locale: 'en_IN', symbol: '₹');
@@ -639,7 +647,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
       '2 GB of photos per Split group you create',
       '5 group photo boosts each paid year',
     ];
-    return Scaffold(
+    return Walkthrough('membership', child: Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
         const Color(0xfff1f7f3),
@@ -869,9 +877,9 @@ class _MembershipScreenState extends State<MembershipScreen> {
                     return ListView(
                       padding: const EdgeInsets.all(18),
                       children: [
-                        membershipOverview(),
+                        TourTip(1, 'Your membership', 'Check your current access and compare the plans below.', child: membershipOverview()),
                         if (play) ...[
-                          Wrap(
+                          TourTip(2, 'Play purchases', 'Restore a previous purchase or manage renewals through Google Play.', child: Wrap(
                             children: [
                               TextButton(
                                 onPressed:
@@ -891,7 +899,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                                 ),
                               ),
                             ],
-                          ),
+                          )),
                           if (canBuy && playPrices.isEmpty)
                             const Text(
                               'Google Play plans are unavailable right now.',
@@ -991,6 +999,6 @@ class _MembershipScreenState extends State<MembershipScreen> {
           },
         ),
       ),
-    );
+    ));
   }
 }

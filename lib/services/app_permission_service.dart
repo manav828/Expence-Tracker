@@ -1,3 +1,5 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import '../widgets/gmail_consent.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -158,16 +160,19 @@ class AppPermissionService {
   /// Requests SMS reading permissions with Google Play Store Compliant Prominent In-App Disclosure.
   /// Never call blindly on app startup. Must only be triggered upon user intent.
   static Future<bool> requestSmsPermissionWithDisclosure(
-    BuildContext context,
-  ) async {
-    if (kIsWeb) return false;
+    BuildContext context, {
+    String? launchOwner,
+    bool Function()? stillEligible,
+  }) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
 
     try {
       PermissionStatus status = await Permission.sms.status;
-      if (status.isGranted) return true;
+      if (stillEligible?.call() == false) return false;
+      if (status.isGranted) return launchOwner == null;
 
       if (status.isPermanentlyDenied) {
-        if (!context.mounted) return false;
+        if (launchOwner != null || !context.mounted) return false;
         return await _showPermanentlyDeniedDialog(
           context,
           title: 'SMS Permission Required',
@@ -179,22 +184,16 @@ class AppPermissionService {
 
       if (!context.mounted) return false;
 
-      // Google Play Store Mandatory Prominent Disclosure
-      final shouldProceed = await _showRationaleSheet(
-        context,
-        icon: Icons.sms_outlined,
-        title: 'Bank SMS Auto-Detection',
-        headline: 'Automatically record bank alerts',
-        points: [
-          'ExpenCircle receives incoming SMS even when the app is closed. Messages are checked on this phone for bank debits and credits.',
-          'Detected transactions are saved automatically. Records may sync to the cloud and be shared with your family depending on your account.',
-          'Raw SMS stays on this device. Review entries for errors. Turn off SMS access in Android Settings at any time.',
-        ],
-        actionText: 'Enable Bank SMS Detection',
-        cancelText: 'Not Now',
-      );
-
-      if (!shouldProceed) return false;
+      final shouldProceed = await SmsConsent.show(context);
+      if (launchOwner != null) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('sms.offered.$launchOwner', true);
+      }
+      if (shouldProceed != true ||
+          !context.mounted ||
+          stillEligible?.call() == false) {
+        return false;
+      }
 
       status = await Permission.sms.request();
       return status.isGranted;

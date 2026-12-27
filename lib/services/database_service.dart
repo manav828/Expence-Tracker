@@ -1,3 +1,4 @@
+import 'bank_alert_index.dart';
 import 'family_finance.dart';
 import 'dart:convert';
 
@@ -15,7 +16,7 @@ import '../utils/expense_sync_reconciler.dart';
 
 class DatabaseService {
   static final DatabaseService instance = DatabaseService._init();
-  static sqflite.Database? _database;
+
 
   static const List<String> defaultCategories = [
     'Food & Dining',
@@ -99,7 +100,7 @@ class DatabaseService {
     // Clean initial state: no dummy data
   }
 
-  /// Clears local SQLite tables, Web in-memory stores, and user-scoped UI prefs
+  /// Clears transient web state and UI preferences. Keep account databases
   /// on logout or account switch without wiping cloud Supabase data.
   Future<void> clearLocalDatabaseOnly() async {
     if (kIsWeb) {
@@ -118,16 +119,6 @@ class DatabaseService {
       _webPaymentMethods
         ..clear()
         ..addAll(defaultPaymentMethods);
-    } else {
-      try {
-        final db = await instance.database;
-        await db.delete('expenses');
-        await db.delete('deleted_expense_tombstones');
-        await db.delete('payment_reminders');
-        await db.delete('budgets');
-      } catch (e) {
-        debugPrint('Local clearLocalDatabaseOnly error: $e');
-      }
     }
 
     try {
@@ -173,10 +164,32 @@ class DatabaseService {
     await db.delete('deleted_expense_tombstones');
   }
 
+  static const legacyOwnerKey = 'ledger.initialOwner';
+
+  static String ledgerFile(String? uid, String? initialOwner) {
+    final owner = uid ?? 'guest';
+    if (owner == initialOwner) return 'expenses.db';
+    return 'expenses_${Uri.encodeComponent(owner)}.db';
+  }
+
+  // Pin the pre-upgrade database once, before providers or sign-in can run.
+  static Future<void> bindExistingLedger(String? uid) async {
+    if (kIsWeb) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (!prefs.containsKey(legacyOwnerKey)) {
+      final owner = prefs.getString('alerts.owner') ?? uid ?? 'guest';
+      if (!await prefs.setString(legacyOwnerKey, owner)) {
+        throw StateError('Could not save the local ledger owner');
+      }
+    }
+  }
+
   Future<sqflite.Database> get database async {
-    if (_database != null) return _database!;
-    _database = await _initDB('expenses.db');
-    return _database!;
+    final owner = _supabaseClient?.auth.currentUser?.id;
+    final prefs = await SharedPreferences.getInstance();
+    final name = ledgerFile(owner, prefs.getString(legacyOwnerKey));
+    // sqflite reuses the open connection for the same absolute path.
+    return _initDB(name);
   }
 
   Future<sqflite.Database> _initDB(String filePath) async {
@@ -686,6 +699,94 @@ class DatabaseService {
     return pending;
   }
 
+  // Read the owner's existing ledger even when the UI hasn't hydrated yet.
+  // Use a fixed range wider than the seven-day Gmail search. No email-derived
+  // values are sent to the server for duplicate detection.
+  Future<List<Expense>> recentBankLedger(String owner) async {
+    final since = DateTime.now().subtract(const Duration(days: 8)).millisecondsSinceEpoch;
+    const fields = ['id', 'amount', 'expense_date', 'type'];
+    final entries = <Expense>[];
+    if (await StoragePreferenceService.isCloud()) {
+      final client = _supabaseClient;
+      if (client == null || client.auth.currentUser?.id != owner) {
+        throw StateError('Ledger session changed');
+      }
+      final access = await PersonalCloudAccess.eligibility();
+      if (access == CloudEligibility.unavailable ||
+          (FamilyFinance.instance.requiresCloud && access != CloudEligibility.allowed)) {
+        throw StateError('Cannot verify cloud ledger');
+      }
+      if (access == CloudEligibility.allowed) {
+        int? cursor;
+        while (true) {
+          var query = client.from('user_expenses').select(fields.join(','))
+              .eq('user_id', owner).gte('expense_date', since);
+          if (cursor != null) query = query.gt('id', cursor);
+          final rows = await query.order('id').limit(1000).timeout(const Duration(seconds: 8));
+          if (rows.isEmpty) break;
+          entries.addAll(rows.map(Expense.fromMap));
+          cursor = entries.last.id!;
+        }
+      }
+    }
+    final db = await database;
+    final rows = await db.query('expenses', columns: fields,
+        where: 'expense_date >= ? AND (user_id IS NULL OR user_id = ?)',
+        whereArgs: [since, owner]);
+    entries.addAll(rows.map(Expense.fromMap));
+    return entries;
+  }
+
+  // SMS writes directly to SQLite. Check and insert under the same lock.
+  Future<Expense?> insertBankDebit(
+    Expense expense,
+    String owner,
+    Duration window, {
+    String? reference,
+    bool confirmed = false,
+  }) async {
+    final db = await database;
+    final id = await db.transaction((txn) async {
+      if (_supabaseClient?.auth.currentUser?.id != owner) {
+        throw StateError('Ledger session changed');
+      }
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final paise = (expense.amount * 100).round();
+      await BankAlertIndex.prepare(txn, now);
+      if (await BankAlertIndex.duplicate(
+        txn,
+        owner,
+        paise,
+        expense.expenseDate,
+        reference,
+        window,
+        confirmed,
+      )) {
+        return null;
+      }
+      if (_supabaseClient?.auth.currentUser?.id != owner) {
+        throw StateError('Ledger session changed');
+      }
+      final inserted = await txn.insert(
+        'expenses',
+        expense.toMap(forSqlite: true),
+      );
+      await txn.insert('bank_alert_index', {
+        'owner': owner,
+        'paise': paise,
+        'ref': reference,
+        'occurred': expense.expenseDate,
+        'source': 'gmail',
+        'recorded': now,
+      });
+      return inserted;
+    });
+    if (id == null) return null;
+    final saved = expense.copyWith(id: id);
+    if (_supabaseClient?.auth.currentUser?.id != owner) return saved;
+    return _syncInsertedExpense(saved);
+  }
+
   Future<Expense> insertExpense(Expense expense) async {
     await _loadWebLedger();
     await _removeDeleteTombstones([expense.createdAt]);
@@ -701,6 +802,10 @@ class DatabaseService {
       localSaved = expense.copyWith(id: id);
     }
 
+    return _syncInsertedExpense(localSaved);
+  }
+
+  Future<Expense> _syncInsertedExpense(Expense localSaved) async {
     final client = _supabaseClient;
     final currentUser = client?.auth.currentUser;
     final cloudRequested = await StoragePreferenceService.isCloud();

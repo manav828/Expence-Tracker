@@ -1,3 +1,6 @@
+import 'package:expense_tracker/services/usage_metrics.dart';
+import '../../widgets/common/reading_layout.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'widgets/split_group_cover.dart';
 import 'package:flutter/material.dart';
@@ -100,6 +103,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
         createdByName: creatorName,
         memberNames: memberNames,
       );
+      UsageMetrics.record(UsageEvent.groupCreated);
       if (mounted) {
         Navigator.pop(context, group);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -123,11 +127,12 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   }
 
   Widget _buildCoverSelector() {
+    final showCover =
+        _customBannerUrl != null || _nameCtrl.text.trim().isNotEmpty;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        FlowHeader(
           children: [
             Text(
               'Cover Photo / Banner',
@@ -179,7 +184,9 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
             }
           },
           child: Container(
-            height: 120,
+            // StackFit.expand needs a finite height inside the scrolling form.
+            height: showCover ? 120 : null,
+            constraints: const BoxConstraints(minHeight: 120),
             width: double.infinity,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
@@ -201,7 +208,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
               ),
             ),
             child:
-                _customBannerUrl != null || _nameCtrl.text.trim().isNotEmpty
+                showCover
                     ? Stack(
                       fit: StackFit.expand,
                       children: [
@@ -258,7 +265,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                     )
                     : Center(
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
                             padding: const EdgeInsets.all(8),
@@ -279,7 +286,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                           const SizedBox(height: 8),
                           Text(
                             'Add Cover / Banner Photo',
-                            style: TextStyle(
+                            textAlign: TextAlign.center, style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
                               color: AppPalette.adapt(
@@ -292,7 +299,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                           const SizedBox(height: 2),
                           Text(
                             'Presets, image search, or upload your own',
-                            style: TextStyle(
+                            textAlign: TextAlign.center, style: TextStyle(
                               fontSize: 11,
                               color: AppPalette.adapt(
                                 context,
@@ -312,7 +319,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Walkthrough('split.create', child: Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
         const Color(0xFFFAF3EB),
@@ -356,7 +363,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                 children: [
                   _SectionHeader(title: 'Group Info', icon: Icons.group),
                   const SizedBox(height: 12),
-                  _InputField(
+                  TourTip(1, 'Name the group', 'Give this trip or household a name everyone will recognise.', child: _InputField(
                     controller: _nameCtrl,
                     label: 'Group Name',
                     hint: 'e.g. Goa Trip 2024',
@@ -366,7 +373,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                             v == null || v.trim().isEmpty
                                 ? 'Enter group name'
                                 : null,
-                  ),
+                  )),
                   const SizedBox(height: 12),
                   _InputField(
                     controller: _descCtrl,
@@ -394,7 +401,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _InputField(
+                  TourTip(2, 'Your display name', 'This is the name others will see beside your payments.', child: _InputField(
                     controller: _creatorCtrl,
                     label: 'Your Name',
                     hint: 'e.g. Manav',
@@ -404,16 +411,16 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                             v == null || v.trim().isEmpty
                                 ? 'Enter your name'
                                 : null,
-                  ),
+                  )),
                   const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  FlowHeader(
+
                     children: [
                       _SectionHeader(
                         title: 'Members',
                         icon: Icons.people_outline,
                       ),
-                      TextButton.icon(
+                      TourTip(3, 'Add people', 'Enter names now or invite people after creating the group.', child: TextButton.icon(
                         onPressed: () {
                           setState(
                             () => _memberCtrls.add(TextEditingController()),
@@ -428,7 +435,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                             AppColorRole.accent,
                           ),
                         ),
-                      ),
+                      )),
                     ],
                   ),
                   Text(
@@ -529,7 +536,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

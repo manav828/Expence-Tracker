@@ -1,3 +1,5 @@
+import 'package:expense_tracker/services/usage_metrics.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../providers/family_app_scope.dart';
 import 'package:flutter/material.dart';
@@ -82,6 +84,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
     setState(() => _isSaving = true);
     try {
       await context.read<BudgetProvider>().setBudget(_selectedCategory!, limit);
+      UsageMetrics.record(UsageEvent.budgetSaved);
       if (mounted) {
         Navigator.of(context).pop(true);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -197,6 +200,16 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final amountStyle = TextStyle(
+      fontSize: 26,
+      fontWeight: FontWeight.w700,
+      color: palette.textPrimary,
+    );
+    final amountBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(color: palette.outline.withValues(alpha: 0.4)),
+    );
     final budgetProvider = context.watch<BudgetProvider>();
     final categories =
         budgetProvider is FamilyBudgets
@@ -208,7 +221,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
       _selectedCategory = categories.first;
     }
 
-    return Container(
+    return Walkthrough('budgets.edit', child: Container(
       padding: EdgeInsets.only(
         left: 20,
         right: 20,
@@ -226,7 +239,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
           ),
         ],
       ),
-      child: Column(
+      child: SingleChildScrollView(child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -251,7 +264,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
+              Expanded(child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -280,7 +293,8 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                     ),
                   ),
                 ],
-              ),
+              )),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () => Navigator.of(context).pop(),
                 borderRadius: BorderRadius.circular(20),
@@ -327,7 +341,7 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
           const SizedBox(height: 8),
 
           // Horizontal Category Pills
-          SizedBox(
+          TourTip(1, 'Select a category', 'Swipe through the categories to choose where to set a limit.', child: SizedBox(
             height: 38,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
@@ -429,14 +443,13 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                 );
               },
             ),
-          ),
+          )),
           const SizedBox(height: 18),
 
           // Amount Input Header with Clear Action
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              Expanded(child: Text(
                 'MONTHLY LIMIT',
                 style: TextStyle(
                   fontSize: 11,
@@ -448,7 +461,8 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
                     AppColorRole.muted,
                   ),
                 ),
-              ),
+              )),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () {
                   _amountController.clear();
@@ -471,67 +485,37 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
           ),
           const SizedBox(height: 8),
 
-          // Amount Input Container
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppPalette.adapt(
-                context,
-                const Color(0xFFF2F3FF),
-                AppColorRole.subtle,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppPalette.adapt(
-                  context,
-                  const Color(0xFFC9C3AB),
-                  AppColorRole.outline,
-                ).withValues(alpha: 0.2),
-              ),
-            ),
-            child: Row(
-              children: [
-                Text(
-                  '₹',
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w700,
-                    color: AppPalette.adapt(
-                      context,
-                      Color(0xFF212510),
-                      AppColorRole.text,
-                    ),
+          TourTip(
+            2,
+            'Monthly spending limit',
+            'Enter a limit for this category or use the quick amounts below.',
+            child: TextField(
+              controller: _amountController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              style: amountStyle,
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: palette.surfaceSubtle,
+                prefixIcon: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 16, end: 10),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text('₹', style: amountStyle),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    controller: _amountController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                      color: AppPalette.adapt(
-                        context,
-                        Color(0xFF212510),
-                        AppColorRole.text,
-                      ),
-                    ),
-                    decoration: const InputDecoration(
-                      hintText: '0',
-                      hintStyle: TextStyle(
-                        fontSize: 26,
-                        color: Color(0xFF8C9BA2),
-                        fontWeight: FontWeight.w700,
-                      ),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                  ),
+                hintText: '0',
+                hintStyle: amountStyle.copyWith(color: palette.textSecondary),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
                 ),
-              ],
+                border: amountBorder,
+                enabledBorder: amountBorder,
+                focusedBorder: amountBorder.copyWith(
+                  borderSide: BorderSide(color: palette.accent, width: 1.5),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -614,8 +598,8 @@ class _SetBudgetSheetState extends State<SetBudgetSheet> {
             ),
           ],
         ],
-      ),
-    );
+      )),
+    ));
   }
 
   Widget _buildQuickIncrementChip(String label, double amount) {

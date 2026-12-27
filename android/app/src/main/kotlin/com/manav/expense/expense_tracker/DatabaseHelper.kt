@@ -6,10 +6,17 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 
-class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
+class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, ledgerFile(context), null, DATABASE_VERSION) {
 
     companion object {
-        private const val DATABASE_NAME = "expenses.db"
+        // Same account partition as DatabaseService. Supabase IDs are UUIDs.
+        private fun ledgerFile(context: Context): String {
+            val prefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+            val owner = prefs.getString("flutter.alerts.owner", null) ?: "guest"
+            val initial = prefs.getString("flutter.ledger.initialOwner", null)
+            return if (initial == null || owner == initial) "expenses.db"
+                   else "expenses_${android.net.Uri.encode(owner)}.db"
+        }
         private const val DATABASE_VERSION = 1
         private const val TABLE_EXPENSES = "expenses"
         private const val COLUMN_ID = "id"
@@ -176,7 +183,9 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         paymentMethod: String,
         comment: String?,
         expenseDate: Long = System.currentTimeMillis(),
-        type: String = "expense"
+        type: String = "expense",
+        sms: Boolean = false,
+        reference: String? = null
     ): Long {
         val db = this.writableDatabase
         val values = ContentValues()
@@ -192,18 +201,83 @@ class DatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME
         values.put(COLUMN_UPDATED_AT, currentTime)
         values.put(COLUMN_TYPE, normalizedType)
 
-        val id = db.insert(TABLE_EXPENSES, null, values)
-        db.close()
-        Log.d("DatabaseHelper", "Inserted expense: ID=$id, type=$normalizedType")
-        return id
+        val owner = pickerPrefs.getString("flutter.alerts.owner", null)
+        if (!sms || normalizedType != "expense" || owner == null) {
+            val id = db.insert(TABLE_EXPENSES, null, values)
+            db.close()
+            return id
+        }
+        val paise = Math.round(amount * 100)
+        db.beginTransaction()
+        try {
+            db.execSQL("CREATE TABLE IF NOT EXISTS bank_alert_index (owner TEXT NOT NULL, paise INTEGER NOT NULL, ref TEXT, occurred INTEGER NOT NULL, source TEXT NOT NULL, recorded INTEGER NOT NULL)")
+            db.delete("bank_alert_index", "recorded < ?", arrayOf((currentTime - 8 * 86400000L).toString()))
+            var uncertain = false
+            db.rawQuery("SELECT ref, occurred, source FROM bank_alert_index WHERE owner=? AND paise=?",
+                arrayOf(owner, paise.toString())).use { rows ->
+                while (rows.moveToNext()) {
+                    val previous = rows.getString(0)
+                    if (reference != null && previous == reference) return -2L
+                    if (rows.getString(2) == "gmail" && (previous == null || reference == null) &&
+                        kotlin.math.abs(rows.getLong(1) - expenseDate) <= 900000L) uncertain = true
+                }
+            }
+            if (uncertain && pickerPrefs.getBoolean("flutter.gmail.enabled.$owner", false)) {
+                // Offer a possible second payment for manual review instead of inserting it twice.
+                val saved = pickerPrefs.edit().putString("flutter.sms.review.$owner.$expenseDate",
+                    "$paise:${reference.orEmpty()}").commit()
+                if (saved) return -2L
+            }
+            if (owner != pickerPrefs.getString("flutter.alerts.owner", null)) return -2L
+            val id = db.insertOrThrow(TABLE_EXPENSES, null, values)
+            db.execSQL("INSERT INTO bank_alert_index(owner,paise,ref,occurred,source,recorded) VALUES(?,?,?,?,'sms',?)",
+                arrayOf<Any?>(owner, paise, reference, expenseDate, currentTime))
+            db.setTransactionSuccessful()
+            return id
+        } finally {
+            db.endTransaction()
+            db.close()
+        }
     }
 
-    fun deleteExpense(id: Long): Int {
-        val db = this.writableDatabase
-        val count = db.delete(TABLE_EXPENSES, "$COLUMN_ID = ?", arrayOf(id.toString()))
-        db.close()
-        Log.d("DatabaseHelper", "Deleted expense: ID=$id, count=$count")
-        return count
+    fun deleteExpense(id: Long, date: Long, fromSms: Boolean, digest: String?): Int {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val args = arrayOf(id.toString(), date.toString())
+            val where = "$COLUMN_ID = ? AND $COLUMN_EXPENSE_DATE = ?"
+            val owner = pickerPrefs.getString("flutter.alerts.owner", null)
+            db.query(TABLE_EXPENSES, arrayOf(COLUMN_CREATED_AT, COLUMN_AMOUNT, COLUMN_TYPE),
+                where, args, null, null, null).use { row ->
+                if (!row.moveToFirst()) return 0
+                val created = row.getLong(0)
+                val now = System.currentTimeMillis()
+                if (owner != null) {
+                    if (fromSms && row.getString(2) == "expense") {
+                        val edit = pickerPrefs.edit()
+                        val prefix = "flutter.sms.discard."
+                        pickerPrefs.all.keys.filter { it.startsWith(prefix) }.sortedDescending()
+                            .forEachIndexed { index, key ->
+                                val time = key.substringAfterLast('.').toLongOrNull() ?: 0L
+                                if (index >= 199 || now - time > 8 * 86400000L) edit.remove(key)
+                            }
+                        val paise = Math.round(row.getDouble(1) * 100)
+                        edit.putString("$prefix$owner.$created", "$paise:$date:${digest.orEmpty()}").commit()
+                    }
+                    if (pickerPrefs.getString("flutter.personal_expenses_hydrated_uid_v1", null) == owner) {
+                        db.execSQL("CREATE TABLE IF NOT EXISTS deleted_expense_tombstones (created_at INTEGER PRIMARY KEY, cloud_id INTEGER, user_id TEXT, deleted_at INTEGER NOT NULL)")
+                        db.execSQL("INSERT OR REPLACE INTO deleted_expense_tombstones(created_at,user_id,deleted_at) VALUES (?,?,?)",
+                            arrayOf<Any>(created, owner, now))
+                    }
+                }
+            }
+            val count = db.delete(TABLE_EXPENSES, where, args)
+            db.setTransactionSuccessful()
+            return count
+        } finally {
+            db.endTransaction()
+            db.close()
+        }
     }
 
     fun matchesSms(id: Long, date: Long): Boolean =

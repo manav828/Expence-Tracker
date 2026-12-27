@@ -1,3 +1,4 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -420,7 +421,7 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
             ? _selectedPaymentMethod
             : (paymentMethods.firstOrNull ?? _selectedPaymentMethod);
 
-    return Container(
+    return Walkthrough('bills.edit', child: Container(
       decoration: BoxDecoration(
         color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -499,7 +500,7 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                   const SizedBox(height: 20),
 
                   // Title & Amount
-                  TextFormField(
+                  TourTip(1, 'Name your bill', 'Give the reminder a recognisable name, like Rent or Credit card.', child: TextFormField(
                     controller: _titleController,
                     decoration: InputDecoration(
                       labelText: 'Bill / Reminder Name',
@@ -514,10 +515,10 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                             v == null || v.trim().isEmpty
                                 ? 'Enter reminder title'
                                 : null,
-                  ),
+                  )),
                   const SizedBox(height: 14),
 
-                  TextFormField(
+                  TourTip(2, 'Amount is optional', 'Leave this blank if the amount changes. Enter the actual amount when you pay.', child: TextFormField(
                     controller: _amountController,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
@@ -541,7 +542,7 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                           ? 'Enter a valid amount'
                           : null;
                     },
-                  ),
+                  )),
                   const SizedBox(height: 18),
 
                   // Frequency Selector
@@ -558,7 +559,7 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Wrap(
+                  TourTip(3, 'Choose how often', 'Set a one-time reminder or repeat it at a regular interval.', child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children:
@@ -597,7 +598,7 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                             ),
                           );
                         }).toList(),
-                  ),
+                  )),
                   const SizedBox(height: 14),
 
                   // Custom Interval Input (if customDays)
@@ -623,7 +624,7 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                   ],
 
                   // Due Date Selector
-                  InkWell(
+                  TourTip(4, 'Set the due date', 'Choose when the payment is due, then select when to be reminded.', child: InkWell(
                     onTap: _pickDate,
                     borderRadius: BorderRadius.circular(16),
                     child: Container(
@@ -700,7 +701,7 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
                         ],
                       ),
                     ),
-                  ),
+                  )),
                   const SizedBox(height: 18),
 
                   // Searchable Category & Payment Method Selectors
@@ -817,6 +818,6 @@ class _AddEditReminderSheetState extends State<AddEditReminderSheet> {
           ),
         ),
       ),
-    );
+    ));
   }
 }

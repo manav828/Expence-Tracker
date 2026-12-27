@@ -24,14 +24,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       titlePrefix: 'Your Data.\n',
       titleHighlight: 'Your Control.',
       subtitle:
-          'Keep your expenses on your device or sync securely to the cloud — it\'s your choice.',
+          'Choose whether to keep your expenses on this device or sync them online.',
     ),
     _OnboardingItem(
       imagePath: 'screen/onboarding_2_illus.png',
       titlePrefix: 'Auto-Log from\n',
       titleHighlight: 'Your SMS',
       subtitle:
-          'We automatically detect expenses from your bank SMS — you just review and approve.',
+          'We detect expenses from your bank messages. You review and approve them.',
     ),
     _OnboardingItem(
       imagePath: 'screen/onboarding_3_illust.png',
@@ -109,10 +109,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   : item.subtitle;
                           return Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 24),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
+                            child: LayoutBuilder(builder: (context, box) =>
+                              SingleChildScrollView(child: ConstrainedBox(
+                                constraints: BoxConstraints(minHeight: box.maxHeight),
+                                child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
-                                const Spacer(flex: 1),
+                                const SizedBox(height: 10),
                                 SizedBox(
                                   height: illusHeight,
                                   child: Center(
@@ -143,7 +146,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     ),
                                   ),
                                 ),
-                                const Spacer(flex: 1),
+                                const SizedBox(height: 10),
                                 RichText(
                                   textAlign: TextAlign.center,
                                   text: TextSpan(
@@ -194,9 +197,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     ),
                                   ),
                                 ),
-                                const Spacer(flex: 1),
+                                const SizedBox(height: 10),
                               ],
-                            ),
+                            )))),
                           );
                         },
                       ),

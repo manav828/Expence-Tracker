@@ -64,6 +64,8 @@ When you export, share or configure an external spreadsheet destination, the rec
 
 We use browser storage and device preferences for sessions, appearance, local records and settings. Hosting and security systems may process IP addresses, browser or device information, timestamps and errors. Push notifications use a device registration token and may contain reminder or account information.
 
+Optional app usage analytics is off by default on Android. If you turn it on in Profile & Settings, Google Analytics for Firebase processes an app instance identifier, app and device information, approximate location, sessions and interactions. Google may automatically measure purchases, including product, currency and value. Our custom events use fixed screen and action names, including expense creation, budget and Split actions, Gmail connection results and verified membership activation. We do not add account identifiers, amounts, merchant names, messages or receipts to these events. You can switch collection off on this installation at any time. This does not delete earlier reports.
+
 Some free accounts may see ads in mobile Analytics. Google AdMob may process IP addresses, device identifiers, app interactions and diagnostics to deliver and measure ads and prevent fraud. We do not send ledger entries, SMS content or Gmail data in ad requests. We may record recent placement times to limit frequency. Use Ad privacy choices where available. See [Google’s partner data policy](https://policies.google.com/technologies/partner-sites).
 
 ## Retention and security

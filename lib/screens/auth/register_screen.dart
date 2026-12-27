@@ -185,8 +185,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Image.asset(
                         Theme.of(context).brightness == Brightness.dark
@@ -770,9 +771,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 18),
 
                 // Create Account Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 52),
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
@@ -796,13 +796,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             : const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(
+                                Flexible(child: Text(textAlign: TextAlign.center,
                                   'Create Account',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
                                   ),
-                                ),
+                                )),
                                 SizedBox(width: 8),
                                 Icon(Icons.arrow_forward_rounded, size: 18),
                               ],
@@ -853,9 +853,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 18),
 
                 // Sign up with Google Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 50),
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       backgroundColor: AppPalette.adapt(
@@ -885,7 +884,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       children: [
                         GoogleLogoIcon(size: 20),
                         SizedBox(width: 10),
-                        Text(
+                        Flexible(child: Text(textAlign: TextAlign.center,
                           'Sign up with Google',
                           style: TextStyle(
                             fontSize: 14,
@@ -896,7 +895,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               AppColorRole.text,
                             ),
                           ),
-                        ),
+                        )),
                       ],
                     ),
                   ),

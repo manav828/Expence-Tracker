@@ -1,3 +1,4 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -178,7 +179,7 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => Walkthrough('family.invites', child: Scaffold(
     appBar: AppBar(
       title: const Text('Family invitations'),
       actions: [
@@ -318,7 +319,7 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
                           runSpacing: 10,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            FilledButton.icon(
+                            TourTip(1, 'Invite your family', 'Create or share an invitation link. You decide which requests to approve.', child: FilledButton.icon(
                               onPressed:
                                   busy
                                       ? null
@@ -337,7 +338,7 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
                                     ? 'Create invite link'
                                     : 'Share link',
                               ),
-                            ),
+                            )),
                             if (link != null)
                               OutlinedButton.icon(
                                 onPressed:
@@ -453,7 +454,7 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
                     ),
                   ),
                 const SizedBox(height: 24),
-                Text('Members', style: Theme.of(context).textTheme.titleMedium),
+                TourTip(2, 'Manage family seats', 'Review who has joined and remove a member when you need to free a seat.', child: Text('Members', style: Theme.of(context).textTheme.titleMedium)),
                 for (final seat in seats.where(
                   (seat) =>
                       seat['assigned'] == true || seat['reserved'] == true,
@@ -511,7 +512,7 @@ class _FamilyInvitationsScreenState extends State<FamilyInvitationsScreen> {
         );
       },
     ),
-  );
+  ));
 }
 
 class FamilyInvitationIllustration extends StatelessWidget {
@@ -781,8 +782,8 @@ class _FamilyJoinScreenState extends State<_FamilyJoinScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Join a Family')),
+  Widget build(BuildContext context) => Walkthrough('family.join', child: Scaffold(
+    appBar: AppBar(title: TourTip(1, 'Joining a family', 'Review what is shared before requesting access. The family owner approves new members.', child: const Text('Join a Family'))),
     body: Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
@@ -832,5 +833,5 @@ class _FamilyJoinScreenState extends State<_FamilyJoinScreen> {
         ),
       ),
     ),
-  );
+  ));
 }

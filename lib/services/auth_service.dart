@@ -139,7 +139,7 @@ class AuthService {
   }
 
   String get userEmail {
-    return currentUser?.email ?? 'Offline Mode (Local Storage)';
+    return currentUser?.email ?? 'This Device Only';
   }
 
   bool get isGoogleUser {
@@ -345,7 +345,7 @@ class AuthService {
       ErrorHandler.log('AuthService.signOut.clearLocalDatabase', e, st);
     }
     try {
-      await SplitService.instance.clearLocalDatabaseOnly();
+      if (kIsWeb) await SplitService.instance.clearLocalDatabaseOnly();
     } catch (e, st) {
       ErrorHandler.log('AuthService.signOut.clearSplitDatabase', e, st);
     }

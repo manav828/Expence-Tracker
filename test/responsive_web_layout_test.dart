@@ -160,7 +160,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       // Mode switcher stays bounded rather than stretching across 1160px
-      final switcherWidth = tester.getSize(find.text('Breakdown')).width;
+      final switcherWidth = tester.getSize(find.text('Overview')).width;
       expect(switcherWidth, lessThan(220));
 
       // Calendar view puts heatmap legend and Day Total / outflows side-by-side
@@ -168,11 +168,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final heatmapX = tester.getTopLeft(find.text('<₹2000')).dx;
-      final outflowsX = tester.getTopLeft(find.textContaining('Transactions')).dx;
+      final outflowsX = tester.getTopLeft(find.textContaining('Transactions for')).dx;
       expect(outflowsX, greaterThan(heatmapX));
 
       // Breakdown view puts Expense Breakdown & Income Breakdown side-by-side
-      await tester.tap(find.text('Breakdown'));
+      await tester.tap(find.text('Overview'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final expensePos = tester.getTopLeft(find.text('Expense Breakdown'));

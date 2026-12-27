@@ -1,3 +1,6 @@
+import '../services/usage_metrics.dart';
+import '../widgets/common/reading_layout.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +38,7 @@ class _PlanScreenState extends State<PlanScreen> {
     _activeSubTab = (widget.subTabNotifier?.value ?? widget.initialSubTab)
         .clamp(0, 1);
     widget.subTabNotifier?.addListener(_onExternalTabChanged);
+    UsageMetrics.plan(_activeSubTab);
   }
 
   @override
@@ -47,10 +51,12 @@ class _PlanScreenState extends State<PlanScreen> {
     final next = widget.subTabNotifier?.value;
     if (next != null && next != _activeSubTab && mounted) {
       setState(() => _activeSubTab = next.clamp(0, 1));
+      UsageMetrics.plan(_activeSubTab);
     }
   }
 
   void _selectSubTab(int idx) {
+    if (idx != _activeSubTab) UsageMetrics.plan(idx);
     setState(() => _activeSubTab = idx);
     if (widget.subTabNotifier != null && widget.subTabNotifier!.value != idx) {
       widget.subTabNotifier!.value = idx;
@@ -110,9 +116,9 @@ class _PlanScreenState extends State<PlanScreen> {
                   ),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Row(
+                child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
+                    Expanded(flex: 4,
                       child: _buildSubTabChip(
                         index: 0,
                         icon: Icons.account_balance_wallet_outlined,
@@ -122,7 +128,7 @@ class _PlanScreenState extends State<PlanScreen> {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    Expanded(
+                    Expanded(flex: 6,
                       child: _buildSubTabChip(
                         index: 1,
                         icon: Icons.receipt_long_outlined,
@@ -136,7 +142,7 @@ class _PlanScreenState extends State<PlanScreen> {
                       ),
                     ),
                   ],
-                ),
+                )),
               ),
             ),
           ),
@@ -145,9 +151,9 @@ class _PlanScreenState extends State<PlanScreen> {
               identity: _activeSubTab,
               child: IndexedStack(
                 index: _activeSubTab,
-                children: const [
-                  BudgetScreen(),
-                  PaymentRemindersScreen(embedded: true),
+                children: [
+                  TourGate(enabled: TourGate.open(context) && _activeSubTab == 0, child: const BudgetScreen()),
+                  TourGate(enabled: TourGate.open(context) && _activeSubTab == 1, child: const PaymentRemindersScreen(embedded: true)),
                 ],
               ),
             ),
@@ -165,6 +171,7 @@ class _PlanScreenState extends State<PlanScreen> {
     required Color badgeColor,
   }) {
     final isSelected = _activeSubTab == index;
+    final compact = ReadingLayout.tight(context, MediaQuery.sizeOf(context).width, 345);
     return InkWell(
       onTap: () => _selectSubTab(index),
       borderRadius: BorderRadius.circular(10),
@@ -189,7 +196,7 @@ class _PlanScreenState extends State<PlanScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
+            if (!compact) Icon(
               icon,
               size: 16,
               color:
@@ -201,14 +208,13 @@ class _PlanScreenState extends State<PlanScreen> {
                         AppColorRole.secondaryText,
                       ),
             ),
-            const SizedBox(width: 6),
+            if (!compact) const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: ReadingLayout.tab,
                   fontWeight: FontWeight.w700,
                   color:
                       isSelected
@@ -221,7 +227,21 @@ class _PlanScreenState extends State<PlanScreen> {
                 ),
               ),
             ),
-            if (badgeCount > 0) ...[
+            if (badgeCount > 0 && compact)
+              Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: Semantics(
+                  label: '$badgeCount alerts',
+                  child: Container(
+                    width: 7, height: 7,
+                    decoration: BoxDecoration(
+                      color: isSelected ? Colors.white : badgeColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ),
+            if (badgeCount > 0 && !compact) ...[
               const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(

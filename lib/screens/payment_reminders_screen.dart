@@ -1,3 +1,4 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import '../widgets/reminder_payment_amount.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
@@ -29,7 +30,15 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 3, vsync: this)
+      ..addListener(_changedTab);
+  }
+
+  int _selected = 0;
+  void _changedTab() {
+    if (_selected != _tabController.index) {
+      setState(() => _selected = _tabController.index);
+    }
   }
 
   @override
@@ -54,7 +63,12 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
   ) {
     return Container(
       color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
-      child: TabBar(
+      child: TourTip(1, const ['Upcoming bills', 'Paid bills', 'Paused bills'][_selected],
+        const [
+          'Check due dates here. Mark a bill paid or snooze a reminder. The other tabs show completed and paused bills.',
+          'Find completed reminders here and check their details.',
+          'Open the menu on a paused reminder and choose Resume Reminder to turn alerts back on.',
+        ][_selected], child: TabBar(
         controller: _tabController,
         indicatorColor: AppColors.primary,
         indicatorWeight: 3,
@@ -70,13 +84,13 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
           Tab(text: 'Completed (${completedReminders.length})'),
           Tab(text: 'Paused (${pausedReminders.length})'),
         ],
-      ),
+      )),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ReminderProvider>(
+    return Walkthrough('bills.$_selected', child: Consumer<ReminderProvider>(
       builder: (context, provider, _) {
         final activeReminders = provider.activeReminders;
         final completedReminders = provider.completedReminders;
@@ -184,7 +198,7 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
               ),
             ),
           ),
-          floatingActionButton: FloatingActionButton.extended(
+          floatingActionButton: TourTip(2, 'Set a reminder', 'Choose a date and frequency. You can leave the amount blank.', enabled: _selected == 0, child: FloatingActionButton.extended(
             onPressed: () => _openAddSheet(),
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
@@ -193,11 +207,11 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
               'Add Reminder',
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
-          ),
+          )),
           body: bodyContent,
         );
       },
-    );
+    ));
   }
 
   Widget _buildMonthlySummary(double amount, int recurringCount) {
@@ -208,7 +222,7 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
       1 => '1 active recurring bill',
       _ => '$recurringCount active recurring bills',
     };
-    final addBill = FilledButton.icon(
+    final addBill = TourTip(2, 'Add a bill', 'Enter a name and due date. Leave the amount blank if the bill changes each month.', enabled: _selected == 0, child: FilledButton.icon(
       onPressed: _openAddSheet,
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, 44),
@@ -218,9 +232,9 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
       ),
       icon: const Icon(Icons.add_rounded, size: 17),
       label: const Text('Add Bill'),
-    );
+    ));
 
-    return Container(
+    return TourTip(3, 'Monthly estimate', 'See your recurring commitments. Bills without an amount cannot contribute to the estimate.', enabled: _selected == 0, child: Container(
       key: const ValueKey('monthly-bills-summary'),
       width: double.infinity,
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -325,7 +339,7 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
           );
         },
       ),
-    );
+    ));
   }
 
   Widget _buildReminderList(
@@ -415,7 +429,7 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
       return SingleChildScrollView(
         padding: Responsive.pagePadding(
           context,
-          bottomMobile: widget.embedded ? 110 : 80,
+          bottomMobile: widget.embedded ? 16 : 80,
           bottomWeb: 32,
         ),
         child: ResponsiveCenter(
@@ -435,7 +449,7 @@ class _PaymentRemindersScreenState extends State<PaymentRemindersScreen>
     }
 
     return ListView.separated(
-      padding: EdgeInsets.fromLTRB(16, 8, 16, widget.embedded ? 110 : 80),
+      padding: EdgeInsets.fromLTRB(16, 8, 16, widget.embedded ? 16 : 80),
       itemCount: list.length,
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, idx) {

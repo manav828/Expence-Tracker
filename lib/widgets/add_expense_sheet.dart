@@ -1,3 +1,6 @@
+import 'package:expense_tracker/services/usage_metrics.dart';
+import 'package:expense_tracker/services/play_prompts.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'dart:async';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../services/family_finance.dart';
@@ -18,6 +21,7 @@ import 'receipt_attachment_sheet.dart';
 import 'expense_receipt_section.dart';
 import 'transaction_details_expander.dart';
 import 'multiple_entries_form.dart';
+import 'transaction_type_picker.dart';
 import '../core/theme/app_colors.dart';
 
 class AddExpenseSheet extends StatefulWidget {
@@ -47,11 +51,22 @@ class AddExpenseSheet extends StatefulWidget {
   static Future<void> showForNewEntry(
     BuildContext context, {
     bool autoOpenSelection = true,
-  }) => Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) => AddExpenseSheet(autoOpenSelection: autoOpenSelection),
-    ),
-  );
+  }) async {
+    final type = autoOpenSelection
+        ? await TransactionTypePicker.show(context)
+        : TransactionType.expense;
+    if (type == null || !context.mounted) return;
+    final before = PlayPrompts.saves;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => AddExpenseSheet(
+          initialType: type,
+          autoOpenSelection: autoOpenSelection,
+        ),
+      ),
+    );
+    if (context.mounted) unawaited(PlayPrompts.afterSave(context, before));
+  }
 
   static Future<void> showToEdit(BuildContext context, Expense expense) =>
       Navigator.of(context).push<void>(
@@ -195,22 +210,6 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
       initialDate: _selectedDate,
       firstDate: DateTime(2020),
       lastDate: DateTime.now().add(const Duration(days: 365)),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
-              primary: AppColors.primary,
-              onPrimary: Colors.white,
-              onSurface: AppPalette.adapt(
-                context,
-                Color(0xFF212510),
-                AppColorRole.text,
-              ),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
 
     if (picked != null) {
@@ -638,7 +637,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
             await provider.addIncomeCategory(finalCategory);
           }
           _isSaved = true;
-          unawaited(AppHaptics.selectionPulse());
+          unawaited(AppHaptics.successPulse());
           if (!mounted) return;
           if (_type == TransactionType.expense) {
             context.read<BudgetProvider>().checkForOverspend(
@@ -681,7 +680,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
               receiptUrl: _receiptUrl,
             );
             _isSaved = true;
-            if (success) unawaited(AppHaptics.selectionPulse());
+            if (success) unawaited(AppHaptics.successPulse());
             if (!mounted) return;
             Navigator.of(context).pop();
             ScaffoldMessenger.of(context).showSnackBar(
@@ -727,6 +726,10 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
             familyHidden: _familyHidden,
             splitPayment: _splitPayment,
           );
+          PlayPrompts.saved();
+          if (_type == TransactionType.expense) {
+            UsageMetrics.record(UsageEvent.expenseCreated);
+          }
           if (_type == TransactionType.income &&
               !provider.incomeCategories.any(
                 (c) => c.toLowerCase() == finalCategory.toLowerCase(),
@@ -734,7 +737,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
             await provider.addIncomeCategory(finalCategory);
           }
           _isSaved = true;
-          unawaited(AppHaptics.selectionPulse());
+          unawaited(AppHaptics.successPulse());
           if (!mounted) return;
           final overspendWarning =
               _type == TransactionType.expense
@@ -937,6 +940,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
             : paymentMethods.first;
     final split = context.watch<SplitProvider?>();
     final routingToTrip =
+        widget.initialType != TransactionType.income &&
         _routeToActiveTrip &&
         split?.isTripModeActive == true &&
         split?.activeTripGroup != null;
@@ -1013,7 +1017,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
     );
 
     if (widget.isAutoDetected) {
-      return PopScope(
+      return Walkthrough(isEditing ? 'entries.edit' : 'entries.trip', child: PopScope(
         canPop: true,
         onPopInvokedWithResult: (didPop, result) {
           // Discard without logging on cancel or dismiss
@@ -1121,10 +1125,10 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
             ),
           ),
         ),
-      );
+      ));
     }
 
-    return PopScope(
+    return Walkthrough(isEditing ? 'entries.edit' : 'entries.trip', child: PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, result) {
         // Discard without logging on cancel or dismiss
@@ -1216,7 +1220,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   List<Widget> _buildSingleFormFields({
@@ -1598,7 +1602,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                 const SizedBox(height: 16),
 
                 // Side-by-Side Category and Payment Method
-                Row(
+                TourTip(1, 'Classify the transaction', 'Choose the category and how the money was paid or received.', child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Category Dropdown
@@ -1805,11 +1809,11 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                       ),
                     ),
                   ],
-                ),
+                )),
                 const SizedBox(height: 16),
 
                 // Amount Field (placed right before Note)
-                TextFormField(
+                TourTip(2, 'Check the amount', 'Confirm the amount and add a note or payee below so you can find the entry later.', child: TextFormField(
                   controller: _amountController,
                   focusNode: _amountFocusNode,
                   keyboardType: const TextInputType.numberWithOptions(
@@ -1919,7 +1923,7 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                     if (num == null || num <= 0) return 'Enter a valid amount';
                     return null;
                   },
-                ),
+                )),
                 const SizedBox(height: 16),
 
                 // Note / Payee
@@ -2146,13 +2150,13 @@ class _AddExpenseSheetState extends State<AddExpenseSheet> {
                         child: const Text('Match'),
                       ),
                     ),
-                TransactionDetailsExpander(
+                TourTip(3, 'Receipt and privacy', 'Attach a receipt here. Family members can also hide transaction details.', child: TransactionDetailsExpander(
                   hidden: _familyHidden,
                   onHiddenChanged:
                       (value) => setState(() => _familyHidden = value),
                   hasReceipt: _receiptUrl != null,
                   receipt: _buildReceiptSection(),
-                ),
+                )),
                 const SizedBox(height: 24),
 
                 // Cancel + Submit Buttons

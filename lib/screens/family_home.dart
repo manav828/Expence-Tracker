@@ -1,3 +1,4 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:provider/provider.dart';
 import '../providers/family_app_scope.dart';
@@ -476,7 +477,7 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
                   alignment: Alignment.centerLeft,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 360),
-                    child: SegmentedButton<bool>(
+                    child: TourTip(0, 'Personal or Family', 'Switch between your own ledger and the household view. Hidden entries keep their details private.', child: SegmentedButton<bool>(
                       expandedInsets: EdgeInsets.zero,
                       showSelectedIcon: false,
                       segments: const [
@@ -545,7 +546,7 @@ class _FamilyHomeState extends State<FamilyHome> with WidgetsBindingObserver {
                         if (scope != null) await scope.select(next);
                         if (next && scope == null) await refresh();
                       },
-                    ),
+                    )),
                   ),
                 ),
               ),

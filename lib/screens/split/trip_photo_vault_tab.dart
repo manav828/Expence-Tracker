@@ -1,3 +1,4 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../core/utils/responsive.dart';
@@ -437,7 +438,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
             _crossAxisCount == 7 ? 3.0 : (_crossAxisCount == 4 ? 6.0 : 10.0);
         final double horizontalPadding = _crossAxisCount == 7 ? 8.0 : 14.0;
 
-        return PopScope(
+        return Walkthrough('split.photos', child: PopScope(
           canPop: !_isSelectionMode,
           onPopInvokedWithResult: (didPop, _) {
             if (didPop) return;
@@ -706,7 +707,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
 
                           // 2. Filter Bar
                           SliverToBoxAdapter(
-                            child: SingleChildScrollView(
+                            child: TourTip(2, 'Find a photo', 'Filter the gallery by uploader or see just the photos you liked.', child: SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
@@ -754,7 +755,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                                   }),
                                 ],
                               ),
-                            ),
+                            )),
                           ),
 
                           // 3. Action Header when viewing [❤️ Liked]
@@ -1179,7 +1180,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                   Positioned(
                     right: 18,
                     bottom: 18,
-                    child: FloatingActionButton.extended(
+                    child: TourTip(1, 'Share trip photos', 'Choose photos to share with the group. Check the vault expiry and download favourites before they disappear.', child: FloatingActionButton.extended(
                       backgroundColor: _primaryColor,
                       elevation: 3,
                       icon: const Icon(
@@ -1196,7 +1197,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
                         ),
                       ),
                       onPressed: _handlePickAndUpload,
-                    ),
+                    )),
                   ),
 
                 // Floating Multi-Selection Action Bar (shown when photos are selected)
@@ -1332,7 +1333,7 @@ class _TripPhotoVaultTabState extends State<TripPhotoVaultTab> {
               ],
             ),
           ),
-        );
+        ));
       },
     );
   }

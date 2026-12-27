@@ -1,6 +1,6 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../services/cloudflare_r2_service.dart';
 import '../services/file_picker_service.dart';
 import '../services/app_permission_service.dart';
@@ -9,7 +9,8 @@ import '../core/theme/app_colors.dart';
 class ReceiptAttachmentSheet extends StatefulWidget {
   final String? initialUrl;
 
-  const ReceiptAttachmentSheet({super.key, this.initialUrl});
+  final String? groupId;
+  const ReceiptAttachmentSheet({super.key, this.initialUrl, this.groupId});
 
   @override
   State<ReceiptAttachmentSheet> createState() => _ReceiptAttachmentSheetState();
@@ -55,7 +56,10 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
 
       final url = await CloudflareR2Service.instance.uploadImage(
         bytes: picked.bytes,
-        folder: 'receipts',
+        folder:
+            widget.groupId == null
+                ? 'receipts'
+                : 'private-split-receipts/${widget.groupId}',
         extension: picked.extension,
       );
 
@@ -427,7 +431,7 @@ class _ReceiptAttachmentSheetState extends State<ReceiptAttachmentSheet> {
                     const Color(0xFFF1F5F9),
                     AppColorRole.subtle,
                   ),
-                  child: Image.network(
+                  child: ReceiptImage(
                     _previewUrl!,
                     fit: BoxFit.contain,
                     errorBuilder:
@@ -494,7 +498,7 @@ class FullScreenReceiptViewer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
+    return Walkthrough('receipt', child: Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(12),
       child: Stack(
@@ -506,7 +510,7 @@ class FullScreenReceiptViewer extends StatelessWidget {
               maxScale: 4.0,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.network(
+                child: ReceiptImage(
                   imageUrl,
                   fit: BoxFit.contain,
                   loadingBuilder: (_, child, progress) {
@@ -584,39 +588,72 @@ class FullScreenReceiptViewer extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                IconButton(
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.black.withValues(alpha: 0.6),
-                  ),
-                  icon: const Icon(
-                    Icons.copy_rounded,
-                    color: Colors.white,
-                    size: 18,
-                  ),
-                  tooltip: 'Copy image link',
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(text: imageUrl));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Receipt link copied to clipboard!'),
-                        duration: Duration(seconds: 2),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(width: 8),
-                IconButton(
+                TourTip(1, 'Review your receipt', 'Pinch to zoom and drag to inspect the details. Close the receipt here when you finish.', child: IconButton(
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.black.withValues(alpha: 0.6),
                   ),
                   icon: const Icon(Icons.close, color: Colors.white, size: 20),
                   onPressed: () => Navigator.pop(context),
-                ),
+                )),
               ],
             ),
           ),
         ],
       ),
-    );
+    ));
   }
+}
+
+class ReceiptImage extends StatefulWidget {
+  const ReceiptImage(
+    this.reference, {
+    super.key,
+    required this.fit,
+    required this.errorBuilder,
+    this.loadingBuilder,
+  });
+  final String reference;
+  final BoxFit fit;
+  final ImageErrorWidgetBuilder errorBuilder;
+  final ImageLoadingBuilder? loadingBuilder;
+  @override
+  State<ReceiptImage> createState() => _ReceiptImageState();
+}
+
+class _ReceiptImageState extends State<ReceiptImage> {
+  late Future<String> _url = _resolve();
+  Future<String> _resolve() async {
+    final ref = widget.reference;
+    if (ref.startsWith('r2-private:'))
+      return CloudflareR2Service.instance.receiptUrl(ref);
+    if (Uri.tryParse(ref)?.scheme == 'https') return ref; // legacy links
+    throw StateError('Invalid receipt');
+  }
+
+  @override
+  void didUpdateWidget(ReceiptImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.reference != widget.reference) _url = _resolve();
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String>(
+    future: _url,
+    builder: (context, state) {
+      if (state.connectionState != ConnectionState.done)
+        return const Center(child: CircularProgressIndicator());
+      if (!state.hasData)
+        return widget.errorBuilder(
+          context,
+          StateError('Receipt unavailable'),
+          null,
+        );
+      return Image.network(
+        state.requireData,
+        fit: widget.fit,
+        loadingBuilder: widget.loadingBuilder,
+        errorBuilder: widget.errorBuilder,
+      );
+    },
+  );
 }

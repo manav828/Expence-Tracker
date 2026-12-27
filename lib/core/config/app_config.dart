@@ -11,8 +11,8 @@ class AppConfig {
 
   // --- App Metadata ---
   static const String appName = 'ExpenCircle';
-  static const String appVersion = '1.0.4';
-  static const int appBuildNumber = 4;
+  static const String appVersion = '1.1.0';
+  static const int appBuildNumber = 11;
 
   // --- Supabase Backend ---
   static const String supabaseUrl = String.fromEnvironment(

@@ -96,7 +96,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
       if (_familyRequiresRealTime && _cloudAllowed) {
         _selectedMode = StorageMode.cloud;
         if (_error ==
-            'Select Cloud Storage to keep Family Finance up to date.') {
+            'Select Online Access to keep Family Finance up to date.') {
           _error = null;
         }
       }
@@ -185,7 +185,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
     if (_familyRequiresRealTime &&
         _cloudAllowed &&
         _selectedMode != StorageMode.cloud) {
-      _showError('Select Cloud Storage to keep Family Finance up to date.');
+      _showError('Select Online Access to keep Family Finance up to date.');
       return;
     }
     setState(() {
@@ -242,7 +242,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
         content: Text(
           mode == StorageMode.cloud
               ? 'Cloud backup saved · ${schedule.shortLabel}'
-              : 'Local storage saved',
+              : 'Expenses will stay on this device',
         ),
       ),
     );
@@ -293,7 +293,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Data Storage Choice',
+                          'Expense Saving Options',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
@@ -305,7 +305,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                           ),
                         ),
                         Text(
-                          'Where should your personal expenses live?',
+                          'Where would you like to save your expenses?',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppPalette.adapt(
@@ -326,20 +326,20 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                 ],
               ),
               const SizedBox(height: 18),
-              // Option 1: Cloud Storage
+              // Option 1: Online Access
               _buildOptionTile(
                 mode: StorageMode.cloud,
-                title: 'Cloud Storage',
+                title: 'Online Access',
                 subtitle:
                     _cloudAllowed
                         ? _familyRequiresRealTime
                             ? 'Family Finance uses real-time backup.'
-                            : 'Choose a backup schedule, or back up immediately.'
+                            : 'See expenses on other devices after each backup. Choose how often to back up.'
                         : _checkingAccess
                         ? 'Checking plan access…'
                         : _eligibility == CloudEligibility.unavailable
-                        ? 'Could not verify Cloud access. Reopen to retry.'
-                        : 'Requires a paid plan. Free trials use Local storage.',
+                        ? 'Could not check your plan. Try again later.'
+                        : 'Available on paid plans. During a free trial, expenses stay on this device.',
                 icon: Icons.cloud_upload_outlined,
                 iconColor: AppPalette.adapt(
                   context,
@@ -510,16 +510,16 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                 ),
               ],
               const SizedBox(height: 12),
-              // Option 2: Local Storage Only
+              // Option 2: This Device Only
               _buildOptionTile(
                 mode: StorageMode.local,
-                title: 'Local Storage',
+                title: 'This Device Only',
                 subtitle:
                     _familyRequiresRealTime && _cloudAllowed
                         ? 'Unavailable while Family Finance is active.'
                         : kIsWeb
-                        ? 'Stored locally in this browser.'
-                        : 'Stored locally on this device.',
+                        ? 'Saved in this browser. Clearing site data removes these expenses.'
+                        : 'Saved on this device. Uninstalling the app removes these expenses.',
                 icon: Icons.phone_android,
                 iconColor: const Color(0xFF426F8C),
                 badge: 'OFFLINE',
@@ -552,7 +552,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Applies to personal expenses only. You can change storage & schedule anytime in Settings.',
+                        'You can change how you save personal expenses in Settings.',
                         style: TextStyle(
                           fontSize: 11,
                           color: AppPalette.adapt(
@@ -603,7 +603,7 @@ class _StorageChoiceDialogState extends State<StorageChoiceDialog> {
                           )
                           : Text(
                             widget.isDismissible
-                                ? 'Save storage settings'
+                                ? 'Save changes'
                                 : 'Continue',
                             style: const TextStyle(
                               fontSize: 15,

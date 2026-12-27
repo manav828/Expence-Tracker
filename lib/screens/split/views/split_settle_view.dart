@@ -1,3 +1,4 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../../../core/utils/responsive.dart';
@@ -341,7 +342,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                 )
                 .toList();
 
-        return Scaffold(
+        return Walkthrough('split.settle', child: Scaffold(
           backgroundColor: AppPalette.adapt(
             context,
             const Color(0xFFF5F8F7),
@@ -471,7 +472,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                           const SizedBox(height: 14),
 
                           // CHEQ WALLET HERO CARD
-                          _buildWalletHeroCard(
+                          TourTip(1, 'Your net balance', 'Compare what you owe with what others owe you. Record payments below after they happen.', child: _buildWalletHeroCard(
                             context,
                             netBalance: netBalance,
                             userOwed: userOwed,
@@ -479,7 +480,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                             isHousehold: household != null,
                             isSimplified: isSimplified,
                             fmt: fmt,
-                          ),
+                          )),
                         ],
                       ),
                     ),
@@ -498,7 +499,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                         if (hasUnsettled &&
                             members.length > 1 &&
                             directDebts.isNotEmpty) ...[
-                          _buildDebtSimplificationCard(
+                          TourTip(2, 'Simplify repayments', 'Compare direct debts with a shorter list of payments that settles the same balances.', child: _buildDebtSimplificationCard(
                             isSimplified: isSimplified,
                             directCount: directDebts.length,
                             simplifiedCount: simplifiedDebts.length,
@@ -507,13 +508,13 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                                 (val) =>
                                     sp.setSimplifyDebts(widget.group.id, val),
                             onInfoTap: () => _showSimplifyInfoModal(context),
-                          ),
+                          )),
                           const SizedBox(height: 14),
                         ],
 
                         // 2. Unsettled Empty State vs Active Settlements
                         if (!hasUnsettled) ...[
-                          _buildAllSettledUpState(expenses.isEmpty),
+                          TourTip(2, 'No outstanding payments', 'New balances appear here when someone adds an expense with an unpaid share.', child: _buildAllSettledUpState(expenses.isEmpty)),
                         ] else ...[
                           // SECTION A: "Your Action Required" (Incoming Debts)
                           if (incomingDebts.isNotEmpty) ...[
@@ -615,7 +616,7 @@ class _SplitSettleViewState extends State<SplitSettleView> {
               ),
             ),
           ),
-        );
+        ));
       },
     );
   }

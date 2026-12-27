@@ -60,6 +60,10 @@ Future<void> _openEntryScreen(
   );
   await tester.tap(find.text('Open entry screen'));
   await tester.pumpAndSettle();
+  expect(find.text('Select Category'), findsNothing);
+  expect(find.text('Income'), findsOneWidget);
+  await tester.tap(find.text('Expense'));
+  await tester.pumpAndSettle();
 
   if (completeGuidedPickers) {
     expect(find.text('Select Category'), findsOneWidget);
@@ -327,6 +331,23 @@ void main() {
       hasLength(2),
     );
     expect(find.byType(AddExpenseSheet), findsNothing);
+  });
+
+  testWidgets('each receipt stays inside its own entry', (tester) async {
+    final provider = _RecordingExpenseProvider();
+    addTearDown(provider.dispose);
+    await _openEntryScreen(tester, provider);
+    await _tapVisible(tester, find.text('Add Another Entry'));
+    expect(find.text('Receipt'), findsNWidgets(2));
+    for (var i = 0; i < 2; i++) {
+      final card = find.ancestor(of: _input('Amount').at(i),
+          matching: find.byWidgetPredicate((w) => w is Container && w.key is ObjectKey));
+      expect(find.descendant(of: card, matching: find.text('Receipt')), findsOneWidget);
+    }
+    await _tapVisible(tester, find.text('Receipt').first);
+    expect(find.text('Attach Bill or Invoice'), findsOneWidget);
+    await _tapVisible(tester, find.byTooltip('Remove entry 1'));
+    expect(find.text('Attach Bill or Invoice'), findsNothing);
   });
 
   testWidgets('Saves directly from the default single entry card', (

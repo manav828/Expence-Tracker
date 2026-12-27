@@ -552,6 +552,25 @@ class ExpenseProvider with ChangeNotifier {
       splitPaymentId: splitPayment ?? expense.splitPaymentId,
     );
     final newExpense = await DatabaseService.instance.insertExpense(enriched);
+    _publishInserted(newExpense);
+  }
+
+  Future<Expense?> addBankDebit(
+    Expense expense,
+    String owner,
+    Duration window, {
+    String? reference,
+    bool confirmed = false,
+  }) async {
+    final saved = await DatabaseService.instance.insertBankDebit(
+      expense.copyWith(category: categoryLabel(expense.category, expense.type)),
+      owner, window, reference: reference, confirmed: confirmed,
+    );
+    if (saved != null) _publishInserted(saved);
+    return saved;
+  }
+
+  void _publishInserted(Expense newExpense) {
     _expenses.insert(0, newExpense);
 
     // Maintain descending date order

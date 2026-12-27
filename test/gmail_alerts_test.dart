@@ -1,3 +1,4 @@
+import 'package:expense_tracker/services/gmail_mailbox.dart';
 import 'dart:convert';
 import 'package:expense_tracker/models/expense.dart';
 import 'package:expense_tracker/providers/expense_provider.dart';
@@ -9,12 +10,15 @@ void main() {
   BankDebit? parse(
     String body, {
     String auth = 'pass',
+    String? plain,
+    String subject = '',
     String domain = 'hdfcbank.net',
   }) => parseBankAlert({
     'internalDate': '1780000000000',
     'id': 'abc',
     'payload': {
       'headers': [
+        {'name': 'Subject', 'value': subject},
         {'name': 'From', 'value': 'Alerts <alerts@$domain>'},
         {
           'name': 'Authentication-Results',
@@ -23,6 +27,11 @@ void main() {
       ],
       'mimeType': 'multipart/alternative',
       'parts': [
+        if (plain != null)
+          {
+            'mimeType': 'text/plain',
+            'body': {'data': base64Url.encode(utf8.encode(plain))},
+          },
         {
           'mimeType': 'text/html',
           'body': {'data': base64Url.encode(utf8.encode(body))},
@@ -30,7 +39,100 @@ void main() {
       ],
     },
   });
+  test('HDFC VPA recipients and references in separate messages', () {
+    for (final (amount, name, ref) in [
+      (75, 'Mr TEST PERSON', '100000000001'),
+      (325, 'EXAMPLE GIFT STATIONERY AND PRINT SHOP', '100000000002'),
+    ]) {
+      final mail = parse(
+        'Dear Customer,<br>Greetings from HDFC Bank! '
+        'Rs.$amount.00 is debited from your account ending 0001 towards '
+        'VPA *********demo@pty ($name) on 12-01-26. '
+        'UPI transaction reference no.: $ref.',
+      );
+      expect(mail?.amount, amount);
+      expect(mail?.payee, name);
+      expect(mail?.referenceDigest, isNotNull);
+      expect(mail?.paymentMethod, 'UPI');
+    }
+  });
+
+  test('HTML fallback, split amount, currency entities and ATM withdrawal', () {
+    const alert =
+        '<style>.paid {color:red}</style>'
+        '<b>&#x20B9;</b>1,250.50 was debited at Cafe';
+    expect(parse(alert, plain: 'View in HTML')?.amount, 1250.50);
+    // Cash transfers are not evidence of spending.
+    expect(parse('Rs 500 withdrawn at ATM'), isNull);
+    expect(parse('INR 100 may be charged'), isNull);
+    expect(parse('Charged 123456. Balance INR 100'), isNull);
+    expect(parse('INR 180 charged to your credit card')?.amount, 180);
+    expect(parse('INR 40 spent at Cafe', plain: 'OTP 123456'), isNull);
+    expect(parse(alert, subject: 'Transaction declined'), isNull);
+    expect(parse('INR 50 credited. Amount paid by customer'), isNull);
+    expect(parse('INR 500 was not debited'), isNull);
+    expect(parse('INR 50 paid. INR 20 paid.'), isNull);
+    expect(parse('INR 50 paid', plain: 'INR 60 paid'), isNull);
+  });
+
+  test('bank domains require authentication and exact suffixes', () {
+    for (final domain in ['indusind.com', 'yesbank.in']) {
+      expect(parse('Rs 250 spent at Cafe', domain: domain)?.amount, 250);
+      expect(parse('Rs 250 spent at Cafe', domain: 'fake$domain'), isNull);
+      expect(
+        parse('Rs 250 spent at Cafe', domain: domain, auth: 'fail'),
+        isNull,
+      );
+    }
+  });
+
+  test('SBI Card purchase with a safety footer is not an OTP', () {
+    const alert =
+        'Dear Cardholder,<br>This is to inform you that, '
+        'Rs.815.45 spent on your SBI Credit Card ending 0002 at testshop on 13/01/26. '
+        'Trxn. not done by you? Report at https://sbicard.com/Dispute . '
+        'If you have not authorized this transaction please contact the SBI Card '
+        'helpline at 39 02 02 02 (prefix local STD code) or 1860 180 1290. '
+        'Safe Banking Tip: Never share your Card Number, CVV, PIN, OTP, Internet '
+        'Banking User ID, Password or URN with anyone, even if the caller claims '
+        'to be a bank employee. Sharing these details can lead to unauthorized '
+        'access to your account.';
+    for (final domain in ['sbicard.com', 'alerts.sbicard.com', 'sbi.co.in']) {
+      final debit = parse(alert, domain: domain);
+      expect(debit?.amount, 815.45);
+      expect(debit?.payee, 'testshop');
+      expect(parse(alert, domain: domain, auth: 'fail'), isNull);
+      expect(parse('OTP 123456. $alert', domain: domain), isNull);
+      expect(parse('$alert Transaction declined', domain: domain), isNull);
+    }
+    expect(parse(alert, domain: 'fakesbicard.com'), isNull);
+  });
+
   const debit = 'INR 40.50 debited at Cafe. Available balance INR 5000';
+  test(
+    'a delayed Gmail alert matches the SMS reference for this account',
+    () async {
+      final mail = parse('$debit UTR 123456789012')!;
+      expect(mail.referenceDigest, isNotNull);
+      SharedPreferences.setMockInitialValues({
+        'sms.reference.user-1.${mail.referenceDigest}':
+            DateTime.now()
+                .subtract(const Duration(hours: 3))
+                .millisecondsSinceEpoch,
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final review = await GmailAlerts.instance.processDetectedAlerts(
+        owner: 'user-1',
+        alerts: [mail],
+        stored: const [],
+        prefs: prefs,
+        ledger: _RecordingExpenseProvider(),
+      );
+      expect(review, isEmpty);
+      expect(prefs.getStringList('gmail.seen.user-1'), contains(mail.id));
+      expect(prefs.containsKey('gmail.logged.user-1'), isFalse);
+    },
+  );
   test('reads debit amount from bank alert', () {
     expect(parse(debit)?.amount, 40.5);
     expect(parse('<b>₹30</b> debited at Cafe')?.amount, 30);
@@ -68,6 +170,68 @@ void main() {
   });
 
   test(
+    'Discard suppresses one matching email, even before initial review',
+    () async {
+      final now = DateTime.now();
+      final then = now.subtract(const Duration(days: 1));
+      SharedPreferences.setMockInitialValues({
+        'sms.discard.user-1.1': '5000:${then.millisecondsSinceEpoch}:match',
+        'sms.discard.user-1.2': '100:${now.millisecondsSinceEpoch}:',
+        'sms.discard.user-2.3': '200:${now.millisecondsSinceEpoch}:',
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final ledger = _RecordingExpenseProvider();
+      BankDebit alert(
+        String id,
+        double amount,
+        DateTime time, [
+        String? digest,
+      ]) => (
+        id: id,
+        amount: amount,
+        date: time,
+        bank: 'bank.in',
+        paymentMethod: 'UPI',
+        category: 'Other',
+        payee: '',
+        referenceDigest: digest,
+      );
+      final alerts = [
+        alert('other-ref', 50, then, 'different'),
+        alert('transfer', 50, then.add(const Duration(hours: 1)), 'match'),
+        alert('late', 1, now.subtract(const Duration(minutes: 20))),
+        alert('same', 1, now),
+        alert('different-user', 2, now),
+      ];
+      final review = await GmailAlerts.instance.processDetectedAlerts(
+        owner: 'user-1',
+        alerts: alerts,
+        stored: const [],
+        prefs: prefs,
+        ledger: ledger,
+        notify: (_, __) async {},
+      );
+      expect(review, isEmpty);
+      expect(ledger.expenses.where((e) => e.amount == 50), hasLength(1));
+      expect(review.map((e) => e.id), isNot(contains('transfer')));
+      expect(ledger.expenses.where((e) => e.amount == 2), hasLength(1));
+      expect(
+        ledger.expenses.where(
+          (e) =>
+              e.dateTime.millisecondsSinceEpoch == now.millisecondsSinceEpoch &&
+              e.amount == 1,
+        ),
+        isEmpty,
+      );
+      expect(
+        prefs.getStringList('gmail.seen.user-1'),
+        containsAll(['transfer', 'same']),
+      );
+      expect(prefs.containsKey('sms.discard.user-2.3'), isTrue);
+      expect(prefs.containsKey('sms.discard.user-1.2'), isFalse);
+    },
+  );
+  test(
     'auto-logs recent Gmail debit alerts with notification and skips SMS duplicates',
     () async {
       SharedPreferences.setMockInitialValues({});
@@ -94,6 +258,7 @@ void main() {
           category: 'Food & Dining',
           bank: 'hdfcbank.bank.in',
           paymentMethod: 'UPI',
+          referenceDigest: null,
           payee: 'Merchant',
         ),
         (
@@ -103,6 +268,7 @@ void main() {
           category: 'Food & Dining',
           bank: 'hdfcbank.bank.in',
           paymentMethod: 'UPI',
+          referenceDigest: 'sms-cafe',
           payee: 'Cafe',
         ),
         (
@@ -112,6 +278,7 @@ void main() {
           category: 'Shopping',
           bank: 'hdfcbank.bank.in',
           paymentMethod: 'UPI',
+          referenceDigest: null,
           payee: 'Store',
         ),
       ];
@@ -119,7 +286,9 @@ void main() {
       final notifications = <(String, String)>[];
       final review = await GmailAlerts.instance.processDetectedAlerts(
         owner: 'user-1',
+        recorded: const {'5000:sms-cafe'},
         alerts: alerts,
+        stored: const [],
         prefs: prefs,
         ledger: ledger,
         notify: (title, body) async => notifications.add((title, body)),
@@ -127,25 +296,208 @@ void main() {
 
       expect(ledger.expenses.where((e) => e.amount == 1.0).length, 1);
       expect(ledger.expenses.where((e) => e.amount == 50.0).length, 1);
-      expect(ledger.expenses.where((e) => e.amount == 2775.0), isEmpty);
-      expect(review.map((e) => e.id).toList(), ['old-unseeded']);
+      expect(ledger.expenses.where((e) => e.amount == 2775.0), hasLength(1));
+      expect(review, isEmpty);
       expect(notifications.length, 1);
       final keys = prefs.getStringList('gmail.logged.user-1')!.toSet();
-      expect(keys, hasLength(1));
+      expect(keys, hasLength(2));
       expect(
         GmailAlerts.matchAutoLogs(
           'user-1',
           keys,
           ledger.expenses,
-        ).single.amount,
-        1,
+        ).map((e) => e.amount),
+        unorderedEquals([1, 2775]),
       );
       expect(GmailAlerts.matchAutoLogs('user-1', keys, []), isEmpty);
       expect(notifications.single.$1, '₹1 Spent via UPI');
       expect(
         prefs.getStringList('gmail.seen.user-1'),
-        containsAll(['recent-1', 'dup-50']),
+        containsAll(['recent-1', 'dup-50', 'old-unseeded']),
       );
+    },
+  );
+  test(
+    'cold login skips SMS and auto-logs historical debits once across syncs',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final ledger = _RecordingExpenseProvider();
+      final now = DateTime.now();
+      final old = now.subtract(const Duration(days: 2));
+      BankDebit mail(String id, DateTime date, double amount) => (
+        id: id,
+        date: date,
+        amount: amount,
+        bank: 'bank.in',
+        category: 'Other',
+        paymentMethod: 'UPI',
+        payee: '',
+        referenceDigest: switch (id) {
+          'sms' => 'sms-now',
+          'historical' => 'sms-old',
+          'review' => 'review-ref',
+          _ => 'new-ref',
+        },
+      );
+      Expense sms(DateTime date) => Expense(
+        amount: 120,
+        category: 'Shopping',
+        paymentMethod: 'Card',
+        expenseDate: date.millisecondsSinceEpoch,
+        createdAt: 1,
+        updatedAt: 1,
+      );
+      final alerts = [
+        mail('sms', now, 120),
+        mail('historical', old, 120),
+        mail('review', old, 50),
+        mail('new', now, 120.01),
+        mail('second-message', now, 120.01),
+      ];
+      final notifications = <String>[];
+      Future<List<BankDebit>> sync(List<Expense> stored) =>
+          GmailAlerts.instance.processDetectedAlerts(
+            owner: 'user-1',
+            alerts: alerts,
+            recorded: {
+              '12000:sms-now',
+              '12000:sms-old',
+              if (stored.any((e) => e.amount == 50)) '5000:review-ref',
+            },
+            prefs: prefs,
+            ledger: ledger,
+            stored: stored,
+            notify: (title, _) async => notifications.add(title),
+          );
+      final stored = [
+        sms(now),
+        sms(old).copyWith(userId: 'user-1'),
+        sms(now).copyWith(userId: 'other', amount: 120.01),
+        sms(now).copyWith(type: TransactionType.income, amount: 120.01),
+      ];
+      expect(await sync(stored), isEmpty);
+      expect(
+        ledger.expenses.map((e) => e.amount),
+        unorderedEquals([50, 120.01]),
+      );
+      ledger.setExpensesForTesting([]);
+      expect(await sync([]), isEmpty);
+      expect(ledger.expenses, isEmpty);
+      expect(notifications, hasLength(1));
+      expect(await sync([sms(old).copyWith(amount: 50)]), isEmpty);
+    },
+  );
+  test(
+    'same Gmail id across mailboxes, repeated payments and SMS references',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final ledger = _RecordingExpenseProvider();
+      final now = DateTime.now();
+      BankDebit alert(String id, String? ref, {double amount = 50}) => (
+        id: id,
+        date: now,
+        amount: amount,
+        bank: 'bank.in',
+        category: 'Other',
+        paymentMethod: 'UPI',
+        payee: 'Cafe',
+        referenceDigest: ref,
+      );
+      final old = now.subtract(const Duration(days: 5));
+      final unknown = Expense(
+        amount: 50,
+        category: 'Other',
+        paymentMethod: 'UPI',
+        expenseDate: old.millisecondsSinceEpoch,
+        createdAt: 5,
+        updatedAt: 5,
+      );
+      final historical = alert('old-match', 'possible');
+      final held = await GmailAlerts.instance.processDetectedAlerts(
+        owner: 'one',
+        mailbox: 'one.test',
+        stored: [unknown],
+        prefs: prefs,
+        ledger: ledger,
+        alerts: [
+          (
+            id: historical.id,
+            date: old,
+            bank: historical.bank,
+            amount: historical.amount,
+            category: historical.category,
+            paymentMethod: historical.paymentMethod,
+            payee: historical.payee,
+            referenceDigest: historical.referenceDigest,
+          ),
+        ],
+      );
+      expect(held.single.id, 'old-match');
+      expect(ledger.expenses, isEmpty);
+      final work = GmailMailbox('work@gmail.com', 'one.work');
+      Future<List<BankDebit>> sync(
+        String box,
+        List<BankDebit> batch,
+        Set<String> saved,
+      ) => GmailAlerts.instance.processDetectedAlerts(
+        owner: 'one',
+        mailbox: box,
+        alerts: batch,
+        stored: ledger.expenses,
+        ledger: ledger,
+        prefs: prefs,
+        recorded: saved,
+        smsRecorded: const {'5000:sms'},
+        identified: {(5000, now.millisecondsSinceEpoch)},
+        summary: box == work.scope ? work : null,
+        notify: (_, __) async {},
+      );
+      await sync('one.primary', [
+        alert('msg', 'first'),
+        alert('copy', 'first'),
+      ], {});
+      expect(ledger.expenses, hasLength(1));
+      final review = await sync(
+        'one.work',
+        [
+          alert('msg', 'second'),
+          alert('forwarded', 'first'),
+          alert('sms-copy', 'sms'),
+          alert('unclear', null),
+          alert('different-amount', 'first', amount: 80),
+        ],
+        {'5000:first', '5000:sms'},
+      );
+      expect(
+        ledger.expenses.map((e) => e.amount),
+        unorderedEquals([50, 50, 80]),
+      );
+      expect(review.single.id, 'unclear');
+      expect(work.loggedCount, 2);
+      expect(work.smsCount, 1);
+      await sync(
+        'one.work',
+        [alert('sms-copy', 'sms'), alert('another', 'sms')],
+        {'5000:sms'},
+      );
+      await GmailMailbox.write(prefs, 'one', [work]);
+      final restored =
+          GmailMailbox.read(prefs, 'one', 'primary@gmail.com').single;
+      expect(restored.smsCount, 1);
+      expect(restored.loggedCount, 2);
+      expect(prefs.getStringList('gmail.seen.one.primary'), ['msg', 'copy']);
+      expect(
+        prefs.getStringList('gmail.seen.one.work'),
+        containsAll(['msg', 'forwarded', 'sms-copy']),
+      );
+      ledger.setExpensesForTesting([]);
+      expect(
+        (await sync('one.work', [alert('unclear', null)], {})).single.id,
+        'unclear',
+      );
+      expect(ledger.expenses, isEmpty);
     },
   );
 }
@@ -154,18 +506,17 @@ class _RecordingExpenseProvider extends ExpenseProvider {
   _RecordingExpenseProvider() : super(autoFetch: false);
 
   @override
-  Future<void> addExpense(
-    Expense expense, {
-    bool? familyHidden,
-    String? splitPayment,
+  Future<Expense?> addBankDebit(
+    Expense expense,
+    String owner,
+    Duration window, {
+    String? reference,
+    bool confirmed = false,
   }) async {
     setExpensesForTesting([
-      expense.copyWith(
-        id: expenses.length + 10,
-        familyHidden: familyHidden ?? expense.familyHidden,
-        splitPaymentId: splitPayment ?? expense.splitPaymentId,
-      ),
+      expense.copyWith(id: expenses.length + 10),
       ...expenses,
     ]);
+    return expenses.first;
   }
 }

@@ -1,4 +1,6 @@
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import '../../services/auth_service.dart';
+import '../../services/split_invites.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'widgets/split_group_cover.dart';
 import 'package:flutter/material.dart';
@@ -68,13 +70,13 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
   }
 
   Future<void> _shareInvite() async {
-    final webUrl =
-        kIsWeb
-            ? '${Uri.base.origin}/app/?code=${_group.inviteCode}'
-            : 'https://www.expencircle.com/app/?code=${_group.inviteCode}';
+    final code = await SplitInvite.shareCode(_group.id, _group.inviteCode);
+    if (!mounted) return;
+    final origin = kIsWeb ? Uri.base.origin : 'https://www.expencircle.com';
+    final webUrl = '$origin/join/$code';
     final shareText =
         'Join our group "${_group.name}" on ExpenCircle!\n'
-        'Invite Code: ${_group.inviteCode}\n'
+        'Invite Code: $code\n'
         'Direct link: $webUrl';
     try {
       await SharePlus.instance.share(
@@ -833,7 +835,7 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
           );
         }
 
-        final views = [
+        final tabs = <Widget>[
           // Tab 0: Expenses
           SplitExpensesView(
             group: _group,
@@ -992,6 +994,10 @@ class _SplitGroupDetailScreenState extends State<SplitGroupDetailScreen>
           ),
         ];
 
+        final views = [
+          for (var i = 0; i < tabs.length; i++)
+            TourGate(enabled: i == _currentTabIndex, child: tabs[i]),
+        ];
         final isWebRail = Responsive.useWebRail(context);
 
         return Scaffold(

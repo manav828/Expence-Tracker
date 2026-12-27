@@ -104,7 +104,7 @@ class FamilyAppScope extends ChangeNotifier {
     error = null;
     _watch();
     notifyListeners();
-    if (family) await refresh();
+    if (family) await refresh(syncPersonal: true);
   }
 
   Future<void> selectMember(String? member) =>
@@ -157,7 +157,7 @@ class FamilyAppScope extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> refresh() async {
+  Future<void> refresh({bool syncPersonal = false}) async {
     if (!active || loading) return;
     final token = generation;
     memberListRevision++;
@@ -165,6 +165,12 @@ class FamilyAppScope extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
+      // Family reads the server ledger. Flush queued writes (including native
+      // SMS entries) before user-initiated reads, never on realtime echoes.
+      if (syncPersonal && finance.contributing && selectedMember == null) {
+        await personalExpenses?.syncLocalOnResume();
+        if (_disposed || !active || token != generation) return;
+      }
       await Future.wait([
         expenses.reload(),
         reminders.loadReminders(),
@@ -472,7 +478,7 @@ class FamilyExpenses extends ExpenseProvider {
     bool forceCloudRefresh = false,
   }) => reload();
   @override
-  Future<void> refreshFromPull() => scope.refresh();
+  Future<void> refreshFromPull() => scope.refresh(syncPersonal: true);
   @override
   Future<void> syncLocalOnResume() async {
     await scope.personalExpenses?.syncLocalOnResume();

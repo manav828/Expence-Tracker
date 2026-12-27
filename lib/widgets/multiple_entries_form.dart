@@ -1,3 +1,6 @@
+import 'package:expense_tracker/services/usage_metrics.dart';
+import 'package:expense_tracker/services/play_prompts.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'dart:async';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
@@ -339,6 +342,10 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
         break;
       }
       savedCount++;
+      PlayPrompts.saved();
+      if (expense.type == TransactionType.expense) {
+        UsageMetrics.record(UsageEvent.expenseCreated);
+      }
       final receipt = expense.receiptUrl;
       if (receipt != null) {
         _draftReceipts.remove(receipt);
@@ -355,11 +362,11 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
     if (!mounted) return;
     if (savedCount == drafts.length) {
       final noun = savedCount == 1 ? 'entry' : 'entries';
-      final budgetNotice =
-          exceededCategories.isEmpty
-              ? ''
-              : ' Budget exceeded for ${exceededCategories.join(', ')}.';
-      unawaited(AppHaptics.selectionPulse());
+      // The banner already identifies the most recent over-limit category.
+      final budgetNotice = exceededCategories.length > 1
+          ? ' ${exceededCategories.length} budgets exceeded.'
+          : '';
+      unawaited(AppHaptics.successPulse());
       navigator.pop();
       messenger.showSnackBar(
         SnackBar(content: Text('Saved $savedCount $noun.$budgetNotice')),
@@ -489,7 +496,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
             ? 'Record an inflow into your personal ledger'
             : 'Record an outflow into your personal ledger';
 
-    return PopScope(
+    return Walkthrough('entries.add', child: PopScope(
       canPop: !_saving,
       child: Scaffold(
         backgroundColor: bgColor,
@@ -604,44 +611,19 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (_entries.length == 1) _typeToggle(_entries.single),
+                          if (_entries.length == 1) TourTip(1, 'Expense or income?', 'Choose whether money went out or came in. Each type has its own categories.', child: _typeToggle(_entries.single)),
                           for (final (index, entry) in _entries.indexed) ...[
                             AppReveal(
                               key: ObjectKey(entry),
-                              child: _buildEntry(entry, index),
+                              child: index == 0
+                                  ? TourTip(2, 'Fill in the details', 'Choose a category and payment method, enter the amount and check the date.', child: _buildEntry(entry, index))
+                                  : _buildEntry(entry, index),
                             ),
-                            const SizedBox(height: 10),
-                            TransactionDetailsExpander(
-                              key: _EntryDetailsKey(entry),
-                              hidden: entry.familyHidden,
-                              onHiddenChanged:
-                                  (value) => setState(
-                                    () => entry.familyHidden = value,
-                                  ),
-                              hasReceipt: entry.receiptUrl != null,
-                              receipt: ExpenseReceiptSection(
-                                receiptUrl: entry.receiptUrl,
-                                title:
-                                    entry.note.trim().isEmpty
-                                        ? '${entry.category} Bill'
-                                        : entry.note.trim(),
-                                onAttach:
-                                    _saving
-                                        ? null
-                                        : () => _attachReceipt(entry),
-                                onRemove:
-                                    _saving
-                                        ? null
-                                        : () => setState(
-                                          () => _discardReceipt(entry),
-                                        ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 16),
                           ],
-                          _AddAnotherEntryButton(
+                          TourTip(4, 'Record several at once', 'Add another entry to save multiple transactions together.', child: _AddAnotherEntryButton(
                             onPressed: _saving ? null : _addEntry,
-                          ),
+                          )),
                         ],
                       ),
                     ),
@@ -708,7 +690,7 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildEntry(_EntryDraft entry, int index) {
@@ -932,6 +914,33 @@ class _MultipleEntriesFormState extends State<MultipleEntriesForm> {
               ],
               const SizedBox(height: 8),
               date,
+              const Divider(height: 20),
+              TourTip(3, 'Receipt and privacy', 'Expand to attach a receipt or hide the details of this transaction from your family.', enabled: index == 0, child: TransactionDetailsExpander(
+                key: _EntryDetailsKey(entry),
+                hidden: entry.familyHidden,
+                onHiddenChanged:
+                    (value) => setState(
+                      () => entry.familyHidden = value,
+                    ),
+                hasReceipt: entry.receiptUrl != null,
+                receipt: ExpenseReceiptSection(
+                  receiptUrl: entry.receiptUrl,
+                  title:
+                      entry.note.trim().isEmpty
+                          ? '${entry.category} Bill'
+                          : entry.note.trim(),
+                  onAttach:
+                      _saving
+                          ? null
+                          : () => _attachReceipt(entry),
+                  onRemove:
+                      _saving
+                          ? null
+                          : () => setState(
+                            () => _discardReceipt(entry),
+                          ),
+                ),
+              )),
             ],
           );
         },

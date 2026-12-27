@@ -1,3 +1,7 @@
+import 'package:expense_tracker/services/usage_metrics.dart';
+import '../widgets/analytics_period_bar.dart';
+import '../widgets/common/reading_layout.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:expense_tracker/core/theme/app_palette.dart';
@@ -18,14 +22,17 @@ import '../widgets/breakdown_ad_footer.dart';
 import '../widgets/add_expense_sheet.dart';
 import '../utils/category_icons.dart';
 import '../utils/haptics.dart';
+import '../utils/analytics_comparison.dart';
 
 class AnalyticsScreen extends StatefulWidget {
+  final Widget? scrollHeader;
   final String initialViewMode;
   final ValueNotifier<String>? viewModeNotifier;
 
   const AnalyticsScreen({
     super.key,
-    this.initialViewMode = 'list',
+    this.scrollHeader,
+    this.initialViewMode = 'chart',
     this.viewModeNotifier,
   });
 
@@ -36,21 +43,20 @@ class AnalyticsScreen extends StatefulWidget {
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
   // --- View Mode: 'list' (Ledger), 'calendar' (Calendar Grid), or 'chart' (Breakdown) ---
   late String _viewMode;
+  final _reportScroll = ScrollController(keepScrollOffset: false);
+  final _periodHeader = GlobalKey();
 
   // --- Date Range State ---
   late DateTimeRange _dateRange;
 
-  // Specific Day Filter (if user picks a single date via picker)
-  DateTime? _selectedSpecificDate;
-
-  // Selected Day within Calendar View
-  int? _selectedCalendarDay;
+  late DateTime _calendarDate;
 
   // --- Filter & Search State ---
   String? _familyRangeKey;
   String? _familyDayKey;
   bool _familyLoading = false;
   String? _familyError;
+  bool _searchOpen = false;
   String _searchQuery = '';
   String? _selectedCategoryFilter;
   TransactionType? _selectedCategoryType;
@@ -110,9 +116,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   void initState() {
     super.initState();
     _viewMode = widget.viewModeNotifier?.value ?? widget.initialViewMode;
+    UsageMetrics.report(_viewMode);
     widget.viewModeNotifier?.addListener(_onExternalViewModeChanged);
-    _setDateRangePreset('This Month', notify: false);
-    _selectedCalendarDay = DateTime.now().day;
+    final now = DateTime.now();
+    _dateRange = AnalyticsPeriod.thisMonth.range(now);
+    _calendarDate = DateUtils.dateOnly(now);
   }
 
   void _onExternalViewModeChanged() {
@@ -125,8 +133,17 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   void _setViewMode(String mode) async {
     if (mode == 'calendar' &&
         (!await MembershipAccess.allowPlus(context, 'Spending calendar') ||
-            !mounted))
+            !mounted)) {
       return;
+    }
+    if (_viewMode != mode && _reportScroll.hasClients) {
+      // Start the new section at its first row without bringing a hidden header back.
+      final height = _periodHeader.currentContext?.size?.height;
+      if (height != null && _reportScroll.offset > height) {
+        _reportScroll.jumpTo(height);
+      }
+    }
+    if (_viewMode != mode) UsageMetrics.report(mode);
     setState(() => _viewMode = mode);
     if (widget.viewModeNotifier != null &&
         widget.viewModeNotifier!.value != mode) {
@@ -137,95 +154,51 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   @override
   void dispose() {
     widget.viewModeNotifier?.removeListener(_onExternalViewModeChanged);
+    _reportScroll.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
-  void _setDateRangePreset(String preset, {bool notify = true}) {
-    if (preset == 'Custom') {
-      _pickCustomDateOrRange(context);
-      return;
-    }
-
-    final now = DateTime.now();
-    DateTime start;
-    DateTime end;
-
-    switch (preset) {
-      case 'This Month':
-        start = DateTime(now.year, now.month, 1);
-        end = DateTime(now.year, now.month + 1, 0, 23, 59, 59, 999);
-        break;
-      case 'Last Month':
-        start = DateTime(now.year, now.month - 1, 1);
-        end = DateTime(now.year, now.month, 0, 23, 59, 59, 999);
-        break;
-      case 'Last 30 Days':
-        start = DateTime(now.year, now.month, now.day - 30);
-        end = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-        break;
-      case 'This Year':
-        start = DateTime(now.year, 1, 1);
-        end = DateTime(now.year, 12, 31, 23, 59, 59, 999);
-        break;
-      default:
-        start = DateTime(now.year, now.month, 1);
-        end = DateTime(now.year, now.month + 1, 0, 23, 59, 59, 999);
-    }
-
-    final newDay =
-        (start.year == now.year && start.month == now.month) ? now.day : 1;
-
-    if (notify) {
-      setState(() {
-        _dateRange = DateTimeRange(start: start, end: end);
-        _selectedSpecificDate = null;
-        _selectedCalendarDay = newDay;
-        _selectedExpenseSliceCategory = null;
-        _selectedIncomeSliceCategory = null;
-      });
-    } else {
-      _dateRange = DateTimeRange(start: start, end: end);
-      _selectedSpecificDate = null;
-      _selectedCalendarDay = newDay;
+  void _applyPeriod(DateTimeRange range) {
+    final today = DateUtils.dateOnly(DateTime.now());
+    setState(() {
+      _dateRange = range;
+      _calendarDate =
+          today.isBefore(range.start) || today.isAfter(range.end)
+              ? range.start
+              : today;
       _selectedExpenseSliceCategory = null;
       _selectedIncomeSliceCategory = null;
-    }
+    });
   }
 
-  Future<void> _showMonthYearPicker(BuildContext context) async {
-    final now = DateTime.now();
-    final selected = await showDatePicker(
-      context: context,
-      initialDate: _dateRange.start,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(now.year + 5),
-      initialDatePickerMode: DatePickerMode.year,
-      helpText: 'SELECT MONTH & YEAR',
-    );
-    if (selected != null && mounted) {
+  bool _canShiftMonth(int offset) {
+    final month = DateTime(_calendarDate.year, _calendarDate.month + offset);
+    if (month.year < 2020 || month.year > DateTime.now().year + 5) return false;
+    if (_dateRange == AnalyticsPeriod.thisMonth.range(_calendarDate)) {
+      return true;
+    }
+    return !month.isAfter(_dateRange.end) &&
+        DateTime(month.year, month.month + 1).isAfter(_dateRange.start);
+  }
+
+  void _shiftMonth(int offset) {
+    final month = DateTime(_calendarDate.year, _calendarDate.month + offset);
+    if (DateUtils.isSameMonth(_dateRange.start, _dateRange.end)) {
+      _applyPeriod(AnalyticsPeriod.thisMonth.range(month));
+    } else {
       setState(() {
-        final start = DateTime(selected.year, selected.month, 1);
-        final end = DateTime(
-          selected.year,
-          selected.month + 1,
-          0,
-          23,
-          59,
-          59,
-          999,
-        );
-        _dateRange = DateTimeRange(start: start, end: end);
-        _selectedSpecificDate = null;
-        _selectedCalendarDay =
-            (start.year == now.year && start.month == now.month) ? now.day : 1;
-        _selectedExpenseSliceCategory = null;
-        _selectedIncomeSliceCategory = null;
+        _calendarDate =
+            month.isBefore(_dateRange.start) ? _dateRange.start : month;
       });
     }
   }
 
-  void _showFilterOptionsSheet(BuildContext context) {
+  void _showFilterOptionsSheet(
+    BuildContext context,
+    Map<String, double> categories,
+    int count,
+  ) {
     final provider = Provider.of<ExpenseProvider>(context, listen: false);
 
     // Extract only user-configured and user-created payment methods (no static or fake methods)
@@ -262,7 +235,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
             return SafeArea(
-              child: Padding(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -287,7 +260,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Filter & Sort Ledger',
+                          'Filter & sort',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
@@ -302,6 +275,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           onPressed: () {
                             setState(() {
                               _selectedPaymentFilter = null;
+                              _selectedCategoryFilter = null;
+                              _selectedCategoryType = null;
                               _sortBy = 'date_desc';
                             });
                             Navigator.pop(ctx);
@@ -319,6 +294,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 12),
+                    _buildCategoryChipsRow(
+                      categories,
+                      count,
+                      () => setModalState(() {}),
                     ),
                     const SizedBox(height: 12),
                     Text(
@@ -446,185 +427,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     );
   }
 
-  void _shiftMonth(int offset) {
-    setState(() {
-      final currentStart = _dateRange.start;
-      final newMonth = DateTime(
-        currentStart.year,
-        currentStart.month + offset,
-        1,
-      );
-      final newEnd = DateTime(
-        newMonth.year,
-        newMonth.month + 1,
-        0,
-        23,
-        59,
-        59,
-        999,
-      );
-      _dateRange = DateTimeRange(start: newMonth, end: newEnd);
-      _selectedSpecificDate = null;
-
-      final now = DateTime.now();
-      if (newMonth.year == now.year && newMonth.month == now.month) {
-        _selectedCalendarDay = now.day;
-      } else {
-        _selectedCalendarDay = 1;
-      }
-    });
-  }
-
-  Future<void> _pickCustomDateOrRange(BuildContext context) async {
-    final now = DateTime.now();
-
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: AppPalette.adapt(
-        context,
-        Colors.white,
-        AppColorRole.surface,
-      ),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder:
-          (ctx) => SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 38,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.black12,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Filter Expenses by Date',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppPalette.adapt(
-                        context,
-                        Color(0xFF212510),
-                        AppColorRole.text,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  ListTile(
-                    leading: Icon(
-                      Icons.calendar_today,
-                      color: AppPalette.adapt(
-                        context,
-                        AppColors.primary,
-                        AppColorRole.accent,
-                      ),
-                    ),
-                    title: const Text(
-                      'Pick a Specific Day',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: const Text(
-                      'View transactions from an exact single date',
-                    ),
-                    onTap: () => Navigator.pop(ctx, 'single'),
-                  ),
-                  ListTile(
-                    leading: Icon(
-                      Icons.calendar_month,
-                      color: AppPalette.adapt(
-                        context,
-                        Color(0xFF426F8C),
-                        AppColorRole.secondary,
-                      ),
-                    ),
-                    title: const Text(
-                      'Pick a Custom Date Range',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: const Text('Choose starting and ending dates'),
-                    onTap: () => Navigator.pop(ctx, 'range'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-    );
-
-    if (choice == 'single' && context.mounted) {
-      final pickedDate = await showDatePicker(
-        context: context,
-        initialDate: _selectedSpecificDate ?? now,
-        firstDate: DateTime(2020),
-        lastDate: DateTime(now.year + 5),
-      );
-
-      if (pickedDate != null && mounted) {
-        setState(() {
-          _selectedSpecificDate = pickedDate;
-          _selectedCalendarDay = pickedDate.day;
-          _selectedExpenseSliceCategory = null;
-          _selectedIncomeSliceCategory = null;
-          _dateRange = DateTimeRange(
-            start: DateTime(pickedDate.year, pickedDate.month, 1),
-            end: DateTime(
-              pickedDate.year,
-              pickedDate.month + 1,
-              0,
-              23,
-              59,
-              59,
-              999,
-            ),
-          );
-        });
-      }
-    } else if (choice == 'range' && context.mounted) {
-      final pickedRange = await showDateRangePicker(
-        context: context,
-        firstDate: DateTime(2020),
-        lastDate: DateTime(now.year + 5),
-        initialDateRange: _dateRange,
-        helpText: 'SELECT EXPENSE DATE RANGE',
-      );
-
-      if (pickedRange != null && mounted) {
-        setState(() {
-          _dateRange = DateTimeRange(
-            start: pickedRange.start,
-            end: DateTime(
-              pickedRange.end.year,
-              pickedRange.end.month,
-              pickedRange.end.day,
-              23,
-              59,
-              59,
-              999,
-            ),
-          );
-          _selectedSpecificDate = null;
-          _selectedExpenseSliceCategory = null;
-          _selectedIncomeSliceCategory = null;
-        });
-      }
-    }
-  }
-
   void _clearAllFilters() {
     setState(() {
       _searchQuery = '';
       _selectedCategoryFilter = null;
       _selectedCategoryType = null;
       _selectedPaymentFilter = null;
-      _selectedSpecificDate = null;
       _searchController.clear();
-      _setDateRangePreset('This Month');
+      _searchOpen = false;
+      _sortBy = 'date_desc';
     });
   }
 
@@ -632,12 +443,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   Widget build(BuildContext context) {
     return Consumer<ExpenseProvider>(
       builder: (context, provider, child) {
+        final comparison = AnalyticsComparison.forMonth(
+          _dateRange,
+          DateTime.now(),
+        );
         if (provider.isFamilyScope) {
-          final requestedStart = _dateRange.start.subtract(
-            Duration(
-              days: _dateRange.end.difference(_dateRange.start).inDays + 1,
-            ),
-          );
+          final requestedStart = comparison?.start ?? _dateRange.start;
           final key =
               '${requestedStart.toIso8601String()}/${_dateRange.end.toIso8601String()}';
           if (_familyRangeKey != key) {
@@ -651,45 +462,41 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   _dateRange.end,
                 );
               } catch (_) {
-                if (mounted && _familyRangeKey == key)
+                if (mounted && _familyRangeKey == key) {
                   _familyError =
-                      'Family analytics could not load. Pull down or retry.';
+                      'Family analytics could not load. Tap Retry to try again.';
+                }
               } finally {
-                if (mounted && _familyRangeKey == key)
+                if (mounted && _familyRangeKey == key) {
                   setState(() => _familyLoading = false);
+                }
               }
             });
           }
-          if (_familyLoading || _familyError != null)
-            return Column(
-              children: [
-                _buildHeaderControls(context),
-                if (provider.isFamilyScope) const FamilyMemberFilter(),
-                Expanded(
+          if (_familyLoading || _familyError != null) {
+            return _report(context, provider, [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
                   child: Center(
-                    child:
-                        _familyLoading
-                            ? const CircularProgressIndicator()
-                            : Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(_familyError!),
-                                TextButton(
-                                  onPressed:
-                                      () => setState(
-                                        () => _familyRangeKey = null,
-                                      ),
-                                  child: const Text('Retry'),
-                                ),
-                              ],
-                            ),
+                    child: _familyLoading
+                        ? const CircularProgressIndicator()
+                        : Column(
+                            children: [
+                              Text(_familyError!),
+                              TextButton(
+                                onPressed: () => setState(() => _familyRangeKey = null),
+                                child: const Text('Retry'),
+                              ),
+                            ],
+                          ),
                   ),
                 ),
-              ],
-            );
+              ),
+            ]);
+          }
         }
-
-        // 1. Transactions strictly within selected date range
+        // Transactions strictly within the selected period.
         final rangeAllTransactions =
             provider.analysisForRange(_dateRange.start, _dateRange.end).where((
               e,
@@ -709,7 +516,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         final rangeIncomes =
             rangeAllTransactions.where((e) => e.isIncome).toList();
 
-        // 2. Further filtered transactions for ledger (supports both income and expense in ledger timeline)
+        // Family category totals can include private amounts. Only show permitted rows.
         final ledgerSource =
             provider.isFamilyScope
                 ? provider.expenses.where(
@@ -720,14 +527,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 : rangeAllTransactions;
         final ledgerAll =
             ledgerSource.where((e) {
-              if (_selectedSpecificDate != null) {
-                final sd = _selectedSpecificDate!;
-                if (e.dateTime.year != sd.year ||
-                    e.dateTime.month != sd.month ||
-                    e.dateTime.day != sd.day) {
-                  return false;
-                }
-              }
               if (_selectedCategoryFilter != null &&
                   (e.type != _selectedCategoryType ||
                       e.category.trim().toLowerCase() !=
@@ -750,64 +549,27 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               return true;
             }).toList();
 
-        final ledgerExpenses = ledgerAll.where((e) => e.isExpense).toList();
-
         // Total Expenses: Strictly expenses (NEVER includes salary / income!)
         final totalSpent = rangeExpenses.fold(0.0, (sum, e) => sum + e.amount);
         final totalIncome = rangeIncomes.fold(0.0, (sum, e) => sum + e.amount);
-        final filteredSpent = ledgerExpenses.fold(
-          0.0,
-          (sum, e) => sum + e.amount,
-        );
-
         final hasActiveFilters =
             _viewMode == 'list' &&
             (_selectedCategoryFilter != null ||
                 _selectedPaymentFilter != null ||
-                _selectedSpecificDate != null ||
                 _searchQuery.isNotEmpty ||
                 _sortBy != 'date_desc');
 
-        // Group EXPENSE spend by day for sparkline (Strictly expenses only!)
-        final Map<DateTime, double> dayTotals = {};
-        for (var e in (hasActiveFilters ? ledgerExpenses : rangeExpenses).where(
-          (e) => e.hasExactDate,
-        )) {
-          final dayKey = DateTime(
-            e.dateTime.year,
-            e.dateTime.month,
-            e.dateTime.day,
-          );
-          dayTotals[dayKey] = (dayTotals[dayKey] ?? 0.0) + e.amount;
-        }
-
-        // Compare with previous month EXPENSES (strictly e.isExpense)
-        double vsLastMonthPercent = 0.0;
-        bool hasPrevComparison = false;
-        final rangeDuration = _dateRange.end.difference(_dateRange.start);
-        final prevRangeStart = _dateRange.start.subtract(
-          Duration(days: rangeDuration.inDays + 1),
-        );
-        final prevRangeEnd = _dateRange.start.subtract(
-          const Duration(milliseconds: 1),
-        );
-
-        final prevExpenses = provider
-            .analysisForRange(prevRangeStart, prevRangeEnd)
-            .where((e) {
-              final d = e.dateTime;
-              return e.isExpense &&
-                  d.isAfter(
-                    prevRangeStart.subtract(const Duration(milliseconds: 1)),
-                  ) &&
-                  d.isBefore(prevRangeEnd.add(const Duration(milliseconds: 1)));
-            });
-        final prevTotal = prevExpenses.fold(0.0, (s, e) => s + e.amount);
-        if (prevTotal > 0) {
-          vsLastMonthPercent = ((totalSpent - prevTotal) / prevTotal) * 100;
-          hasPrevComparison = true;
-        }
-
+        final previous =
+            comparison == null
+                ? <Expense>[]
+                : provider.analysisForRange(
+                  comparison.start,
+                  provider.isFamilyScope
+                      ? _dateRange.start.subtract(
+                        const Duration(milliseconds: 1),
+                      )
+                      : comparison.end,
+                );
         // Group spend by expense category
         final Map<String, double> categorySpendMap = {};
         for (var e in rangeExpenses) {
@@ -822,880 +584,377 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               (categoryIncomeMap[e.category] ?? 0.0) + e.amount;
         }
 
-        return Scaffold(
-          backgroundColor: AppPalette.adapt(
-            context,
-            const Color(0xFFF8F9FD),
-            AppColorRole.subtle,
-          ),
-          body: Column(
-            children: [
-              // 1. Sleek Sticky Header (Date navigation, month dropdown, select date pill, presets)
-              _buildHeaderControls(context),
-              if (provider.isFamilyScope) const FamilyMemberFilter(),
-
-              // 2. Main Scrollable Content
-              Expanded(
-                child: ListView(
-                  padding: Responsive.pagePadding(
-                    context,
-                    bottomMobile: 80,
-                    bottomWeb: 32,
-                  ),
-                  children: [
-                    ResponsiveCenter(
-                      maxWidth: AppBreakpoints.contentMaxWidth,
-                      padding: EdgeInsets.zero,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (provider.scopeNotice != null)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Text(
-                                provider.scopeNotice!,
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                            ),
-                          // Hero Summary Card (Total Expenses, trend, sparkline)
-                          _buildSummaryCard(
-                            totalSpent: totalSpent,
-                            filteredSpent: filteredSpent,
-                            totalCount: rangeExpenses.fold<int>(
-                              0,
-                              (n, e) => n + e.recordCount,
-                            ),
-                            filteredCount: ledgerExpenses.length,
-                            vsLastMonthPercent: vsLastMonthPercent,
-                            hasPrevComparison: hasPrevComparison,
-                            dayTotals: dayTotals,
-                            hasActiveFilters: hasActiveFilters,
-                          ),
-                          const SizedBox(height: 12),
-
-                          // 3-Way Mode Switcher: Ledger | Calendar | Breakdown
-                          Align(
-                            alignment:
-                                Responsive.useWebRail(context)
-                                    ? Alignment.centerLeft
-                                    : Alignment.center,
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth:
-                                    Responsive.useWebRail(context)
-                                        ? 480
-                                        : double.infinity,
-                              ),
-                              child: _buildModeSwitcher(),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-
-                          if (_viewMode == 'list') ...[
-                            // Search & Filter Bar
-                            _buildSearchAndFilterBar(),
-                            const SizedBox(height: 10),
-
-                            // Category Filter Chips (count reflects all ledger items: expenses + incomes)
-                            _buildCategoryChipsRow(
-                              categorySpendMap,
-                              rangeAllTransactions.length,
-                            ),
-                            const SizedBox(height: 12),
-
-                            // Active Filters Indicator (if any)
-                            if (hasActiveFilters) _buildActiveFilterBanner(),
-
-                            // Grouped Transactions Ledger in Timeline View with Payment Time
-                            _buildTransactionsLedger(ledgerAll, provider),
-                            if (provider.hasMoreLedger)
-                              TextButton(
-                                onPressed: provider.loadMoreLedger,
-                                child: const Text(
-                                  'Load more family transactions',
-                                ),
-                              ),
-                          ] else if (_viewMode == 'calendar') ...[
-                            // Interactive Calendar Grid & Day Outflow View
-                            _buildCalendarView(rangeExpenses, provider),
-                          ] else ...[
-                            // Breakdown View: Separate Expandable Expense & Income Cards
-                            _buildCategoryBreakdownSection(
-                              categorySpendMap: categorySpendMap,
-                              totalSpent: totalSpent,
-                              rangeExpenses: rangeExpenses,
-                              categoryIncomeMap: categoryIncomeMap,
-                              totalIncome: totalIncome,
-                              rangeIncomes: rangeIncomes,
-                            ),
-                            if (rangeAllTransactions.isNotEmpty &&
-                                MobileAdsService.instance.breakdownUnitId !=
-                                    null &&
-                                AuthService.instance.currentUser?.isAnonymous ==
-                                    false)
-                              BreakdownAdFooter(
-                                key: ValueKey((
-                                  _dateRange.start,
-                                  _dateRange.end,
-                                  _isExpenseBreakdownExpanded,
-                                  _isIncomeBreakdownExpanded,
-                                )),
-                              ),
-                          ],
-                        ],
-                      ),
+        return Walkthrough(
+          'analytics.$_viewMode',
+          child: Scaffold(
+            backgroundColor: AppPalette.adapt(
+              context,
+              AppColors.background,
+              AppColorRole.background,
+            ),
+            body: _report(context, provider, [
+              if (_viewMode == 'list')
+                SliverToBoxAdapter(
+                  child: ResponsiveCenter(
+                    maxWidth: AppBreakpoints.contentMaxWidth,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: _transactionTools(
+                      ledgerAll.length,
+                      hasActiveFilters,
+                      provider.hasMoreLedger,
+                      categorySpendMap,
+                      ledgerSource.length,
                     ),
-                  ],
+                  ),
+                ),
+              SliverPadding(
+                padding: Responsive.pagePadding(
+                  context,
+                  bottomMobile: 16,
+                  bottomWeb: 32,
+                ).copyWith(top: 4),
+                sliver: SliverToBoxAdapter(
+                  child: ResponsiveCenter(
+                    maxWidth: AppBreakpoints.contentMaxWidth,
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (provider.scopeNotice != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Text(
+                              provider.scopeNotice!,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
+
+                        if (_viewMode == 'list') ...[
+                          _buildTransactionsLedger(ledgerAll, provider),
+                          if (provider.hasMoreLedger)
+                            TextButton(
+                              onPressed: provider.loadMoreLedger,
+                              child: const Text(
+                                'Load more family transactions',
+                              ),
+                            ),
+                        ] else if (_viewMode == 'calendar') ...[
+                          // Interactive Calendar Grid & Day Outflow View
+                          _buildCalendarView(rangeExpenses, provider),
+                        ] else ...[
+                          // Breakdown View: Separate Expandable Expense & Income Cards
+                          _buildCategoryBreakdownSection(
+                            comparison: comparison,
+                            previous: previous,
+                            categorySpendMap: categorySpendMap,
+                            totalSpent: totalSpent,
+                            rangeExpenses: rangeExpenses,
+                            categoryIncomeMap: categoryIncomeMap,
+                            totalIncome: totalIncome,
+                            rangeIncomes: rangeIncomes,
+                          ),
+                          if (rangeAllTransactions.isNotEmpty &&
+                              MobileAdsService.instance.breakdownUnitId !=
+                                  null &&
+                              AuthService.instance.currentUser?.isAnonymous ==
+                                  false)
+                            BreakdownAdFooter(
+                              key: ValueKey((
+                                _dateRange.start,
+                                _dateRange.end,
+                                _isExpenseBreakdownExpanded,
+                                _isIncomeBreakdownExpanded,
+                              )),
+                            ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ],
+            ]),
           ),
         );
       },
     );
   }
 
-  // --- 1. Sleek Header with Month/Year dropdown, Select Date pill, and Presets ---
-  Widget _buildHeaderControls(BuildContext context) {
-    final isSingleMonth =
-        _dateRange.start.year == _dateRange.end.year &&
-        _dateRange.start.month == _dateRange.end.month &&
-        _dateRange.start.day == 1 &&
-        _dateRange.end.day >= 28;
-
-    final monthTitle =
-        isSingleMonth
-            ? DateFormat('MMMM yyyy').format(_dateRange.start)
-            : '${DateFormat('d MMM').format(_dateRange.start)} – ${DateFormat('d MMM yyyy').format(_dateRange.end)}';
-
-    return Container(
-      color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
-      padding:
-          Responsive.useWebRail(context)
-              ? const EdgeInsets.fromLTRB(24, 10, 24, 12)
-              : const EdgeInsets.fromLTRB(16, 8, 16, 10),
-      child: ResponsiveCenter(
-        maxWidth: AppBreakpoints.contentMaxWidth,
-        padding: EdgeInsets.zero,
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // Month Shifter & Month Dropdown (< October 2026 ˇ >)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      onPressed: () => _shiftMonth(-1),
-                      icon: Icon(
-                        Icons.chevron_left,
-                        size: 24,
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFF212510),
-                          AppColorRole.text,
-                        ),
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      tooltip: 'Previous Month',
-                    ),
-                    const SizedBox(width: 8),
-                    InkWell(
-                      onTap: () => _showMonthYearPicker(context),
-                      borderRadius: BorderRadius.circular(8),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 4,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              monthTitle,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: AppPalette.adapt(
-                                  context,
-                                  Color(0xFF212510),
-                                  AppColorRole.text,
-                                ),
-                                letterSpacing: -0.3,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              size: 20,
-                              color: AppPalette.adapt(
-                                context,
-                                Color(0xFF64748B),
-                                AppColorRole.muted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      onPressed: () => _shiftMonth(1),
-                      icon: Icon(
-                        Icons.chevron_right,
-                        size: 24,
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFF212510),
-                          AppColorRole.text,
-                        ),
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      tooltip: 'Next Month',
-                    ),
-                  ],
-                ),
-                // Select Date Pill Button
-                InkWell(
-                  onTap: () => _pickCustomDateOrRange(context),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppPalette.adapt(
-                        context,
-                        const Color(0xFFF1F5F9),
-                        AppColorRole.subtle,
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: AppPalette.adapt(
-                          context,
-                          const Color(0xFFE2E8F0),
-                          AppColorRole.subtle,
-                        ),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.calendar_month_outlined,
-                          size: 15,
-                          color: AppPalette.adapt(
-                            context,
-                            Color(0xFF475569),
-                            AppColorRole.secondaryText,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          _selectedSpecificDate != null
-                              ? DateFormat(
-                                'd MMM',
-                              ).format(_selectedSpecificDate!)
-                              : 'Select Date',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: AppPalette.adapt(
-                              context,
-                              Color(0xFF475569),
-                              AppColorRole.secondaryText,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // --- 2. Hero Summary Card (Clean Gradient Card without dense stat boxes) ---
-  Widget _buildSummaryCard({
-    required double totalSpent,
-    required double filteredSpent,
-    required int totalCount,
-    required int filteredCount,
-    required double vsLastMonthPercent,
-    required bool hasPrevComparison,
-    required Map<DateTime, double> dayTotals,
-    required bool hasActiveFilters,
-  }) {
-    final isShowingFiltered =
-        hasActiveFilters &&
-        (filteredSpent != totalSpent || filteredCount != totalCount);
-    final displayAmount = isShowingFiltered ? filteredSpent : totalSpent;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppPalette.adapt(
-          context,
-          AppColors.surface,
-          AppColorRole.surface,
-        ),
-        border: Border.all(
-          color: AppPalette.adapt(
-            context,
-            AppColors.borderSubtle,
-            AppColorRole.border,
+  Widget _report(
+    BuildContext context,
+    ExpenseProvider provider,
+    List<Widget> content,
+  ) {
+    return CustomScrollView(
+      key: ValueKey(_dateRange),
+      controller: _reportScroll,
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            key: _periodHeader,
+            children: [
+              if (widget.scrollHeader != null) widget.scrollHeader!,
+              _buildHeaderControls(context),
+              if (provider.isFamilyScope) const FamilyMemberFilter(),
+            ],
           ),
         ),
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0x06000000),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(26),
-        child: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Header Row: Total Expenses title + transaction count badge
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        isShowingFiltered
-                            ? 'FILTERED EXPENSES'
-                            : 'TOTAL EXPENSES',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.9,
-                          color: AppPalette.adapt(
-                            context,
-                            AppColors.textMuted,
-                            AppColorRole.muted,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppPalette.adapt(
-                            context,
-                            AppColors.primaryLight,
-                            AppColorRole.accentFill,
-                          ),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: AppPalette.adapt(
-                              context,
-                              AppColors.borderSubtle,
-                              AppColorRole.border,
-                            ),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.receipt_long,
-                              size: 13,
-                              color: AppPalette.adapt(
-                                context,
-                                AppColors.textPrimary,
-                                AppColorRole.text,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              isShowingFiltered
-                                  ? '$filteredCount of $totalCount ${totalCount == 1 ? 'item' : 'items'}'
-                                  : '$totalCount ${totalCount == 1 ? 'transaction' : 'transactions'}',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: AppPalette.adapt(
-                                  context,
-                                  AppColors.textPrimary,
-                                  AppColorRole.text,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Main Row: Big Amount + Trend Badge on left, Mini Sparkline on right
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                '₹\u00A0${NumberFormat('#,##,##0.00', 'en_IN').format(displayAmount)}',
-                                maxLines: 1,
-                                softWrap: false,
-                                style: TextStyle(
-                                  fontSize: 30,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppPalette.adapt(
-                                    context,
-                                    AppColors.textPrimary,
-                                    AppColorRole.text,
-                                  ),
-                                  letterSpacing: -0.6,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            if (hasPrevComparison)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 9,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color:
-                                      vsLastMonthPercent > 0
-                                          ? const Color(
-                                            0xFFFCA5A5,
-                                          ).withValues(alpha: 0.18)
-                                          : AppColors.primary.withValues(
-                                            alpha: 0.18,
-                                          ),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color:
-                                        vsLastMonthPercent > 0
-                                            ? const Color(
-                                              0xFFFCA5A5,
-                                            ).withValues(alpha: 0.35)
-                                            : AppColors.primary.withValues(
-                                              alpha: 0.35,
-                                            ),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      vsLastMonthPercent > 0
-                                          ? Icons.trending_up_rounded
-                                          : Icons.trending_down_rounded,
-                                      size: 13,
-                                      color:
-                                          vsLastMonthPercent > 0
-                                              ? AppPalette.adapt(
-                                                context,
-                                                AppColors.error,
-                                                AppColorRole.danger,
-                                              )
-                                              : AppPalette.adapt(
-                                                context,
-                                                AppColors.primary,
-                                                AppColorRole.accent,
-                                              ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      '${vsLastMonthPercent.abs().toStringAsFixed(0)}% vs last month',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color:
-                                            vsLastMonthPercent > 0
-                                                ? AppPalette.adapt(
-                                                  context,
-                                                  AppColors.error,
-                                                  AppColorRole.danger,
-                                                )
-                                                : AppPalette.adapt(
-                                                  context,
-                                                  AppColors.primary,
-                                                  AppColorRole.accent,
-                                                ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            else
-                              Text(
-                                isShowingFiltered
-                                    ? 'Filtered by active criteria'
-                                    : 'Recorded in active period',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppPalette.adapt(
-                                    context,
-                                    AppColors.textMuted,
-                                    AppColorRole.muted,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      // Mini vertical bar sparkline
-                      _buildMiniBarSparkline(
-                        dayTotals,
-                        _dateRange,
-                        onDarkBg: false,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // --- Mini Bar Sparkline ---
-  Widget _buildMiniBarSparkline(
-    Map<DateTime, double> dayTotals,
-    DateTimeRange range, {
-    bool onDarkBg = false,
-  }) {
-    const numBars = 12;
-    final start = range.start;
-    final totalDurationMs = (range.end.millisecondsSinceEpoch -
-            start.millisecondsSinceEpoch)
-        .clamp(1, 999999999999);
-    final bucketDurationMs = (totalDurationMs / numBars).round().clamp(
-      1,
-      totalDurationMs,
-    );
-
-    final bucketValues = List<double>.filled(numBars, 0.0);
-    for (var entry in dayTotals.entries) {
-      final offsetMs =
-          entry.key.millisecondsSinceEpoch - start.millisecondsSinceEpoch;
-      if (offsetMs >= 0) {
-        int idx = (offsetMs / bucketDurationMs).floor().clamp(0, numBars - 1);
-        bucketValues[idx] += entry.value;
-      }
-    }
-
-    double maxVal = bucketValues.fold(0.0, (max, v) => v > max ? v : max);
-    if (maxVal <= 0) maxVal = 1.0;
-
-    return SizedBox(
-      height: 44,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: List.generate(numBars, (i) {
-          final val = bucketValues[i];
-          final fraction = (val / maxVal).clamp(0.12, 1.0);
-          final barHeight = val > 0 ? (fraction * 40).clamp(8.0, 44.0) : 6.0;
-          final hasSpend = val > 0;
-
-          final Color barColor;
-          if (onDarkBg) {
-            barColor =
-                hasSpend
-                    ? AppColors.accentMint
-                    : Colors.white.withValues(alpha: 0.22);
-          } else {
-            barColor =
-                hasSpend
-                    ? AppColors.primary
-                    : AppPalette.adapt(
-                      context,
-                      const Color(0xFFE2E8F0),
-                      AppColorRole.subtle,
-                    );
-          }
-
-          return Container(
-            width: 4.5,
-            height: barHeight,
-            margin: const EdgeInsets.symmetric(horizontal: 1.5),
-            decoration: BoxDecoration(
-              color: barColor,
-              borderRadius: BorderRadius.circular(3),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
-  // --- 3. 3-Way Mode Switcher: Ledger | Calendar | Breakdown ---
-  Widget _buildModeSwitcher() {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppPalette.adapt(
-          context,
-          const Color(0xFFF1F5F9),
-          AppColorRole.subtle,
-        ),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          Expanded(child: _buildViewTab('list', Icons.receipt_long, 'Ledger')),
-          const SizedBox(width: 4),
-          Expanded(
-            child: _buildViewTab('calendar', Icons.calendar_month, 'Calendar'),
-          ),
-          const SizedBox(width: 4),
-          Expanded(child: _buildViewTab('chart', Icons.pie_chart, 'Breakdown')),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildViewTab(String mode, IconData icon, String label) {
-    final isSelected = _viewMode == mode;
-    return InkWell(
-      onTap: () => _setViewMode(mode),
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow:
-              isSelected
-                  ? [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.25),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ]
-                  : null,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 15,
-              color:
-                  isSelected
-                      ? Colors.white
-                      : AppPalette.adapt(
-                        context,
-                        const Color(0xFF64748B),
-                        AppColorRole.muted,
-                      ),
-            ),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                color:
-                    isSelected
-                        ? Colors.white
-                        : AppPalette.adapt(
-                          context,
-                          const Color(0xFF64748B),
-                          AppColorRole.muted,
-                        ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // --- 4. Search Bar & Filter Button ---
-  Widget _buildSearchAndFilterBar() {
-    final hasFilterActive =
-        _selectedPaymentFilter != null || _sortBy != 'date_desc';
-
-    return Row(
-      children: [
-        // Search Input Field
-        Expanded(
-          child: Container(
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppPalette.adapt(
-                context,
-                Colors.white,
-                AppColorRole.surface,
-              ),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppPalette.adapt(
-                  context,
-                  const Color(0xFFE2E8F0),
-                  AppColorRole.subtle,
-                ),
-              ),
-            ),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (val) => setState(() => _searchQuery = val.trim()),
-              style: TextStyle(
-                fontSize: 13,
-                color: AppPalette.adapt(
-                  context,
-                  Color(0xFF212510),
-                  AppColorRole.text,
-                ),
-                fontWeight: FontWeight.w600,
-              ),
-              decoration: InputDecoration(
-                hintText: 'Search transactions, notes, merchant...',
-                hintStyle: TextStyle(
-                  fontSize: 12.5,
-                  color: AppPalette.adapt(
-                    context,
-                    Color(0xFF94A3B8),
-                    AppColorRole.muted,
-                  ),
-                ),
-                prefixIcon: Icon(
-                  Icons.search,
-                  size: 18,
-                  color: AppPalette.adapt(
-                    context,
-                    Color(0xFF64748B),
-                    AppColorRole.muted,
-                  ),
-                ),
-                suffixIcon:
-                    _searchQuery.isNotEmpty
-                        ? IconButton(
-                          icon: Icon(
-                            Icons.clear,
-                            size: 16,
-                            color: AppPalette.adapt(
-                              context,
-                              Color(0xFF64748B),
-                              AppColorRole.muted,
-                            ),
-                          ),
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() => _searchQuery = '');
-                          },
-                        )
-                        : null,
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 11),
-              ),
+        PinnedHeaderSliver(
+          child: ColoredBox(
+            color: AppPalette.of(context).background,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: _buildModeSwitcher(),
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        // Filter options button (opens bottom sheet for payment method & sorting)
-        InkWell(
-          onTap: () => _showFilterOptionsSheet(context),
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            height: 44,
-            width: 44,
-            decoration: BoxDecoration(
-              color:
-                  hasFilterActive
-                      ? AppPalette.adapt(
-                        context,
-                        AppColors.primaryLight,
-                        AppColorRole.accentFill,
-                      )
-                      : AppPalette.adapt(
-                        context,
-                        Colors.white,
-                        AppColorRole.surface,
-                      ),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color:
-                    hasFilterActive
-                        ? AppColors.primary
-                        : AppPalette.adapt(
-                          context,
-                          const Color(0xFFE2E8F0),
-                          AppColorRole.subtle,
-                        ),
-              ),
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(
-                  Icons.tune_rounded,
-                  size: 20,
-                  color:
-                      hasFilterActive
-                          ? AppPalette.adapt(
-                            context,
-                            AppColors.primaryDark,
-                            AppColorRole.accent,
-                          )
-                          : AppPalette.adapt(
-                            context,
-                            const Color(0xFF64748B),
-                            AppColorRole.muted,
-                          ),
-                ),
-                if (hasFilterActive)
-                  Positioned(
-                    top: 9,
-                    right: 9,
-                    child: Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
+        ...content,
       ],
     );
   }
 
-  // --- 5. Interactive Category Filter Chips ---
+  Widget _buildHeaderControls(BuildContext context) => ResponsiveCenter(
+    maxWidth: AppBreakpoints.contentMaxWidth,
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+    child: AnalyticsPeriodBar(range: _dateRange, onChanged: _applyPeriod),
+  );
+
+  Widget _buildModeSwitcher() {
+    final palette = AppPalette.of(context);
+    return Align(
+      alignment:
+          Responsive.useWebRail(context)
+              ? Alignment.centerLeft
+              : Alignment.center,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 480),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: palette.accentFill,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: ReadingTabs(minimum: 270, child: Row(
+          children: [
+            for (final mode
+                in const {
+                  'chart': 'Overview',
+                  'list': 'Transactions',
+                  'calendar': 'Calendar',
+                }.entries)
+              Expanded(
+                flex: mode.key == 'list' ? 13 : 10,
+                child: Semantics(
+                  selected: mode.key == _viewMode,
+                  button: true,
+                  child: Material(
+                    color:
+                        mode.key == _viewMode
+                            ? AppPalette.adapt(
+                              context,
+                              Colors.white,
+                              AppColorRole.surface,
+                            )
+                            : Colors.transparent,
+                    borderRadius: BorderRadius.circular(11),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(11),
+                      onTap: () {
+                        if (mode.key == 'list') _clearAllFilters();
+                        _setViewMode(mode.key);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 2,
+                        ),
+                        child: Text(
+                          mode.value,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: ReadingLayout.tab,
+                            fontWeight:
+                                mode.key == _viewMode
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                            color:
+                                mode.key == _viewMode
+                                    ? palette.accent
+                                    : palette.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        )),
+      ),
+    );
+  }
+
+  Widget _transactionTools(
+    int count,
+    bool filtered,
+    bool more,
+    Map<String, double> categories,
+    int allCount,
+  ) {
+    final palette = AppPalette.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${filtered ? "Matching" : "All"} transactions · $count${more ? "+" : ""}',
+                    style: TextStyle(
+                      color: palette.textPrimary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Search transactions',
+              icon: Icon(_searchOpen ? Icons.close : Icons.search),
+              onPressed:
+                  () => setState(() {
+                    _searchOpen = !_searchOpen;
+                    if (!_searchOpen) {
+                      _searchController.clear();
+                      _searchQuery = '';
+                    }
+                  }),
+            ),
+            IconButton(
+              tooltip: 'Filter and sort',
+              icon: const Icon(Icons.tune_rounded),
+              onPressed:
+                  () => _showFilterOptionsSheet(context, categories, allCount),
+            ),
+          ],
+        ),
+        if (_searchOpen)
+          TextField(
+            autofocus: true,
+            controller: _searchController,
+            decoration: const InputDecoration(
+              hintText: 'Search notes, categories or amounts',
+              prefixIcon: Icon(Icons.search),
+            ),
+            onChanged: (v) => setState(() => _searchQuery = v.trim()),
+          ),
+        if (filtered) _buildActiveFilterBanner(),
+      ],
+    );
+  }
+
+  Widget _breakdownHeader({
+    required bool income,
+    required double total,
+    required bool expanded,
+    required VoidCallback toggle,
+    required double? change,
+    required String? period,
+  }) {
+    final palette = AppPalette.of(context);
+    final positive = change != null && change > 0;
+    final color =
+        change == null || change == 0
+            ? palette.textMuted
+            : positive == income
+            ? palette.accent
+            : palette.danger;
+    final pct =
+        change != null && change.abs() < 1
+            ? '<1'
+            : change?.abs().round().toString();
+    final amount = NumberFormat.currency(
+      locale: 'en_IN',
+      symbol: '₹',
+      decimalDigits: total == total.roundToDouble() ? 0 : 2,
+    );
+    return Semantics(
+      expanded: expanded,
+      button: true,
+      child: InkWell(
+        onTap: toggle,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      income ? 'Income Breakdown' : 'Expense Breakdown',
+                      style: TextStyle(
+                        fontSize: ReadingLayout.section,
+                        color: palette.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Text(
+                        amount.format(total),
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.7,
+                          color: palette.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (change != null && period != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        change == 0
+                            ? 'Same as $period'
+                            : '${positive ? "↑" : "↓"} $pct% ${positive ? "more" : "less"} than $period',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: color,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: palette.accentFill,
+                child: Icon(
+                  expanded
+                      ? Icons.keyboard_arrow_up
+                      : Icons.keyboard_arrow_down,
+                  size: 20,
+                  color: palette.accent,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildCategoryChipsRow(
     Map<String, double> categorySpendMap,
     int totalCount,
+    VoidCallback refresh,
   ) {
     final currencyFmt = NumberFormat.compactCurrency(
       locale: 'en_IN',
@@ -1719,6 +978,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                   (_) => setState(() {
                     _selectedCategoryFilter = null;
                     _selectedCategoryType = null;
+                    refresh();
                   }),
               selectedColor: AppColors.primary,
               backgroundColor: AppPalette.adapt(
@@ -1782,6 +1042,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     _selectedCategoryFilter = selected ? entry.key : null;
                     _selectedCategoryType =
                         selected ? TransactionType.expense : null;
+                    refresh();
                   });
                 },
                 selectedColor: AppColors.primary,
@@ -1874,11 +1135,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     'Method: $_selectedPaymentFilter',
                     () => setState(() => _selectedPaymentFilter = null),
                   ),
-                if (_selectedSpecificDate != null)
-                  _buildTagBadge(
-                    'Date: ${DateFormat('d MMM').format(_selectedSpecificDate!)}',
-                    () => setState(() => _selectedSpecificDate = null),
-                  ),
                 if (_searchQuery.isNotEmpty)
                   _buildTagBadge('Search: "$_searchQuery"', () {
                     _searchController.clear();
@@ -1895,7 +1151,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           InkWell(
             onTap: _clearAllFilters,
             child: const Text(
-              'Reset All',
+              'Show all',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
@@ -1925,15 +1181,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: AppPalette.adapt(
-                context,
-                AppColors.primaryDark,
-                AppColorRole.accent,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: AppPalette.adapt(
+                  context,
+                  AppColors.primaryDark,
+                  AppColorRole.accent,
+                ),
               ),
             ),
           ),
@@ -1955,7 +1215,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     );
   }
 
-  // --- 6. Grouped Transactions Ledger in Timeline View with Payment Time ---
+  // Group transactions by day without repeating dates or category details.
   Widget _buildTransactionsLedger(
     List<Expense> expenses,
     ExpenseProvider provider,
@@ -1988,7 +1248,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'No expenses found',
+              'No transactions found',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -2048,415 +1308,112 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       sorted.sort((a, b) => a.amount.compareTo(b.amount));
     }
 
-    // Group by Day (YYYY-MM-DD)
-    final Map<String, List<Expense>> grouped = {};
-    for (var e in sorted) {
-      final key = DateFormat('yyyy-MM-dd').format(e.dateTime);
-      grouped.putIfAbsent(key, () => []).add(e);
+    final groups = <DateTime, List<Expense>>{};
+    for (final e in sorted) {
+      (groups[DateUtils.dateOnly(e.dateTime)] ??= []).add(e);
     }
-
-    final currencyFmt = NumberFormat.currency(
+    final palette = AppPalette.of(context);
+    final format = NumberFormat.currency(
       locale: 'en_IN',
-      symbol: '₹\u00A0',
+      symbol: '₹',
       decimalDigits: 2,
     );
-    final now = DateTime.now();
-    final todayKey = DateFormat('yyyy-MM-dd').format(now);
-    final yesterdayKey = DateFormat(
-      'yyyy-MM-dd',
-    ).format(now.subtract(const Duration(days: 1)));
-
     return Column(
-      children:
-          grouped.entries.map((entry) {
-            final dayExpenses = entry.value;
-            final dayDate = dayExpenses.first.dateTime;
-            final dayExpenseTotal = dayExpenses
-                .where((e) => e.isExpense)
-                .fold(0.0, (s, e) => s + e.amount);
-            final dayIncomeTotal = dayExpenses
-                .where((e) => e.isIncome)
-                .fold(0.0, (s, e) => s + e.amount);
-
-            String dayTitle;
-            if (entry.key == todayKey) {
-              dayTitle = 'Today, ${DateFormat('d MMM yyyy').format(dayDate)}';
-            } else if (entry.key == yesterdayKey) {
-              dayTitle =
-                  'Yesterday, ${DateFormat('d MMM yyyy').format(dayDate)}';
-            } else {
-              dayTitle = DateFormat('EEEE, d MMM yyyy').format(dayDate);
-            }
-
-            Widget dayAmountBadge;
-            if (dayIncomeTotal > 0 && dayExpenseTotal == 0) {
-              dayAmountBadge = Text(
-                '+ ${currencyFmt.format(dayIncomeTotal)}',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppPalette.adapt(
-                    context,
-                    AppColors.primary,
-                    AppColorRole.accent,
-                  ),
-                ),
-              );
-            } else if (dayExpenseTotal > 0 && dayIncomeTotal == 0) {
-              dayAmountBadge = Text(
-                '- ${currencyFmt.format(dayExpenseTotal)}',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppPalette.adapt(
-                    context,
-                    Color(0xFF212510),
-                    AppColorRole.text,
-                  ),
-                ),
-              );
-            } else {
-              dayAmountBadge = Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '+${currencyFmt.format(dayIncomeTotal)}',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppPalette.adapt(
-                        context,
-                        AppColors.primary,
-                        AppColorRole.accent,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    '-${currencyFmt.format(dayExpenseTotal)}',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppPalette.adapt(
-                        context,
-                        Color(0xFF212510),
-                        AppColorRole.text,
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            }
-
-            return Container(
-              margin: const EdgeInsets.only(bottom: 14),
-              decoration: BoxDecoration(
-                color: AppPalette.adapt(
-                  context,
-                  Colors.white,
-                  AppColorRole.surface,
-                ),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppPalette.adapt(
-                    context,
-                    const Color(0xFFE2E8F0),
-                    AppColorRole.subtle,
-                  ),
-                ),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x040F172A),
-                    blurRadius: 6,
-                    offset: Offset(0, 2),
-                  ),
-                ],
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final group in groups.entries) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 14, 0, 8),
+            child: Text(
+              DateFormat(
+                _dateRange.start.year == _dateRange.end.year
+                    ? 'EEE d MMM'
+                    : 'EEE d MMM yyyy',
+              ).format(group.key),
+              style: TextStyle(
+                color: palette.textMuted,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Day Section Header
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppPalette.adapt(
-                        context,
-                        Color(0xFFF8FAFC),
-                        AppColorRole.subtle,
-                      ),
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(15),
-                      ),
-                      border: Border(
-                        bottom: BorderSide(
-                          color: AppPalette.adapt(
-                            context,
-                            Color(0xFFF1F5F9),
-                            AppColorRole.border,
-                          ),
-                        ),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          dayTitle,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppPalette.adapt(
-                              context,
-                              Color(0xFF334155),
-                              AppColorRole.secondaryText,
-                            ),
-                          ),
-                        ),
-                        dayAmountBadge,
-                      ],
-                    ),
-                  ),
-                  // Day Items in Timeline View
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4, bottom: 6),
-                    child: Column(
-                      children: [
-                        for (int idx = 0; idx < dayExpenses.length; idx++)
-                          _buildTimelineTransactionItem(
-                            dayExpenses[idx],
-                            idx,
-                            dayExpenses.length,
-                            provider,
-                            currencyFmt,
-                          ),
-                      ],
-                    ),
-                  ),
+            ),
+          ),
+          Material(
+            color: AppPalette.adapt(
+              context,
+              Colors.white,
+              AppColorRole.surface,
+            ),
+            borderRadius: BorderRadius.circular(17),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final (index, expense) in group.value.indexed) ...[
+                  if (index > 0)
+                    Divider(height: 1, indent: 64, color: palette.border),
+                  _transactionRow(expense, provider, format),
                 ],
-              ),
-            );
-          }).toList(),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 
-  // --- 7. Timeline Transaction Row with Continuous Vertical Spine, Milestone Node & Branch ---
-  Widget _buildTimelineTransactionItem(
+  Widget _transactionRow(
     Expense expense,
-    int idx,
-    int totalInDay,
     ExpenseProvider provider,
-    NumberFormat currencyFmt,
+    NumberFormat format,
   ) {
-    // Determine payment time
-    DateTime paymentTime = expense.dateTime;
-    if (paymentTime.hour == 0 &&
-        paymentTime.minute == 0 &&
-        expense.createdAt > 0 &&
-        !provider.isFamilyScope) {
-      final createdDt = DateTime.fromMillisecondsSinceEpoch(expense.createdAt);
-      if (createdDt.hour != 0 || createdDt.minute != 0) {
-        paymentTime = createdDt;
-      }
-    }
-    final timeStr =
-        expense.hasExactTime
-            ? DateFormat('h:mm a').format(paymentTime)
-            : DateFormat('MMM d').format(paymentTime);
-
-    // Parse title & noteTag from comment
-    String title = expense.category;
-    String? noteTag;
-    if (expense.comment != null && expense.comment!.trim().isNotEmpty) {
-      final raw = expense.comment!.trim();
-      final parts = raw.split(RegExp(r'\s*[-–—|:]\s*'));
-      if (parts.length > 1) {
-        title = parts[0].trim();
-        noteTag = parts.sublist(1).join(' - ').trim();
-      } else {
-        title = raw;
-      }
-    }
-
+    final palette = AppPalette.of(context);
+    final note = expense.comment?.trim() ?? '';
+    final editable = provider.canEditExpense(expense);
+    final prefix =
+        expense.isTransfer
+            ? '↔ '
+            : expense.isIncome
+            ? '+ '
+            : '';
     return InkWell(
       onTap:
-          !provider.canEditExpense(expense)
-              ? null
-              : () => AddExpenseSheet.showToEdit(context, expense),
+          editable ? () => AddExpenseSheet.showToEdit(context, expense) : null,
       onLongPress:
-          !provider.canEditExpense(expense)
-              ? null
-              : () => _confirmDeleteExpense(context, expense, provider),
-      child: IntrinsicHeight(
+          editable
+              ? () => _confirmDeleteExpense(context, expense, provider)
+              : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Continuous Timeline Spine Column
-            SizedBox(
-              width: 28,
-              child: CustomPaint(
-                painter: _TimelineTrackPainter(
-                  isFirst: idx == 0,
-                  isLast: idx == totalInDay - 1,
-                  totalInDay: totalInDay,
-                  isIncome: expense.isIncome,
+            _buildMerchantAvatar(expense),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                note.isEmpty ? expense.category : note,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: palette.textPrimary,
                 ),
               ),
             ),
-
-            // Transaction details & Avatar
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(2, 9, 14, 9),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // Brand / Merchant Circular Avatar
-                    _buildMerchantAvatar(expense),
-                    const SizedBox(width: 10),
-
-                    // Transaction details (Title, Category · Payment Method, Note Pill)
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            title,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppPalette.adapt(
-                                context,
-                                Color(0xFF212510),
-                                AppColorRole.text,
-                              ),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${expense.category} · ${expense.paymentMethod}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: AppPalette.adapt(
-                                context,
-                                Color(0xFF64748B),
-                                AppColorRole.muted,
-                              ),
-                              fontWeight: FontWeight.w500,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (noteTag != null && noteTag.isNotEmpty) ...[
-                            const SizedBox(height: 3),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppPalette.adapt(
-                                  context,
-                                  const Color(0xFFF1F5F9),
-                                  AppColorRole.subtle,
-                                ),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: AppPalette.adapt(
-                                    context,
-                                    const Color(0xFFE2E8F0),
-                                    AppColorRole.subtle,
-                                  ),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.description_outlined,
-                                    size: 10.5,
-                                    color: AppPalette.adapt(
-                                      context,
-                                      Color(0xFF64748B),
-                                      AppColorRole.muted,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 3),
-                                  Flexible(
-                                    child: Text(
-                                      noteTag,
-                                      style: TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppPalette.adapt(
-                                          context,
-                                          Color(0xFF475569),
-                                          AppColorRole.secondaryText,
-                                        ),
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-
-                    // Payment Time & Formatted Amount
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          timeStr,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: AppPalette.adapt(
-                              context,
-                              Color(0xFF64748B),
-                              AppColorRole.muted,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          expense.isTransfer
-                              ? '↔ ${currencyFmt.format(expense.amount)}'
-                              : expense.isIncome
-                              ? '+ ${currencyFmt.format(expense.amount)}'
-                              : '- ${currencyFmt.format(expense.amount)}',
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                            color:
-                                expense.isIncome
-                                    ? AppPalette.adapt(
-                                      context,
-                                      AppColors.primary,
-                                      AppColorRole.accent,
-                                    )
-                                    : AppPalette.adapt(
-                                      context,
-                                      const Color(0xFF212510),
-                                      AppColorRole.text,
-                                    ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+            const SizedBox(width: 8),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.sizeOf(context).width.clamp(0, 720) * .37,
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Text(
+                  '$prefix${format.format(expense.amount)}',
+                  style: TextStyle(
+                    color:
+                        expense.isIncome ? palette.accent : palette.textPrimary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
                 ),
               ),
             ),
@@ -2466,7 +1423,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     );
   }
 
-  // --- Smart Merchant / Brand Avatar Helper ---
   Widget _buildMerchantAvatar(Expense expense) {
     final comment = (expense.comment ?? '').toLowerCase();
     final cat = expense.category.toLowerCase();
@@ -2651,7 +1607,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     List<Expense> monthExpenses,
     ExpenseProvider provider,
   ) {
-    final monthStart = _dateRange.start;
+    final monthStart = _calendarDate;
     final year = monthStart.year;
     final month = monthStart.month;
     final monthStr = DateFormat('MMMM yyyy').format(monthStart);
@@ -2661,258 +1617,70 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     final dailyTotals = provider.getDailyTotalsForMonth(year, month);
 
-    final activeDay = (_selectedCalendarDay ?? DateTime.now().day).clamp(
-      1,
-      daysInMonth,
-    );
+    final activeDay = _calendarDate.day;
     final daySelectedSpend = dailyTotals[activeDay] ?? 0.0;
 
     // 1. Calendar Card
-    final calendarCard = Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0x0D000000), width: 1),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08131B2E),
-            blurRadius: 16,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Month Header & Heatmap Legend
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    onTap: () => _shiftMonth(-1),
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFFF2F3FF),
-                          AppColorRole.subtle,
-                        ),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.chevron_left,
-                        size: 18,
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFF484D33),
-                          AppColorRole.secondaryText,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    monthStr,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: AppPalette.adapt(
-                        context,
-                        Color(0xFF212510),
-                        AppColorRole.text,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: () => _shiftMonth(1),
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFFF2F3FF),
-                          AppColorRole.subtle,
-                        ),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.chevron_right,
-                        size: 18,
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFF484D33),
-                          AppColorRole.secondaryText,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primary,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '<₹2000',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: AppPalette.adapt(
-                            context,
-                            Color(0xFF484D33),
-                            AppColorRole.secondaryText,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(width: 8),
-                  Row(
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF426F8C),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '>₹2000',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: AppPalette.adapt(
-                            context,
-                            Color(0xFF484D33),
-                            AppColorRole.secondaryText,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          // Day of Week Header
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            decoration: BoxDecoration(
-              color: AppPalette.adapt(
-                context,
-                const Color(0xFFF2F3FF),
-                AppColorRole.subtle,
-              ).withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(10),
+    final calendarCard = TourTip(
+      5,
+      'Explore daily spending',
+      'Select a day to see its spending and the transactions below.',
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: AppPalette.adapt(context, Colors.white, AppColorRole.surface),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: const Color(0x0D000000), width: 1),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x08131B2E),
+              blurRadius: 16,
+              offset: Offset(0, 4),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children:
-                  ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) {
-                    final isWeekend = d == 'S';
-                    return SizedBox(
-                      width: 36,
-                      child: Center(
-                        child: Text(
-                          d,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color:
-                                isWeekend
-                                    ? AppPalette.adapt(
-                                      context,
-                                      const Color(0xFF426F8C),
-                                      AppColorRole.secondary,
-                                    )
-                                    : AppPalette.adapt(
-                                      context,
-                                      const Color(0xFF484D33),
-                                      AppColorRole.secondaryText,
-                                    ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-            ),
-          ),
-          const SizedBox(height: 8),
-          // 7-Column Calendar Grid
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7,
-              crossAxisSpacing: 4,
-              mainAxisSpacing: 4,
-              childAspectRatio: 0.85,
-            ),
-            itemCount: leadingSpaces + daysInMonth,
-            itemBuilder: (context, index) {
-              if (index < leadingSpaces) {
-                return const SizedBox();
-              }
-
-              final dayNumber = index - leadingSpaces + 1;
-              final daySpend = dailyTotals[dayNumber];
-              return _buildOriginalDayCell(dayNumber, daySpend, activeDay);
-            },
-          ),
-          const SizedBox(height: 12),
-          // Active Selection Detail Strip
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: AppPalette.adapt(
-                context,
-                const Color(0xFFF2F3FF),
-                AppColorRole.subtle,
-              ),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Month Header & Heatmap Legend
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.event_available,
-                      size: 18,
-                      color: AppPalette.adapt(
-                        context,
-                        AppColors.primary,
-                        AppColorRole.accent,
+                    GestureDetector(
+                      onTap: _canShiftMonth(-1) ? () => _shiftMonth(-1) : null,
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFFF2F3FF),
+                            AppColorRole.subtle,
+                          ),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.chevron_left,
+                          size: 18,
+                          color: !_canShiftMonth(-1) ? Theme.of(context).disabledColor : AppPalette.adapt(
+                            context,
+                            Color(0xFF484D33),
+                            AppColorRole.secondaryText,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      '${DateFormat('MMM').format(monthStart)} $activeDay, ${monthStart.year}',
+                    Flexible(child: Text(textAlign: TextAlign.center,
+                      monthStr,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 17,
                         fontWeight: FontWeight.w700,
                         color: AppPalette.adapt(
                           context,
@@ -2920,50 +1688,258 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                           AppColorRole.text,
                         ),
                       ),
+                    )),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: _canShiftMonth(1) ? () => _shiftMonth(1) : null,
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFFF2F3FF),
+                            AppColorRole.subtle,
+                          ),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.chevron_right,
+                          size: 18,
+                          color: !_canShiftMonth(1) ? Theme.of(context).disabledColor : AppPalette.adapt(
+                            context,
+                            Color(0xFF484D33),
+                            AppColorRole.secondaryText,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      'Day Spend: ',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppPalette.adapt(
-                          context,
-                          Color(0xFF484D33),
-                          AppColorRole.secondaryText,
+                    Row(
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '<₹2000',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF484D33),
+                              AppColorRole.secondaryText,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      '₹${daySelectedSpend.toStringAsFixed(2)}',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                    const SizedBox(width: 8),
+                    Row(
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF426F8C),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '>₹2000',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: AppPalette.adapt(
+                              context,
+                              Color(0xFF484D33),
+                              AppColorRole.secondaryText,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            // Day of Week Header
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              decoration: BoxDecoration(
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFF2F3FF),
+                  AppColorRole.subtle,
+                ).withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children:
+                    ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) {
+                      final isWeekend = d == 'S';
+                    return Expanded(
+
+                        child: Center(
+                          child: Text(
+                            d,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color:
+                                  isWeekend
+                                      ? AppPalette.adapt(
+                                        context,
+                                        const Color(0xFF426F8C),
+                                        AppColorRole.secondary,
+                                      )
+                                      : AppPalette.adapt(
+                                        context,
+                                        const Color(0xFF484D33),
+                                        AppColorRole.secondaryText,
+                                      ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            // 7-Column Calendar Grid
+            LayoutBuilder(builder: (context, constraints) {
+              // All seven columns use one numeric scale, including the selected border.
+              final width = (constraints.maxWidth - 24) / 7;
+              final maxScale = ((width - 3) / 17).clamp(1.0, 3.0);
+              return MediaQuery.withClampedTextScaling(maxScaleFactor: maxScale, child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 7,
+                crossAxisSpacing: 4,
+                mainAxisSpacing: 4,
+                mainAxisExtent: ReadingLayout.tight(context, MediaQuery.sizeOf(context).width, 340)
+                    ? MediaQuery.textScalerOf(context).scale(12) * 1.6 + 20
+                    : null,
+                childAspectRatio: 0.85,
+              ),
+              itemCount: leadingSpaces + daysInMonth,
+              itemBuilder: (context, index) {
+                if (index < leadingSpaces) {
+                  return const SizedBox();
+                }
+
+                final dayNumber = index - leadingSpaces + 1;
+                final date = DateTime(year, month, dayNumber);
+                if (date.isBefore(_dateRange.start) || date.isAfter(_dateRange.end)) {
+                  return Center(child: Text('$dayNumber', style: TextStyle(
+                    fontSize: 12, color: AppPalette.of(context).textMuted.withValues(alpha: .55),
+                  )));
+                }
+                final daySpend = dailyTotals[dayNumber];
+                return _buildOriginalDayCell(dayNumber, daySpend, activeDay);
+              },
+            )); }),
+            const SizedBox(height: 12),
+            // Active Selection Detail Strip
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppPalette.adapt(
+                  context,
+                  const Color(0xFFF2F3FF),
+                  AppColorRole.subtle,
+                ),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: FlowHeader(
+
+                children: [
+                  Wrap(crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.event_available,
+                        size: 18,
                         color: AppPalette.adapt(
                           context,
                           AppColors.primary,
                           AppColorRole.accent,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      const SizedBox(width: 8),
+                      Text(
+                        '${DateFormat('MMM').format(monthStart)} $activeDay, ${monthStart.year}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF212510),
+                            AppColorRole.text,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Wrap(crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        'Day Spend: ',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppPalette.adapt(
+                            context,
+                            Color(0xFF484D33),
+                            AppColorRole.secondaryText,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '₹${daySelectedSpend.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppPalette.adapt(
+                            context,
+                            AppColors.primary,
+                            AppColorRole.accent,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
 
     // 2. Outflows of Selected Date Card
-    final outflowsCard = _buildSelectedDayOutflows(
-      context,
-      provider,
-      year,
-      month,
-      activeDay,
+    final outflowsCard = TourTip(
+      6,
+      'Selected day',
+      'Review the entries that make up the total for the day you selected.',
+      child: _buildSelectedDayOutflows(
+        context,
+        provider,
+        year,
+        month,
+        activeDay,
+      ),
     );
 
     if (Responsive.isDesktop(context)) {
@@ -3036,7 +2012,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     }
 
     return GestureDetector(
-      onTap: () => setState(() => _selectedCalendarDay = day),
+      onTap: () => setState(() => _calendarDate = DateTime(_calendarDate.year, _calendarDate.month, day)),
       child: Container(
         decoration: BoxDecoration(
           color: cellBg,
@@ -3058,7 +2034,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
             ),
             if (hasSpend) const SizedBox(height: 2),
-            if (hasSpend)
+            if (hasSpend && ReadingLayout.tight(context, MediaQuery.sizeOf(context).width, 340))
+              Semantics(label: badgeText, child: Container(width: 6, height: 6,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: badgeColor)))
+            else if (hasSpend)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                 decoration: BoxDecoration(
@@ -3402,6 +2381,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   // --- 7. Breakdown View (Category Donut & Ranked List) ---
   // --- 7. Category Breakdown Section: Two Separate Expandable Cards (Expense & Income) ---
   Widget _buildCategoryBreakdownSection({
+    required AnalyticsComparison? comparison,
+    required List<Expense> previous,
     required Map<String, double> categorySpendMap,
     required double totalSpent,
     required List<Expense> rangeExpenses,
@@ -3440,103 +2421,28 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          // Expandable Header
-          InkWell(
-            onTap:
-                () => setState(
-                  () =>
-                      _isExpenseBreakdownExpanded =
-                          !_isExpenseBreakdownExpanded,
-                ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: AppPalette.adapt(
-                            context,
-                            const Color(0xFFFEF2F2),
-                            AppColorRole.subtle,
-                          ),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppPalette.adapt(
-                              context,
-                              const Color(0xFFE9B2A5),
-                              AppColorRole.dangerFill,
-                            ),
-                            width: 1.2,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          Icons.arrow_upward_rounded,
-                          size: 18,
-                          color: AppPalette.adapt(
-                            context,
-                            Color(0xFFDC2626),
-                            AppColorRole.danger,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Expense Breakdown',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: AppPalette.adapt(
-                                context,
-                                Color(0xFF212510),
-                                AppColorRole.text,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${currencyFmt.format(totalSpent)} • ${categorySpendMap.length} ${categorySpendMap.length == 1 ? "category" : "categories"}',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppPalette.adapt(
-                                context,
-                                Color(0xFF64748B),
-                                AppColorRole.muted,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  AnimatedRotation(
-                    turns: _isExpenseBreakdownExpanded ? 0.5 : 0.0,
-                    duration: const Duration(milliseconds: 200),
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 22,
-                      color: AppPalette.adapt(
-                        context,
-                        Color(0xFF64748B),
-                        AppColorRole.muted,
-                      ),
-                    ),
-                  ),
-                ],
+          TourTip(
+            3,
+            'Expense breakdown',
+            'Tap a slice for details or a row to see transactions. Collapse the chart to keep just the total and trend.',
+            child: _breakdownHeader(
+              income: false,
+              total: totalSpent,
+              expanded: _isExpenseBreakdownExpanded,
+              change: comparison?.change(
+                rangeExpenses,
+                previous,
+                income: false,
               ),
+              period: comparison?.label,
+              toggle:
+                  () => setState(
+                    () =>
+                        _isExpenseBreakdownExpanded =
+                            !_isExpenseBreakdownExpanded,
+                  ),
             ),
           ),
-
-          // Expanded Content
           if (_isExpenseBreakdownExpanded) ...[
             Divider(
               height: 1,
@@ -3605,102 +2511,24 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          // Expandable Header
-          InkWell(
-            onTap:
-                () => setState(
-                  () =>
-                      _isIncomeBreakdownExpanded = !_isIncomeBreakdownExpanded,
-                ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: AppPalette.adapt(
-                            context,
-                            AppColors.primaryLight,
-                            AppColorRole.accentFill,
-                          ),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppPalette.adapt(
-                              context,
-                              AppColors.primaryBorder,
-                              AppColorRole.accentBorder,
-                            ),
-                            width: 1.2,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          Icons.arrow_downward_rounded,
-                          size: 18,
-                          color: AppPalette.adapt(
-                            context,
-                            AppColors.primaryDark,
-                            AppColorRole.accent,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Income Breakdown',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: AppPalette.adapt(
-                                context,
-                                Color(0xFF212510),
-                                AppColorRole.text,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${currencyFmt.format(totalIncome)} • ${categoryIncomeMap.length} ${categoryIncomeMap.length == 1 ? "category" : "categories"}',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppPalette.adapt(
-                                context,
-                                AppColors.primaryDark,
-                                AppColorRole.accent,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+          TourTip(
+            4,
+            'Income breakdown',
+            'Tap a slice for details or a row to see transactions. Collapse the chart to keep just the total and trend.',
+            child: _breakdownHeader(
+              income: true,
+              total: totalIncome,
+              expanded: _isIncomeBreakdownExpanded,
+              change: comparison?.change(rangeIncomes, previous, income: true),
+              period: comparison?.label,
+              toggle:
+                  () => setState(
+                    () =>
+                        _isIncomeBreakdownExpanded =
+                            !_isIncomeBreakdownExpanded,
                   ),
-                  AnimatedRotation(
-                    turns: _isIncomeBreakdownExpanded ? 0.5 : 0.0,
-                    duration: const Duration(milliseconds: 200),
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 22,
-                      color: AppPalette.adapt(
-                        context,
-                        Color(0xFF64748B),
-                        AppColorRole.muted,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
-
-          // Expanded Content
           if (_isIncomeBreakdownExpanded) ...[
             Divider(
               height: 1,
@@ -3789,7 +2617,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         activeIndex >= 0 ? sortedCategories[activeIndex].key : null;
 
     const double chartHeight = 264;
-    const double centerSpaceRadius = 46;
+    final largeLabels = MediaQuery.textScalerOf(context).scale(10.5) > 14;
+    final double centerSpaceRadius = largeLabels ? 58 : 46;
     const double baseRadius = 28;
     const double selectedRadius = 35;
 
@@ -3884,8 +2713,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             final index =
                                 response?.touchedSection?.touchedSectionIndex ??
                                 -1;
-                            if (index < 0 ||
-                                index >= sortedCategories.length) {
+                            if (index < 0 || index >= sortedCategories.length) {
                               if (activeCategory != null) {
                                 setState(() {
                                   if (isIncome) {
@@ -3899,7 +2727,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             }
 
                             final tappedCategory = sortedCategories[index].key;
-                            unawaited(AppHaptics.selectionPulse());
+                            if (isTap || tappedCategory != activeCategory) {
+                              unawaited(AppHaptics.chartPulse());
+                            }
                             setState(() {
                               final nextCategory =
                                   isTap && tappedCategory == activeCategory
@@ -3932,7 +2762,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                             ),
                           ),
                           Text(
-                            isIncome ? 'Sources' : 'Categories',
+                            sortedCategories.length == 1
+                                ? (isIncome ? 'Source' : 'Category')
+                                : (isIncome ? 'Sources' : 'Categories'),
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w600,
@@ -4005,8 +2837,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           const SizedBox(height: 8),
           Text(
             isIncome
-                ? 'Tap any income source below to filter transactions in Ledger'
-                : 'Tap any category below to filter transactions in Ledger',
+                ? 'Tap any income source below to see matching transactions'
+                : 'Tap any category below to see matching transactions',
             style: TextStyle(
               fontSize: 10.5,
               color: AppPalette.adapt(
@@ -4034,11 +2866,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             final pct = totalAmount > 0 ? (entry.value / totalAmount) : 0.0;
             final catColor = pieSections[indexed.key].color;
             final catIcon = CategoryIcons.get(entry.key);
-            final txCount =
-                transactions.where((e) => e.category == entry.key).length;
+            final txCount = transactions
+                .where((e) => e.category == entry.key)
+                .fold<int>(0, (n, e) => n + e.recordCount);
 
             return InkWell(
               onTap: () {
+                _clearAllFilters();
                 _selectedCategoryFilter = entry.key;
                 _selectedCategoryType =
                     isIncome ? TransactionType.income : TransactionType.expense;
@@ -4290,98 +3124,4 @@ class _PieCalloutLayoutDelegate extends SingleChildLayoutDelegate {
   bool shouldRelayout(covariant _PieCalloutLayoutDelegate oldDelegate) =>
       oldDelegate.unitDirection != unitDirection ||
       oldDelegate.anchorRadius != anchorRadius;
-}
-
-/// Custom painter for unbroken, continuous timeline tracks with milestone nodes.
-class _TimelineTrackPainter extends CustomPainter {
-  final bool isFirst;
-  final bool isLast;
-  final int totalInDay;
-  final bool isIncome;
-
-  const _TimelineTrackPainter({
-    required this.isFirst,
-    required this.isLast,
-    required this.totalInDay,
-    required this.isIncome,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final centerX = size.width / 2;
-    final centerY = size.height / 2;
-
-    // Timeline spine paint (clean, crisp vertical track)
-    final spinePaint =
-        Paint()
-          ..color = const Color(0xFFCBD5E1)
-          ..strokeWidth = 2.0
-          ..strokeCap = StrokeCap.round;
-
-    // 1. Continuous Vertical Timeline Line
-    if (totalInDay > 1) {
-      if (!isFirst) {
-        // Line from top of this cell down to node center
-        canvas.drawLine(
-          Offset(centerX, 0),
-          Offset(centerX, centerY),
-          spinePaint,
-        );
-      }
-      if (!isLast) {
-        // Line from node center down to bottom of this cell
-        canvas.drawLine(
-          Offset(centerX, centerY),
-          Offset(centerX, size.height),
-          spinePaint,
-        );
-      }
-    } else {
-      // Single transaction on this day: draw a vertical stem through the milestone node
-      canvas.drawLine(
-        Offset(centerX, centerY - 14),
-        Offset(centerX, centerY + 14),
-        spinePaint,
-      );
-    }
-
-    // 2. Milestone Node
-    final nodeColor = isIncome ? AppColors.primary : AppColors.primary;
-
-    // Outer glow / halo ring
-    final haloPaint =
-        Paint()
-          ..color = nodeColor.withValues(alpha: 0.16)
-          ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(centerX, centerY), 7.5, haloPaint);
-
-    // Inner solid milestone dot
-    final dotPaint =
-        Paint()
-          ..color = nodeColor
-          ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(centerX, centerY), 4.5, dotPaint);
-
-    // Crisp white border ring
-    final borderPaint =
-        Paint()
-          ..color = Colors.white
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5;
-    canvas.drawCircle(Offset(centerX, centerY), 4.5, borderPaint);
-
-    // Center white micro-core
-    final corePaint =
-        Paint()
-          ..color = Colors.white
-          ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(centerX, centerY), 1.8, corePaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _TimelineTrackPainter oldDelegate) =>
-      oldDelegate.isFirst != isFirst ||
-      oldDelegate.isLast != isLast ||
-      oldDelegate.totalInDay != totalInDay ||
-      oldDelegate.isIncome != isIncome;
 }

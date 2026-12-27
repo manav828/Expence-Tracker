@@ -1,8 +1,14 @@
+import 'package:expense_tracker/services/usage_metrics.dart';
+import '../widgets/common/reading_layout.dart';
+import '../services/split_invites.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import '../services/play_membership.dart';
+import '../services/play_prompts.dart';
 import '../utils/haptics.dart';
 import '../widgets/gmail_consent.dart';
 import '../services/auth_service.dart';
 import '../services/gmail_alerts.dart';
+import '../services/app_permission_service.dart';
 import 'dart:async';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import '../core/theme/app_motion.dart';
@@ -65,17 +71,18 @@ class _MainScreenState extends State<_MainScreenContent>
   final List<int> _tabHistory = <int>[];
   static const int _maxTabHistoryEntries = 16;
   final ValueNotifier<String> _analyticsViewMode = ValueNotifier<String>(
-    'list',
+    'chart',
   );
   final ValueNotifier<int> _planSubTab = ValueNotifier<int>(0);
   late final List<Widget> _screens;
-  static String? _handledWebDeepLinkCode;
+  bool _openingSplitInvite = false;
   bool _readyForFamilyInvite = false;
   bool _openingFamilyInvite = false;
 
   @override
   void initState() {
     super.initState();
+    PlayPrompts.attach(context);
     _screens = [
       FamilyHome(
         personal: DashboardScreen(
@@ -90,6 +97,7 @@ class _MainScreenState extends State<_MainScreenContent>
     ];
     WidgetsBinding.instance.addObserver(this);
     FamilyInviteLinks.pending.addListener(_onFamilyInvite);
+    SplitInvite.pending.addListener(_checkWebDeepLink);
     DailyCheckInService.instance.openEntry.addListener(_consumeDailyCheckIn);
     AnnouncementService.instance.refresh();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -117,6 +125,7 @@ class _MainScreenState extends State<_MainScreenContent>
       }
     }
 
+    UsageMetrics.tab(_currentIndex);
     _checkWebDeepLink();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -127,14 +136,18 @@ class _MainScreenState extends State<_MainScreenContent>
       if (mounted && DailyCheckInService.instance.openEntry.value) {
         _gmailReady = true;
         _consumeDailyCheckIn();
+        if (mounted) setState(() => _tourReady = true);
         return;
       }
       if (mounted) await MembershipAccess.showLaunchMessage(context);
       _gmailReady = true;
       if (mounted) await _offerGmail();
+      if (mounted) setState(() => _tourReady = true);
+      if (mounted) unawaited(PlayPrompts.check(context));
     });
   }
 
+  bool _tourReady = false;
   bool _gmailReady = false;
   bool _gmailPromptActive = false;
 
@@ -142,7 +155,33 @@ class _MainScreenState extends State<_MainScreenContent>
     if (!_gmailReady || _gmailPromptActive || !mounted) return;
     _gmailPromptActive = true;
     try {
+      final alerts = GmailAlerts.instance;
+      final owner = alerts.user;
       await _requestGmailConsent();
+      if (kIsWeb ||
+          defaultTargetPlatform != TargetPlatform.android ||
+          owner == null ||
+          !await GmailAlerts.shouldOfferSms(owner)) {
+        return;
+      }
+      bool eligible() =>
+          mounted &&
+          alerts.user == owner &&
+          !alerts.enabled &&
+          !alerts.busy &&
+          ModalRoute.of(context)?.isCurrent == true;
+      if (!mounted || !eligible()) return;
+      final enabled = await AppPermissionService.requestSmsPermissionWithDisclosure(
+        context,
+        launchOwner: owner,
+        stillEligible: eligible,
+      );
+      if (enabled && mounted && eligible()) {
+        await AppPermissionService.requestNotificationPermission(
+          context,
+          reason: 'review, edit or discard transactions detected from bank SMS',
+        );
+      }
     } finally {
       _gmailPromptActive = false;
     }
@@ -162,13 +201,15 @@ class _MainScreenState extends State<_MainScreenContent>
         ModalRoute.of(context)?.isCurrent != true) {
       return;
     }
+    var initialDays = 7;
     final connect = await GmailConsent.show(
       context,
       AuthService.instance.currentUser!.email!,
+      onDaysChanged: (days) => initialDays = days,
     );
     await GmailAlerts.recordChoice(owner, connect);
     if (connect != true || !mounted || alerts.user != owner) return;
-    await alerts.check(connect: true);
+    await alerts.check(connect: true, initialDays: initialDays);
     if (!mounted || alerts.user != owner) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -199,23 +240,20 @@ class _MainScreenState extends State<_MainScreenContent>
   }
 
   void _checkWebDeepLink() {
+    if (_openingSplitInvite || SplitInvite.pending.value == null) return;
+    WidgetsBinding.instance.ensureVisualUpdate();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || _openingSplitInvite || SplitInvite.pending.value == null ||
+          !AuthService.instance.isAuthenticated) {
+        return;
+      }
+      _openingSplitInvite = true;
       try {
         final prefs = await SharedPreferences.getInstance();
-        String? cleanCode =
-            kIsWeb
-                ? InviteCodeParser.extractInviteCode(Uri.base)?.toUpperCase()
-                : null;
-        cleanCode ??=
-            prefs
-                .getString(AppConstants.keyPendingInviteCode)
-                ?.trim()
-                .toUpperCase();
-
-        if (cleanCode == null || cleanCode.isEmpty) return;
-        if (_handledWebDeepLinkCode == cleanCode) return;
-        _handledWebDeepLinkCode = cleanCode;
-
+        final cleanCode = SplitInvite.pending.value;
+        if (!mounted || cleanCode == null) return;
+        SplitInvite.pending.value = null;
+        await prefs.remove(AppConstants.keyPendingInviteCode);
         if (mounted) {
           _selectTab(2);
         }
@@ -223,37 +261,29 @@ class _MainScreenState extends State<_MainScreenContent>
         if (!mounted) return;
         final navState = Navigator.of(context);
         final currentUser = Supabase.instance.client.auth.currentUser;
-        if (currentUser != null && mounted) {
-          final group = await SplitService.instance.getGroupByInviteCode(
-            cleanCode,
-          );
-          if (group != null) {
-            final alreadyMember = await SplitService.instance
-                .hasConfirmedMembership(group.id, currentUser.id);
-
-            if (alreadyMember && mounted) {
-              try {
-                await prefs.remove(AppConstants.keyPendingInviteCode);
-              } catch (_) {}
-
-              await navState.push(
-                MaterialPageRoute(
-                  builder: (_) => SplitGroupDetailScreen(group: group),
-                ),
-              );
-              if (mounted) {
-                context.read<SplitProvider>().loadGroups();
-              }
-              return;
-            }
+        SplitInvite? preview;
+        try {
+          preview = await SplitInvite.preview(cleanCode)
+              .timeout(const Duration(seconds: 5));
+        } catch (_) {
+          // The join screen can retry a failed lookup.
+        }
+        final id = preview?.groupId;
+        if (id != null && currentUser != null && mounted &&
+            await SplitService.instance.hasConfirmedMembership(id, currentUser.id)) {
+          final group = await SplitService.instance.getGroupById(id);
+          if (group != null && mounted) {
+            await navState.push(MaterialPageRoute(
+              builder: (_) => SplitGroupDetailScreen(group: group),
+            ));
+            if (mounted) context.read<SplitProvider>().loadGroups();
+            return;
           }
         }
-
-        // If not logged in or NOT yet a member of this group:
         if (mounted) {
           await navState.push(
             MaterialPageRoute(
-              builder: (_) => JoinGroupScreen(prefilledCode: cleanCode),
+              builder: (_) => JoinGroupScreen(prefilledCode: cleanCode, preview: preview),
             ),
           );
           if (mounted) {
@@ -262,13 +292,18 @@ class _MainScreenState extends State<_MainScreenContent>
         }
       } catch (e) {
         debugPrint('Error in _checkWebDeepLink: $e');
+      } finally {
+        _openingSplitInvite = false;
+        if (mounted && SplitInvite.pending.value != null) _checkWebDeepLink();
       }
     });
   }
 
   @override
   void dispose() {
+    PlayPrompts.detach();
     FamilyInviteLinks.pending.removeListener(_onFamilyInvite);
+    SplitInvite.pending.removeListener(_checkWebDeepLink);
     DailyCheckInService.instance.openEntry.removeListener(_consumeDailyCheckIn);
     _analyticsViewMode.dispose();
     _planSubTab.dispose();
@@ -279,6 +314,7 @@ class _MainScreenState extends State<_MainScreenContent>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      if (_tourReady) unawaited(PlayPrompts.check(context, resumeOnly: true));
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _consumeDailyCheckIn(),
       );
@@ -392,6 +428,7 @@ class _MainScreenState extends State<_MainScreenContent>
       }
       _currentIndex = index;
     });
+    UsageMetrics.tab(index);
     if (index == 2) {
       context.read<SplitProvider>().loadGroups(isBackgroundRefresh: true);
     }
@@ -417,14 +454,13 @@ class _MainScreenState extends State<_MainScreenContent>
   Widget _buildOverspendBanner(BuildContext context) {
     return Consumer2<BudgetProvider, ExpenseProvider>(
       builder: (context, budgetProv, expenseProv, _) {
-        final warning = budgetProv.recentOverspendWarning;
-        if (warning == null) return const SizedBox.shrink();
+        final category = budgetProv.recentOverspendCategory;
+        if (category == null) return const SizedBox.shrink();
 
-        final overspent = budgetProv.getOverspentBudgets(expenseProv.expenses);
-        final isStillOverspent = overspent.any(
-          (p) => warning.contains(p.category),
-        );
-        if (!isStillOverspent) {
+        final progress = budgetProv.getOverspentBudgets(expenseProv.expenses)
+            .where((p) => p.category == category)
+            .firstOrNull;
+        if (progress == null) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             budgetProv.clearRecentWarning();
           });
@@ -432,7 +468,8 @@ class _MainScreenState extends State<_MainScreenContent>
         }
 
         return BudgetAlertBanner(
-          message: warning,
+          category: progress.category,
+          excess: -progress.remaining,
           onDismiss: () => budgetProv.clearRecentWarning(),
           onViewBudgets: () {
             budgetProv.clearRecentWarning();
@@ -446,6 +483,9 @@ class _MainScreenState extends State<_MainScreenContent>
   @override
   Widget build(BuildContext context) {
     final useWebRail = Responsive.useWebRail(context);
+    final homeLoading = context.select<ExpenseProvider, bool>(
+      (provider) => provider.isLoading && provider.expenses.isEmpty,
+    );
     final familyScope = context.watch<FamilyAppScope?>();
     final canNavigateBack =
         familyScope?.selectedMember != null ||
@@ -488,23 +528,40 @@ class _MainScreenState extends State<_MainScreenContent>
       );
     } else {
       shell = Scaffold(
-        extendBody: true,
+        // Reserve the whole dock, including the raised add button and system inset.
         body: SafeArea(
           bottom: false,
           child: Column(
             children: [
-              _buildTopAppBar(context),
-              _buildOverspendBanner(context),
+              if (_currentIndex != 1) ...[
+                _buildTopAppBar(context),
+                _buildOverspendBanner(context),
+              ],
               Expanded(
                 child: AppPageTransition(
+                  key: const ValueKey('mobile-tab-content'),
                   identity: _currentIndex,
-                  child: _screens[_currentIndex],
+                  child: _currentIndex == 1
+                      ? AnalyticsScreen(
+                          viewModeNotifier: _analyticsViewMode,
+                          scrollHeader: Column(
+                            children: [
+                              _buildTopAppBar(context),
+                              _buildOverspendBanner(context),
+                            ],
+                          ),
+                        )
+                      : _screens[_currentIndex],
                 ),
               ),
             ],
           ),
         ),
-        bottomNavigationBar: _buildCustomBottomNav(context),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          maintainBottomViewPadding: true,
+          child: _buildCustomBottomNav(context),
+        ),
       );
     }
 
@@ -515,7 +572,15 @@ class _MainScreenState extends State<_MainScreenContent>
           _handleBackNavigation(familyScope);
         }
       },
-      child: shell,
+      child: TourGate(
+        enabled: _tourReady,
+        child: Walkthrough(
+          _currentIndex == 0 && !homeLoading
+              ? (familyScope?.active == true ? 'family' : 'home')
+              : null,
+          child: shell,
+        ),
+      ),
     );
   }
 
@@ -609,7 +674,7 @@ class _MainScreenState extends State<_MainScreenContent>
                     ? SizedBox(
                       width: double.infinity,
                       height: 44,
-                      child: ElevatedButton.icon(
+                      child: TourTip(1, 'Add a transaction', 'Log an expense or income. You can add several entries at once.', child: ElevatedButton.icon(
                         key: const ValueKey('main-add-transaction'),
                         onPressed: () => _openAddExpenseSheet(context),
                         icon: const Icon(
@@ -632,11 +697,11 @@ class _MainScreenState extends State<_MainScreenContent>
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                      ),
+                      )),
                     )
                     : Tooltip(
                       message: 'New Transaction',
-                      child: InkWell(
+                      child: TourTip(1, 'Add a transaction', 'Log an expense or income. You can add several entries at once.', child: InkWell(
                         key: const ValueKey('main-add-transaction'),
                         onTap: () => _openAddExpenseSheet(context),
                         borderRadius: BorderRadius.circular(14),
@@ -653,7 +718,7 @@ class _MainScreenState extends State<_MainScreenContent>
                             size: 24,
                           ),
                         ),
-                      ),
+                      )),
                     ),
           ),
           const SizedBox(height: 10),
@@ -1042,11 +1107,12 @@ class _MainScreenState extends State<_MainScreenContent>
 
   Widget _buildTopAppBar(BuildContext context) {
     final isFamily = context.watch<FamilyAppScope>().active;
+    final compactTitle = ReadingLayout.tight(context, MediaQuery.sizeOf(context).width - 206, 119);
     final sectionTitle = switch (_currentIndex) {
       1 => 'Analytics',
       2 => 'Split',
       3 => 'Plan',
-      _ => null,
+      _ => compactTitle ? 'Home' : null,
     };
 
     return Container(
@@ -1092,7 +1158,7 @@ class _MainScreenState extends State<_MainScreenContent>
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
+                if (!compactTitle) Text(
                   'ExpenCircle',
                   maxLines: 1,
                   softWrap: false,
@@ -1277,9 +1343,13 @@ class _MainScreenState extends State<_MainScreenContent>
     );
   }
 
+  bool _compactDock(BuildContext context) =>
+      ReadingLayout.tight(context, MediaQuery.sizeOf(context).width - 90, 246);
+
   Widget _buildCustomBottomNav(BuildContext context) {
+    final compact = _compactDock(context);
     return Container(
-      height: 88,
+      height: compact ? 88 : 98,
       padding: const EdgeInsets.only(left: 18, right: 18, bottom: 14),
       child: Stack(
         alignment: Alignment.bottomCenter,
@@ -1288,7 +1358,7 @@ class _MainScreenState extends State<_MainScreenContent>
           AppGlass(
             radius: 30,
             child: Container(
-              height: 66,
+              height: compact ? 56 : 66,
               decoration: BoxDecoration(
                 color: AppPalette.of(context).surface.withValues(
                   alpha: MediaQuery.highContrastOf(context) ? 1 : .9,
@@ -1319,9 +1389,9 @@ class _MainScreenState extends State<_MainScreenContent>
             ),
           ),
           Positioned(
-            top: -10,
+            top: 0,
             child: AppPress(
-              child: GestureDetector(
+              child: TourTip(1, 'Add a transaction', 'Tap + to log an expense or income. You can add several entries at once.', circle: true, child: GestureDetector(
                 key: const ValueKey('main-add-transaction'),
                 onTap: () => _openAddExpenseSheet(context),
                 child: Semantics(
@@ -1362,7 +1432,7 @@ class _MainScreenState extends State<_MainScreenContent>
                     ),
                   ),
                 ),
-              ),
+              )),
             ),
           ),
         ],
@@ -1372,14 +1442,16 @@ class _MainScreenState extends State<_MainScreenContent>
 
   Widget _buildNavItem(int index, IconData icon, String label) {
     final selected = _currentIndex == index;
-    return AppPress(
+    final compact = _compactDock(context);
+    return Expanded(child: Tooltip(message: label, excludeFromSemantics: true, child: AppPress(
       child: Semantics(
         selected: selected,
+        label: compact ? label : null,
         child: InkWell(
           onTap: () => _selectTab(index),
           borderRadius: BorderRadius.circular(18),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+            padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 4, vertical: compact ? 10 : 5),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1416,8 +1488,8 @@ class _MainScreenState extends State<_MainScreenContent>
                             ),
                   ),
                 ),
-                const SizedBox(height: 3),
-                AnimatedDefaultTextStyle(
+                if (!compact) const SizedBox(height: 3),
+                if (!compact) AnimatedDefaultTextStyle(
                   duration: AppMotion.duration(context),
                   style: TextStyle(
                     fontFamily: 'Inter',
@@ -1448,6 +1520,6 @@ class _MainScreenState extends State<_MainScreenContent>
           ),
         ),
       ),
-    );
+    )));
   }
 }

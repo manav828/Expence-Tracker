@@ -1,3 +1,5 @@
+import '../widgets/common/reading_layout.dart';
+import 'package:expense_tracker/widgets/walkthrough.dart';
 import 'package:expense_tracker/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import '../widgets/common/responsive_layout.dart';
@@ -27,7 +29,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Walkthrough('history', child: Scaffold(
       backgroundColor: AppPalette.adapt(
         context,
         const Color(0xFFFAF3EB),
@@ -45,7 +47,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             }
 
             if (provider.expenses.isEmpty) {
-              return _buildEmptyState();
+              return TourTip(1, 'Your transaction history', 'Expenses and income appear here as you record them.', child: _buildEmptyState());
             }
 
             final filteredExpenses =
@@ -65,7 +67,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   final incomeCount =
                       provider.expenses.where((e) => e.isIncome).length;
 
-                  return Padding(
+                  return TourTip(1, 'Review past entries', 'Check your totals and filter the ledger by expenses or income.', child: Padding(
                     padding: const EdgeInsets.only(
                       bottom: 14,
                       left: 4,
@@ -74,8 +76,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        FlowHeader(
+
                           children: [
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,7 +108,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 ),
                               ],
                             ),
-                            Row(
+                            Row(mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
                                   onPressed: () {
@@ -168,7 +170,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         const SizedBox(height: 12),
 
                         // Filter chips: All, Expenses, Income
-                        Row(
+                        Wrap(runSpacing: 8,
                           children: [
                             _buildFilterChip(
                               'All (${provider.expenses.length})',
@@ -188,7 +190,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         ),
                       ],
                     ),
-                  );
+                  ));
                 }
 
                 final expense = filteredExpenses[index - 1];
@@ -363,7 +365,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Row(
+                                    Wrap(crossAxisAlignment: WrapCrossAlignment.center,
                                       children: [
                                         Text(
                                           expense.category,
@@ -568,7 +570,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           },
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildFilterChip(String label, TransactionType? type) {

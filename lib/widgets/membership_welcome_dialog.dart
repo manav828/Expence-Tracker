@@ -78,7 +78,7 @@ class MembershipWelcomeDialog extends StatelessWidget {
               const _TrialBenefit(
                 icon: Icons.sms_outlined,
                 title: 'Auto-log expenses from bank SMS',
-                description: 'Detect supported bank alerts on Android.',
+                description: 'Skip typing amounts. On Android, turn on SMS access to log supported bank alerts automatically.',
               ),
               const _TrialBenefit(
                 icon: Icons.notifications_active_outlined,

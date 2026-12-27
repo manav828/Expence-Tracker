@@ -4,6 +4,8 @@ import android.Manifest
 import android.accounts.Account
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.AccountPicker
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Scope
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -76,6 +78,27 @@ class MainActivity : FlutterActivity() {
 
     private var gmailReply: MethodChannel.Result? = null
     private val gmailRequest = 8134
+    private val mailboxPickerRequest = 8135
+    private var pickerReply: MethodChannel.Result? = null
+
+    private fun chooseMailbox(reply: MethodChannel.Result) {
+        if (pickerReply != null || gmailReply != null) {
+            reply.error("busy", "Google account selection already open", null)
+            return
+        }
+        pickerReply = reply
+        try {
+            val options = AccountPicker.AccountChooserOptions.Builder()
+                .setAllowableAccountsTypes(listOf("com.google"))
+                .setAlwaysShowAccountPicker(true)
+                .build()
+            val chooser = AccountPicker.newChooseAccountIntent(options)
+            startActivityForResult(chooser, mailboxPickerRequest)
+        } catch (_: Exception) {
+            pickerReply = null
+            reply.error("picker", "Google account chooser unavailable", null)
+        }
+    }
 
     private fun authorizeGmail(email: String, interactive: Boolean, reply: MethodChannel.Result) {
         if (gmailReply != null) {
@@ -93,13 +116,20 @@ class MainActivity : FlutterActivity() {
                 if (pending != null && interactive) {
                     try {
                         startIntentSenderForResult(pending.intentSender, gmailRequest, null, 0, 0, 0)
-                    } catch (_: Exception) {
-                        finishGmail(null)
+                    } catch (error: Exception) {
+                        failGmail(error)
                     }
                 } else {
                     finishGmail(result.accessToken)
                 }
-            }.addOnFailureListener { finishGmail(null) }
+            }.addOnFailureListener { failGmail(it) }
+            .addOnCanceledListener { finishGmail(null) }
+    }
+
+    private fun failGmail(error: Exception) {
+        val reply = gmailReply
+        gmailReply = null
+        reply?.error("gmail_authorization", "Google authorization failed", (error as? ApiException)?.statusCode)
     }
 
     private fun finishGmail(token: String?) {
@@ -108,17 +138,29 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == mailboxPickerRequest) {
+            val address = if (resultCode == RESULT_OK)
+                data?.getStringExtra(android.accounts.AccountManager.KEY_ACCOUNT_NAME) else null
+            pickerReply?.success(address)
+            pickerReply = null
+            return
+        }
         if (requestCode != gmailRequest) {
             super.onActivityResult(requestCode, resultCode, data)
             return
         }
-        val token = runCatching {
-            Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data).accessToken
-        }.getOrNull()
-        finishGmail(token)
+        if (resultCode == RESULT_CANCELED) {
+            finishGmail(null)
+            return
+        }
+        try {
+            finishGmail(Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data).accessToken)
+        } catch (error: Exception) {
+            failGmail(error)
+        }
     }
 
-    private fun triggerVibration(durationMs: Long): Boolean {
+    private fun triggerVibration(durationMs: Long, requestedAmplitude: Int): Boolean {
         val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val manager = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
             manager?.defaultVibrator
@@ -129,7 +171,7 @@ class MainActivity : FlutterActivity() {
         if (vibrator == null || !vibrator.hasVibrator()) return false
         return runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val amplitude = if (vibrator.hasAmplitudeControl()) 220 else VibrationEffect.DEFAULT_AMPLITUDE
+                val amplitude = if (vibrator.hasAmplitudeControl()) requestedAmplitude else VibrationEffect.DEFAULT_AMPLITUDE
                 vibrator.vibrate(
                     VibrationEffect.createOneShot(durationMs, amplitude),
                     VibrationAttributes.Builder()
@@ -137,7 +179,7 @@ class MainActivity : FlutterActivity() {
                         .build()
                 )
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val amplitude = if (vibrator.hasAmplitudeControl()) 220 else VibrationEffect.DEFAULT_AMPLITUDE
+                val amplitude = if (vibrator.hasAmplitudeControl()) requestedAmplitude else VibrationEffect.DEFAULT_AMPLITUDE
                 @Suppress("DEPRECATION")
                 vibrator.vibrate(
                     VibrationEffect.createOneShot(durationMs, amplitude),
@@ -155,15 +197,22 @@ class MainActivity : FlutterActivity() {
 
     private var play: PlayCheckout? = null
 
+    private var playPrompts: PlayPrompts? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        if (packageName == "com.manav.expense.expense_tracker") {
+            playPrompts = PlayPrompts(this, flutterEngine.dartExecutor.binaryMessenger)
+        }
         play = PlayCheckout(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "expencircle/haptics")
             .setMethodCallHandler { call, reply ->
                 if (call.method == "vibrate") {
                     val requestedMs = (call.argument<Number>("durationMs")?.toLong() ?: 30L)
                         .coerceIn(10L, 120L)
-                    reply.success(triggerVibration(requestedMs))
+                    val amplitude = (call.argument<Number>("amplitude")?.toInt() ?: 220)
+                        .coerceIn(1, 255)
+                    reply.success(triggerVibration(requestedMs, amplitude))
                 } else {
                     reply.notImplemented()
                 }
@@ -171,7 +220,9 @@ class MainActivity : FlutterActivity() {
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "expencircle/gmail")
             .setMethodCallHandler { call, reply ->
-                if (call.method == "authorize") {
+                if (call.method == "chooseMailbox") {
+                    chooseMailbox(reply)
+                } else if (call.method == "authorize") {
                     authorizeGmail(call.argument<String>("email")!!, call.argument<Boolean>("interactive") == true, reply)
                 } else {
                     reply.notImplemented()
@@ -387,6 +438,7 @@ class MainActivity : FlutterActivity() {
         if (expenseId > 0L) {
             val discardIntent = Intent(this, NotificationDismissReceiver::class.java).apply {
                 putExtra("EXTRA_EXPENSE_ID", expenseId)
+                putExtra("EXTRA_SMS_EXPENSE_DATE", expenseDate)
                 putExtra("EXTRA_NOTIFICATION_ID", notificationId)
             }
             val discardPendingIntent = PendingIntent.getBroadcast(
@@ -415,6 +467,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        playPrompts?.dispose()
+        playPrompts = null
         play?.close()
         play = null
         super.cleanUpFlutterEngine(flutterEngine)

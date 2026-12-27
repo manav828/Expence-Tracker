@@ -1,3 +1,4 @@
+import 'package:expense_tracker/services/usage_metrics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -69,6 +70,9 @@ class PlayMembership {
       throw StateError(
         'No verified purchase for this account. Check your ExpenCircle and Play accounts and try Restore purchases again.',
       );
+    }
+    if (restored && product != null) {
+      UsageMetrics.record(UsageEvent.membershipActivated);
     }
     return restored;
   }
