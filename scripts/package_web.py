@@ -1,6 +1,8 @@
 """Package the public landing page at / and Flutter at /app/ for Vercel."""
 from pathlib import Path
 import hashlib
+import os
+import json
 import re
 import shutil
 
@@ -32,6 +34,16 @@ def version_media(root):
         page.write_text(pattern.sub(tag, page.read_text('utf8')), 'utf8')
 
 
+def write_apple_links(directory, prefix):
+    if not prefix:
+        return
+    if not re.fullmatch('[A-Z0-9]{10}', prefix):
+        raise ValueError('Invalid IOS_APP_ID_PREFIX')
+    details = {'appID': f'{prefix}.com.manav.expense.expenseTracker', 'paths': ['/join/*']}
+    (directory/'apple-app-site-association').write_text(
+        json.dumps({'applinks': {'apps': [], 'details': [details]}}), 'utf8')
+
+
 def package():
     assert OUTPUT == (ROOT/'build/site').resolve() and OUTPUT.is_relative_to((ROOT/'build').resolve())
     app_html = (SOURCE/'index.html').read_text('utf8')
@@ -49,6 +61,7 @@ def package():
     OUTPUT.mkdir(parents=True)
     shutil.copytree(SOURCE, OUTPUT/'app', ignore=shutil.ignore_patterns('discover','console','robots.txt','llms.txt','vercel.json','.well-known'))
     shutil.copytree(ROOT/'web/.well-known', OUTPUT/'.well-known')
+    write_apple_links(OUTPUT/'.well-known', os.environ.get('IOS_APP_ID_PREFIX'))
     for folder in ['discover','console']:
         shutil.copytree(SOURCE/folder, OUTPUT/folder)
     for filename in ['robots.txt','llms.txt','favicon.png']:

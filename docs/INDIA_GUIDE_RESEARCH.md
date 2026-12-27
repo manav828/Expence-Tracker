@@ -1,0 +1,31 @@
+# Ten India-focused guides and calculators
+
+These local drafts extend the library from 52 to 62 articles. Each contains an illustrated rupee example and an editable calculator. The text and worked example are available without JavaScript. The calculator code runs locally and does not store the inputs.
+
+## Topic research
+
+Google Autocomplete was queried with English and India parameters (hl=en, gl=in). The table records one observed suggestion per topic. The links repeat the original prefix query and suggestions can change. They indicate reader interest without establishing monthly volume, competition, ranking or citation probability. No new Search Console query export was available.
+
+| Observed India autocomplete suggestion | Local article | Full-page previews |
+|---|---|---|
+| [how to manage 30k salary in india](https://suggestqueries.google.com/complete/search?client=firefox&hl=en&gl=in&q=how%20to%20manage%2030000) | [How to manage a ₹30,000 monthly salary in India](../web/discover/guides/manage-30000-salary-india/index.html) | [Mobile](../output/blog-reading-preview/manage-30000-salary-india-390.png) · [Desktop](../output/blog-reading-preview/manage-30000-salary-india-1440.png) |
+| [how to save 1 lakh in 1 year](https://suggestqueries.google.com/complete/search?client=firefox&hl=en&gl=in&q=how%20to%20save%201%20lakh) | [How to save ₹1 lakh in one year](../web/discover/guides/save-one-lakh-in-one-year/index.html) | [Mobile](../output/blog-reading-preview/save-one-lakh-in-one-year-390.png) · [Desktop](../output/blog-reading-preview/save-one-lakh-in-one-year-1440.png) |
+| [pg vs flat in bangalore](https://suggestqueries.google.com/complete/search?client=firefox&hl=en&gl=in&q=pg%20vs%20flat) | [PG vs flat in Bengaluru: compare your real monthly cost](../web/discover/guides/pg-vs-flat-bangalore/index.html) | [Mobile](../output/blog-reading-preview/pg-vs-flat-bangalore-390.png) · [Desktop](../output/blog-reading-preview/pg-vs-flat-bangalore-1440.png) |
+| [how much rent should i pay based on salary](https://suggestqueries.google.com/complete/search?client=firefox&hl=en&gl=in&q=how%20much%20rent%20should%20i%20pay) | [How much rent can I afford on my salary?](../web/discover/guides/how-much-rent-can-i-afford/index.html) | [Mobile](../output/blog-reading-preview/how-much-rent-can-i-afford-390.png) · [Desktop](../output/blog-reading-preview/how-much-rent-can-i-afford-1440.png) |
+| [how to check autopay in gpay](https://suggestqueries.google.com/complete/search?client=firefox&hl=en&gl=in&q=how%20to%20check%20autopay) | [How to check UPI AutoPay mandates in Google Pay](../web/discover/guides/check-autopay-google-pay-india/index.html) | [Mobile](../output/blog-reading-preview/check-autopay-google-pay-india-390.png) · [Desktop](../output/blog-reading-preview/check-autopay-google-pay-india-1440.png) |
+| [how to check total amount spent on zomato](https://suggestqueries.google.com/complete/search?client=firefox&hl=en&gl=in&q=how%20to%20check%20total%20amount%20spent) | [How to check your total spending on Zomato](../web/discover/guides/total-spent-on-zomato/index.html) | [Mobile](../output/blog-reading-preview/total-spent-on-zomato-390.png) · [Desktop](../output/blog-reading-preview/total-spent-on-zomato-1440.png) |
+| [how to calculate petrol cost per km for car](https://suggestqueries.google.com/complete/search?client=firefox&hl=en&gl=in&q=how%20to%20calculate%20petrol%20cost) | [How to calculate petrol cost per km for a car or bike](../web/discover/guides/petrol-cost-per-km-calculator/index.html) | [Mobile](../output/blog-reading-preview/petrol-cost-per-km-calculator-390.png) · [Desktop](../output/blog-reading-preview/petrol-cost-per-km-calculator-1440.png) |
+| [indian wedding budget calculator](https://suggestqueries.google.com/complete/search?client=firefox&hl=en&gl=in&q=indian%20wedding%20budget) | [Indian wedding budget calculator and vendor checklist](../web/discover/guides/indian-wedding-budget-calculator/index.html) | [Mobile](../output/blog-reading-preview/indian-wedding-budget-calculator-390.png) · [Desktop](../output/blog-reading-preview/indian-wedding-budget-calculator-1440.png) |
+| [how to track expenses from bank statement](https://suggestqueries.google.com/complete/search?client=firefox&hl=en&gl=in&q=how%20to%20track%20expenses%20from%20bank) | [How to track expenses from a bank statement](../web/discover/guides/track-expenses-from-bank-statement/index.html) | [Mobile](../output/blog-reading-preview/track-expenses-from-bank-statement-390.png) · [Desktop](../output/blog-reading-preview/track-expenses-from-bank-statement-1440.png) |
+| [how to calculate net worth of a person in india](https://suggestqueries.google.com/complete/search?client=firefox&hl=en&gl=in&q=how%20to%20calculate%20net%20worth) | [How to calculate your personal net worth in India](../web/discover/guides/calculate-personal-net-worth-india/index.html) | [Mobile](../output/blog-reading-preview/calculate-personal-net-worth-india-390.png) · [Desktop](../output/blog-reading-preview/calculate-personal-net-worth-india-1440.png) |
+
+## Editorial approach
+
+Applied [AI SEO](https://github.com/coreyhaines31/marketingskills/blob/main/skills/ai-seo/SKILL.md) and [Google Search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) through direct answers, distinct calculations, explicit assumptions, related reading and primary sources. No publication dates or named authors were assigned. Rent, catering and fuel inputs are illustrative. The Google Pay steps refer to India. The Zomato method uses receipts and order records and does not assume there is a lifetime total button.
+
+## References
+
+- [SEBI income and expenses](https://investor.sebi.gov.in/moneymatters-inc-exp.html)
+- [Google Pay India recurring payments](https://support.google.com/pay/india/answer/10840624?hl=en-IN)
+- [Petroleum Planning and Analysis Cell metro fuel prices](https://ppac.gov.in/retail-selling-price-rsp-of-petrol-diesel-and-domestic-lpg/rsp-of-petrol-and-diesel-in-metro-cities-since-16-6-2017)
+- [Investor.gov personal balance sheet](https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/figure-out-your-finances)

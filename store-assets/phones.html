@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;src:url(../web/discover/fonts/inter.woff2)}
+*{margin:0}body{font-family:Inter;text-align:center;color:var(--ink);background:linear-gradient(155deg,var(--top),var(--bottom));overflow:hidden;height:1920px}
+header{padding-top:57px;font-size:40px;font-weight:750;letter-spacing:-2px;display:flex;align-items:center;justify-content:center;gap:12px}
+header img{width:54px}
+h1{font-size:84px;letter-spacing:-5px;line-height:1.13;font-weight:810;margin:30px auto 15px}
+p{font-size:40px;letter-spacing:-1.2px;line-height:1.28;font-weight:480;max-width:920px;margin:auto}
+aside{position:absolute;top:380px;left:50%;transform:translateX(-50%);padding:17px;background:#171710;border-radius:100px;box-shadow:0 0 0 3px #a8a08d,0 0 0 7px #454439,0 0 0 9px #cabda4,0 30px 28px #1f1f141c,10px 60px 90px #22190940}
+aside img{width:700px;display:block;border-radius:84px}
+i{position:absolute;width:1470px;height:1470px;left:-195px;top:570px;border-radius:50%;background:conic-gradient(#c56734 0 24%,transparent 24% 25%,#ae687b 25% 49%,transparent 49% 50%,#93a25c 50% 74%,transparent 74% 75%,#4583a6 75% 99%,transparent 99%);mask:radial-gradient(closest-side,transparent 67%,black 67.2%);opacity:.32;transform:rotate(var(--angle))}
+</style>
+<i></i><header><img>ExpenCircle</header><h1></h1><p></p><aside><img></aside>
+<script>
+const slides=[
+['daily-overview','01-daily-money-01','Track daily spending','See your top categories and today’s<br>purchases at a glance.','fff6e7','efd3ab','293017'],
+['sms-detection','01-daily-money-05','Less typing.','Review expenses filled in from supported<br>bank SMS alerts before you save.','f7eedf','eeb89e','46251b'],
+['family-spending','05-family-finance-02','One family ledger','See what your household spent together<br>without adding up separate lists.','243b31','405a42','fffaeb'],
+['family-budgets','05-family-finance-04','Plan as a family','Set limits for the household and track<br>each member’s spending.','eef1dd','c0cc97','27341c'],
+['category-budgets','03-budgets-and-bills-01','Stay on budget','Check what’s left for food and transport<br>before your next purchase.','eef4f8','b6d3df','193848'],
+['payment-reminders','03-budgets-and-bills-03','Know what’s due','See rent and upcoming bills in one place.<br>Mark each one paid as you go.','fff5dc','f1d197','422b16'],
+['split-settlements','04-shared-trips-04','Settle up after a trip','See who owes you money and send<br>a reminder right from the group.','143d40','235e60','fff6e3'],
+['spending-calendar','02-understand-spending-03','Spot spending spikes','Compare daily totals on the calendar<br>and tap a date to see the details.','faf0ed','deb8c0','492c37']]
+function render(i){
+let [name,file,title,body,a,b,c]=slides[i]
+document.body.style.cssText='--top:#'+a+';--bottom:#'+b+';--ink:#'+c+';--angle:'+(i*43+18)+'deg'
+document.querySelector('header img').src='../screen/logos/logo'+([2,6].includes(i)?'_dark':'')+'.png'
+document.querySelector('aside img').src='../output/refresh/captures/'+file+'/end.png'
+document.querySelector('h1').innerText=title
+document.querySelector('p').innerHTML=body
+return name}
+render(0)</script>

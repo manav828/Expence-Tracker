@@ -74,3 +74,6 @@ lib/config/api_keys.dart
 
 # Local screen recordings and video render intermediates
 /output/refresh/
+
+# Local credentials and private documents
+/.confidential/
