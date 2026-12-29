@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <script src="/discover/appearance.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#00583e">
+  <title>Free Bank Statement Expense Classifier (India) | ExpenCircle</title>
+  <meta name="description" content="Clean Indian bank CSV statements or SMS lines in your browser with zero uploads. Remove self-transfers, ATMs &amp; card bills to see true category spend.">
+  <link rel="canonical" href="https://www.expencircle.com/tools/bank-statement-classifier">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-video-preview:-1">
+  <meta property="og:site_name" content="ExpenCircle">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:title" content="Free Bank Statement Expense Classifier (India) | ExpenCircle">
+  <meta property="og:description" content="Clean Indian bank CSV statements or SMS lines in your browser with zero uploads. Remove self-transfers, ATMs &amp; card bills to see true category spend.">
+  <meta property="og:url" content="https://www.expencircle.com/tools/bank-statement-classifier">
+  <meta property="og:image" content="https://www.expencircle.com/discover/guide-images/illus-bills-statements.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="ExpenCircle product and guide index">
+  <link rel="icon" href="/discover/brand.png">
+  <link rel="stylesheet" href="/discover/guides/guides.css">
+  <link rel="stylesheet" href="/discover/page.css">
+  <link rel="stylesheet" href="/discover/premium.css">
+  <link rel="stylesheet" href="/discover/tools/tools.css">
+  <script defer src="/discover/navigation.js"></script>
+  <link rel="stylesheet" href="/discover/appearance.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.expencircle.com/tools/bank-statement-classifier#app","name":"ExpenCircle Bank Statement Expense Classifier","url":"https://www.expencircle.com/tools/bank-statement-classifier","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"description":"100% browser-side CSV and bank alert classifier that filters self-transfers, ATM withdrawals and credit card bill repayments into clean Indian spending categories.","author":{"@type":"Person","name":"Manav Satasiya","jobTitle":"Founder & Product Builder, ExpenCircle","url":"https://www.expencircle.com/discover/guides#authors"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ExpenCircle","item":"https://www.expencircle.com/"},{"@type":"ListItem","position":2,"name":"Free Tools","item":"https://www.expencircle.com/tools"},{"@type":"ListItem","position":3,"name":"Bank Statement Classifier","item":"https://www.expencircle.com/tools/bank-statement-classifier"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this bank statement classifier upload my CSV or data to any server?","acceptedAnswer":{"@type":"Answer","text":"No. All CSV parsing, transfer detection, category tagging and export downloads run 100% locally in your browser using JavaScript. Nothing leaves your device."}},{"@type":"Question","name":"Why does it exclude ATM withdrawals and credit card bill payments?","acceptedAnswer":{"@type":"Answer","text":"Counting both individual purchases and ATM withdrawals or card statement repayments inflates true monthly spending. Separating transfers preserves accurate category totals."}}]}]}</script>
+  <script defer src="/discover/tools/bank-statement-classifier.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="mast shell"><a class="brand" href="/#top"><img src="/discover/brand.png" width="32" height="32" alt="">ExpenCircle</a>
+  <button class="menu-trigger" aria-controls="primary-links" aria-expanded="false" type="button">Menu <span aria-hidden="true">☰</span></button>
+  <nav id="primary-links" aria-label="Primary navigation"><a href="/#film">App tour</a><a href="/#story">How it works</a><a href="/family">Family</a><a href="/split">Split</a><a aria-current="page" href="/tools">Free tools</a><a href="/discover/guides">Blog</a></nav><a class="btn small" href="/login">Login <span aria-hidden="true">↗</span></a></div></header>
+
+  <main id="main" class="guide-shell">
+    <section class="tool-hero">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/tools">Free tools</a><span aria-hidden="true">/</span><span>Bank Statement Classifier</span></nav>
+      <p class="eyebrow"><span></span>Free privacy tool · Zero login required</p>
+      <h1>Bank Statement &amp; SMS Expense Classifier</h1>
+      <p class="article-deck">Upload a bank CSV export or paste copied transaction rows to separate true purchases from self-transfers, ATM withdrawals and credit card bills.</p>
+      <div class="tool-trust-pills">
+        <span class="tool-pill">100% on-device in browser</span>
+        <span class="tool-pill">Zero server uploads or storage</span>
+        <span class="tool-pill">Indian merchants &amp; UPI aware</span>
+        <span class="tool-pill">Clean CSV download</span>
+      </div>
+    </section>
+
+    <section class="tool-workspace" data-statement-classifier aria-label="Bank statement classifier tool">
+      <div class="tool-controls-bar">
+        <div class="tool-btn-row">
+          <button type="button" class="tool-btn" id="analyze-statement">Classify statement</button>
+          <button type="button" class="tool-btn secondary" id="load-sample-statement">Load sample Indian statement</button>
+          <button type="button" class="tool-btn ghost" id="clear-statement">Clear</button>
+        </div>
+        <button type="button" class="tool-btn secondary" id="download-clean-csv">Download clean CSV ↓</button>
+      </div>
+
+      <div class="tool-input-grid">
+        <div>
+          <label for="statement-input" style="display:block;font-weight:650;font-size:.88rem;margin-bottom:6px">Paste CSV rows or bank SMS alert lines</label>
+          <textarea id="statement-input" class="tool-textarea" spellcheck="false" placeholder="Date,Narration,Debit,Credit&#10;02/12/2026,UPI/Swiggy Order,385.00,"></textarea>
+        </div>
+        <label class="tool-dropzone" id="statement-dropzone" for="statement-file">
+          <strong>Drop a .csv / .txt bank export</strong>
+          <span style="font-size:.84rem;color:var(--muted)">Runs locally in browser memory—remove account numbers if desired before saving outputs.</span>
+          <input id="statement-file" type="file" accept=".csv,.txt,text/csv,text/plain">
+        </label>
+      </div>
+
+      <p id="classifier-status" aria-live="polite" style="font-size:.82rem;color:var(--muted);margin:0 0 12px"></p>
+
+      <div class="tool-kpi-grid">
+        <div class="tool-kpi"><small>True Purchases</small><strong id="kpi-expense">₹0</strong><span>Categorised consumption</span></div>
+        <div class="tool-kpi"><small>Excluded Transfers</small><strong id="kpi-excluded">₹0</strong><span>Self-transfers, ATMs &amp; card bills</span></div>
+        <div class="tool-kpi"><small>Credits &amp; Refunds</small><strong id="kpi-credit">₹0</strong><span>Income &amp; reversed debits</span></div>
+        <div class="tool-kpi"><small>Rows Reviewed</small><strong id="kpi-count">0</strong><span>Editable per row below</span></div>
+      </div>
+
+      <div class="tool-split-bars" id="category-bars"></div>
+
+      <div class="tool-table-wrap">
+        <table class="tool-table">
+          <thead>
+            <tr><th>Date</th><th>Merchant / Narration</th><th>Amount</th><th>Status</th><th>Category / Bucket</th></tr>
+          </thead>
+          <tbody id="statement-rows"></tbody>
+        </table>
+      </div>
+      <p id="statement-empty" hidden style="padding:18px 0 0;color:var(--muted)">Paste rows or upload a CSV above to classify expenses.</p>
+
+      <div class="tool-funnel-banner">
+        <div>
+          <strong>Want Indian bank SMS &amp; Gmail alerts logged automatically on your phone?</strong>
+          <p>ExpenCircle runs the same on-device classification inside the mobile app—without uploading raw SMS or emails to servers.</p>
+        </div>
+        <a class="tool-btn" href="/app/">Try ExpenCircle Free ↗</a>
+      </div>
+    </section>
+
+    <article class="article-body" style="max-width:760px">
+      <section class="key-takeaways" aria-label="Key takeaways">
+        <p class="eyebrow"><span></span>Key takeaways</p>
+        <h2>In brief</h2>
+        <ul>
+          <li>Bank statements mix true consumption with ATM cash, own-account sweeps and credit card bill repayments.</li>
+          <li>This browser utility tags purchases locally in memory without uploading files or requiring login.</li>
+          <li>Download the cleaned CSV for Excel <code>SUMIFS</code> reporting or switch to ExpenCircle for ongoing alert tracking.</li>
+        </ul>
+      </section>
+
+      <figure class="reading-figure reading-illustration">
+        <img src="/discover/guide-images/illus-bills-statements.webp" width="960" height="540" loading="lazy" alt="Editorial illustration of bank statement pages inspected with a magnifying lens and checkmark badges">
+        <figcaption>Verify debits and strip out internal transfers cleanly before summarising monthly expenses.</figcaption>
+      </figure>
+
+      <section id="questions">
+        <h2>Common questions</h2>
+        <div class="faq-list">
+          <details><summary>Does this bank statement classifier upload my CSV or data to any server?</summary><p>No. All CSV parsing, transfer detection, category tagging and export downloads run 100% locally in your browser using JavaScript. Nothing leaves your device.</p></details>
+          <details><summary>Why does it exclude ATM withdrawals and credit card bill payments?</summary><p>Counting both individual purchases and ATM withdrawals or card statement repayments inflates true monthly spending. Separating transfers preserves accurate category totals.</p></details>
+        </div>
+      </section>
+
+      <section class="guide-sources" aria-label="Sources and references">
+        <h2>Sources &amp; official references</h2>
+        <ul>
+          <li><a href="https://investor.sebi.gov.in/moneymatters-inc-exp.html" target="_blank" rel="noopener noreferrer">SEBI Investor Education: Management of Income &amp; Expenses</a></li>
+          <li><a href="https://support.microsoft.com/en-us/office/import-or-export-text-txt-or-csv-files-5250ac4c-663c-47ce-937b-339e391393ba" target="_blank" rel="noopener noreferrer">Microsoft Support: Import or Export CSV Files in Excel</a></li>
+          <li><a href="/privacy-policy#gmail-bank-alerts">ExpenCircle Privacy Policy: On-Device Processing &amp; Controls</a></li>
+        </ul>
+      </section>
+
+      <aside class="author-trust" aria-label="About the author">
+        <div class="author-head">
+          <span class="author-avatar" aria-hidden="true">MS</span>
+          <div><strong>Manav Satasiya</strong><span class="author-role">Founder &amp; Product Builder, ExpenCircle</span></div>
+        </div>
+        <p>Designs ExpenCircle’s ledger engine, on-device Android SMS and Gmail parsing, local-first storage, and Cloud sync.</p>
+      </aside>
+    </article>
+
+    <section class="related-guides">
+      <p class="eyebrow">Related guides</p>
+      <h2>Master statement &amp; alert tracking</h2>
+      <div>
+        <a href="/discover/guides/track-expenses-from-bank-statement"><small>Understand spending</small><h3>How to track expenses from a bank statement</h3><span>Read guide ↗</span></a>
+        <a href="/discover/guides/auto-track-expenses-gmail-sms-india"><small>Auto-tracking</small><h3>How SMS and Gmail expense tracking works in India</h3><span>Read guide ↗</span></a>
+        <a href="/discover/guides/excel-monthly-expenses-sumifs"><small>Your data</small><h3>How to total monthly expenses by category in Excel</h3><span>Read guide ↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="guide-footer guide-shell">
+    <div><a class="guide-brand" href="/"><img src="/discover/brand.png" width="28" height="28" alt="">ExpenCircle</a><p>Understand your money.<br>Enjoy what it makes possible.</p></div>
+    <nav aria-label="Footer"><a href="/tools">Free tools</a><a href="/discover/guides">All guides</a><a href="/privacy-policy">Privacy Policy</a><a href="/app/">Open ExpenCircle</a></nav>
+    <small>© 2026 ExpenCircle · Runs locally in your browser.</small>
+  </footer>
+</body>
+</html>

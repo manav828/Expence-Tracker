@@ -24,6 +24,8 @@ def read(path):
         file = ROOT / 'discover/index.html'
     elif path.startswith('/discover/guides'):
         file /= 'index.html'
+    elif path.startswith('/tools/'):
+        file = ROOT / 'discover' / path[1:] / 'index.html'
     elif not file.suffix:
         file = ROOT / 'discover' / (path[1:] + '.html')
     return file.read_text('utf8')
@@ -66,6 +68,7 @@ def main():
     guide_paths = {p for p in paths if p.startswith(guides + '/')}
     if not LIVE:
         assert {guides + '/' + p.parent.name for p in (ROOT / guides[1:]).glob('*/index.html')} == guide_paths
+        assert {'/tools/' + p.parent.name for p in (ROOT / 'discover/tools').glob('*/index.html')}.issubset(paths)
     with ThreadPoolExecutor(5) as pool:
         pages = {p.path: p for p in pool.map(Page, sorted(paths))}
     graph = {p: set() for p in paths}

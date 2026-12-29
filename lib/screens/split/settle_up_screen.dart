@@ -7,6 +7,7 @@ import '../../providers/expense_provider.dart';
 import '../../models/split_models.dart';
 import '../../models/expense.dart';
 import 'package:intl/intl.dart';
+import 'widgets/split_modal_error_banner.dart';
 import '../../core/theme/app_colors.dart';
 
 class SettleUpScreen extends StatefulWidget {
@@ -30,6 +31,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
   bool _recordToPersonal = true;
   late String _selectedFromMemberId;
   late String _selectedToMemberId;
+  String? _formError;
   static const _primaryColor = AppColors.primary;
 
   @override
@@ -445,7 +447,9 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
+              SplitModalErrorBanner(error: _formError),
+              const SizedBox(height: 4),
               SizedBox(
                 width: double.infinity,
                 height: 54,
@@ -458,26 +462,21 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                               _amountCtrl.text.trim(),
                             );
                             if (amount == null || amount <= 0) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Enter a valid amount'),
-                                ),
-                              );
+                              setState(() => _formError = 'Enter a valid amount');
                               return;
                             }
                             if (_selectedFromMemberId == _selectedToMemberId) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Payer and receiver cannot be the same member',
-                                  ),
-                                ),
+                              setState(
+                                () => _formError = 'Payer and receiver cannot be the same member',
                               );
                               return;
                             }
                             final messenger = ScaffoldMessenger.of(context);
                             final nav = Navigator.of(context);
-                            setState(() => _isLoading = true);
+                            setState(() {
+                              _formError = null;
+                              _isLoading = true;
+                            });
                             try {
                               final splitProv = context.read<SplitProvider>();
                               final expenseProv =
@@ -564,12 +563,7 @@ class _SettleUpScreenState extends State<SettleUpScreen> {
                               }
                             } catch (e) {
                               if (mounted) {
-                                messenger.showSnackBar(
-                                  SnackBar(
-                                    content: Text('Error: $e'),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
+                                setState(() => _formError = 'Error: $e');
                               }
                             }
                             if (mounted) {

@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="/discover/premium.css">
   <script defer src="/discover/navigation.js"></script>
   <link rel="stylesheet" href="/discover/appearance.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://www.expencircle.com/discover/guides/excel-monthly-expenses-sumifs#article","headline":"How to total monthly expenses by category in Excel","description":"Use a copyable SUMIFS formula and four sample purchases to calculate one month of spending, including transactions on the last evening.","mainEntityOfPage":"https://www.expencircle.com/discover/guides/excel-monthly-expenses-sumifs","inLanguage":"en-IN","publisher":{"@type":"Organization","name":"ExpenCircle","logo":{"@type":"ImageObject","url":"https://www.expencircle.com/discover/brand.png"}},"image":"https://www.expencircle.com/discover/guide-images/data-export.webp","about":"Your data"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ExpenCircle","item":"https://www.expencircle.com/"},{"@type":"ListItem","position":2,"name":"Feature guides","item":"https://www.expencircle.com/discover/guides"},{"@type":"ListItem","position":3,"name":"How to total monthly expenses by category in Excel","item":"https://www.expencircle.com/discover/guides/excel-monthly-expenses-sumifs"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "@id": "https://www.expencircle.com/discover/guides/excel-monthly-expenses-sumifs#article", "headline": "How to total monthly expenses by category in Excel", "description": "Use a copyable SUMIFS formula and four sample purchases to calculate one month of spending, including transactions on the last evening.", "mainEntityOfPage": "https://www.expencircle.com/discover/guides/excel-monthly-expenses-sumifs", "inLanguage": "en-IN", "publisher": {"@type": "Organization", "name": "ExpenCircle", "logo": {"@type": "ImageObject", "url": "https://www.expencircle.com/discover/brand.png"}}, "image": "https://www.expencircle.com/discover/guide-images/data-export.webp", "about": "Your data", "datePublished": "2026-12-22", "dateModified": "2026-12-29", "author": {"@type": "Person", "name": "Manav Satasiya", "jobTitle": "Founder & Product Builder, ExpenCircle", "url": "https://www.expencircle.com/discover/guides#authors"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ExpenCircle", "item": "https://www.expencircle.com/"}, {"@type": "ListItem", "position": 2, "name": "Feature guides", "item": "https://www.expencircle.com/discover/guides"}, {"@type": "ListItem", "position": 3, "name": "How to total monthly expenses by category in Excel", "item": "https://www.expencircle.com/discover/guides/excel-monthly-expenses-sumifs"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does SUMIFS use strictly less-than the first day of next month?", "acceptedAnswer": {"@type": "Answer", "text": "When cells hold both date and time, matching \u003c= 31 March at midnight skips purchases timestamped after 00:00 on the 31st."}}, {"@type": "Question", "name": "What if my Excel SUMIFS formula returns zero?", "acceptedAnswer": {"@type": "Answer", "text": "Verify with ISNUMBER that dates and amounts are real numbers rather than imported text strings, and trim trailing spaces from category labels."}}]}]}</script>
   <script src="/discover/guides/guides.js" defer></script>
 </head>
 <body>
@@ -38,7 +38,7 @@
       <p class="eyebrow"><span></span>Your data · Practical guide</p>
       <h1>How to total monthly expenses by category in Excel</h1>
       <p class="article-deck">Use a copyable SUMIFS formula and four sample purchases to calculate one month of spending, including transactions on the last evening.</p>
-      <div class="article-meta"><span>ExpenCircle guides</span></div>
+      <div class="article-meta"><span>By Manav Satasiya · Founder &amp; Product Builder, ExpenCircle</span><span>Updated <time datetime="2026-12-29">29 December 2026</time></span><span>4 min read</span></div>
     </section>
 
     <div class="article-layout guide-shell">
@@ -48,17 +48,24 @@
 <a href="#prepare-a-small-test-sheet">Prepare a small test sheet</a>
 <a href="#copy-the-formula-into-h2">Copy the formula into H2</a>
 <a href="#why-use-the-first-day-of-next-month">Why use the first day of next month?</a>
-<a href="#apply-it-to-your-own-export">Apply it to your own export</a></nav>
+<a href="#apply-it-to-your-own-export">Apply it to your own export</a>
+<a href="#questions">Common questions</a></nav>
         <a class="toc-back" href="/discover/guides">← All guides</a>
       </aside>
 
       <article class="article-body"><section class="quick-answer" id="tldr"><p class="eyebrow">The short answer</p><h2>How do I sum one category for one month?</h2>
 <p>Use SUMIFS with three conditions. Match the category, include dates on or after the first day of your month and exclude dates from the first day of the next month. This also includes a purchase made late on the final day when your dates contain times.</p>
 </section>
+<section class="key-takeaways" aria-label="Key takeaways"><p class="eyebrow"><span></span>Key takeaways</p><h2>In brief</h2><ul><li>Use a three-criteria SUMIFS formula matching category plus &gt;= month start and &lt; next month start.</li><li>Using strictly less-than the 1st of next month cleanly captures late-evening transactions with timestamps on the 30th or 31st.</li><li>Verify exported dates parse consistently before summing across regional DD/MM vs MM/DD Excel settings.</li></ul></section>
+<figure class="reading-figure reading-illustration"><img src="/discover/guide-images/illus-expense-tools.webp" width="960" height="540" loading="lazy" alt="Editorial illustration pairing a category spreadsheet grid with a clean transaction ledger card"><figcaption>Use strict date bounds in SUMIFS so month-end evening entries never slip out of monthly totals.</figcaption></figure>
 <figure class="reading-figure reading-chart"><img src="/discover/guide-images/excel-monthly-expenses-sumifs.svg" width="600" height="325" alt="1 March · Food ₹250. 31 March · Food ₹450. March food total ₹700"><figcaption>Illustrative example. The two March food purchases add to ₹700. The ride and the April purchase do not meet all three conditions.</figcaption></figure>
 <section class="prose-block" id="prepare-a-small-test-sheet"><span class="section-index">01</span><h2>Prepare a small test sheet</h2>
 <p>Use A for date and time, B for category and C for amount. Put the headers in row 1. Enter the following four illustrative purchases in rows 2 through 5. Make sure Excel recognises the dates and amounts as numbers. In E2 type Food, in F2 enter 1 March 2026 and in G2 enter 1 April 2026.</p>
 <div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>A · Date and time</th><th>B · Category</th><th>C · Amount (₹)</th></tr></thead><tbody><tr><td>1 Mar 2026 09:00</td><td>Food</td><td>250</td></tr><tr><td>12 Mar 2026 15:00</td><td>Travel</td><td>120</td></tr><tr><td>31 Mar 2026 20:00</td><td>Food</td><td>450</td></tr><tr><td>1 Apr 2026 08:00</td><td>Food</td><td>300</td></tr></tbody></table></div>
+
+
+
+<div class="callout-formula"><strong>Copyable Month-Safe SUMIFS Formula</strong><span>=SUMIFS($C$2:$C$1000,$B$2:$B$1000,E2,$A$2:$A$1000,&quot;&gt;=&quot;&amp;F2,$A$2:$A$1000,&quot;&lt;&quot;&amp;G2)  — using strict &quot;&lt;&quot; next month 1st includes late-night rows.</span></div>
 </section>
 <section class="prose-block" id="copy-the-formula-into-h2"><span class="section-index">02</span><h2>Copy the formula into H2</h2>
 <p><code style="overflow-wrap:anywhere;user-select:all">=SUMIFS($C$2:$C$1000,$B$2:$B$1000,E2,$A$2:$A$1000,&quot;&gt;=&quot;&amp;F2,$A$2:$A$1000,&quot;&lt;&quot;&amp;G2)</code></p>
@@ -72,6 +79,9 @@
 <p>Open the ExpenCircle CSV in a separate sheet and keep a copy unchanged. Map the date, category and amount columns to A, B and C on a working sheet. Use expense rows only and check how your file represents negative amounts. The example assumes positive purchase amounts.</p>
 <p>If the total is zero, try ISNUMBER on one date and one amount, then check the category for extra spaces. If it is too high, check for overlapping exports. Extend every range together if your data continues beyond row 1000.</p>
 </section>
+<section id="questions"><h2>Common questions</h2><div class="faq-list"><details><summary>Why does SUMIFS use strictly less-than the first day of next month?</summary><p>When cells hold both date and time, matching &lt;= 31 March at midnight skips purchases timestamped after 00:00 on the 31st.</p></details><details><summary>What if my Excel SUMIFS formula returns zero?</summary><p>Verify with ISNUMBER that dates and amounts are real numbers rather than imported text strings, and trim trailing spaces from category labels.</p></details></div></section>
+<section class="guide-sources" aria-label="Sources and references"><h2>Sources &amp; official references</h2><ul><li><a href="https://support.microsoft.com/en-us/excel/functions/sumifs-function" target="_blank" rel="noopener noreferrer">Microsoft Support: SUMIFS Function Syntax &amp; Date Filtering</a></li><li><a href="https://support.microsoft.com/en-us/office/import-or-export-text-txt-or-csv-files-5250ac4c-663c-47ce-937b-339e391393ba" target="_blank" rel="noopener noreferrer">Microsoft Support: Import or Export CSV Files in Excel</a></li><li><a href="/privacy-policy">ExpenCircle Privacy Policy: Storage, Permissions &amp; Data Controls</a></li></ul></section>
+<aside class="author-trust" aria-label="About the author"><div class="author-head"><span class="author-avatar" aria-hidden="true">MS</span><div><strong>Manav Satasiya</strong><span class="author-role">Founder &amp; Product Builder, ExpenCircle</span></div></div><p>Designs ExpenCircle’s ledger engine, on-device Android SMS and Gmail parsing, local-first storage, and Cloud sync.</p></aside>
 <div class="article-end"><a class="guide-cta" href="/app/">Open ExpenCircle ↗</a></div></article>
     </div>
 

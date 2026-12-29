@@ -19,10 +19,31 @@ class ParsedSmsResult {
 }
 
 class SmsParser {
+  /// Removes known bank security tips from verified card-spend alerts so
+  /// keywords inside the disclaimer (e.g. "OTP", "Never share") do not discard
+  /// real transactions, while keeping all surrounding text intact.
+  static String stripBankSafetyFooter(String message) {
+    var cleaned = message.replaceAll('₹', 'INR ');
+    if (RegExp(
+      r'\bspent\s+on\s+(?:your\s+)?SBI\s+(?:Credit\s+)?Card(?:\s+(?:ending(?:\s+with)?|no\.?))?\s+(?:[xX*]+)?\d{4}\b',
+      caseSensitive: false,
+    ).hasMatch(cleaned)) {
+      cleaned = cleaned.replaceFirst(
+        RegExp(
+          r'Safe\s+Banking\s+Tip:\s*Never\s+share\s+your\s+Card\s+Number,\s*CVV,\s*PIN,\s*OTP(?:,\s*Internet\s+Banking\s+User\s+ID)?,\s*Password,?\s*or\s+URN\s+with\s+anyone,\s*even\s+if\s+the\s+caller\s+claims\s+to\s+be\s+a\s+bank\s+employee\.?',
+          caseSensitive: false,
+        ),
+        ' ',
+      );
+    }
+    return cleaned;
+  }
+
   static ParsedSmsResult? parse(String message) {
     if (message.trim().isEmpty) return null;
 
-    final lowerMsg = message.toLowerCase();
+    final cleanedMsg = stripBankSafetyFooter(message);
+    final lowerMsg = cleanedMsg.toLowerCase();
 
     // 1. Exclude OTP / 2FA / Verification Messages (Issue #12)
     final otpIndicators = [
@@ -111,13 +132,13 @@ class SmsParser {
     );
 
     double? amount;
-    final verbMatch = verbAmountRegex.firstMatch(message);
+    final verbMatch = verbAmountRegex.firstMatch(cleanedMsg);
     if (verbMatch != null && verbMatch.group(1) != null) {
       amount = double.tryParse(verbMatch.group(1)!.replaceAll(',', ''));
     }
 
     if (amount == null) {
-      final amountVerbMatch = amountVerbRegex.firstMatch(message);
+      final amountVerbMatch = amountVerbRegex.firstMatch(cleanedMsg);
       if (amountVerbMatch != null && amountVerbMatch.group(1) != null) {
         amount = double.tryParse(amountVerbMatch.group(1)!.replaceAll(',', ''));
       }
@@ -126,9 +147,9 @@ class SmsParser {
     // Fallback: search for Rs./INR but explicitly ignore if preceded by "bal", "avl", "available", "limit"
     if (amount == null) {
       final generalRegex = RegExp(r'(?:rs\.?|inr)\s*([0-9,]+(?:\.[0-9]{1,2})?)', caseSensitive: false);
-      for (final m in generalRegex.allMatches(message)) {
+      for (final m in generalRegex.allMatches(cleanedMsg)) {
         final startIdx = m.start;
-        final prefix = message.substring(startIdx > 20 ? startIdx - 20 : 0, startIdx).toLowerCase();
+        final prefix = cleanedMsg.substring(startIdx > 20 ? startIdx - 20 : 0, startIdx).toLowerCase();
         if (prefix.contains('bal') || prefix.contains('avl') || prefix.contains('available') || prefix.contains('limit')) {
           continue; // Skip available balance
         }
@@ -186,7 +207,7 @@ class SmsParser {
         r'(?:for|from)\s+([A-Za-z0-9@_.\s&-]+?)(?:(?:\s*-\s*Salary)|(?:\.Avl)|(?:\.)|\n|$)',
         caseSensitive: false,
       );
-      final sMatch = salaryRegex.firstMatch(message);
+      final sMatch = salaryRegex.firstMatch(cleanedMsg);
       if (sMatch != null) {
         var rawPayee = sMatch.group(1)?.trim() ?? '';
         rawPayee = rawPayee.replaceAll(RegExp(r'^[A-Za-z0-9]+ - '), '').trim();
@@ -196,10 +217,10 @@ class SmsParser {
       }
     } else {
       final toRegex = RegExp(
-        r'(?:to|at|from|for|vpa)\s+([A-Za-z0-9@_.\s&-]+?)(?:\s+(?:on|by|ref|vpa|date|avl|bal|\.|\n|$))',
+        r'(?:to|at|from|for|vpa)\s+(?!inform\s+you\b)([A-Za-z0-9@_.\s&-]+?)(?:\s+(?:on|by|ref|vpa|date|avl|bal|\.|\n|$))',
         caseSensitive: false,
       );
-      final payeeMatch = toRegex.firstMatch(message);
+      final payeeMatch = toRegex.firstMatch(cleanedMsg);
       if (payeeMatch != null) {
         payee = payeeMatch.group(1)?.trim() ?? '';
         payee = payee.replaceAll(RegExp(r'^[A-Z0-9]+ - '), '').trim();
@@ -225,6 +246,12 @@ class SmsParser {
       category = 'Food & Dining';
     } else if (payeeLower.contains('amazon') ||
         payeeLower.contains('flipkart') ||
+        payeeLower.contains('blinkit') ||
+        payeeLower.contains('zepto') ||
+        payeeLower.contains('instamart') ||
+        payeeLower.contains('bigbasket') ||
+        payeeLower.contains('dmart') ||
+        payeeLower.contains('grofers') ||
         payeeLower.contains('mart') ||
         payeeLower.contains('store') ||
         payeeLower.contains('shopping') ||

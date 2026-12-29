@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart' as sqflite;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -15,6 +16,7 @@ enum SettlementReminderStatus {
   noLinkedAccount,
   noDeviceTokens,
   notConfigured,
+  alreadyRemindedToday,
   failed,
 }
 
@@ -967,6 +969,8 @@ class SplitService {
     String? note,
     String? receiptUrl,
     required String addedByMemberId,
+    String? groupName,
+    List<SplitMember>? members,
   }) async {
     final expense = SplitExpense(
       id: _uuid.v4(),
@@ -1011,6 +1015,7 @@ class SplitService {
     }
 
     // Try cloud or queue
+    var syncedToCloud = false;
     try {
       final expenseData = expense.toMap();
       debugPrint('addExpense payload: $expenseData');
@@ -1030,6 +1035,7 @@ class SplitService {
       if (sharesList.isNotEmpty) {
         await _db.from('split_shares').upsert(sharesList);
       }
+      syncedToCloud = true;
     } catch (e, stackTrace) {
       debugPrint('Cloud addExpense error: $e');
       debugPrint('Cloud addExpense stackTrace: $stackTrace');
@@ -1041,6 +1047,17 @@ class SplitService {
       } else {
         rethrow;
       }
+    }
+
+    if (syncedToCloud) {
+      unawaited(
+        _notifyExpenseParticipants(
+          expense: expense,
+          shares: shares,
+          groupName: groupName,
+          members: members,
+        ),
+      );
     }
 
     return expense;
@@ -1954,6 +1971,52 @@ class SplitService {
     );
   }
 
+  /// Returns the UTC calendar day (`YYYY-MM-DD`) used for the daily reminder cap.
+  static String reminderDayKey([DateTime? now]) {
+    final utc = (now ?? DateTime.now()).toUtc();
+    final y = utc.year.toString().padLeft(4, '0');
+    final m = utc.month.toString().padLeft(2, '0');
+    final d = utc.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  /// Storage key tracking whether [recipientUserId] was reminded today in [groupId].
+  static String reminderCooldownStorageKey(
+    String groupId,
+    String recipientUserId,
+  ) =>
+      'split_reminder_sent_${groupId}_${recipientUserId.trim()}';
+
+  /// Returns whether a reminder was already sent today to [recipientUserId] in [groupId].
+  Future<bool> hasSentReminderToday({
+    required String groupId,
+    required String recipientUserId,
+    SharedPreferences? prefs,
+    DateTime? now,
+  }) async {
+    final trimmed = recipientUserId.trim();
+    if (trimmed.isEmpty) return false;
+    final p = prefs ?? await SharedPreferences.getInstance();
+    return p.getString(reminderCooldownStorageKey(groupId, trimmed)) ==
+        reminderDayKey(now);
+  }
+
+  /// Records that a reminder was sent today to [recipientUserId] in [groupId].
+  Future<void> markReminderSentToday({
+    required String groupId,
+    required String recipientUserId,
+    SharedPreferences? prefs,
+    DateTime? now,
+  }) async {
+    final trimmed = recipientUserId.trim();
+    if (trimmed.isEmpty) return;
+    final p = prefs ?? await SharedPreferences.getInstance();
+    await p.setString(
+      reminderCooldownStorageKey(groupId, trimmed),
+      reminderDayKey(now),
+    );
+  }
+
   /// Sends a push notification settlement reminder via the Supabase Edge
   /// Function `send-settlement-reminder` to the linked user account.
   Future<SettlementReminderStatus> sendSettlementReminder({
@@ -1965,37 +2028,88 @@ class SplitService {
     required String toName,
     required double amount,
     String? recipientUserId,
+    @visibleForTesting SharedPreferences? prefs,
+    @visibleForTesting DateTime? now,
+    @visibleForTesting Future<bool> Function()? isOnlineOverride,
+    @visibleForTesting
+    Future<({int status, dynamic data})> Function(
+      String functionName,
+      Map<String, dynamic> body,
+    )?
+    invokeOverride,
   }) async {
-    if (recipientUserId == null || recipientUserId.trim().isEmpty) {
+    final trimmedRecipient = recipientUserId?.trim() ?? '';
+    if (trimmedRecipient.isEmpty) {
       return SettlementReminderStatus.noLinkedAccount;
     }
 
+    final resolvedPrefs = prefs ?? await SharedPreferences.getInstance();
+    if (await hasSentReminderToday(
+      groupId: groupId,
+      recipientUserId: trimmedRecipient,
+      prefs: resolvedPrefs,
+      now: now,
+    )) {
+      return SettlementReminderStatus.alreadyRemindedToday;
+    }
+
     try {
-      final online = await _isOnline();
+      final online =
+          await (isOnlineOverride != null ? isOnlineOverride() : _isOnline());
       if (!online) return SettlementReminderStatus.failed;
 
-      final res = await _db.functions.invoke(
-        'send-settlement-reminder',
-        body: {
-          'group_id': groupId,
-          'group_name': groupName,
-          'from_member_id': fromMemberId,
-          'to_member_id': toMemberId,
-          'recipient_user_id': recipientUserId,
-          'from_name': fromName,
-          'to_name': toName,
-          'amount': amount,
-        },
-      );
+      final body = {
+        'group_id': groupId,
+        'group_name': groupName,
+        'from_member_id': fromMemberId,
+        'to_member_id': toMemberId,
+        'recipient_user_id': trimmedRecipient,
+        'from_name': fromName,
+        'to_name': toName,
+        'amount': amount,
+      };
 
-      if (res.status >= 200 && res.status < 300) {
-        final data = res.data;
-        if (data is Map && (data['sent'] == 0 || data['reason'] == 'no_device_tokens')) {
+      final int status;
+      final dynamic data;
+      if (invokeOverride != null) {
+        final res = await invokeOverride('send-settlement-reminder', body);
+        status = res.status;
+        data = res.data;
+      } else {
+        final res = await _db.functions.invoke(
+          'send-settlement-reminder',
+          body: body,
+        );
+        status = res.status;
+        data = res.data;
+      }
+
+      if (status >= 200 && status < 300) {
+        if (data is Map && data['reason'] == 'daily_limit_reached') {
+          await markReminderSentToday(
+            groupId: groupId,
+            recipientUserId: trimmedRecipient,
+            prefs: resolvedPrefs,
+            now: now,
+          );
+          return SettlementReminderStatus.alreadyRemindedToday;
+        }
+        if (data is Map && data['reason'] == 'delivery_failed') {
+          return SettlementReminderStatus.failed;
+        }
+        if (data is Map &&
+            (data['sent'] == 0 || data['reason'] == 'no_device_tokens')) {
           return SettlementReminderStatus.noDeviceTokens;
         }
+        await markReminderSentToday(
+          groupId: groupId,
+          recipientUserId: trimmedRecipient,
+          prefs: resolvedPrefs,
+          now: now,
+        );
         return SettlementReminderStatus.sent;
       }
-      if (res.status == 404 || res.status == 501) {
+      if (status == 404 || status == 501) {
         return SettlementReminderStatus.notConfigured;
       }
       return SettlementReminderStatus.failed;
@@ -2007,7 +2121,135 @@ class SplitService {
       return SettlementReminderStatus.failed;
     } catch (e) {
       debugPrint('sendSettlementReminder error: $e');
-      return SettlementReminderStatus.notConfigured;
+      return SettlementReminderStatus.failed;
+    }
+  }
+
+  /// Resolves deduplicated push notification payloads for linked group members
+  /// involved in [shares] or as [paidByMemberId], excluding [addedByMemberId]
+  /// and [currentUserId].
+  @visibleForTesting
+  static List<Map<String, dynamic>> buildExpenseNotificationRecipients({
+    required List<SplitMember> members,
+    required Map<String, double> shares,
+    required String paidByMemberId,
+    required String addedByMemberId,
+    String? currentUserId,
+  }) {
+    final memberById = <String, SplitMember>{
+      for (final m in members) m.id: m,
+    };
+    final addedMemberUid = memberById[addedByMemberId]?.userId?.trim();
+    final fallbackUid = currentUserId?.trim();
+    final actorUserId = (addedMemberUid != null && addedMemberUid.isNotEmpty)
+        ? addedMemberUid
+        : fallbackUid;
+
+    final involvedMemberIds = <String>{
+      ...shares.entries.where((e) => e.value > 0).map((e) => e.key),
+      paidByMemberId,
+    };
+
+    final byUserId = <String, Map<String, dynamic>>{};
+    for (final memberId in involvedMemberIds) {
+      if (memberId == addedByMemberId) continue;
+      final member = memberById[memberId];
+      final uid = member?.userId?.trim();
+      if (uid == null || uid.isEmpty) continue;
+      if ((actorUserId != null && actorUserId.isNotEmpty && uid == actorUserId) ||
+          (fallbackUid != null && fallbackUid.isNotEmpty && uid == fallbackUid)) {
+        continue;
+      }
+
+      final shareAmount = shares[memberId] ?? 0.0;
+      final isPayer = memberId == paidByMemberId;
+      if (shareAmount <= 0 && !isPayer) continue;
+
+      final existing = byUserId[uid];
+      if (existing == null) {
+        byUserId[uid] = {
+          'user_id': uid,
+          'share_amount': shareAmount,
+          'is_payer': isPayer,
+        };
+      } else {
+        existing['share_amount'] = (existing['share_amount'] as double) + shareAmount;
+        existing['is_payer'] = (existing['is_payer'] as bool) || isPayer;
+      }
+    }
+
+    return byUserId.values.toList();
+  }
+
+  Future<void> _notifyExpenseParticipants({
+    required SplitExpense expense,
+    required Map<String, double> shares,
+    String? groupName,
+    List<SplitMember>? members,
+  }) async {
+    try {
+      final online = await _isOnline();
+      if (!online) return;
+
+      final resolvedMembers = (members != null && members.isNotEmpty)
+          ? members
+          : await getMembers(expense.groupId);
+      if (resolvedMembers.isEmpty) return;
+
+      String? currentUserId;
+      String? currentUserName;
+      try {
+        final user = _db.auth.currentUser;
+        currentUserId = user?.id;
+        currentUserName = (user?.userMetadata?['full_name'] as String?)?.trim();
+        if (currentUserName == null || currentUserName.isEmpty) {
+          currentUserName = user?.email?.split('@').first;
+        }
+      } catch (_) {}
+
+      final recipients = buildExpenseNotificationRecipients(
+        members: resolvedMembers,
+        shares: shares,
+        paidByMemberId: expense.paidByMemberId,
+        addedByMemberId: expense.addedByMemberId,
+        currentUserId: currentUserId,
+      );
+      if (recipients.isEmpty) return;
+
+      var resolvedGroupName = groupName?.trim() ?? '';
+      if (resolvedGroupName.isEmpty) {
+        final group = await getGroupById(expense.groupId);
+        resolvedGroupName = group?.name.trim() ?? '';
+      }
+      if (resolvedGroupName.isEmpty) {
+        resolvedGroupName = 'Split Group';
+      }
+
+      String? addedByName;
+      for (final m in resolvedMembers) {
+        if (m.id == expense.addedByMemberId && m.name.trim().isNotEmpty) {
+          addedByName = m.name.trim();
+          break;
+        }
+      }
+      addedByName ??= currentUserName;
+
+      await _db.functions.invoke(
+        'send-settlement-reminder',
+        body: {
+          'kind': 'expense_added',
+          'group_id': expense.groupId,
+          'group_name': resolvedGroupName,
+          'expense_id': expense.id,
+          'expense_title': expense.title,
+          'total_amount': expense.totalAmount,
+          if (addedByName != null && addedByName.isNotEmpty)
+            'added_by_name': addedByName,
+          'recipients': recipients,
+        },
+      );
+    } catch (e) {
+      debugPrint('Expense participant push notify error: $e');
     }
   }
 }

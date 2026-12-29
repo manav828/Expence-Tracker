@@ -9,13 +9,31 @@ class Handler(SimpleHTTPRequestHandler):
     remaining=None
     def __init__(self,*args,**kwargs):super().__init__(*args,directory=str(ROOT),**kwargs)
     def translate_path(self,path):
+        route=path.split('?',1)[0].rstrip('/') or '/'
+        clean_map={
+            '/gmail':'discover/gmail.html',
+            '/family':'discover/family.html',
+            '/split':'discover/split.html',
+            '/tools':'discover/tools.html',
+            '/delete-account':'discover/delete-account.html',
+            '/privacy-policy':'discover/privacy-policy.html',
+            '/terms-of-service':'discover/terms-of-service.html',
+            '/discover':'discover/index.html',
+            '/discover/guides':'discover/guides/index.html',
+        }
+        if route in clean_map and (ROOT/clean_map[route]).exists():return str(ROOT/clean_map[route])
+        if route.startswith('/tools/'):
+            p=ROOT/'discover'/route.lstrip('/')/'index.html'
+            if p.exists():return str(p)
+        if route.startswith('/discover/guides/'):
+            p=ROOT/route.lstrip('/')/'index.html'
+            if p.exists():return str(p)
         target=Path(super().translate_path(path))
         if target.exists() or '--site' not in sys.argv:return str(target)
-        route=path.split('?',1)[0]
-        if route in ['/admin','/admin/','/membership','/membership/'] or route.startswith('/admin/'):return str(ROOT/'console/index.html')
+        if route in ['/admin','/membership'] or route.startswith('/admin/'):return str(ROOT/'console/index.html')
         if route.startswith('/assets/'):return str(ROOT/'app'/route.lstrip('/'))
         if route=='/manifest.json':return str(ROOT/'app/manifest.json')
-        if route in ['/login','/login/','/app'] or route.startswith('/app/'):return str(ROOT/'app/index.html')
+        if route in ['/login','/app'] or route.startswith('/app/'):return str(ROOT/'app/index.html')
         return str(target)
     def send_head(self):
         self.remaining=None

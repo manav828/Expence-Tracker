@@ -23,6 +23,7 @@ import 'views/split_expenses_view.dart';
 import 'views/split_settle_view.dart';
 import 'views/split_members_view.dart';
 import 'widgets/split_bottom_nav_bar.dart';
+import 'widgets/split_modal_error_banner.dart';
 import '../../core/theme/app_colors.dart';
 
 class SplitGroupDetailScreen extends StatefulWidget {
@@ -1218,6 +1219,7 @@ void _showExpenseGroupModal(
   final selectedIds = Set<String>.from(
     existing?.memberIds ?? members.map((m) => m.id),
   );
+  String? formError;
 
   showModalBottomSheet(
     context: context,
@@ -1448,6 +1450,8 @@ void _showExpenseGroupModal(
                         },
                       ),
                     ),
+                    if (formError != null) const SizedBox(height: 12),
+                    SplitModalErrorBanner(error: formError),
                     const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity,
@@ -1463,22 +1467,19 @@ void _showExpenseGroupModal(
                         onPressed: () async {
                           final name = nameCtrl.text.trim();
                           if (name.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Please enter a group name'),
-                                backgroundColor: Colors.red,
-                              ),
+                            setState(
+                              () => formError = 'Please enter a group name',
                             );
                             return;
                           }
                           if (selectedIds.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Select at least one member'),
-                                backgroundColor: Colors.red,
-                              ),
+                            setState(
+                              () => formError = 'Select at least one member',
                             );
                             return;
+                          }
+                          if (formError != null) {
+                            setState(() => formError = null);
                           }
                           final sp = context.read<SplitProvider>();
                           final desc =
@@ -1540,6 +1541,7 @@ void _showSettlementGroupModal(
   }
   final availableMembers =
       members.where((m) => !takenMemberIds.contains(m.id)).toList();
+  String? formError;
 
   showModalBottomSheet(
     context: context,
@@ -1783,6 +1785,8 @@ void _showSettlementGroupModal(
                                 },
                               ),
                     ),
+                    if (formError != null) const SizedBox(height: 12),
+                    SplitModalErrorBanner(error: formError),
                     const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity,
@@ -1798,24 +1802,21 @@ void _showSettlementGroupModal(
                         onPressed: () async {
                           final name = nameCtrl.text.trim();
                           if (name.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Please enter a group name'),
-                                backgroundColor: Colors.red,
-                              ),
+                            setState(
+                              () => formError = 'Please enter a group name',
                             );
                             return;
                           }
                           if (selectedIds.length < 2) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Select at least 2 members to combine settlement',
-                                ),
-                                backgroundColor: Colors.red,
-                              ),
+                            setState(
+                              () =>
+                                  formError =
+                                      'Select at least 2 members to combine settlement',
                             );
                             return;
+                          }
+                          if (formError != null) {
+                            setState(() => formError = null);
                           }
                           final sp = context.read<SplitProvider>();
                           if (existing == null) {

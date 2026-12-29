@@ -327,10 +327,10 @@ class MainActivity : FlutterActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 PUSH_CHANNEL_ID,
-                "Settlement Reminders",
+                "Split Notifications",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Payment and settlement reminders from split group members"
+                description = "Payment reminders and new shared expenses from split groups"
                 enableVibration(true)
                 enableLights(true)
             }

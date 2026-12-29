@@ -808,3 +808,15 @@ Their shared external income contributes to household income. Transfers between 
 - [Indian wedding budget calculator and vendor checklist](https://www.expencircle.com/discover/guides/indian-wedding-budget-calculator): Estimate wedding costs from guest count, minimum plates, venue quotes and advances. Check how many guests fit under your spending limit.
 - [How to track expenses from a bank statement](https://www.expencircle.com/discover/guides/track-expenses-from-bank-statement): Reconcile opening and closing balances, separate transfers from purchases and turn statement rows into a monthly expense list.
 - [How to calculate your personal net worth in India](https://www.expencircle.com/discover/guides/calculate-personal-net-worth-india): Make a dated list of assets and debts, handle a home loan without double counting and distinguish net worth from cash available today.
+
+## Free interactive browser tools (no login)
+
+- [ExpenCircle Free Money Tools Hub](https://www.expencircle.com/tools): Directory of privacy-first browser utilities and interactive rupee calculators.
+- [Bank Statement & SMS Expense Classifier](https://www.expencircle.com/tools/bank-statement-classifier): 100% browser-side Indian bank CSV and SMS text classifier that strips self-transfers, ATM withdrawals and credit card repayments.
+- [Instant Group Trip & Flatmate Bill Splitter](https://www.expencircle.com/tools/trip-bill-splitter): No-signup trip and roommate splitter with equal/unequal shares, debt simplification and WhatsApp summary export.
+
+## Illustrated money-management guides (December 2026)
+
+- [How credit card billing cycles, due dates & minimum due work in India](https://www.expencircle.com/discover/guides/credit-card-billing-cycle-and-due-date-india): Clear guide to statement cut-offs, interest-free grace periods, minimum due traps and avoiding double-counted bill repayments.
+- [How to track UPI Lite & small daily payments without cluttering bank statements](https://www.expencircle.com/discover/guides/track-upi-lite-and-small-payments-india): Clean workflow to track wallet reloads or batch daily micro-spends without counting payments twice.
+- [How to split & save a ₹50,000 to ₹1,00,000 salary in India](https://www.expencircle.com/discover/guides/save-money-50k-to-1l-salary-india): Worked salary allocations across ₹50k, ₹75k and ₹1L incomes for metro rent, home transfers, reserves and flexible spending.

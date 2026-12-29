@@ -9,6 +9,17 @@ import json, re, sys
 from PIL import Image
 from feature_guide_content import ARTICLES
 from guide_annotations import ANNOTATIONS
+from blog_metadata import (
+    MODIFIED_DATE,
+    MODIFIED_LABEL,
+    build_faq_schema_node,
+    get_author_jsonld,
+    render_author_card,
+    render_key_takeaways,
+    render_meta_byline,
+    render_sources,
+    resolve_seo_meta,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT/'web/discover'
@@ -40,9 +51,38 @@ by_slug={a['slug']:a for a in ARTICLES}
 for a in ARTICLES:
     slug=a['slug'];film='demos/'+slug
     note = notes[slug]
-    further = ''
-    if slug in {'sms-logging', 'track-small-upi-payments-without-sms'}:
-        further = '<p><a href="/discover/guides/auto-track-expenses-gmail-sms-india">Compare SMS and Gmail alerts and their permissions</a></p>'
+    further_links = {
+        'sms-logging': [('Compare SMS and Gmail alerts and their permissions', '/discover/guides/auto-track-expenses-gmail-sms-india')],
+        'track-small-upi-payments-without-sms': [
+            ('Compare SMS and Gmail alerts and their permissions', '/discover/guides/auto-track-expenses-gmail-sms-india'),
+            ('Track UPI Lite & small daily payments without cluttering statements', '/discover/guides/track-upi-lite-and-small-payments-india'),
+        ],
+        'remember-multiple-credit-card-due-dates': [('How credit card billing cycles, due dates & minimum due work in India', '/discover/guides/credit-card-billing-cycle-and-due-date-india')],
+        'avoid-double-counting-credit-card-payments': [('How credit card billing cycles, due dates & minimum due work in India', '/discover/guides/credit-card-billing-cycle-and-due-date-india')],
+        'daily-expenses': [('Build a 5-minute evening tracking routine in India', '/discover/guides/how-to-track-daily-expenses-india')],
+        'multiple-entries': [('Restart expense tracking cleanly after missing a few days', '/discover/guides/restart-expense-tracking-after-missing-days')],
+        'receipt-attachments': [
+            ('Find lost purchase invoices for warranty claims', '/discover/guides/keep-receipts-for-warranty-claims'),
+            ('Track work expenses and company reimbursements cleanly', '/discover/guides/track-work-expense-reimbursements'),
+        ],
+        'trip-splits': [('Complete flatmate & group trip bill splitting playbook', '/discover/guides/how-to-split-group-expenses-flatmates-and-trips')],
+        'group-photos': [('Plan a trip photo handoff before the 48-hour expiry closes', '/discover/guides/collect-trip-photos-without-losing-them-in-chat')],
+        'photo-boosts': [('Collect group trip photos without losing them in chat', '/discover/guides/collect-trip-photos-without-losing-them-in-chat')],
+        'monthly-budget': [
+            ('Plan a ₹1 lakh yearly savings target per payday', '/discover/guides/save-one-lakh-in-one-year'),
+            ('Use the Indian wedding budget calculator & vendor checklist', '/discover/guides/indian-wedding-budget-calculator'),
+        ],
+        'payment-reminders': [('Check UPI AutoPay mandates and due bills in Google Pay', '/discover/guides/check-autopay-google-pay-india')],
+        'spending-analytics': [
+            ('Track true monthly & annual spend on Zomato orders', '/discover/guides/total-spent-on-zomato'),
+            ('Calculate personal net worth from dated assets & debts', '/discover/guides/calculate-personal-net-worth-india'),
+        ],
+        'trip-mode': [('Calculate petrol cost per km before sharing fuel bills', '/discover/guides/petrol-cost-per-km-calculator')],
+        'cloud-backup': [('Compare 7 practical criteria to pick an expense tracker app', '/discover/guides/best-expense-tracker-app-india')],
+        'family-finance': [('Agree on shared family bills without counting partner transfers twice', '/discover/guides/how-to-manage-household-expenses-family')],
+        'membership-plans': [('See how ExpenCircle stacks up on 7 real expense-tracker tests', '/discover/guides/best-expense-tracker-app-india')],
+    }
+    further = ''.join(f'<p><a href="{href}">{e(label)}</a></p>' for label, href in further_links.get(slug, []))
     screen=a.get('screen',slug)
     image_source=OUT/'captures'/a['screenshot']/a['frame']
     if refresh and (screen == slug or screen in {'reminder-form','warranty-receipt'}):
@@ -63,16 +103,18 @@ for a in ARTICLES:
     faqs=''.join(f'<details><summary>{e(q)}</summary><p>{e(answer)}</p></details>' for q,answer in a['faqs'])
     related=''.join(f'<a href="/discover/guides/{r}"><small>{e(by_slug[r]["category"])}</small><h3>{e(by_slug[r]["title"])}</h3><span>Read the guide <span aria-hidden="true">↗</span></span></a>' for r in a['related'])
     minutes=max(3,round(len(' '.join([note['body'],a['answer'],a['limits'],str(a['steps']),str(a['faqs']),a['example'][1]]).split())/180)+2)
+    seo_title, seo_desc = resolve_seo_meta(slug, note['title']+' | ExpenCircle', a['description'])
     structured={'@context':'https://schema.org','@graph':[
-        {'@type':'Article','@id':url+'#article','headline':a['title'],'description':a['description'],'mainEntityOfPage':url,'inLanguage':'en-IN','datePublished':DATE,'dateModified':'2026-12-17','author':{'@type':'Organization','name':'ExpenCircle','url':BASE+'/'},'publisher':{'@type':'Organization','name':'ExpenCircle','logo':{'@type':'ImageObject','url':BASE+'/discover/brand.png'}},'image':BASE+f'/discover/guide-images/{screen}.webp','video':{'@id':BASE+'/discover/media/'+film+'.mp4#video'},'about':a['category']},
+        {'@type':'Article','@id':url+'#article','headline':a['title'],'description':seo_desc,'mainEntityOfPage':url,'inLanguage':'en-IN','datePublished':DATE,'dateModified':MODIFIED_DATE,'author':get_author_jsonld(slug),'publisher':{'@type':'Organization','name':'ExpenCircle','logo':{'@type':'ImageObject','url':BASE+'/discover/brand.png'}},'image':BASE+f'/discover/guide-images/{screen}.webp','video':{'@id':BASE+'/discover/media/'+film+'.mp4#video'},'about':a['category']},
         {'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'ExpenCircle','item':BASE+'/'},{'@type':'ListItem','position':2,'name':'Guides','item':BASE+'/discover/guides'},{'@type':'ListItem','position':3,'name':a['title'],'item':url}]},
-        {'@type':'VideoObject','@id':BASE+'/discover/media/'+film+'.mp4#video','name':a['title'],'description':a['description'],'thumbnailUrl':BASE+'/discover/media/'+film+'.jpg','uploadDate':DATE+'T00:00:00+05:30','contentUrl':BASE+'/discover/media/'+film+'.mp4','duration':iso_duration(info['seconds']),'inLanguage':'en-IN','transcript':transcript}]}
-    html=head(note['title']+' | ExpenCircle',a['description'],url,'/discover/media/'+film+'.jpg',structured)+f'''<body>{nav()}<main id="main"><section class="article-hero guide-shell"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/discover/guides">Blog</a><span aria-hidden="true">/</span><span>{e(a['category'])}</span></nav><p class="eyebrow"><span></span>{e(a['category'])} · A practical guide</p><h1>{e(a['title'])}</h1><p class="article-deck">{e(a['description'])}</p><div class="article-meta"><span>By ExpenCircle</span><span>Updated <time datetime="2026-12-17">17 December 2026</time></span><span>{minutes} min read + video</span></div></section>
-<div class="article-layout guide-shell"><aside class="article-toc"><p>IN THIS GUIDE</p><nav aria-label="On this page"><a href="#overview">The short answer</a><a href="#screen">Know the controls</a><a href="#steps">Use it step by step</a><a href="#watch">Watch the walkthrough</a><a href="#example">Illustrative example</a><a href="#questions">Common questions</a></nav><a class="toc-back" href="/discover/guides">← All feature guides</a></aside><article class="article-body"><section class="quick-answer" id="overview"><p class="eyebrow">Overview</p><h2>The short answer</h2><p>{e(a['answer'])}</p><h2>{e(note['heading'])}</h2><p>{e(note['body'])}</p>{further}</section>
+        {'@type':'VideoObject','@id':BASE+'/discover/media/'+film+'.mp4#video','name':a['title'],'description':seo_desc,'thumbnailUrl':BASE+'/discover/media/'+film+'.jpg','uploadDate':DATE+'T00:00:00+05:30','contentUrl':BASE+'/discover/media/'+film+'.mp4','duration':iso_duration(info['seconds']),'inLanguage':'en-IN','transcript':transcript},
+        build_faq_schema_node(a['faqs'])]}
+    html=head(seo_title,seo_desc,url,'/discover/media/'+film+'.jpg',structured)+f'''<body>{nav()}<main id="main"><section class="article-hero guide-shell"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/discover/guides">Blog</a><span aria-hidden="true">/</span><span>{e(a['category'])}</span></nav><p class="eyebrow"><span></span>{e(a['category'])} · A practical guide</p><h1>{e(a['title'])}</h1><p class="article-deck">{e(seo_desc)}</p><div class="article-meta">{render_meta_byline(slug, MODIFIED_DATE, MODIFIED_LABEL, f'{minutes} min read + video')}</div></section>
+<div class="article-layout guide-shell"><aside class="article-toc"><p>IN THIS GUIDE</p><nav aria-label="On this page"><a href="#overview">The short answer</a><a href="#screen">Know the controls</a><a href="#steps">Use it step by step</a><a href="#watch">Watch the walkthrough</a><a href="#example">Illustrative example</a><a href="#questions">Common questions</a></nav><a class="toc-back" href="/discover/guides">← All feature guides</a></aside><article class="article-body"><section class="quick-answer" id="overview"><p class="eyebrow">Overview</p><h2>The short answer</h2><p>{e(a['answer'])}</p><h2>{e(note['heading'])}</h2><p>{e(note['body'])}</p>{further}</section>{render_key_takeaways(slug)}
 <section id="screen" class="screen-section"><div class="section-heading"><span class="section-index">01 / GET FAMILIAR</span><h2>Know where to tap.</h2><p>Each numbered outline fits the button, field or section it explains. Select a number to match it with the explanation.</p></div><div class="screen-explainer"><figure><div class="annotated-screen"><img src="/discover/guide-images/{screen}.webp" alt="ExpenCircle {e(screen.replace('-', ' '),quote=True)} screen highlighting {e(', '.join(r['label'] for r in annotations),quote=True)}" width="{w}" height="{h}" loading="lazy">{markers}</div><figcaption>Actual app UI · Sample data{(' · Family preview' if a['film'].startswith('05') else '')}. Outlines are guide annotations, not app controls.</figcaption></figure><ol class="control-notes">{controls}</ol></div></section>
 <section id="steps"><span class="section-index">02 / TRY IT YOURSELF</span><h2>How to use it in ExpenCircle</h2><ol class="guide-steps">{steps}</ol></section>
 <section id="watch"><span class="section-index">03 / SEE IT IN ACTION</span><h2>Watch the steps.</h2><div class="guide-player"><video controls playsinline preload="none" poster="/discover/media/{film}.jpg" width="3840" height="2160" aria-label="{e(a['title'],quote=True)} walkthrough"><source src="/discover/media/{film}.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/discover/media/{film}.vtt"><a href="/discover/media/{film}.mp4">Open the video</a></video></div><div class="player-actions"><span>{timecode(round(info['seconds']))} · Sample app screens · AI narration</span></div><details class="transcript"><summary>Read the transcript</summary><p>{e(transcript)}</p></details></section>
-<section class="worked-example" id="example"><span class="section-index">04 / ILLUSTRATIVE EXAMPLE</span><h2>{e(a['example'][0])}</h2><p>{e(a['example'][1])}</p></section><section class="guide-note"><h2>Before you rely on it</h2><p>{e(a['limits'])}</p></section><section id="questions"><h2>Common questions</h2><div class="faq-list">{faqs}</div></section><div class="article-end"><span class="eyebrow">Make it your own</span><h2>Try it in ExpenCircle</h2><p>Open ExpenCircle and follow the steps at your own pace.</p><a class="guide-cta" href="/app/">Open ExpenCircle ↗</a></div></article></div><section class="related-guides guide-shell"><p class="eyebrow">Keep exploring</p><h2>Related guides</h2><div>{related}</div></section></main>{footer()}</body></html>'''
+<section class="worked-example" id="example"><span class="section-index">04 / ILLUSTRATIVE EXAMPLE</span><h2>{e(a['example'][0])}</h2><p>{e(a['example'][1])}</p></section><section class="guide-note"><h2>Before you rely on it</h2><p>{e(a['limits'])}</p></section><section id="questions"><h2>Common questions</h2><div class="faq-list">{faqs}</div></section>{render_sources(slug)}{render_author_card(slug)}<div class="article-end"><span class="eyebrow">Make it your own</span><h2>Try it in ExpenCircle</h2><p>Open ExpenCircle and follow the steps at your own pace.</p><a class="guide-cta" href="/app/">Open ExpenCircle ↗</a></div></article></div><section class="related-guides guide-shell"><p class="eyebrow">Keep exploring</p><h2>Related guides</h2><div>{related}</div></section></main>{footer()}</body></html>'''
     path=WEB/'guides'/slug;path.mkdir(exist_ok=True,parents=True);(path/'index.html').write_text(html,'utf8')
 
 categories=list(dict.fromkeys(a['category'] for a in ARTICLES))

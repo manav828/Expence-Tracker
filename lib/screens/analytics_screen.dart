@@ -24,16 +24,67 @@ import '../utils/category_icons.dart';
 import '../utils/haptics.dart';
 import '../utils/analytics_comparison.dart';
 
+class AnalyticsNavigationController extends ChangeNotifier {
+  bool Function()? _canPop;
+  bool Function()? _onPop;
+  VoidCallback? _onResetHistory;
+
+  void _attach({
+    required bool Function() canPop,
+    required bool Function() onPop,
+    required VoidCallback onResetHistory,
+  }) {
+    _canPop = canPop;
+    _onPop = onPop;
+    _onResetHistory = onResetHistory;
+  }
+
+  void _detach(bool Function() onPop) {
+    if (_onPop == onPop) {
+      _canPop = null;
+      _onPop = null;
+      _onResetHistory = null;
+    }
+  }
+
+  bool get canPop => _canPop?.call() ?? false;
+  bool pop() => _onPop?.call() ?? false;
+  void resetHistory() => _onResetHistory?.call();
+  void _notifyChanged() => notifyListeners();
+}
+
+class _AnalyticsHistoryEntry {
+  final String viewMode;
+  final String? categoryFilter;
+  final TransactionType? categoryType;
+  final String? paymentFilter;
+  final String searchQuery;
+  final bool searchOpen;
+  final String sortBy;
+
+  const _AnalyticsHistoryEntry({
+    required this.viewMode,
+    required this.categoryFilter,
+    required this.categoryType,
+    required this.paymentFilter,
+    required this.searchQuery,
+    required this.searchOpen,
+    required this.sortBy,
+  });
+}
+
 class AnalyticsScreen extends StatefulWidget {
   final Widget? scrollHeader;
   final String initialViewMode;
   final ValueNotifier<String>? viewModeNotifier;
+  final AnalyticsNavigationController? navigationController;
 
   const AnalyticsScreen({
     super.key,
     this.scrollHeader,
     this.initialViewMode = 'chart',
     this.viewModeNotifier,
+    this.navigationController,
   });
 
   @override
@@ -43,6 +94,8 @@ class AnalyticsScreen extends StatefulWidget {
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
   // --- View Mode: 'list' (Ledger), 'calendar' (Calendar Grid), or 'chart' (Breakdown) ---
   late String _viewMode;
+  final List<_AnalyticsHistoryEntry> _viewHistory = <_AnalyticsHistoryEntry>[];
+  static const int _maxViewHistoryEntries = 8;
   final _reportScroll = ScrollController(keepScrollOffset: false);
   final _periodHeader = GlobalKey();
 
@@ -118,19 +171,109 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     _viewMode = widget.viewModeNotifier?.value ?? widget.initialViewMode;
     UsageMetrics.report(_viewMode);
     widget.viewModeNotifier?.addListener(_onExternalViewModeChanged);
+    widget.navigationController?._attach(
+      canPop: _canPopInternallyCheck,
+      onPop: _popInternal,
+      onResetHistory: _resetInternalHistory,
+    );
     final now = DateTime.now();
     _dateRange = AnalyticsPeriod.thisMonth.range(now);
     _calendarDate = DateUtils.dateOnly(now);
   }
 
-  void _onExternalViewModeChanged() {
-    final nextMode = widget.viewModeNotifier?.value;
-    if (nextMode != null && nextMode != _viewMode && mounted) {
-      _setViewMode(nextMode);
+  @override
+  void didUpdateWidget(covariant AnalyticsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.viewModeNotifier != widget.viewModeNotifier) {
+      oldWidget.viewModeNotifier?.removeListener(_onExternalViewModeChanged);
+      widget.viewModeNotifier?.addListener(_onExternalViewModeChanged);
+    }
+    if (oldWidget.navigationController != widget.navigationController) {
+      oldWidget.navigationController?._detach(_popInternal);
+      widget.navigationController?._attach(
+        canPop: _canPopInternallyCheck,
+        onPop: _popInternal,
+        onResetHistory: _resetInternalHistory,
+      );
     }
   }
 
-  void _setViewMode(String mode) async {
+  bool _canPopInternallyCheck() => _searchOpen || _viewHistory.isNotEmpty;
+
+  _AnalyticsHistoryEntry _captureHistorySnapshot() => _AnalyticsHistoryEntry(
+    viewMode: _viewMode,
+    categoryFilter: _selectedCategoryFilter,
+    categoryType: _selectedCategoryType,
+    paymentFilter: _selectedPaymentFilter,
+    searchQuery: _searchQuery,
+    searchOpen: _searchOpen,
+    sortBy: _sortBy,
+  );
+
+  void _resetInternalHistory() {
+    if (_viewHistory.isEmpty && !_searchOpen) return;
+    if (!mounted) return;
+    setState(() {
+      _viewHistory.clear();
+      if (_searchOpen) {
+        _searchOpen = false;
+        _searchController.clear();
+        _searchQuery = '';
+      }
+    });
+    widget.navigationController?._notifyChanged();
+  }
+
+  bool _popInternal() {
+    if (!mounted) return false;
+    if (_searchOpen) {
+      setState(() {
+        _searchOpen = false;
+        _searchController.clear();
+        _searchQuery = '';
+      });
+      widget.navigationController?._notifyChanged();
+      return true;
+    }
+    if (_viewHistory.isEmpty) return false;
+    final previous = _viewHistory.removeLast();
+    if (_viewMode != previous.viewMode && _reportScroll.hasClients) {
+      final height = _periodHeader.currentContext?.size?.height;
+      if (height != null && _reportScroll.offset > height) {
+        _reportScroll.jumpTo(height);
+      }
+    }
+    if (_viewMode != previous.viewMode) UsageMetrics.report(previous.viewMode);
+    setState(() {
+      _viewMode = previous.viewMode;
+      _selectedCategoryFilter = previous.categoryFilter;
+      _selectedCategoryType = previous.categoryType;
+      _selectedPaymentFilter = previous.paymentFilter;
+      _searchQuery = previous.searchQuery;
+      _searchOpen = previous.searchOpen;
+      _searchController.text = previous.searchQuery;
+      _sortBy = previous.sortBy;
+    });
+    if (widget.viewModeNotifier != null &&
+        widget.viewModeNotifier!.value != previous.viewMode) {
+      widget.viewModeNotifier!.value = previous.viewMode;
+    }
+    widget.navigationController?._notifyChanged();
+    return true;
+  }
+
+  void _onExternalViewModeChanged() {
+    final nextMode = widget.viewModeNotifier?.value;
+    if (nextMode != null && nextMode != _viewMode && mounted) {
+      _setViewMode(nextMode, recordHistory: false);
+    }
+  }
+
+  void _setViewMode(
+    String mode, {
+    bool recordHistory = true,
+    VoidCallback? beforeCommit,
+  }) async {
     if (mode == 'calendar' &&
         (!await MembershipAccess.allowPlus(context, 'Spending calendar') ||
             !mounted)) {
@@ -144,16 +287,36 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       }
     }
     if (_viewMode != mode) UsageMetrics.report(mode);
-    setState(() => _viewMode = mode);
+    final snapshot =
+        recordHistory && _viewMode != mode ? _captureHistorySnapshot() : null;
+    setState(() {
+      if (recordHistory) {
+        if (mode == 'chart') {
+          _viewHistory.clear();
+        } else if (snapshot != null) {
+          if (_viewHistory.isEmpty ||
+              _viewHistory.last.viewMode != snapshot.viewMode) {
+            _viewHistory.add(snapshot);
+            if (_viewHistory.length > _maxViewHistoryEntries) {
+              _viewHistory.removeAt(0);
+            }
+          }
+        }
+      }
+      beforeCommit?.call();
+      _viewMode = mode;
+    });
     if (widget.viewModeNotifier != null &&
         widget.viewModeNotifier!.value != mode) {
       widget.viewModeNotifier!.value = mode;
     }
+    widget.navigationController?._notifyChanged();
   }
 
   @override
   void dispose() {
     widget.viewModeNotifier?.removeListener(_onExternalViewModeChanged);
+    widget.navigationController?._detach(_popInternal);
     _reportScroll.dispose();
     _searchController.dispose();
     super.dispose();
@@ -584,7 +747,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               (categoryIncomeMap[e.category] ?? 0.0) + e.amount;
         }
 
-        return Walkthrough(
+        final scaffold = Walkthrough(
           'analytics.$_viewMode',
           child: Scaffold(
             backgroundColor: AppPalette.adapt(
@@ -674,6 +837,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
             ]),
           ),
+        );
+        if (widget.navigationController != null) {
+          return scaffold;
+        }
+        return PopScope(
+          canPop: !_canPopInternallyCheck(),
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _popInternal();
+          },
+          child: scaffold,
         );
       },
     );
@@ -806,6 +979,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       children: [
         Row(
           children: [
+            if (_viewHistory.isNotEmpty)
+              IconButton(
+                tooltip: 'Back to previous view',
+                icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 17),
+                onPressed: _popInternal,
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -824,14 +1006,16 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             IconButton(
               tooltip: 'Search transactions',
               icon: Icon(_searchOpen ? Icons.close : Icons.search),
-              onPressed:
-                  () => setState(() {
-                    _searchOpen = !_searchOpen;
-                    if (!_searchOpen) {
-                      _searchController.clear();
-                      _searchQuery = '';
-                    }
-                  }),
+              onPressed: () {
+                setState(() {
+                  _searchOpen = !_searchOpen;
+                  if (!_searchOpen) {
+                    _searchController.clear();
+                    _searchQuery = '';
+                  }
+                });
+                widget.navigationController?._notifyChanged();
+              },
             ),
             IconButton(
               tooltip: 'Filter and sort',
@@ -2872,11 +3056,21 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
             return InkWell(
               onTap: () {
-                _clearAllFilters();
-                _selectedCategoryFilter = entry.key;
-                _selectedCategoryType =
-                    isIncome ? TransactionType.income : TransactionType.expense;
-                _setViewMode('list');
+                _setViewMode(
+                  'list',
+                  beforeCommit: () {
+                    _searchQuery = '';
+                    _selectedPaymentFilter = null;
+                    _searchController.clear();
+                    _searchOpen = false;
+                    _sortBy = 'date_desc';
+                    _selectedCategoryFilter = entry.key;
+                    _selectedCategoryType =
+                        isIncome
+                            ? TransactionType.income
+                            : TransactionType.expense;
+                  },
+                );
               },
               borderRadius: BorderRadius.circular(12),
               child: Padding(

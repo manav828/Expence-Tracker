@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:expense_tracker/models/expense.dart';
 import 'package:expense_tracker/providers/budget_provider.dart';
 import 'package:expense_tracker/providers/expense_provider.dart';
 import 'package:expense_tracker/providers/family_app_scope.dart';
@@ -102,6 +103,7 @@ class _TestFamilyFinance extends ChangeNotifier implements FamilyFinance {
 Future<void> _pumpPhoneMainScreen(
   WidgetTester tester, {
   FamilyAppScope? scope,
+  ExpenseProvider? expenseProvider,
 }) async {
   tester.view.physicalSize = const Size(760, 1200);
   tester.view.devicePixelRatio = 1.0;
@@ -113,7 +115,9 @@ Future<void> _pumpPhoneMainScreen(
   await tester.pumpWidget(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => ExpenseProvider(autoFetch: false)),
+        expenseProvider != null
+            ? ChangeNotifierProvider<ExpenseProvider>.value(value: expenseProvider)
+            : ChangeNotifierProvider(create: (_) => ExpenseProvider(autoFetch: false)),
         ChangeNotifierProvider(create: (_) => BudgetProvider(autoFetch: false)),
         ChangeNotifierProvider(create: (_) => ReminderProvider()),
         ChangeNotifierProvider(create: (_) => SplitProvider()),
@@ -222,6 +226,58 @@ void main() {
       expect(scope.selectedMember, isNull);
       expect(find.byType(AnalyticsScreen), findsOneWidget);
 
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.byType(DashboardScreen), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'phone back from Analytics Breakdown category drilldown returns to Overview before Home',
+    (tester) async {
+      final now = DateTime.now();
+      final expenseProvider = ExpenseProvider(autoFetch: false);
+      expenseProvider.setExpensesForTesting(
+        [
+          Expense(
+            id: 1,
+            amount: 350.0,
+            category: 'Food & Dining',
+            paymentMethod: 'UPI',
+            comment: 'Filter coffee',
+            expenseDate: now.millisecondsSinceEpoch,
+            createdAt: now.millisecondsSinceEpoch,
+            updatedAt: now.millisecondsSinceEpoch,
+          ),
+        ],
+        categories: ['Food & Dining'],
+      );
+      await _pumpPhoneMainScreen(tester, expenseProvider: expenseProvider);
+
+      // Tap "View All" on "Where you spend" card (first View All on Home).
+      await tester.tap(find.text('View All').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(AnalyticsScreen), findsOneWidget);
+      expect(find.text('Expense Breakdown'), findsOneWidget);
+
+      // Scroll category breakdown row into view and tap category to drill into Transactions.
+      final catRow = find.text('Food & Dining').last;
+      await tester.ensureVisible(catRow);
+      await tester.tap(catRow);
+      await tester.pumpAndSettle();
+      expect(find.text('Matching transactions · 1'), findsOneWidget);
+      expect(find.text('Expense category: Food & Dining'), findsOneWidget);
+
+      // First back returns to Analytics Overview (Breakdown pie chart), not Home.
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.byType(AnalyticsScreen), findsOneWidget);
+      expect(find.text('Expense Breakdown'), findsOneWidget);
+      expect(find.text('Matching transactions · 1'), findsNothing);
+
+      // Second back returns to Home.
       expect(await tester.binding.handlePopRoute(), isTrue);
       await tester.pumpAndSettle();
       expect(find.byType(DashboardScreen), findsOneWidget);

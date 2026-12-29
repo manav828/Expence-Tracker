@@ -7,6 +7,8 @@
     {"source": "/gmail", "destination": "/discover/gmail"},
     {"source": "/family", "destination": "/discover/family"},
     {"source": "/split", "destination": "/discover/split"},
+    {"source": "/tools", "destination": "/discover/tools"},
+    {"source": "/tools/:slug", "destination": "/discover/tools/:slug/index"},
     {"source": "/delete-account", "destination": "/discover/delete-account"},
     {
       "source": "/privacy-policy",

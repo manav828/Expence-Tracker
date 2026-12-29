@@ -251,6 +251,11 @@ class _SplitSettleViewState extends State<SplitSettleView> {
         message = 'Push notifications are not configured on the backend yet.';
         bgColor = AppPalette.adapt(context, Color(0xFF13353B), AppColorRole.text);
         break;
+      case SettlementReminderStatus.alreadyRemindedToday:
+        message =
+            'Reminder already sent to $fromName today. Try again tomorrow.';
+        bgColor = AppPalette.adapt(context, Color(0xFF13353B), AppColorRole.text);
+        break;
       case SettlementReminderStatus.failed:
         message =
             'Could not send push notification to $fromName. Try again later.';
@@ -262,6 +267,22 @@ class _SplitSettleViewState extends State<SplitSettleView> {
       SnackBar(
         content: Text(message),
         backgroundColor: bgColor,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  void _showAlreadyRemindedSnackBar(BuildContext context, String fromName) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Reminder already sent to $fromName today. Try again tomorrow.',
+        ),
+        backgroundColor: AppPalette.adapt(
+          context,
+          const Color(0xFF13353B),
+          AppColorRole.text,
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -1340,34 +1361,66 @@ class _SplitSettleViewState extends State<SplitSettleView> {
               // Remind button
               Expanded(
                 flex: 3,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _primaryGreen,
-                    foregroundColor: Colors.white,
-                    iconColor: Colors.white,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 9),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed:
-                      () => _sendReminder(
-                        context,
-                        sp: sp,
-                        debt: debt,
-                        fromName: fromName,
-                        toName: 'You',
+                child: Builder(
+                  builder: (context) {
+                    final alreadyReminded = sp.isRemindedToday(
+                      widget.group.id,
+                      debt.fromMemberId,
+                    );
+                    final bgColor =
+                        alreadyReminded
+                            ? AppPalette.adapt(
+                              context,
+                              const Color(0xFFE2E8F0),
+                              AppColorRole.subtle,
+                            )
+                            : _primaryGreen;
+                    final fgColor =
+                        alreadyReminded
+                            ? AppPalette.adapt(
+                              context,
+                              const Color(0xFF475569),
+                              AppColorRole.secondaryText,
+                            )
+                            : Colors.white;
+                    return ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: bgColor,
+                        foregroundColor: fgColor,
+                        iconColor: fgColor,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 9),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                  icon: const Icon(
-                    Icons.notifications_none_rounded,
-                    size: 16,
-                    color: Colors.white,
-                  ),
-                  label: const Text(
-                    'Remind',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                  ),
+                      onPressed:
+                          alreadyReminded
+                              ? () =>
+                                  _showAlreadyRemindedSnackBar(context, fromName)
+                              : () => _sendReminder(
+                                context,
+                                sp: sp,
+                                debt: debt,
+                                fromName: fromName,
+                                toName: 'You',
+                              ),
+                      icon: Icon(
+                        alreadyReminded
+                            ? Icons.check_circle_outline_rounded
+                            : Icons.notifications_none_rounded,
+                        size: 16,
+                        color: fgColor,
+                      ),
+                      label: Text(
+                        alreadyReminded ? 'Reminded today' : 'Remind',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(width: 8),
@@ -2035,35 +2088,72 @@ class _SplitSettleViewState extends State<SplitSettleView> {
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: AppPalette.adapt(context, Color(0xFFEFF0D8), AppColorRole.subtle),
-                          foregroundColor: const Color(0xFF516433),
-                          side: const BorderSide(color: Color(0xFFD3D9AC)),
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                        onPressed:
-                            () => _sendReminder(
-                              context,
-                              sp: sp,
-                              debt: debt,
-                              fromName: fromName,
-                              toName: toName,
+                      child: Builder(
+                        builder: (context) {
+                          final alreadyReminded = sp.isRemindedToday(
+                            widget.group.id,
+                            debt.fromMemberId,
+                          );
+                          return OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: AppPalette.adapt(
+                                context,
+                                alreadyReminded
+                                    ? const Color(0xFFF1F5F9)
+                                    : const Color(0xFFEFF0D8),
+                                AppColorRole.subtle,
+                              ),
+                              foregroundColor:
+                                  alreadyReminded
+                                      ? AppPalette.adapt(
+                                        context,
+                                        const Color(0xFF475569),
+                                        AppColorRole.secondaryText,
+                                      )
+                                      : const Color(0xFF516433),
+                              side: BorderSide(
+                                color:
+                                    alreadyReminded
+                                        ? AppPalette.adapt(
+                                          context,
+                                          const Color(0xFFCBD5E1),
+                                          AppColorRole.border,
+                                        )
+                                        : const Color(0xFFD3D9AC),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
-                        icon: const Icon(
-                          Icons.notifications_none_rounded,
-                          size: 14,
-                        ),
-                        label: const Text(
-                          'Remind',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                            onPressed:
+                                alreadyReminded
+                                    ? () => _showAlreadyRemindedSnackBar(
+                                      context,
+                                      fromName,
+                                    )
+                                    : () => _sendReminder(
+                                      context,
+                                      sp: sp,
+                                      debt: debt,
+                                      fromName: fromName,
+                                      toName: toName,
+                                    ),
+                            icon: Icon(
+                              alreadyReminded
+                                  ? Icons.check_circle_outline_rounded
+                                  : Icons.notifications_none_rounded,
+                              size: 14,
+                            ),
+                            label: Text(
+                              alreadyReminded ? 'Reminded today' : 'Remind',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
                     const SizedBox(width: 8),

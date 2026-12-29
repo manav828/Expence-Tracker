@@ -42,9 +42,10 @@ for slug,file in pages.items():
     assert source.count('rel="canonical" href="'+canonical+'"')==1,slug
     graph = parser.schema[0]['@graph']
     nodes = {node['@type']:node for node in graph}
-    expected_types = {'Article','BreadcrumbList'}
+    expected_types = {'Article','BreadcrumbList','FAQPage'}
     if slug in features:expected_types.add('VideoObject')
     assert set(nodes)==expected_types and len(nodes)==len(graph),slug
+    assert len(nodes['FAQPage'].get('mainEntity', [])) >= 2, slug
     article = nodes['Article']
     heading = unescape(re.search(r'<h1>(.*?)</h1>',source)[1])
     assert article['headline']==heading==catalogue[canonical],slug
@@ -159,6 +160,7 @@ with sync_playwright() as p:
             '50-30-20-budget-rule-india', 'how-to-build-emergency-fund-and-sinking-funds',
             'split-one-receipt-across-budget-categories', 'hide-gift-in-shared-family-budget',
             'stretch-grocery-budget-until-month-end', 'monthly-budget', 'notifications', 'family-finance',
+            'save-money-50k-to-1l-salary-india',
         }
         for query, matches in [('discussion', set()), (' Budget ', budget), ('', expected)]:
             page.get_by_role('searchbox').fill(query)

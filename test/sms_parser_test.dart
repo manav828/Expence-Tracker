@@ -108,5 +108,32 @@ Ref 126100685141''';
       expect(res3!.amount, 1200.0);
       expect(res3.isExpense, false);
     });
+
+    test('Parses SBI Credit Card BLINKIT spend alert with Safe Banking Tip footer', () {
+      const sbiAlert = '''Dear Cardholder,
+
+This is to inform you that,
+
+Rs.464.30 spent on your SBI Credit Card ending 9277 at BLINKIT on 29/12/26. Trxn. not done by you? Report at https://sbicard.com/Dispute . If you have not authorized this transaction please contact the SBI Card helpline at 39 02 02 02 (prefix local STD code) or 1860 180 1290.
+Safe Banking Tip: Never share your Card Number, CVV, PIN, OTP, Internet Banking User ID, Password or URN with anyone, even if the caller claims to be a bank employee. Sharing these details can lead to unauthorized access to your account.''';
+
+      final result = SmsParser.parse(sbiAlert);
+
+      expect(result, isNotNull);
+      expect(result!.isExpense, true);
+      expect(result.amount, 464.30);
+      expect(result.bank, 'SBI');
+      expect(result.paymentMethod, 'Card');
+      expect(result.payee, 'BLINKIT');
+      expect(result.category, 'Shopping');
+    });
+
+    test('Still rejects genuine OTP appended after SBI Card spend text', () {
+      const mixedOtp =
+          'Your OTP is 482910 for Rs.464.30 spent on your SBI Credit Card ending 9277 at BLINKIT on 29/12/26. '
+          'Safe Banking Tip: Never share your Card Number, CVV, PIN, OTP, Internet Banking User ID, Password or URN with anyone, even if the caller claims to be a bank employee.';
+
+      expect(SmsParser.parse(mixedOtp), isNull);
+    });
   });
 }

@@ -5,6 +5,7 @@ import '../../services/pixabay_service.dart';
 import '../../services/cloudflare_r2_service.dart';
 import '../../services/file_picker_service.dart';
 import '../../services/app_permission_service.dart';
+import 'widgets/split_modal_error_banner.dart';
 import '../../core/theme/app_colors.dart';
 
 class GroupBannerPickerSheet extends StatefulWidget {
@@ -32,6 +33,7 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
 
   bool _isUploading = false;
   String? _uploadedUrl;
+  String? _uploadError;
 
   String? _previewUrl;
 
@@ -115,6 +117,7 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
           setState(() {
             _uploadedUrl = url;
             _previewUrl = url;
+            _uploadError = null;
             _isUploading = false;
           });
           ScaffoldMessenger.of(context).showSnackBar(
@@ -124,24 +127,18 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
             ),
           );
         } else {
-          setState(() => _isUploading = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Failed to upload image. Please try again.'),
-              backgroundColor: Colors.red,
-            ),
-          );
+          setState(() {
+            _uploadError = 'Failed to upload image. Please try again.';
+            _isUploading = false;
+          });
         }
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isUploading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Upload error: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        setState(() {
+          _uploadError = 'Upload error: $e';
+          _isUploading = false;
+        });
       }
     }
   }
@@ -238,6 +235,11 @@ class _GroupBannerPickerSheetState extends State<GroupBannerPickerSheet>
           )),
 
           // Content Tabs
+          if (_uploadError != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              child: SplitModalErrorBanner(error: _uploadError),
+            ),
           Expanded(
             child: TabBarView(
               controller: _tabController,

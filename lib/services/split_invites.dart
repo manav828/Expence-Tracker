@@ -28,13 +28,14 @@ class SplitInvite {
   static final valid = RegExp(r'^[A-Z0-9]{8}$');
 
   static String? nativeCode(Uri uri) {
+    final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
     if (uri.scheme != 'https' ||
         uri.host != 'www.expencircle.com' ||
-        uri.pathSegments.length != 2 ||
-        uri.pathSegments.first != 'join') {
+        segments.length != 2 ||
+        segments.first != 'join') {
       return null;
     }
-    final value = uri.pathSegments.last.toUpperCase();
+    final value = segments.last.toUpperCase();
     return valid.hasMatch(value) ? value : null;
   }
 

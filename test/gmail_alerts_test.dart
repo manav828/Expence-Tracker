@@ -500,6 +500,48 @@ void main() {
       expect(ledger.expenses, isEmpty);
     },
   );
+  test('Exact SBI Card BLINKIT purchase parses even with multiple auth headers', () {
+    const blinkitAlert =
+        'Dear Cardholder,\n\n'
+        'This is to inform you that,\n\n'
+        'Rs.464.30 spent on your SBI Credit Card ending 9277 at BLINKIT on 29/12/26. '
+        'Trxn. not done by you? Report at https://sbicard.com/Dispute . If you have not '
+        'authorized this transaction please contact the SBI Card helpline at 39 02 02 02 '
+        '(prefix local STD code) or 1860 180 1290.\n'
+        'Safe Banking Tip: Never share your Card Number, CVV, PIN, OTP, Internet Banking '
+        'User ID, Password or URN with anyone, even if the caller claims to be a bank employee. '
+        'Sharing these details can lead to unauthorized access to your account.';
+
+    final debit = parseBankAlert({
+      'id': 'sbi-blinkit-1',
+      'internalDate':
+          '${DateTime(2026, 12, 29, 10, 30).millisecondsSinceEpoch}',
+      'payload': {
+        'headers': [
+          {'name': 'From', 'value': 'SBI Card <onlinesbicard@sbicard.com>'},
+          {'name': 'Subject', 'value': 'Transaction alert on your SBI Credit Card'},
+          {
+            'name': 'Authentication-Results',
+            'value': 'gateway.example.net; spf=pass smtp.mailfrom=sbicard.com',
+          },
+          {
+            'name': 'Authentication-Results',
+            'value':
+                'mx.google.com; dkim=pass header.i=@sbicard.com; spf=pass; dmarc=pass (p=REJECT) header.from=sbicard.com',
+          },
+        ],
+        'mimeType': 'text/plain',
+        'body': {'data': base64Url.encode(utf8.encode(blinkitAlert))},
+      },
+    });
+
+    expect(debit, isNotNull);
+    expect(debit!.amount, 464.30);
+    expect(debit.bank, 'sbicard.com');
+    expect(debit.paymentMethod, 'Card');
+    expect(debit.payee, 'BLINKIT');
+    expect(debit.category, 'Shopping');
+  });
 }
 
 class _RecordingExpenseProvider extends ExpenseProvider {

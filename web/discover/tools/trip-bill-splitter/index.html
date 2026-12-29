@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <script src="/discover/appearance.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#00583e">
+  <title>Free Trip &amp; Flatmate Bill Splitter Calculator | ExpenCircle</title>
+  <meta name="description" content="Split trip bills, hotels and flatmate rent equally or unequally without signup. Simplify minimum UPI repayments and copy a WhatsApp settlement summary.">
+  <link rel="canonical" href="https://www.expencircle.com/tools/trip-bill-splitter">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-video-preview:-1">
+  <meta property="og:site_name" content="ExpenCircle">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:title" content="Free Trip &amp; Flatmate Bill Splitter Calculator | ExpenCircle">
+  <meta property="og:description" content="Split trip bills, hotels and flatmate rent equally or unequally without signup. Simplify minimum UPI repayments and copy a WhatsApp settlement summary.">
+  <meta property="og:url" content="https://www.expencircle.com/tools/trip-bill-splitter">
+  <meta property="og:image" content="https://www.expencircle.com/discover/guide-images/illus-expense-tools.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="ExpenCircle product and guide index">
+  <link rel="icon" href="/discover/brand.png">
+  <link rel="stylesheet" href="/discover/guides/guides.css">
+  <link rel="stylesheet" href="/discover/page.css">
+  <link rel="stylesheet" href="/discover/premium.css">
+  <link rel="stylesheet" href="/discover/tools/tools.css">
+  <script defer src="/discover/navigation.js"></script>
+  <link rel="stylesheet" href="/discover/appearance.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.expencircle.com/tools/trip-bill-splitter#app","name":"ExpenCircle Group Trip & Flatmate Bill Splitter","url":"https://www.expencircle.com/tools/trip-bill-splitter","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"description":"Free browser bill-splitting calculator with partial-guest exclusion, unequal shares, debt simplification and one-click WhatsApp settlement summaries.","author":{"@type":"Person","name":"Asha Menon","jobTitle":"Group Finance & Split Contributor, ExpenCircle","url":"https://www.expencircle.com/discover/guides#authors"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ExpenCircle","item":"https://www.expencircle.com/"},{"@type":"ListItem","position":2,"name":"Free Tools","item":"https://www.expencircle.com/tools"},{"@type":"ListItem","position":3,"name":"Group Bill Splitter","item":"https://www.expencircle.com/tools/trip-bill-splitter"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I exclude friends who skipped a meal or cab without recalculating manually?","acceptedAnswer":{"@type":"Answer","text":"Yes. Uncheck any member who did not share a specific bill so only actual participants split that expense while earlier rides stay attached to them."}},{"@type":"Question","name":"How does Simplify Debts reduce the number of UPI transfers?","acceptedAnswer":{"@type":"Answer","text":"Instead of every friend settling separate bills back and forth, debt simplification matches net debtors directly with net creditors to settle everyone cleanly in the fewest transfers."}}]}]}</script>
+  <script defer src="/discover/tools/trip-bill-splitter.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="mast shell"><a class="brand" href="/#top"><img src="/discover/brand.png" width="32" height="32" alt="">ExpenCircle</a>
+  <button class="menu-trigger" aria-controls="primary-links" aria-expanded="false" type="button">Menu <span aria-hidden="true">☰</span></button>
+  <nav id="primary-links" aria-label="Primary navigation"><a href="/#film">App tour</a><a href="/#story">How it works</a><a href="/family">Family</a><a href="/split">Split</a><a aria-current="page" href="/tools">Free tools</a><a href="/discover/guides">Blog</a></nav><a class="btn small" href="/login">Login <span aria-hidden="true">↗</span></a></div></header>
+
+  <main id="main" class="guide-shell">
+    <section class="tool-hero">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/tools">Free tools</a><span aria-hidden="true">/</span><span>Group Bill Splitter</span></nav>
+      <p class="eyebrow"><span></span>Free bill splitter · Zero signup needed</p>
+      <h1>Group Trip &amp; Flatmate Bill Splitter</h1>
+      <p class="article-deck">Add expenses with equal or custom shares, exclude people who skipped an activity, simplify repayments and copy a clean summary for WhatsApp.</p>
+      <div class="tool-trust-pills">
+        <span class="tool-pill">Works without login</span>
+        <span class="tool-pill">Equal &amp; custom unequal splits</span>
+        <span class="tool-pill">Smart UPI debt simplification</span>
+        <span class="tool-pill">1-click WhatsApp summary</span>
+      </div>
+    </section>
+
+    <section class="tool-workspace" data-bill-splitter aria-label="Group bill splitter tool">
+      <div class="tool-controls-bar">
+        <div class="tool-btn-row">
+          <button type="button" class="tool-btn" id="preset-trip">Load Trip Demo</button>
+          <button type="button" class="tool-btn secondary" id="preset-flatmate">Load Flatmate Demo</button>
+          <button type="button" class="tool-btn ghost" id="preset-reset">Start Blank</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600">
+          Group name <input id="split-group-title" class="tool-input" style="width:195px" value="Jaipur Weekend Trip">
+        </label>
+      </div>
+
+      <div class="splitter-grid">
+        <div style="display:grid;gap:18px">
+          <div class="splitter-panel">
+            <h2>1. Group members</h2>
+            <div class="people-chips" id="people-list"></div>
+            <div class="inline-add-row">
+              <input id="new-person-name" class="tool-input" placeholder="Add friend or flatmate name..." aria-label="Add member name">
+              <button type="button" class="tool-btn small secondary" id="add-person-btn">+ Add person</button>
+            </div>
+          </div>
+
+          <div class="splitter-panel">
+            <h2>2. Add a shared expense</h2>
+            <div class="expense-form-grid">
+              <label style="font-size:.82rem;font-weight:600">Expense title <input id="exp-title" class="tool-input" placeholder="e.g. Hotel or groceries"></label>
+              <label style="font-size:.82rem;font-weight:600">Amount ₹ <input id="exp-amount" type="number" min="1" step="any" class="tool-input" placeholder="1200"></label>
+              <label style="font-size:.82rem;font-weight:600">Paid by <select id="exp-payer" class="tool-select" style="width:100%"></select></label>
+            </div>
+            <div style="margin-bottom:8px">
+              <label style="font-size:.82rem;font-weight:600;margin-right:10px">Split method:</label>
+              <select id="exp-mode" class="tool-select">
+                <option value="equal">Equal among selected people</option>
+                <option value="unequal">Exact custom amounts (Unequal)</option>
+              </select>
+            </div>
+            <div class="check-grid" id="equal-participants" role="group" aria-label="Select participants"></div>
+            <div class="custom-split-rows" id="unequal-inputs" hidden></div>
+            <p id="exp-form-error" role="alert" style="color:#a82e0c;font-size:.84rem;margin:6px 0"></p>
+            <button type="button" class="tool-btn small" id="add-expense-btn">+ Add bill to group</button>
+          </div>
+
+          <div class="splitter-panel">
+            <h2>3. Recorded bills</h2>
+            <div class="tool-table-wrap">
+              <table class="tool-table">
+                <thead><tr><th>Bill</th><th>Amount</th><th>Paid by</th><th>Split details</th><th></th></tr></thead>
+                <tbody id="expenses-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;gap:18px">
+          <div class="splitter-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+              <h2 style="margin:0">Settle up transfers</h2>
+              <label style="display:flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600;cursor:pointer">
+                <input type="checkbox" id="simplify-toggle" checked> Simplify debts
+              </label>
+            </div>
+            <div class="settlement-list" id="settlement-transfers"></div>
+
+            <h3>Net balance per person</h3>
+            <div class="tool-table-wrap">
+              <table class="tool-table">
+                <thead><tr><th>Person</th><th>Paid</th><th>Fair share</th><th>Net</th></tr></thead>
+                <tbody id="balances-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="splitter-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+              <h2 style="margin:0">Share on WhatsApp</h2>
+              <button type="button" class="tool-btn small" id="copy-whatsapp-btn">Copy summary</button>
+            </div>
+            <textarea id="whatsapp-summary" class="whatsapp-preview" readonly aria-label="Formatted settlement summary for WhatsApp"></textarea>
+            <p id="copy-status" aria-live="polite" style="font-size:.8rem;color:var(--muted);margin:6px 0 0"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tool-funnel-banner">
+        <div>
+          <strong>Want live cloud group sync, payment reminders &amp; original trip photos?</strong>
+          <p>ExpenCircle Split saves ongoing trip expenses across friends’ phones, reminds people to settle via notification, and shares uncropped 48-hour group photos.</p>
+        </div>
+        <a class="tool-btn" href="/app/">Open ExpenCircle Split ↗</a>
+      </div>
+    </section>
+
+    <article class="article-body" style="max-width:760px">
+      <section class="key-takeaways" aria-label="Key takeaways">
+        <p class="eyebrow"><span></span>Key takeaways</p>
+        <h2>In brief</h2>
+        <ul>
+          <li>Exclude friends per bill so skipped meals or cabs never distort final trip shares.</li>
+          <li>Use debt simplification to collapse multi-person circles into the fewest possible UPI transfers.</li>
+          <li>Move ongoing flatmate or multi-day trips into ExpenCircle Split when friends need shared history and photo drops.</li>
+        </ul>
+      </section>
+
+      <figure class="reading-figure reading-illustration">
+        <img src="/discover/guide-images/illus-expense-tools.webp" width="960" height="540" loading="lazy" alt="Editorial illustration of group bill tracking, connected friend circles and expense checklists">
+        <figcaption>Calculate fair group splits instantaneously before requesting repayments on UPI.</figcaption>
+      </figure>
+
+      <section id="questions">
+        <h2>Common questions</h2>
+        <div class="faq-list">
+          <details><summary>Can I exclude friends who skipped a meal or cab without recalculating manually?</summary><p>Yes. Uncheck any member who did not share a specific bill so only actual participants split that expense while earlier rides stay attached to them.</p></details>
+          <details><summary>How does Simplify Debts reduce the number of UPI transfers?</summary><p>Instead of every friend settling separate bills back and forth, debt simplification matches net debtors directly with net creditors to settle everyone cleanly in the fewest transfers.</p></details>
+        </div>
+      </section>
+
+      <section class="guide-sources" aria-label="Sources and references">
+        <h2>Sources &amp; official references</h2>
+        <ul>
+          <li><a href="/split">ExpenCircle Documentation: Group Trip Splitting &amp; Settlements</a></li>
+          <li><a href="https://support.google.com/pay/india/answer/7579062?hl=en-IN" target="_blank" rel="noopener noreferrer">Google Pay India Help: Pay Bills &amp; Track Due Dates</a></li>
+          <li><a href="https://investor.sebi.gov.in/moneymatters-inc-exp.html" target="_blank" rel="noopener noreferrer">SEBI Investor Education: Management of Income &amp; Expenses</a></li>
+        </ul>
+      </section>
+
+      <aside class="author-trust" aria-label="About the author">
+        <div class="author-head">
+          <span class="author-avatar" aria-hidden="true">AM</span>
+          <div><strong>Asha Menon</strong><span class="author-role">Group Finance &amp; Split Contributor, ExpenCircle</span></div>
+        </div>
+        <p>Writes worked examples on trip splits, hotel cost sharing, flatmate bills, partial refunds, and work reimbursements.</p>
+      </aside>
+    </article>
+
+    <section class="related-guides">
+      <p class="eyebrow">Related guides</p>
+      <h2>Explore group &amp; household splitting</h2>
+      <div>
+        <a href="/discover/guides/how-to-split-group-expenses-flatmates-and-trips"><small>Shared trips</small><h3>How to split flatmate bills and group trip expenses</h3><span>Read guide ↗</span></a>
+        <a href="/discover/guides/split-hotel-bill-different-nights"><small>Everyday problems</small><h3>How do you split a hotel bill when friends stay different nights?</h3><span>Read guide ↗</span></a>
+        <a href="/discover/guides/group-settlements"><small>Shared trips</small><h3>Turn shared bills into understandable repayments</h3><span>Read guide ↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="guide-footer guide-shell">
+    <div><a class="guide-brand" href="/"><img src="/discover/brand.png" width="28" height="28" alt="">ExpenCircle</a><p>Understand your money.<br>Enjoy what it makes possible.</p></div>
+    <nav aria-label="Footer"><a href="/tools">Free tools</a><a href="/discover/guides">All guides</a><a href="/split">ExpenCircle Split</a><a href="/app/">Open ExpenCircle</a></nav>
+    <small>© 2026 ExpenCircle · Instant Bill Splitter</small>
+  </footer>
+</body>
+</html>

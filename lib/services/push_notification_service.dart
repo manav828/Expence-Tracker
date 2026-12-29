@@ -155,13 +155,22 @@ class PushNotificationService {
     }
   }
 
+  @visibleForTesting
+  static int tabIndexForNotificationType(String? type) {
+    return type?.trim() == 'split_expense' ? 0 : 1;
+  }
+
   Future<void> _handleForegroundMessage(RemoteMessage message) async {
+    final type = message.data['type']?.toString();
+    final isExpense = type == 'split_expense';
     final title = message.notification?.title ??
         message.data['title']?.toString() ??
-        'Payment Reminder';
+        (isExpense ? 'New Split Expense' : 'Payment Reminder');
     final body = message.notification?.body ??
         message.data['body']?.toString() ??
-        'You have a pending split settlement.';
+        (isExpense
+            ? 'A shared expense was added to your group.'
+            : 'You have a pending split settlement.');
 
     if (defaultTargetPlatform == TargetPlatform.android) {
       try {
@@ -198,11 +207,14 @@ class PushNotificationService {
       final groups = await SplitService.instance.getGroupsByIds([groupId]);
       if (groups.isEmpty) return;
 
+      final initialTabIndex = tabIndexForNotificationType(
+        message.data['type']?.toString(),
+      );
       await navState.push(
         MaterialPageRoute(
           builder: (_) => SplitGroupDetailScreen(
             group: groups.first,
-            initialTabIndex: 1,
+            initialTabIndex: initialTabIndex,
           ),
         ),
       );

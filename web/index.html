@@ -53,6 +53,48 @@
       });
     }
   </script>
+  <script>
+    (function() {
+      try {
+        if (!/Android/i.test(navigator.userAgent)) return;
+        if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+        var params = new URLSearchParams(window.location.search);
+        var code = (params.get('code') || '').trim().toUpperCase();
+        var family = (params.get('familyInvite') || '').trim();
+        var path = null;
+        if (/^[A-Z0-9]{8}$/.test(code)) {
+          path = '/join/' + code;
+        } else if (/^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$/.test(family)) {
+          path = '/family-invite/' + family.toLowerCase();
+        }
+        if (!path) return;
+        var bar = document.createElement('div');
+        bar.id = 'ec-open-app-bar';
+        bar.setAttribute('role', 'region');
+        bar.setAttribute('aria-label', 'Open invite in ExpenCircle Android app');
+        bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#212510;color:#FAF3EB;font:500 13px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.18)';
+        var txt = document.createElement('span');
+        txt.textContent = 'Have the ExpenCircle app installed?';
+        var actions = document.createElement('span');
+        actions.style.cssText = 'display:inline-flex;align-items:center;gap:8px;flex-shrink:0';
+        var openBtn = document.createElement('a');
+        openBtn.textContent = 'Open in App';
+        openBtn.href = 'intent://www.expencircle.com' + path + '#Intent;scheme=https;package=com.manav.expense.expense_tracker;end';
+        openBtn.style.cssText = 'padding:6px 12px;border-radius:999px;background:#728A48;color:#FAF3EB;font-weight:700;text-decoration:none;white-space:nowrap';
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.setAttribute('aria-label', 'Dismiss banner');
+        closeBtn.textContent = '✕';
+        closeBtn.style.cssText = 'border:0;background:transparent;color:#C8CDB7;font-size:15px;padding:4px;cursor:pointer';
+        closeBtn.onclick = function() { bar.remove(); };
+        actions.appendChild(openBtn);
+        actions.appendChild(closeBtn);
+        bar.appendChild(txt);
+        bar.appendChild(actions);
+        document.body.appendChild(bar);
+      } catch (_) {}
+    })();
+  </script>
   <script src="membership_checkout.js" defer></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>

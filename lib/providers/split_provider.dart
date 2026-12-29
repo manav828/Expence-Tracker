@@ -26,6 +26,9 @@ class SplitProvider with ChangeNotifier {
   String? _currentMemberName; // the name used by this device in groups
   StreamSubscription<AuthState>? _authSub;
   final Map<String, Future<SplitGroup?>> _inFlightJoins = {};
+  final Map<String, Set<String>> _remindedToday = {};
+  final Set<String> _inFlightReminders = {};
+  String _remindedDayKey = '';
 
   User? get _currentAuthUser {
     try {
@@ -298,6 +301,19 @@ class SplitProvider with ChangeNotifier {
 
       final prefs = await SharedPreferences.getInstance();
       _simplifyDebts[groupId] = prefs.getBool('split_simplify_debts_$groupId') ?? true;
+      final today = _ensureTodayReminderBucket();
+      final remindedSet = <String>{};
+      for (final member in members) {
+        final uid = member.userId?.trim() ?? '';
+        if (uid.isNotEmpty &&
+            prefs.getString(
+                  SplitService.reminderCooldownStorageKey(groupId, uid),
+                ) ==
+                today) {
+          remindedSet.add(uid);
+        }
+      }
+      _remindedToday[groupId] = remindedSet;
 
       _members[groupId] = members;
       _expenses[groupId] = exps;
@@ -445,6 +461,13 @@ class SplitProvider with ChangeNotifier {
     String? receiptUrl,
     required String addedByMemberId,
   }) async {
+    String? groupName;
+    for (final g in _groups) {
+      if (g.id == groupId) {
+        groupName = g.name;
+        break;
+      }
+    }
     await SplitService.instance.addExpense(
       groupId: groupId,
       title: title,
@@ -456,6 +479,8 @@ class SplitProvider with ChangeNotifier {
       note: note,
       receiptUrl: receiptUrl,
       addedByMemberId: addedByMemberId,
+      groupName: groupName,
+      members: _members[groupId],
     );
     await loadGroupDetail(groupId);
     _checkPendingSync();
@@ -848,27 +873,75 @@ class SplitProvider with ChangeNotifier {
     return diff > 0 ? diff : 0;
   }
 
-  /// Sends a push notification reminder to the debtor in [debt].
+  String _ensureTodayReminderBucket() {
+    final today = SplitService.reminderDayKey();
+    if (_remindedDayKey != today) {
+      _remindedToday.clear();
+      _remindedDayKey = today;
+    }
+    return today;
+  }
+
+  String? _resolveReminderTargetUserId(String groupId, String fromMemberId) {
+    final member = getMembersForGroup(groupId).cast<SplitMember?>().firstWhere(
+          (m) => m?.id == fromMemberId,
+          orElse: () => null,
+        );
+    final uid = member?.userId?.trim() ?? '';
+    return uid.isEmpty ? null : uid;
+  }
+
+  /// Whether a settlement reminder was already sent today to [fromMemberId] in [groupId].
+  bool isRemindedToday(String groupId, String fromMemberId) {
+    if (_remindedDayKey != SplitService.reminderDayKey()) return false;
+    final targetUserId = _resolveReminderTargetUserId(groupId, fromMemberId);
+    if (targetUserId == null) return false;
+    return _remindedToday[groupId]?.contains(targetUserId) ?? false;
+  }
+
+  /// Sends a push notification reminder to the debtor in [debt], capped at once per day.
   Future<SettlementReminderStatus> sendSettlementReminder({
     required SplitGroup group,
     required Debt debt,
     required String fromName,
     required String toName,
   }) async {
-    final groupMembers = getMembersForGroup(group.id);
-    final recipient = groupMembers.cast<SplitMember?>().firstWhere(
-          (m) => m?.id == debt.fromMemberId,
-          orElse: () => null,
-        );
-    return SplitService.instance.sendSettlementReminder(
-      groupId: group.id,
-      groupName: group.name,
-      fromMemberId: debt.fromMemberId,
-      toMemberId: debt.toMemberId,
-      fromName: fromName,
-      toName: toName,
-      amount: debt.amount,
-      recipientUserId: recipient?.userId,
+    final recipientUserId = _resolveReminderTargetUserId(
+      group.id,
+      debt.fromMemberId,
     );
+    if (recipientUserId == null) {
+      return SettlementReminderStatus.noLinkedAccount;
+    }
+
+    final flightKey = '${group.id}::$recipientUserId';
+    if (_inFlightReminders.contains(flightKey)) {
+      return isRemindedToday(group.id, debt.fromMemberId)
+          ? SettlementReminderStatus.alreadyRemindedToday
+          : SettlementReminderStatus.failed;
+    }
+
+    _inFlightReminders.add(flightKey);
+    try {
+      final status = await SplitService.instance.sendSettlementReminder(
+        groupId: group.id,
+        groupName: group.name,
+        fromMemberId: debt.fromMemberId,
+        toMemberId: debt.toMemberId,
+        fromName: fromName,
+        toName: toName,
+        amount: debt.amount,
+        recipientUserId: recipientUserId,
+      );
+      if (status == SettlementReminderStatus.sent ||
+          status == SettlementReminderStatus.alreadyRemindedToday) {
+        _ensureTodayReminderBucket();
+        _remindedToday.putIfAbsent(group.id, () => <String>{}).add(recipientUserId);
+        notifyListeners();
+      }
+      return status;
+    } finally {
+      _inFlightReminders.remove(flightKey);
+    }
   }
 }

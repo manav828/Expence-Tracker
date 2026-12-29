@@ -73,6 +73,8 @@ class _MainScreenState extends State<_MainScreenContent>
   final ValueNotifier<String> _analyticsViewMode = ValueNotifier<String>(
     'chart',
   );
+  final AnalyticsNavigationController _analyticsNavController =
+      AnalyticsNavigationController();
   final ValueNotifier<int> _planSubTab = ValueNotifier<int>(0);
   late final List<Widget> _screens;
   bool _openingSplitInvite = false;
@@ -91,7 +93,10 @@ class _MainScreenState extends State<_MainScreenContent>
           onOpenBudgets: () => _openPlanTab(0),
         ),
       ),
-      AnalyticsScreen(viewModeNotifier: _analyticsViewMode),
+      AnalyticsScreen(
+        viewModeNotifier: _analyticsViewMode,
+        navigationController: _analyticsNavController,
+      ),
       const SplitScreen(),
       PlanScreen(subTabNotifier: _planSubTab),
     ];
@@ -306,6 +311,7 @@ class _MainScreenState extends State<_MainScreenContent>
     SplitInvite.pending.removeListener(_checkWebDeepLink);
     DailyCheckInService.instance.openEntry.removeListener(_consumeDailyCheckIn);
     _analyticsViewMode.dispose();
+    _analyticsNavController.dispose();
     _planSubTab.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -343,6 +349,7 @@ class _MainScreenState extends State<_MainScreenContent>
   }
 
   void _openAnalyticsTab(String mode) {
+    _analyticsNavController.resetHistory();
     _analyticsViewMode.value = mode;
     _selectTab(1);
   }
@@ -435,6 +442,9 @@ class _MainScreenState extends State<_MainScreenContent>
   }
 
   void _handleBackNavigation(FamilyAppScope? scope) {
+    if (_currentIndex == 1 && _analyticsNavController.pop()) {
+      return;
+    }
     if (scope?.selectedMember != null) {
       unawaited(scope!.selectMember(null));
       return;
@@ -488,6 +498,7 @@ class _MainScreenState extends State<_MainScreenContent>
     );
     final familyScope = context.watch<FamilyAppScope?>();
     final canNavigateBack =
+        (_currentIndex == 1 && _analyticsNavController.canPop) ||
         familyScope?.selectedMember != null ||
         _tabHistory.isNotEmpty ||
         _currentIndex != 0;
@@ -541,17 +552,18 @@ class _MainScreenState extends State<_MainScreenContent>
                 child: AppPageTransition(
                   key: const ValueKey('mobile-tab-content'),
                   identity: _currentIndex,
-                  child: _currentIndex == 1
-                      ? AnalyticsScreen(
-                          viewModeNotifier: _analyticsViewMode,
-                          scrollHeader: Column(
-                            children: [
-                              _buildTopAppBar(context),
-                              _buildOverspendBanner(context),
-                            ],
-                          ),
-                        )
-                      : _screens[_currentIndex],
+                      child: _currentIndex == 1
+                          ? AnalyticsScreen(
+                              viewModeNotifier: _analyticsViewMode,
+                              navigationController: _analyticsNavController,
+                              scrollHeader: Column(
+                                children: [
+                                  _buildTopAppBar(context),
+                                  _buildOverspendBanner(context),
+                                ],
+                              ),
+                            )
+                          : _screens[_currentIndex],
                 ),
               ),
             ],

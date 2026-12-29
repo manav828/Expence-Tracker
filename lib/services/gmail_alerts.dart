@@ -93,15 +93,13 @@ BankDebit? parseBankAlert(Map message) {
 BankDebit? _parseBankAlert(Map message) {
   final payload = message['payload'] as Map;
   final headers = (payload['headers'] as List).whereType<Map>();
-  String header(String name) =>
-      headers
-          .where((h) => h['name'].toString().toLowerCase() == name)
-          .map((h) => h['value'].toString().toLowerCase())
-          .firstOrNull ??
-      '';
-  final auth = header('authentication-results');
+  Iterable<String> headerValues(String name) => headers
+      .where((h) => h['name'].toString().toLowerCase() == name)
+      .map((h) => h['value'].toString().toLowerCase());
+  String header(String name) => headerValues(name).firstOrNull ?? '';
+  final authHeaders = headerValues('authentication-results');
   final domain = RegExp(
-    r'@([a-z0-9.-]+)>?\s*$',
+    r'@([a-z0-9.-]+)["\x27>\s]*$',
   ).firstMatch(header('from'))?.group(1);
   if (domain == null ||
       !RegExp(
@@ -113,16 +111,20 @@ BankDebit? _parseBankAlert(Map message) {
       )) {
     return null;
   }
-  if (!auth.startsWith('mx.google.com;') ||
-      !RegExp(
-        r'\bdmarc=pass\b[^;]*header\.from=([a-z0-9.-]+)',
-      ).allMatches(auth).any((m) => m[1] == domain)) {
+  final dmarcPassed = authHeaders.any(
+    (auth) =>
+        auth.trimLeft().startsWith('mx.google.com;') &&
+        RegExp(
+          r'\bdmarc=pass\b[^;]*header\.from=([a-z0-9.-]+)',
+        ).allMatches(auth).any((m) => m[1] == domain),
+  );
+  if (!dmarcPassed) {
     return null;
   }
   final subject = header('subject');
   BankDebit? result;
   for (final part in _bodies(payload).toSet()) {
-    final body = _withoutSafetyTip(
+    final body = SmsParser.stripBankSafetyFooter(
       part.replaceAll(RegExp(r'\s+'), ' ').replaceAll('₹', 'INR '),
     );
     if (_blockedAlert.hasMatch('$subject $body')) return null;
@@ -139,26 +141,6 @@ BankDebit? _parseBankAlert(Map message) {
     if (result == null || candidate.referenceDigest != null) result = candidate;
   }
   return result;
-}
-
-String _withoutSafetyTip(String body) {
-  // Remove only the known warning sentence. Keep all other text for
-  // OTP, failure and reversal checks, including anything after the tip.
-  if (RegExp(
-    r'\bspent on your SBI Credit Card ending \d{4}\b',
-    caseSensitive: false,
-  ).hasMatch(body)) {
-    body = body.replaceFirst(
-      RegExp(
-        r'Safe Banking Tip:\s*Never share your Card Number, CVV, PIN, OTP, '
-        r'Internet Banking User ID, Password or URN with anyone, '
-        r'even if the caller claims to be a bank employee\.',
-        caseSensitive: false,
-      ),
-      ' ',
-    );
-  }
-  return body;
 }
 
 final _blockedAlert = RegExp(

@@ -7,6 +7,7 @@ import '../../providers/split_provider.dart';
 import '../../models/split_models.dart';
 import '../../services/cloudflare_r2_service.dart';
 import '../../widgets/receipt_attachment_sheet.dart';
+import 'widgets/split_modal_error_banner.dart';
 import '../../core/theme/app_colors.dart';
 
 class AddSplitExpenseSheet extends StatefulWidget {
@@ -44,6 +45,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
   String? _newlyUploadedReceiptUrl;
   bool _isSaved = false;
   bool _isLoading = false;
+  String? _formError;
 
   static const _primaryColor = AppColors.primary;
 
@@ -90,7 +92,9 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
 
   void _onShareValuesChanged() {
     if (mounted) {
-      setState(() {});
+      setState(() {
+        _formError = null;
+      });
     }
   }
 
@@ -236,7 +240,10 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
       }
       return;
     }
-    setState(() => _isLoading = true);
+    setState(() {
+      _formError = null;
+      _isLoading = true;
+    });
     try {
       if (widget.expenseToEdit != null) {
         await context.read<SplitProvider>().updateExpense(
@@ -279,9 +286,8 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
   }
 
   void _showError(String msg) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(msg), backgroundColor: Colors.red));
+    if (!mounted) return;
+    setState(() => _formError = msg);
   }
 
   Future<void> _confirmDelete() async {
@@ -341,7 +347,10 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
     );
 
     if (confirm == true && mounted) {
-      setState(() => _isLoading = true);
+      setState(() {
+      _formError = null;
+      _isLoading = true;
+    });
       try {
         final expenseId = widget.expenseToEdit!.id;
         final receipt = _receiptUrl;
@@ -1379,7 +1388,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            TourTip(3, 'Divide the cost', 'Pick a split method and select the participants below.', child: Row(
+            TourTip(3, 'Divide the cost', 'Pick a split method and select the participants below.', child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(
               children:
                   SplitType.values
                       .map(
@@ -1440,7 +1449,7 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
                         ),
                       )
                       .toList(),
-            )),
+            ))),
             const SizedBox(height: 16),
             // Group-aware participant selection
             _buildParticipantsSection(allFolderGroups, currentTotal),
@@ -1459,7 +1468,9 @@ class _AddSplitExpenseSheetState extends State<AddSplitExpenseSheet> {
             Text(
               'Added by: ${widget.members.where((member) => member.id == _addedByMemberId).firstOrNull?.name ?? 'Member'}',
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 16),
+            SplitModalErrorBanner(error: _formError),
+            const SizedBox(height: 4),
             SizedBox(
               width: double.infinity,
               height: 54,
