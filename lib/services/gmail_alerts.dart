@@ -42,6 +42,20 @@ const bankDomains = [
   'kotak.com',
   'indusind.com',
   'yesbank.in',
+  'idfcfirstbank.com',
+  'bankofbaroda.co.in',
+  'bankofbaroda.in',
+  'bobibanking.com',
+  'federalbank.co.in',
+  'aubank.in',
+  'canarabank.com',
+  'canarabank.in',
+  'pnbindia.in',
+  'rblbank.com',
+  'getonecard.app',
+  'hsbc.co.in',
+  'sc.com',
+  'americanexpress.com',
 ];
 
 Iterable<String> _bodies(Map part) sync* {
@@ -75,7 +89,7 @@ Iterable<String> _bodies(Map part) sync* {
   }
 }
 
-const _debitWords = 'debited spent paid sent charged';
+const _debitWords = 'debited deducted spent paid sent charged';
 final _debitVerb = RegExp(
   r'\b(' + _debitWords.replaceAll(' ', '|') + r')\b',
   caseSensitive: false,

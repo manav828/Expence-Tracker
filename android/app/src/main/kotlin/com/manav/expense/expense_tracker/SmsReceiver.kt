@@ -31,6 +31,8 @@ class SmsReceiver : BroadcastReceiver() {
         internal fun isBusinessSender(sender: String): Boolean {
             val trimmed = sender.trim()
             if (trimmed.none { it.isLetter() }) return false
+            // TRAI DLT promotional headers end with "-P"; exclude promotional senders before parsing.
+            if (trimmed.endsWith("-P", ignoreCase = true)) return false
             // Indian DLT business headers are typically 4-9 alphanumerics (e.g. HDFCBK, SBICARD, VM-SBICARD-S).
             return Regex("(?i)^(?:[a-z]{2}-)?[a-z0-9]{4,9}(?:-[a-z])?$").matches(trimmed)
         }
@@ -52,10 +54,22 @@ class SmsReceiver : BroadcastReceiver() {
 
         internal fun parseTransactionMessage(messageBody: String, sender: String): ParsedSmsData? {
             if (messageBody.isBlank()) return null
+            if (sender.trim().endsWith("-P", ignoreCase = true)) return null
             val cleanedBody = stripBankSafetyFooter(messageBody)
             val lowerMsg = cleanedBody.lowercase()
-            if (Regex("""\b(failed|pending|declined|unsuccessful|scheduled)\b|will be debited""").containsMatchIn(lowerMsg)) return null
-            if (!Regex("""\b(upi|bank|acct|account|card|imps|neft|vpa|atm|a/c|rtgs|wallet)\b""").containsMatchIn(lowerMsg)) return null
+            if (Regex(
+                    """(?i)\b(failed|pending|declined|unsuccessful|rejected|cancelled|canceled|bounced?|insufficient\s+funds?|scheduled)\b""" +
+                        """|(?:could\s+not|unable\s+to|not)\s+be\s+processed""" +
+                        """|(?:will|to)\s+be\s+debited""" +
+                        """|\bignore\s+if\s+(?:already\s+)?paid\b|\bif\s+already\s+paid\b""" +
+                        """|\b(?:total|minimum|min)\s+(?:amount\s+)?dues?\b""" +
+                        """|\b(?:statement|e-?statement|bill)\s+(?:is\s+|has\s+been\s+)?generated\b""" +
+                        """|\b(?:keep\s+(?:sufficient\s+)?funds?\s+(?:ready|in\s+your)|ensure\s+sufficient\s+balance|avoid\s+late\s+fees?)\b""" +
+                        """|\b(?:collect|payment)\s+request\b|\bhas\s+requested\b""" +
+                        """|\b(?:e-?mandate|mandate|autopay)\s+(?:created|registered|approved|set)\b"""
+                ).containsMatchIn(lowerMsg)
+            ) return null
+            if (!Regex("""(?i)\b(upi|bank|acct|account|card|imps|neft|vpa|atm|a/c|rtgs|wallet|nach|ecs|bob|sbi|hdfc|icici|axis|kotak|idfc|canara|pnb|indusind|onecard)\b""").containsMatchIn(lowerMsg)) return null
 
             // 0. Exclude OTP / 2FA messages (Issue #12)
             val otpKeywords = listOf("otp", "verification code", "security code", "auth code", "secret code", "do not share", "never share", "valid for", "is your code")
@@ -63,17 +77,79 @@ class SmsReceiver : BroadcastReceiver() {
                 return null
             }
 
-            // 0.1 Exclude Promotional / Marketing messages (Issue #13)
-            val promoKeywords = listOf("flat rs", "flat inr", "cashback", "off on", "discount", "coupon", "pre-approved", "loan", "win cash", "hurry", "apply now", "promocode")
+            // 0.1 Exclude Promotional / Marketing / Loan / Limit / EMI Conversion messages (Issue #13)
+            val promoKeywords = listOf(
+                "flat rs",
+                "flat inr",
+                "cashback",
+                "off on",
+                "discount",
+                "coupon",
+                "pre-approved",
+                "pre approved",
+                "pre-qualified",
+                "prequalified",
+                "apply for loan",
+                "apply now",
+                "apply today",
+                "apply instantly",
+                "disburse instantly",
+                "win cash",
+                "congratulations",
+                "hurry",
+                "promocode",
+                "promo code",
+                "save up to",
+                "up to rs",
+                "up to inr",
+                "up to ₹",
+                "worth up to",
+                "reward points",
+                "claim now",
+                "free voucher",
+                "bonus voucher",
+                "missed call",
+                "to participate",
+                "smartemi offer",
+                "convert to emi",
+                "interest rate reduced",
+                "valid till",
+                "special offer",
+                "exclusive offer",
+                "festive offer",
+                "limited period",
+                "no paperwork",
+                "no documentation",
+                "zero physical verification",
+                "processing fee",
+                "tap to activate",
+                "click here to",
+                "reply upgrade",
+                "avail now",
+                "balance transfer",
+            )
             if (promoKeywords.any { lowerMsg.contains(it) }) {
+                return null
+            }
+            if (Regex(
+                    """(?i)\bvouchers?\s+worth\b|\bearn\b[^.]{0,60}\bvouchers?\b""" +
+                        """|\bconvert\b[^.]{0,60}\bspend\s+to\b|\bconvert\b[^.]{0,60}\b(?:smart\s*emi|easy\s*emis?|emi)\b""" +
+                        """|\b(?:interest\s+rate|rate\s+of\s+interest)\s+(?:reduced|starting|at|from)\b|\bstarting\s+@\s*[\d.]+%""" +
+                        """|\b(?:personal|instant|top[- ]?up|home|car|business|consumer\s+durable)\s+loan\b""" +
+                        """|\b(?:credit\s+limit|card\s+limit)\s+(?:is\s+)?(?:eligible|upgrade\w*|enhance\w*|increase\w*)\b""" +
+                        """|\beligible\s+for\b[^.]{0,50}\b(?:upgrade|limit|loan|card|offer)\b""" +
+                        """|\bsms\s+["']?(?:emi|loan|upgrade|opt|yes|join|apply)["']?\s+to\b""" +
+                        """|\b(?:book|open)\s+(?:an?\s+)?(?:fd|fixed\s+deposit)\b|\bfixed\s+deposit\b[^.]{0,40}\brate\b"""
+                ).containsMatchIn(cleanedBody)
+            ) {
                 return null
             }
 
             var amount: Double? = null
 
-            // 1. Extract amount using priority regex avoiding balance collision (Issue #11)
+            // 1. Extract amount using priority regex avoiding balance/limit collision (Issue #11)
             val verbAmountPattern = Pattern.compile(
-                "(?:debited|credited|spent|paid|withdrawn|deposited|sent|received|txn\\s*rs|charged)\\s*(?:by|with|for|in|of|to)?\\s*(?:Rs\\.?|INR)?\\s*([0-9,]+(?:\\.[0-9]{1,2})?)",
+                "(?:debited|deducted|credited|spent|paid|withdrawn|deposited|sent|received|txn(?:\\s+of)?|charged|used)\\s*(?:by|with|for|in|of|to)?\\s*(?:Rs\\.?|INR)?\\s*([0-9,]+(?:\\.[0-9]{1,2})?)",
                 Pattern.CASE_INSENSITIVE
             )
             val vMatcher = verbAmountPattern.matcher(cleanedBody)
@@ -83,7 +159,7 @@ class SmsReceiver : BroadcastReceiver() {
 
             if (amount == null) {
                 val amountVerbPattern = Pattern.compile(
-                    "(?:Rs\\.?|INR)\\s*([0-9,]+(?:\\.[0-9]{1,2})?)\\s*(?:debited|credited|spent|paid|transferred|deposited|withdrawn)",
+                    "(?:Rs\\.?|INR)\\s*([0-9,]+(?:\\.[0-9]{1,2})?)\\s*(?:(?:is|was|has\\s+been)\\s+)?(?:debited|deducted|credited|spent|paid|transferred|deposited|withdrawn|charged|dr\\.?|cr\\.?\\b)",
                     Pattern.CASE_INSENSITIVE
                 )
                 val avMatcher = amountVerbPattern.matcher(cleanedBody)
@@ -101,7 +177,13 @@ class SmsReceiver : BroadcastReceiver() {
                 while (matcher.find()) {
                     val start = matcher.start()
                     val prefix = cleanedBody.substring(if (start > 20) start - 20 else 0, start).lowercase()
-                    if (!prefix.contains("bal") && !prefix.contains("avl") && !prefix.contains("available") && !prefix.contains("limit")) {
+                    if (!prefix.contains("bal") &&
+                        !prefix.contains("avl") &&
+                        !prefix.contains("available") &&
+                        !prefix.contains("limit") &&
+                        !prefix.contains("lmt") &&
+                        !prefix.contains("closing")
+                    ) {
                         amount = matcher.group(1)?.replace(",", "")?.toDoubleOrNull()
                         if (amount != null && amount > 0) break
                     }
@@ -111,23 +193,34 @@ class SmsReceiver : BroadcastReceiver() {
             if (amount == null || amount <= 0) return null
 
             // 2. Determine transaction type (Credit/Income vs Debit/Expense)
-            val hasDebitVerbs = lowerMsg.contains("debited") || lowerMsg.contains("sent rs") ||
-                                lowerMsg.contains("sent inr") || lowerMsg.contains("txn rs") ||
-                                lowerMsg.contains("spent") || lowerMsg.contains("paid") ||
-                                lowerMsg.contains("withdrawn") || lowerMsg.contains("charged") ||
-                                lowerMsg.contains("purchase of")
+            val hasDrAbbr = Regex(
+                """(?i)\bdr\.?\s+(?:from|with|by|of|a/c|acct|account)\b|(?:rs\.?|inr)\s*[0-9,]+(?:\.[0-9]{1,2})?\s*dr\.?\b"""
+            ).containsMatchIn(cleanedBody)
+            val hasCrAbbr = Regex(
+                """(?i)\bcr\.?\s+(?:to|in|into|with|by)\b|(?:rs\.?|inr)\s*[0-9,]+(?:\.[0-9]{1,2})?\s*cr\.?\b"""
+            ).containsMatchIn(cleanedBody)
 
-            val hasCreditVerbs = lowerMsg.contains("credited") || lowerMsg.contains("deposited") ||
-                                 lowerMsg.contains("received") || lowerMsg.contains("cashback") ||
-                                 lowerMsg.contains("refund") || lowerMsg.contains("salary") ||
-                                 lowerMsg.contains("reversal") || lowerMsg.contains("added to")
+            val hasDebitVerbs = Regex(
+                """(?i)\b(?:debited|deducted|spent|paid|withdrawn|charged)\b|\bused\s+(?:at|for)\b|\b(?:sent|txn|purchase\s+of|transferred)\s+(?:rs\.?|inr)\b|\b(?:sent|txn)\s+rs\b"""
+            ).containsMatchIn(cleanedBody) || hasDrAbbr
+
+            val hasCreditVerbs = Regex(
+                """(?i)\b(?:credited|received|deposited|salary|refund(?:ed)?|reversal)\b|\badded\s+to\s+(?:your\s+)?(?:a/c|acct|account)\b"""
+            ).containsMatchIn(cleanedBody) || hasCrAbbr
 
             val isCredit: Boolean
 
             if (hasDebitVerbs && hasCreditVerbs) {
-                if (lowerMsg.contains("debited from") || lowerMsg.contains("debited for") || lowerMsg.contains("debited by")) {
+                val isExplicitReversalCredit =
+                    (lowerMsg.contains("refund") || lowerMsg.contains("reversal")) &&
+                        Regex("""(?i)\b(?:credited|cr\.?)\s+to\s+(?:your\s+)?(?:a/c|acct|account)\b""").containsMatchIn(cleanedBody)
+                val isAccountDebited =
+                    Regex("""(?i)\b(?:debited|deducted|dr\.?)\s+(?:from|for|by)\b|(?:rs\.?|inr)\s*[0-9,]+(?:\.[0-9]{1,2})?\s*dr\.?\b""").containsMatchIn(cleanedBody)
+                if (isExplicitReversalCredit) {
+                    isCredit = true
+                } else if (isAccountDebited) {
                     isCredit = false
-                } else if (lowerMsg.contains("credited to") || lowerMsg.contains("credited with") || lowerMsg.contains("credited by")) {
+                } else if (Regex("""(?i)\b(?:credited|cr\.?)\s+to\s+(?:your\s+)?(?:a/c|acct|account)\b|\b(?:credited|cr\.?)\s+(?:with|by)\b""").containsMatchIn(cleanedBody)) {
                     isCredit = true
                 } else {
                     isCredit = false
@@ -137,11 +230,8 @@ class SmsReceiver : BroadcastReceiver() {
             } else if (hasDebitVerbs) {
                 isCredit = false
             } else {
-                val isBankTxn = lowerMsg.contains("a/c") || lowerMsg.contains("bank") ||
-                                lowerMsg.contains("inr") || lowerMsg.contains("avl bal")
-                if (!isBankTxn) return null
-
-                isCredit = lowerMsg.contains("cr") || lowerMsg.contains("deposit")
+                // Require an explicit debit or credit transaction indicator; ignore bank promo/update alerts.
+                return null
             }
 
             val txType = if (isCredit) "income" else "expense"
@@ -152,6 +242,8 @@ class SmsReceiver : BroadcastReceiver() {
                 paymentMethod = "Card"
             } else if (lowerMsg.contains("debit card") || lowerMsg.contains("dc ")) {
                 paymentMethod = "Card"
+            } else if (lowerMsg.contains("upi") || lowerMsg.contains("vpa") || Regex("""(?i)[a-z0-9._-]+@[a-z]{2,}""").containsMatchIn(cleanedBody)) {
+                paymentMethod = "UPI"
             } else if (lowerMsg.contains("netbanking") || lowerMsg.contains("a/c") || lowerMsg.contains("deposited") || lowerMsg.contains("transfer") || lowerMsg.contains("trf")) {
                 paymentMethod = "Transfer"
             } else if (lowerMsg.contains("cash")) {
@@ -159,10 +251,26 @@ class SmsReceiver : BroadcastReceiver() {
             }
 
             // 4. Smart merchant / comment extraction
+            fun cleanMerchant(raw: String): String {
+                val cleaned = raw
+                    .replace(Regex("^[A-Z0-9]+ - "), "")
+                    .replace(Regex("""^(?i)(?:vpa|upi[-/])\s*"""), "")
+                    .replace(Regex("""[\s.,:;]+$"""), "")
+                    .trim()
+                if (cleaned.isEmpty() || Regex("""^[\d\s+/-]+$""").matches(cleaned)) {
+                    return ""
+                }
+                return cleaned
+            }
+
+            val merchantBody = Regex(
+                """(?i)(?:\.\s*|\s+)(?:if\s+not\s+you\b|not\s+(?:u|you)\?|trxn\.?\s+not\s+done\b|in\s+case\s+you\s+have\s+not\b|report\s+at\b|sms\s+block\b)"""
+            ).split(cleanedBody, 2).first()
+
             var comment = if (isCredit) "Income / Deposit" else "Bank SMS from $sender"
             if (lowerMsg.contains("salary")) {
                 val salaryPattern = Pattern.compile("(?:for|from)\\s+([A-Za-z0-9@\\.\\-_\\s&]+?)(?:\\s*-\\s*Salary|\\s*\\.|\\s+on|\\s+ref|\\s+avl|$)", Pattern.CASE_INSENSITIVE)
-                val sMatcher = salaryPattern.matcher(cleanedBody)
+                val sMatcher = salaryPattern.matcher(merchantBody)
                 if (sMatcher.find()) {
                     var comp = sMatcher.group(1)?.replace(Regex("^[A-Z0-9]+ - "), "")?.trim() ?: ""
                     if (comp.isNotEmpty()) {
@@ -179,12 +287,49 @@ class SmsReceiver : BroadcastReceiver() {
             } else if (lowerMsg.contains("cashback")) {
                 comment = "Cashback Received"
             } else {
-                val merchantPattern = Pattern.compile("(?:at|to|for|from|info)\\s+(?!inform\\s+you\\b)([A-Za-z0-9@\\.\\-_\\s&]{3,35})(?:\\s+on|\\s+ref|\\s+by|\\s+avl|\\.|$)", Pattern.CASE_INSENSITIVE)
-                val mMatcher = merchantPattern.matcher(cleanedBody)
+                val primaryMerchantPattern = Pattern.compile(
+                    "(?:at|towards|trf\\s+to|to|vpa)\\s+(?!inform\\s+you\\b|block\\b|reissue\\b|report\\b|dispute\\b|participate\\b|avoid\\b|apply\\b|(?:your\\s+)?(?:a/c|acct|account|card)\\b)(?:vpa\\s+)?([A-Za-z0-9@*\\.\\-_&/\\s]{2,45}?)(?=(?:\\s+(?:on|by|ref(?:no)?|vpa|date|avl|bal|inf|info|utr|rrn|upi\\s+ref|is\\s+approved|trxn)\\b)|(?:\\s*\\.(?:\\s|$))|\\s*\\(|$)",
+                    Pattern.CASE_INSENSITIVE
+                )
+                val mMatcher = primaryMerchantPattern.matcher(merchantBody)
                 if (mMatcher.find()) {
-                    val mName = mMatcher.group(1)?.trim()
-                    if (!mName.isNullOrEmpty()) {
-                        comment = mName
+                    val mName = cleanMerchant(mMatcher.group(1).orEmpty())
+                    if (mName.isNotEmpty()) comment = mName
+                }
+
+                if (comment.startsWith("Bank SMS from") || comment == "Income / Deposit") {
+                    val byUpiPattern = Pattern.compile(
+                        "\\bby\\s+upi[-/\\s]+([A-Za-z0-9@*\\.\\-_&\\s]{2,35}?)(?=(?:\\s+(?:on|ref(?:no)?|utr|rrn|avl|bal)\\b)|(?:\\s*\\.(?:\\s|$))|\\s*\\(|$)",
+                        Pattern.CASE_INSENSITIVE
+                    )
+                    val uMatcher = byUpiPattern.matcher(merchantBody)
+                    if (uMatcher.find()) {
+                        val mName = cleanMerchant(uMatcher.group(1).orEmpty())
+                        if (mName.isNotEmpty()) comment = mName
+                    }
+                }
+
+                if (comment.startsWith("Bank SMS from") || comment == "Income / Deposit") {
+                    val datedOnPattern = Pattern.compile(
+                        "\\bon\\s+\\d{1,2}[-/][A-Za-z0-9]{2,3}[-/]\\d{2,4}\\s+on\\s+([A-Za-z0-9@*\\.\\-_&\\s]{2,35}?)(?=(?:\\s+(?:avl|bal|if|not)\\b)|(?:\\s*\\.(?:\\s|$))|\\s*\\(|$)",
+                        Pattern.CASE_INSENSITIVE
+                    )
+                    val oMatcher = datedOnPattern.matcher(merchantBody)
+                    if (oMatcher.find()) {
+                        val mName = cleanMerchant(oMatcher.group(1).orEmpty())
+                        if (mName.isNotEmpty()) comment = mName
+                    }
+                }
+
+                if (comment.startsWith("Bank SMS from") || comment == "Income / Deposit") {
+                    val fallbackSourcePattern = Pattern.compile(
+                        "(?:from|for|info)\\s+(?!inform\\s+you\\b|(?:your\\s+)?(?:a/c|acct|account|card)\\b)([A-Za-z0-9@*\\.\\-_&\\s]{2,35}?)(?=(?:\\s+(?:on|by|ref(?:no)?|vpa|date|avl|bal|inf|info|utr|upi\\s+ref)\\b)|(?:\\s*\\.(?:\\s|$))|\\s*\\(|$)",
+                        Pattern.CASE_INSENSITIVE
+                    )
+                    val fMatcher = fallbackSourcePattern.matcher(merchantBody)
+                    if (fMatcher.find()) {
+                        val mName = cleanMerchant(fMatcher.group(1).orEmpty())
+                        if (mName.isNotEmpty()) comment = mName
                     }
                 }
             }
@@ -208,9 +353,9 @@ class SmsReceiver : BroadcastReceiver() {
                 }
             } else {
                 val categoryText = "$comment $lowerMsg".lowercase()
-                if (categoryText.contains("swiggy") || categoryText.contains("zomato") || categoryText.contains("restaurant") || categoryText.contains("food") || categoryText.contains("cafe") || categoryText.contains("dining")) {
+                if (categoryText.contains("swiggy") || categoryText.contains("zomato") || categoryText.contains("restaurant") || categoryText.contains("food") || categoryText.contains("cafe") || categoryText.contains("coffee") || categoryText.contains("dining")) {
                     "Food & Dining"
-                } else if (categoryText.contains("amazon") || categoryText.contains("flipkart") || categoryText.contains("blinkit") || categoryText.contains("zepto") || categoryText.contains("instamart") || categoryText.contains("bigbasket") || categoryText.contains("dmart") || categoryText.contains("grofers") || categoryText.contains("myntra") || categoryText.contains("shopping") || categoryText.contains("mart")) {
+                } else if (categoryText.contains("amazon") || categoryText.contains("flipkart") || categoryText.contains("blinkit") || categoryText.contains("zepto") || categoryText.contains("instamart") || categoryText.contains("bigbasket") || categoryText.contains("dmart") || categoryText.contains("grofers") || categoryText.contains("grocery") || categoryText.contains("supermarket") || categoryText.contains("myntra") || categoryText.contains("shopping") || categoryText.contains("mart")) {
                     "Shopping"
                 } else if (categoryText.contains("uber") || categoryText.contains("ola") || categoryText.contains("fuel") || categoryText.contains("petrol")) {
                     "Transport"

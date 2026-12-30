@@ -542,6 +542,32 @@ void main() {
     expect(debit.payee, 'BLINKIT');
     expect(debit.category, 'Shopping');
   });
+
+  test('Supports newer Indian bank domains while rejecting bill due reminders and promo emails', () {
+    final idfc = parse(
+      'Your IDFC FIRST Bank A/C XX5512 is debited by INR 890.00 on 17-Dec-26 towards APOLLO PHARMACY UPI Ref 619283746123. Bal INR 31,400.00',
+      domain: 'idfcfirstbank.com',
+    );
+    expect(idfc, isNotNull);
+    expect(idfc!.amount, 890.00);
+    expect(idfc.payee, 'APOLLO PHARMACY');
+    expect(idfc.category, 'Health & Wellness');
+
+    expect(
+      parse(
+        'Dear Cardholder, total dues for HDFC Bank Credit Card ending 9812 are Rs.24,540.00, due on 15-Jan-2027. Pay via NetBanking. Ignore if paid.',
+        domain: 'hdfcbank.net',
+      ),
+      isNull,
+    );
+    expect(
+      parse(
+        'HDFC Bank Credit Card xx6706 Update: Convert Rs.3853 spend to SmartEMI. Interest rate reduced to 1.25% p.m.',
+        domain: 'hdfcbank.net',
+      ),
+      isNull,
+    );
+  });
 }
 
 class _RecordingExpenseProvider extends ExpenseProvider {
